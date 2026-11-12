@@ -32,18 +32,18 @@ if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
 set clocks [get_clocks $clock_port]
 
 # Inputs: async reset, uart_rx, and the pad-side input values coming back from
-# the padring. gpio_*_bidir_in is an input to chip_core even though the pad is
+# the padring. gpio_*_IN is an input to chip_core even though the pad is
 # bidirectional.
 #
 # chip_core's pad-facing ports are flat scalars named
-# <function>_<pad kind>_<signal> - `gpio_0_bidir_in` - so these are name globs,
+# <pad name>_<SIGNAL> (signal upper-case, required by the chipathon auto-integration) - `gpio_0_IN` - so these are name globs,
 # not bus selects, and the leading `*` is what catches every function prefix.
 # `bidir_in[*]` would match nothing and STA would report "[STA-0366] port
 # 'bidir_in[*]' not found", leaving the ports with no input delay at all.
 set core_input_ports [get_ports {
     rst_n
     uart_rx
-    *_bidir_in
+    gpio_*_IN
 }]
 
 set_input_delay -min 0                   -clock $clocks $core_input_ports
@@ -53,13 +53,13 @@ set_input_delay -max $input_delay_value  -clock $clocks $core_input_ports
 # GPIO pad's value and its six control lines.
 set core_output_ports [get_ports {
     uart_tx
-    *_bidir_out
-    *_bidir_oe
-    *_bidir_cs
-    *_bidir_sl
-    *_bidir_ie
-    *_bidir_pu
-    *_bidir_pd
+    gpio_*_OUT
+    gpio_*_OE
+    gpio_*_CS
+    gpio_*_SL
+    gpio_*_IE
+    gpio_*_PU
+    gpio_*_PD
 }]
 
 set_output_delay $output_delay_value -clock $clocks $core_output_ports
@@ -102,7 +102,7 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 # never meant to close same-cycle.
 set_false_path -through [get_nets {*dbg_own}]
 
-# gpio_*_bidir_in, when gpio_sync_en_n[i] is set, bypasses the 2-FF
+# gpio_*_IN, when gpio_sync_en_n[i] is set, bypasses the 2-FF
 # synchroniser entirely (grouper_soc_top.sv:68, gpio_in_dig[i] =
 # gpio_sync_en_n[i] ? gpio_in[i] : gpio_in_sync[i]) and reaches downstream
 # logic combinationally - "a deliberate CDC opt-out... no metastability
@@ -117,9 +117,9 @@ set_false_path -through [get_nets {*dbg_own}]
 #
 # Only gpio_1/gpio_15 violated in job 5342 - the bypass mux is identical on
 # all NUM_GPIO pins, so this is a per-run placement artifact, not something
-# special about these two. Revisit whether all *_bidir_in ports should carry
+# special about these two. Revisit whether all gpio_*_IN ports should carry
 # this exception instead of just the two that happened to fail this run.
-set_false_path -from [get_ports {gpio_1_bidir_in gpio_15_bidir_in}]
+set_false_path -from [get_ports {gpio_1_IN gpio_15_IN}]
 
 # ---------------------------------------------------------------------------
 # Multicycle: global reset tree

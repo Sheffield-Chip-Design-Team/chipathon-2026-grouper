@@ -295,8 +295,8 @@ MACROS:
       #   stage 30/78 on DPL-0036, and the failing instances tracked the north
       #   edge exactly -- change the pin order, change which ports fail:
       #
-      #     job 5139  N = clk, rst_n, .*_bidir_in   -> input12 .. input16
-      #     job 5140  N = .*_bidir_pu, .*_bidir_pd  -> output65 .. output128
+      #     job 5139  N = clk, rst_n, .*_IN   -> input12 .. input16
+      #     job 5140  N = .*_PU, .*_PD  -> output65 .. output128
       #
       #   Note the blocked edges were NORTH and EAST. The west column is the one
       #   region the NE placement left intact at every y; it was never the
@@ -456,7 +456,7 @@ FP_MACRO_VERTICAL_HALO: 10
 #     [ERROR DPL-0036] Detailed placement failed.
 #
 #   input0..input17 are the 18 buf_1 cells RSZ-0027 inserts on the 18 input
-#   ports (rst_n, uart_rx, and gpio_*_bidir_in x16 -- clk is not buffered).
+#   ports (rst_n, uart_rx, and gpio_*_IN x16 -- clk is not buffered).
 #   An input buffer is placed AT its pin, so it needs a legal site next to
 #   that pin. pin_order_row4.cfg puts every one of those 18 ports on the NORTH
 #   edge, and on this floorplan the north edge has no sites behind it: the
@@ -496,7 +496,7 @@ FP_MACRO_VERTICAL_HALO: 10
 #     PDN_VWIDTH). TRIAL_NOTES.md Session 5.4; worked around by moving the group.
 #
 #   Landscape, south edge (job 4850): the PIN SHAPES themselves overlapped the
-#     Metal2 VDD straps -- gpio_15_bidir_ie, gpio_10_bidir_cs, gpio_6_bidir_cs --
+#     Metal2 VDD straps -- gpio_15_IE, gpio_10_CS, gpio_6_CS --
 #     for 7 LVS errors, with route DRC still 0 because a fixed pin terminal is
 #     not something DRT places.
 #
@@ -517,12 +517,12 @@ FP_MACRO_VERTICAL_HALO: 10
 # here in the YAML instead of next to the patterns.
 #
 # Edge assignment in pin_order_row4.cfg:
-#   N  clk, rst_n, *_bidir_in          E  *_bidir_out, *_bidir_oe
-#   S  uart_tx, *_bidir_ie, *_bidir_cs W  uart_rx, *_bidir_sl/_pu/_pd
+#   N  clk, rst_n, gpio_*_IN          E  gpio_*_OUT, gpio_*_OE
+#   S  uart_tx, gpio_*_IE, gpio_*_CS W  uart_rx, gpio_*_SL/_PU/_PD
 #
 # The PATTERNS are this repo's, not the landscape branch's. chip_core's
 # pad-facing ports are flat scalars -- one net per pad line, named
-# <function>_<pad kind>_<signal> -- so `.*_bidir_in` matches `gpio_0_bidir_in`.
+# <pad name>_<SIGNAL> (signal upper-case, required by the chipathon auto-integration) -- so `gpio_.*_IN` matches `gpio_0_IN`.
 # Bussed patterns like `bidir_in\[\d+\]` match nothing here and would silently
 # leave every group unplaced. uart_rx/uart_tx are plain signals rather than pad
 # interfaces (chip_top maps them onto pads), so they sit with the inputs and
