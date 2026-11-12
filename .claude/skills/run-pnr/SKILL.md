@@ -163,7 +163,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
   "the flow exits 2 on a clean physical result because of the deferred LVS (unwired `io_ss`
   bidir slots — RTL, not PD)". **That was wrong**, and it buried a genuine layout defect for
   several runs. Job 4850's 7 LVS errors were three top-level output pins physically shorted
-  to VDD (`gpio_15_bidir_ie`, `gpio_10_bidir_cs`, `gpio_6_bidir_cs`), because the Metal2 PDN
+  to VDD (`gpio_15_IE`, `gpio_10_CS`, `gpio_6_CS`), because the Metal2 PDN
   straps were extended to the die boundary and swept through the I/O band where the N/S
   Metal2 pins sit. Fixed in `librelane/classic/pdn_cfg.tcl` by withholding
   `-extend_to_boundary` from the Metal2 straps; the long comment there has the geometry.
