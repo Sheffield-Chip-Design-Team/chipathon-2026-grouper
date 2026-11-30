@@ -194,7 +194,7 @@ module interconnect_ss #(
       [32'h8000_7000 : 32'h8000_7fff]: hsel[SLOT_SPI_S]      = '1; // SPI Slave  - 4KiB
       [32'h8001_0000 : 32'h8001_ffff]: hsel[SLOT_EXT_PERIPH] = '1; // External Peripherals - 64KiB
     `ifdef DEBUG_PERIPH
-      [32'hf8000_2000 : 32'hf8000_2fff]: hsel[SLOT_DEBUG]      = '1; // Debug - 4KiB
+      [32'hf000_2000 : 32'hf000_2fff]: hsel[SLOT_DEBUG]      = '1; // Debug - 4KiB
     `endif
       default: invalid_addr = '1;
     endcase
