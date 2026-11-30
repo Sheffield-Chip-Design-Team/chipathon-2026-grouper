@@ -48,8 +48,12 @@ build. Every peripheral has one too, e.g. `sharc:comms_ip:ahb_uart`.
 fusesoc run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
 ```
 
-Boots the CPU out of ROM and runs `sw/src/main.c` to completion; the run is
-good when the console reaches `Bye!`.
+Boots the same way as the cocotb `default` target: the ROM holds the
+bootloader, `sw/src/main.c` is linked for RAM and written straight into the
+SRAM macros, and the testbench sends `B` to bank-switch into it. It then drives
+`main.c`'s dialogue to completion; the run is good when the console reaches
+`Bye!` and `TB_PASS`. The ROM is only 1 KiB, so a ROM-linked `main.c` does not
+fit.
 
 > [!IMPORTANT]
 > The core is **`grouper_soc_tb`**, not `grouper_soc`. `grouper_soc` is RTL

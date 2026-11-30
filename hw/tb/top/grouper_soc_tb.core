@@ -2,20 +2,36 @@ CAPI=2:
 name: sharc:soc_ip:grouper_soc_tb:0.0.1
 description: SystemVerilog top-level testbench for the Grouper SoC
 
-# The firmware top level defaults to sw/src/main.c. To run one of the tests in
-# sw/tests instead, set FW_TEST; to build it with -DDEBUG, set FW_DEBUG=1.
+# Same boot flow as grouper_soc_directed's `default` target. The ROM holds the
+# bootloader (sw/scripts/build_bootloader.sh) and the application is linked
+# for RAM (build_fw.sh --link ram). grouper_soc_hello_tb.sv waits for the
+# bootloader's greeting, writes the image straight into the four SRAM macro
+# arrays, reads a few words back through the bootloader's 'R' command, then
+# sends 'B' to bank-switch into it. The SoC's ROM is only 1 KiB, so a
+# ROM-linked sw/src/main.c does not fit.
 #
-#   FW_TEST=fibonnaci fusesoc run --target=tb_top_debug sharc:soc_ip:grouper_soc_tb
+# The application defaults to sw/src/main.c, which the testbench drives through
+# its name / "exit" dialogue - that dialogue is all this testbench knows, so
+# use grouper_soc_directed for the self-checking tests in sw/tests. FW_BAUD
+# (default 625000, as in grouper_soc_directed) sets the baud both images are
+# built for; the testbench reads it back from uart_baud.txt.
 #
-# `sw/scripts/build_fw.sh --list` shows what is available.
+#   fusesoc run --no-export sharc:soc_ip:grouper_soc_tb
+#   fusesoc run --no-export --target=tb_top_debug sharc:soc_ip:grouper_soc_tb
 #
 
 scripts:
-  build_fw:
-    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh"']
+  # Both build scripts publish into the work root: code.hex (the RAM image the
+  # testbench preloads), boot.hex (what rom_ss.sv loads), fw_id.txt and
+  # uart_baud.txt. The bootloader runs second, so fw_id.txt names the ROM.
+  build_fw_ram:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link ram --baud $${FW_BAUD:-625000}"']
 
-  build_fw_debug:
-    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --debug"']
+  build_fw_ram_debug:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --debug --link ram --baud $${FW_BAUD:-625000}"']
+
+  build_bootloader:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_bootloader.sh --baud $${FW_BAUD:-625000}"']
 
 parameters:
   DEBUG_PERIPH:
@@ -40,7 +56,7 @@ filesets:
 # No YAML merge key between targets - prevents build scripts running multiple times
 targets:
   default:
-    description: Grouper SoC top-level simulation.
+    description: The ROM bootloader boots sw/src/main.c, preloaded into the SRAM macros.
     filesets: [rtl, tb]
     flow: sim
     flow_options: &flow_opts
@@ -55,16 +71,16 @@ targets:
         - --coverage
     toplevel: grouper_soc_hello_tb
     hooks:
-      pre_build: [build_fw]
+      pre_build: [build_fw_ram, build_bootloader]
 
   tb_top:
-    description: Grouper SoC top-level simulation.
+    description: Same as default.
     filesets: [rtl, tb]
     flow: sim
     flow_options: *flow_opts
     toplevel: grouper_soc_hello_tb
     hooks:
-      pre_build: [build_fw]
+      pre_build: [build_fw_ram, build_bootloader]
 
   tb_top_debug:
     description: As tb_top, plus debug firmware and the ahb_debug peripheral.
@@ -75,7 +91,7 @@ targets:
     parameters:
       - DEBUG_PERIPH=true
     hooks:
-      pre_build: [build_fw_debug]
+      pre_build: [build_fw_ram_debug, build_bootloader]
 
   tb_top_trace:
     description: As tb_top_debug, plus the CPU instruction trace.
@@ -87,4 +103,4 @@ targets:
       - DEBUG_PERIPH=true
       - CPU_TRACE=true
     hooks:
-      pre_build: [build_fw_debug]
+      pre_build: [build_fw_ram_debug, build_bootloader]

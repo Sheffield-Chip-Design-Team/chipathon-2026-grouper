@@ -44,7 +44,7 @@ fusesoc library add grouper_soc .
 # lint the whole SoC (seconds; catches an unelaboratable block before a slow leg)
 fusesoc run --no-export --target=lint sharc:soc_ip:grouper_soc
 
-# top level, SystemVerilog TB - boots from ROM, runs sw/src/main.c, prints "Bye!"
+# top level, SystemVerilog TB - ROM bootloader boots sw/src/main.c preloaded into RAM, prints "Bye!"
 fusesoc run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
 
 # top level, cocotb TB - same SoC driven from hw/tb/top/test_soc.py

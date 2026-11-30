@@ -181,7 +181,9 @@ targets:
   # Everything below builds firmware through sw/scripts/build_fw.sh, so all of
   # it needs the RISC-V toolchain in the image.
 
-  # The SystemVerilog testbench, running the default sw/src/main.c.
+  # The SystemVerilog testbench, running the default sw/src/main.c. Same boot
+  # flow as grouper_soc_directed's default target: bootloader in ROM, main.c
+  # linked for RAM and preloaded into the SRAM macros, then 'B' over the UART.
   #
   # NOTE: the core is grouper_soc_tb, not grouper_soc - grouper_soc is RTL-only
   # and has no tb_top target, so this entry could never have resolved before.
