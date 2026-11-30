@@ -116,6 +116,35 @@ report-stub-ge: ## Report achieved GE of the sized stubs in a classic run
 	python3 scripts/report_ge.py librelane/classic/runs/${CLASSIC_RUN_TAG} --match ahb_stub_slave
 .PHONY: report-stub-ge
 
+# Formal (SymbiYosys + yosys-slang). See hw/formal/README.md.
+# FORMAL_TASKS must all pass; FORMAL_KNOWN_FAIL are the tasks that report the
+# open protocol findings and are expected to fail until those are fixed.
+FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
+                    interconnect/interconnect_ss.sby:ship_mapped \
+                    interconnect/interconnect_ss.sby:debug_mapped \
+                    interconnect/interconnect_ss.sby:ports_bmc
+FORMAL_KNOWN_FAIL = gpio/ahb_gpio_ctrl.sby:generic \
+                    interconnect/interconnect_ss.sby:ship \
+                    interconnect/interconnect_ss.sby:debug
+
+# sby resolves [files] against its working directory, so each task runs from
+# its .sby's own directory.
+define run_sby
+cd $(MAKEFILE_DIR)/hw/formal/$$(dirname $${t%%:*}) && \
+  sby -f $$(basename $${t%%:*}) $${t##*:} > /dev/null; \
+  rc=$$?; \
+  grep -h -E 'DONE|failed assertion' $(MAKEFILE_DIR)/hw/formal/$$(dirname $${t%%:*})/$$(basename $${t%%:*} .sby)_$${t##*:}/logfile.txt; \
+  [ $$rc -eq 0 ]
+endef
+
+formal: ## Run the formal proofs that must pass (sby on PATH)
+	@fail=0; for t in $(FORMAL_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
+.PHONY: formal
+
+formal-all: formal ## Also run the formal tasks that track open findings (expected to fail)
+	@for t in $(FORMAL_KNOWN_FAIL); do ( $(run_sby) ) || true; done
+.PHONY: formal-all
+
 sim: ## Run RTL simulation with cocotb
 	cd cocotb; PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} python3 chip_top_tb.py
 .PHONY: sim

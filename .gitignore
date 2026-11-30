@@ -26,3 +26,9 @@ new/*
 !sw/boot/code.hex
 !sw/boot/code.vmem
 sw/boot/legacy/bootloader/out/*
+
+# SymbiYosys work directories (hw/formal/<block>/<sby name>[_<task>]/)
+hw/formal/gpio/ahb_gpio_ctrl/
+hw/formal/gpio/ahb_gpio_ctrl_*/
+hw/formal/interconnect/interconnect_ss/
+hw/formal/interconnect/interconnect_ss_*/

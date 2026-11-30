@@ -1,0 +1,30 @@
+# Formal proof of ahb_gpio_ctrl: AHB-Lite protocol + register function.
+#
+#   sby -f hw/formal/gpio/ahb_gpio_ctrl.sby            # every task
+#   sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc        # one task
+#
+# soc     - the manager is restricted to what cpu_ss issues (single
+#           IDLE/NONSEQ transfers). This is the configuration that tapes out.
+# generic - any legal AHB-Lite manager (bursts, BUSY, locked transfers).
+
+[tasks]
+soc
+generic
+
+[options]
+mode prove
+depth 8
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+soc: read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
+generic: read_slang -DFORMAL ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
+prep -top ahb_gpio_ctrl_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../rtl/gpio/ahb_gpio_ctrl.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+ahb_gpio_ctrl_fv.sv
