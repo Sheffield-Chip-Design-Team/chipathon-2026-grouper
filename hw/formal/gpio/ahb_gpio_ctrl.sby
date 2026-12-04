@@ -3,12 +3,17 @@
 #   sby -f hw/formal/gpio/ahb_gpio_ctrl.sby            # every task
 #   sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc        # one task
 #
-# soc     - the manager is restricted to what cpu_ss issues (single
-#           IDLE/NONSEQ transfers). This is the configuration that tapes out.
-# generic - any legal AHB-Lite manager (bursts, BUSY, locked transfers).
+# soc      - the manager is restricted to what cpu_ss issues (single
+#            IDLE/NONSEQ transfers). GPIO_IE's reset value is taken from the
+#            RTL under the FV_IE_RESET_RTL waiver (open finding 7).
+# soc_spec - as soc, but GPIO_IE's reset value is the specification's (0).
+#            Fails until the spec/RTL disagreement is resolved.
+# generic  - any legal AHB-Lite manager (bursts, BUSY, locked transfers),
+#            with the same waiver as soc.
 
 [tasks]
 soc
+soc_spec
 generic
 
 [options]
@@ -19,8 +24,9 @@ depth 8
 smtbmc bitwuzla
 
 [script]
-soc: read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
-generic: read_slang -DFORMAL ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
+soc:      read_slang -DFORMAL -DCPU_SS_MANAGER -DFV_IE_RESET_RTL ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
+soc_spec: read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
+generic:  read_slang -DFORMAL -DFV_IE_RESET_RTL ahb3lite_pkg.sv ahb_gpio_ctrl.sv ahb_lite_pc.sv ahb_gpio_ctrl_fv.sv --top ahb_gpio_ctrl_fv
 prep -top ahb_gpio_ctrl_fv
 
 [files]

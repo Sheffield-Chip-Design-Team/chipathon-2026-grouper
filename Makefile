@@ -122,10 +122,16 @@ report-stub-ge: ## Report achieved GE of the sized stubs in a classic run
 FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     interconnect/interconnect_ss.sby:ship_mapped \
                     interconnect/interconnect_ss.sby:debug_mapped \
-                    interconnect/interconnect_ss.sby:ports_bmc
-FORMAL_KNOWN_FAIL = gpio/ahb_gpio_ctrl.sby:generic \
+                    interconnect/interconnect_ss.sby:ports_bmc \
+                    cpu/cpu_ss.sby:cpu \
+                    cpu/cpu_ss.sby:cover
+FORMAL_KNOWN_FAIL = gpio/ahb_gpio_ctrl.sby:soc_spec \
+                    gpio/ahb_gpio_ctrl.sby:generic \
                     interconnect/interconnect_ss.sby:ship \
-                    interconnect/interconnect_ss.sby:debug
+                    interconnect/interconnect_ss.sby:debug \
+                    cpu/cpu_ss.sby:dbg \
+                    cpu/cpu_ss.sby:dbg_noovl \
+                    cpu/cpu_ss.sby:cpu_fetch
 
 # sby resolves [files] against its working directory, so each task runs from
 # its .sby's own directory.
@@ -144,6 +150,20 @@ formal: ## Run the formal proofs that must pass (sby on PATH)
 formal-all: formal ## Also run the formal tasks that track open findings (expected to fail)
 	@for t in $(FORMAL_KNOWN_FAIL); do ( $(run_sby) ) || true; done
 .PHONY: formal-all
+
+# riscv-formal (YosysHQ) against picorv32 as cpu_ss builds it. formal-isa runs
+# the main and interrupt configurations (about 155 checks, under an hour at
+# JOBS=3). formal-isa-arith adds real-arithmetic MUL*/DIV/REM: hours to days
+# per check with the open-source solvers, and some may never finish (see
+# hw/formal/README.md). Needs the checkout described in
+# hw/formal/cpu/riscv-formal/run.sh. JOBS overrides the parallelism.
+formal-isa: ## Run riscv-formal on picorv32 (main + interrupt configs)
+	$(MAKEFILE_DIR)/hw/formal/cpu/riscv-formal/run.sh
+.PHONY: formal-isa
+
+formal-isa-arith: ## formal-isa plus real MUL/DIV arithmetic (very long)
+	ARITH=1 $(MAKEFILE_DIR)/hw/formal/cpu/riscv-formal/run.sh
+.PHONY: formal-isa-arith
 
 sim: ## Run RTL simulation with cocotb
 	cd cocotb; PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} python3 chip_top_tb.py

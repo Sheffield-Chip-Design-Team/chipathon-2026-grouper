@@ -25,7 +25,16 @@
 
 `default_nettype none
 
+// Formal mode on FORMAL, or on AHBPC_FORMAL for designs whose other sources
+// must not see FORMAL (picorv32's built-in formal block, for one).
 `ifdef FORMAL
+  `define AHBPC_IS_FORMAL
+`endif
+`ifdef AHBPC_FORMAL
+  `define AHBPC_IS_FORMAL
+`endif
+
+`ifdef AHBPC_IS_FORMAL
   `define AHBPC_RULE(KIND, NAME, EXPR)                  \
     if ((KIND) == 0) begin                              \
       NAME: assert (EXPR);                              \
@@ -195,7 +204,10 @@ module ahb_lite_pc #(
       dphase       <= 1'b0;
       dphase_write <= 1'b0;
       dphase_sel   <= 1'b0;
-      idle_dphase  <= 1'b0;
+      // Out of reset the bus is in an IDLE data phase (7.1.2: managers
+      // drive IDLE during reset), so a manager is owed a zero-wait OKAY.
+      // A subordinate port was not selected by it.
+      idle_dphase  <= AHBLitePC_Master;
       burst_active <= 1'b0;
       burst_err    <= 1'b0;
       beats_left   <= '0;
@@ -302,11 +314,26 @@ module ahb_lite_pc #(
                     HADDR[ADDR_WIDTH-1:10] == burst_start_addr[ADDR_WIDTH-1:10])
       end
 
-      // 3.6 - a fixed-length burst runs to its length; only an ERROR lets the
-      // manager end it early.
-      `AHBPC_RULE(ERRM_PropertyType, ERRM_BURST_LENGTH,
-                  !(sel && burst_active && is_fixed(burst_type) && beats_left != 0 &&
-                    !burst_err && (HTRANS == IDLE || HTRANS == NONSEQ)))
+      // 3.6.2 - a fixed-length burst runs to its length; only an ERROR lets
+      // the manager end it early. A multi-layer interconnect may terminate
+      // bursts itself (3.6.2, DDI 0479B table 7-6), so the rule is not
+      // applied with AHBLitePC_Interconnect=1.
+      if (!AHBLitePC_Interconnect) begin
+        `AHBPC_RULE(ERRM_PropertyType, ERRM_BURST_LENGTH,
+                    !(sel && burst_active && is_fixed(burst_type) && beats_left != 0 &&
+                      !burst_err && (HTRANS == IDLE || HTRANS == NONSEQ)))
+      end
+
+      // 3.6.2, 3.7.2 - during the two-cycle ERROR the manager either cancels
+      // the transfer waiting in its address phase (HTRANS to IDLE; the
+      // address may then change) or leaves it unchanged.
+      if (hist && !p_ready && p_resp && (AHBLitePC_Master || p_dsel) && p_held_addr) begin
+        `AHBPC_RULE(ERRM_PropertyType, ERRM_ERROR_CANCEL,
+                    HTRANS == IDLE ||
+                    (HTRANS == p_trans && HADDR == p_addr && HWRITE == p_write &&
+                     HSIZE == p_size && HBURST == p_burst && HPROT == p_prot &&
+                     HMASTLOCK == p_lock))
+      end
 
       if (held) begin
         // 3.7.1 - transfer type changes allowed during wait states:
@@ -348,6 +375,13 @@ module ahb_lite_pc #(
       // 3.6 - IDLE addresses are recommended to be aligned too.
       `AHBPC_RULE(RECM_PropertyType, RECM_IDLE_ALIGN,
                   HTRANS != IDLE || HSIZE > 3'(MAX_SIZE) || aligned(HADDR, HSIZE))
+
+      // 3.2 - a locked sequence is recommended to end with an IDLE transfer:
+      // HMASTLOCK only falls after an IDLE was accepted while it was high.
+      if (hist && p_lock && !HMASTLOCK) begin
+        `AHBPC_RULE(RECM_PropertyType, RECM_LOCK_END_IDLE,
+                    p_ready && p_trans == IDLE)
+      end
     end
 
     // ===== ERRS: subordinate-generated signals ===============================
@@ -377,7 +411,7 @@ module ahb_lite_pc #(
     // 5.1.2 - a predetermined maximum number of wait states.
     `AHBPC_RULE(RECS_PropertyType, RECS_MAX_WAIT, wait_count <= MAX_WAIT_STATES)
 
-`ifndef FORMAL
+`ifndef AHBPC_IS_FORMAL
     // ===== AUXM / AUXS: X checks (8.2), simulation only ======================
     if (HRESETn) begin
       `AHBPC_RULE(AUXM_PropertyType, AUXM_X_ALWAYS,
@@ -398,4 +432,5 @@ module ahb_lite_pc #(
 endmodule
 
 `undef AHBPC_RULE
+`undef AHBPC_IS_FORMAL
 `default_nettype wire

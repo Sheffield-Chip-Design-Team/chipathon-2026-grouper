@@ -1,0 +1,51 @@
+# Formal check of cpu_ss: AHB-Lite manager rules, transaction integrity
+# between the CPU and the debug unit, write data, and the bank switch.
+#
+#   sby -f hw/formal/cpu/cpu_ss.sby cpu        # CPU only, debug port idle
+#   sby -f hw/formal/cpu/cpu_ss.sby dbg        # debug port free as well
+#   sby -f hw/formal/cpu/cpu_ss.sby dbg_noovl  # debug free, never overlapping a
+#                                              # CPU AHB transfer (separates
+#                                              # finding 4 from the rest)
+#   sby -f hw/formal/cpu/cpu_ss.sby cpu_fetch  # CPU may execute from AHB space
+#   sby -f hw/formal/cpu/cpu_ss.sby cover      # reachability of the scenarios
+#
+# Bounded model check with the real picorv32 and dbg_ctrl inside. cpu, dbg
+# and cover assume firmware never fetches instructions from the AHB aperture
+# (0x8000_0000 and up); cpu_fetch drops that assumption.
+
+[tasks]
+cpu
+dbg
+dbg_noovl
+cpu_fetch
+cover
+
+[options]
+cpu:       mode bmc
+dbg:       mode bmc
+dbg_noovl: mode bmc
+cpu_fetch: mode bmc
+cover:     mode cover
+depth 28
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+# FORMAL is deliberately not defined: picorv32's built-in formal block
+# restricts its reset to the first cycle, which would hide cpu_ss's
+# bank-switch and debug resets. AHBPC_FORMAL puts the checker in formal mode.
+cpu:       read_slang -DAHBPC_FORMAL -DFV_NO_DEBUG -DFV_NO_AHB_FETCH ahb3lite_pkg.sv picorv32.v dbg_ctrl.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+dbg:       read_slang -DAHBPC_FORMAL -DFV_NO_AHB_FETCH ahb3lite_pkg.sv picorv32.v dbg_ctrl.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+dbg_noovl: read_slang -DAHBPC_FORMAL -DFV_NO_AHB_FETCH -DFV_DBG_NO_OVERLAP ahb3lite_pkg.sv picorv32.v dbg_ctrl.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+cpu_fetch: read_slang -DAHBPC_FORMAL -DFV_NO_DEBUG ahb3lite_pkg.sv picorv32.v dbg_ctrl.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+cover:     read_slang -DAHBPC_FORMAL -DFV_NO_AHB_FETCH ahb3lite_pkg.sv picorv32.v dbg_ctrl.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+prep -top cpu_ss_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../../ip/picorv32/picorv32.v
+../../rtl/debug/dbg_ctrl.sv
+../../rtl/cpu_ss.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+cpu_ss_fv.sv

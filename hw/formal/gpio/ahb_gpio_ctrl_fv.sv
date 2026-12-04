@@ -10,7 +10,8 @@
 //      DUT every cycle.
 //
 // Every top-level input is free: the solver picks any value each cycle,
-// subject to the assumptions. Reset is asserted in the first cycle only.
+// subject to the assumptions. Reset is asserted in the first cycle and may
+// reassert at any later cycle.
 //
 // `CPU_SS_MANAGER restricts the manager to what cpu_ss actually issues
 // (hw/rtl/cpu_ss.sv: HTRANS IDLE/NONSEQ only, HBURST SINGLE, HMASTLOCK 0).
@@ -36,16 +37,27 @@ module ahb_gpio_ctrl_fv (
 
   localparam int NUM_GPIO = 16;
 
-  // Reset values the specification requires.
+  // Reset values, from the specification - not from the RTL.
   //   GPIO_ALTSEL: pads 0-3 reset on the SPI Slave alternate function
   //                (SoC spec GRPR-SOC-027 / GRPR-SOC-028; GPIO Mux spec,
-  //                "Pads 0-3 are the exception").
-  //   GPIO_IE:     pads 0-2 (SPI Slave SS/SCK/MOSI inputs) reset with the
-  //                input buffer on, so the debug path is reachable cold
-  //                (GRPR-SOC-027/-028; RESET_IE in the RTL cites the same).
+  //                "Pads 0-3 are the exception"). The GPIO Mux register map
+  //                still lists 0x0000_0000, contradicting that text; the
+  //                SoC-level requirement is taken as authoritative.
+  //   GPIO_IE:     0x0000 - GPIO Mux spec register map, GRPR-GPIO-012 ("all
+  //                registers take the reset values in the register map"),
+  //                and open item GPIO-SPEC-001, which reasons from a reset
+  //                value of 0. The RTL resets it to 0x0007 (RESET_IE); that
+  //                disagreement is open finding 7 (hw/formal/README.md).
+  //                FV_IE_RESET_RTL substitutes the RTL value so the rest of
+  //                the register model can still be proven; it is a labelled
+  //                waiver, used by the soc/generic tasks, not a spec value.
   //   Everything else resets to 0 (GPIO Mux spec register map).
   localparam logic [15:0] EXP_RESET_ALTSEL = 16'h000F;
+`ifdef FV_IE_RESET_RTL
   localparam logic [15:0] EXP_RESET_IE     = 16'h0007;
+`else
+  localparam logic [15:0] EXP_RESET_IE     = 16'h0000;
+`endif
 
   // Register word offsets (sw/src/drivers/gpio/gpio.h).
   localparam logic [3:0] R_OUT = 4'h0, R_IN = 4'h1, R_OE = 4'h2, R_ALTSEL = 4'h3,
@@ -74,8 +86,9 @@ module ahb_gpio_ctrl_fv (
   always @(posedge HCLK) init_done <= 1'b1;
 
   always @(*) begin
-    // Reset for the first cycle, then never again.
-    assume (HRESETn == init_done);
+    // Reset in the first cycle; after that it may assert again at any time
+    // (GRPR-GPIO-012: asynchronous assertion, synchronous release).
+    if (!init_done) assume (!HRESETn);
 `ifdef CPU_SS_MANAGER
     assume (HTRANS == 2'b00 || HTRANS == 2'b10);
     assume (HBURST == 3'b000);

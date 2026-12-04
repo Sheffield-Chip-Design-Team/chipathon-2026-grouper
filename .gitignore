@@ -32,3 +32,5 @@ hw/formal/gpio/ahb_gpio_ctrl/
 hw/formal/gpio/ahb_gpio_ctrl_*/
 hw/formal/interconnect/interconnect_ss/
 hw/formal/interconnect/interconnect_ss_*/
+hw/formal/cpu/cpu_ss/
+hw/formal/cpu/cpu_ss_*/

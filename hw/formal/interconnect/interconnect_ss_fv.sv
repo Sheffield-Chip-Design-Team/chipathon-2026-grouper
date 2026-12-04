@@ -111,7 +111,8 @@ module interconnect_ss_fv (
 
   logic init_done = 1'b0;
   always @(posedge HCLK) init_done <= 1'b1;
-  always @(*) assume (HRESETn == init_done);   // reset in the first cycle only
+  // Reset in the first cycle; after that it may reassert at any time.
+  always @(*) if (!init_done) assume (!HRESETn);
 
 `ifdef FV_MAPPED_ONLY
   // Waiver task: no NONSEQ/SEQ to an unmapped address, which takes the
