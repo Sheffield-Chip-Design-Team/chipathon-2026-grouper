@@ -133,6 +133,15 @@ set_false_path -through [get_nets {*dbg_own}]
 # this exception instead of just the two that happened to fail this run.
 set_false_path -from [get_ports {gpio_1_IN gpio_15_IN}]
 
+# uart_rx and every gpio_*_IN are async board-level inputs resolved by the
+# 2-FF sync (hw/rtl/common/sync.sv). They have no phase relationship to clk,
+# so the port -> first-flop leg is not a real setup/hold check. With min input
+# delay 0 and CTS insertion delay on the flop clock it shows up as a hold
+# violation that repair_timing cannot close (job 9541 stalled on
+# u_uart_rx.u_sync._0_/D). False path, not multicycle: there is no edge
+# relationship to relax. The sync's stage1 -> stage2 path stays timed.
+set_false_path -from [get_ports {uart_rx gpio_*_IN}]
+
 # ---------------------------------------------------------------------------
 # Multicycle: global reset tree
 # ---------------------------------------------------------------------------
