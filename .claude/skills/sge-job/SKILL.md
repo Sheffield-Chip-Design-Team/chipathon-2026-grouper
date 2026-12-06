@@ -120,13 +120,13 @@ Option 1 is the default for GrouperSoC because the flow needs a writable tree an
 ## The ROM image must be built inside the job
 
 `librelane/classic/config.yaml` sets `ROM_INIT_CONST`, so `hw/rtl/rom_ss.sv` \`include\`s
-`code.vmem` resolved against `VERILOG_INCLUDE_DIRS` (`sw/boot`). **`sw/boot/code.vmem` is
+`boot.vmem` resolved against `VERILOG_INCLUDE_DIRS` (`sw/boot`). **`sw/boot/boot.vmem` is
 gitignored and does not exist in a fresh tree** — synthesis fails on the missing include.
 Build it in the job script, after the copy-to-writable step:
 
 ```bash
-./sw/scripts/build_bootloader.sh --no-disasm     # writes sw/boot/{code.hex,code.vmem}
-[ -s sw/boot/code.vmem ] || { echo "ROM image build failed"; exit 1; }
+./sw/scripts/build_bootloader.sh --no-disasm     # writes sw/boot/{boot.hex,boot.vmem}
+[ -s sw/boot/boot.vmem ] || { echo "ROM image build failed"; exit 1; }
 ```
 
 This needs a bare-metal RISC-V GCC supporting `-march=rv32emc -mabi=ilp32e`. The
@@ -220,9 +220,9 @@ rm -rf "$WORK"; mkdir -p "$WORK/grouper" || exit 1
 cp -a "$SRC/." "$WORK/grouper/" || exit 1
 cd "$WORK/grouper" || exit 1
 
-# config.yaml sets ROM_INIT_CONST, so rom_ss.sv includes sw/boot/code.vmem (gitignored).
+# config.yaml sets ROM_INIT_CONST, so rom_ss.sv includes sw/boot/boot.vmem (gitignored).
 ./sw/scripts/build_bootloader.sh --no-disasm
-[ -s sw/boot/code.vmem ] || { echo "ROM image build failed"; exit 1; }
+[ -s sw/boot/boot.vmem ] || { echo "ROM image build failed"; exit 1; }
 
 cd librelane/classic || exit 1
 /foss/tools/bin/librelane config.yaml \

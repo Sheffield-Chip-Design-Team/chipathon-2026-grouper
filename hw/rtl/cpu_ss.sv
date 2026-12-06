@@ -164,7 +164,7 @@ module cpu_ss #(
 	  .ENABLE_COUNTERS      (1),
 	  .ENABLE_COUNTERS64    (1),
 	  .ENABLE_REGS_16_31    (0),  // RV32E: x0-x15 only
-	  .ENABLE_REGS_DUALPORT (1),
+	  .ENABLE_REGS_DUALPORT (0),
 	  .LATCHED_MEM_RDATA    (0),
 	  .TWO_STAGE_SHIFT      (1),
 	  .BARREL_SHIFTER       (0),

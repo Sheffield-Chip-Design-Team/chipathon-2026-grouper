@@ -53,7 +53,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    - **`/foss/designs` is read-only.** Copy the staged tree into `/foss/runs/...` and run
      from there, or LibreLane dies with `OSError: [Errno 30] Read-only file system`.
    - **The ROM image must be built inside the job.** `config.yaml` sets `ROM_INIT_CONST`, so
-     `rom_ss.sv` includes `sw/boot/code.vmem`, which is gitignored and absent from a fresh
+     `rom_ss.sv` includes `sw/boot/boot.vmem`, which is gitignored and absent from a fresh
      tree. Synthesis fails on the missing include.
 
    ```bash
@@ -71,7 +71,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    cd "$REPO" || exit 1
 
    ./sw/scripts/build_bootloader.sh --no-disasm
-   [ -s sw/boot/code.vmem ] || { echo "FATAL: ROM image build failed"; exit 1; }
+   [ -s sw/boot/boot.vmem ] || { echo "FATAL: ROM image build failed"; exit 1; }
 
    cd "$REPO/librelane/classic" || exit 1
    librelane config.yaml \

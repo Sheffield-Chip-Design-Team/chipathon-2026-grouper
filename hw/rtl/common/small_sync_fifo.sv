@@ -32,7 +32,6 @@ module small_sync_fifo #(
 
   always_ff @(posedge clk, negedge rst_n)
     if (~rst_n) begin
-      memory <= '0;
       rdata <= '0;
       full <= '0;
       empty <= '1;
@@ -47,11 +46,11 @@ module small_sync_fifo #(
     end else begin
       wptr <= next_wptr;
       rptr <= next_rptr;
-      if (read)
+      // Only load rdata from a valid entry, so reading an empty FIFO after
+      // reset still returns 0 rather than uninitialised storage.
+      if (read && !empty)
         rdata <= memory[rptr];
-      if (write)
-        memory[wptr] <= wdata;
-      
+
       if (next_wptr == next_rptr) begin
         if (read && !write)
           empty <= '1;
@@ -62,6 +61,12 @@ module small_sync_fifo #(
         empty <= '0;
       end
     end
+
+  // Storage-only: no reset (smaller dffq cells, off the reset tree). Entries are
+  // always written before they are read, and flush only resets the pointers.
+  always_ff @(posedge clk)
+    if (write && !flush)
+      memory[wptr] <= wdata;
 
   always_comb begin
     /* verilator lint_off WIDTHEXPAND */

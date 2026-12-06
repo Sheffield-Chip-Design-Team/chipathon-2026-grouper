@@ -121,9 +121,9 @@ module dbg_ctrl #(
   // Trace mirror. There is no DBGPC register/flop here - see the note above
   // the trace-capture block below for why SEL_PC/REG_DBGPC are refused
   // instead of implemented against trace data.
-  logic [31:0] dbgtrace_r;
-  logic [3:0]  dbgtrace_flags_r;
   logic        dbgtrace_valid_r;
+  logic [31:0] dbgtrace_r;       // live view of cpu_trace_data, 0 until a record retires
+  logic [3:0]  dbgtrace_flags_r;
 
   // DBGSEL - 0x24 (writable; DBGREG readback for 0x10-0x1F is not yet
   // implemented).
@@ -145,16 +145,18 @@ module dbg_ctrl #(
   logic         req_pending_r;
   logic [3:0]   req_cmd_r;
   logic [31:0]  req_addr_r;
-  logic [31:0]  req_wdata_r;
+  logic [31:0]  req_wdata_r;   // also holds the response data once the request is done
   logic [1:0]   req_size_r;
 
   logic         rsp_valid_r;
-  logic [31:0]  rsp_rdata_r;
   logic         rsp_err_r;
 
   assign dbg_req_ready = !req_pending_r && !rsp_valid_r;
   assign dbg_rsp_valid = rsp_valid_r;
-  assign dbg_rsp_rdata = rsp_rdata_r;
+  // The response shares req_wdata_r: the request is finished with it by the
+  // time the response is written, and no new request is accepted until the
+  // response has been consumed (dbg_req_ready).
+  assign dbg_rsp_rdata = req_wdata_r;
   assign dbg_rsp_err   = rsp_err_r;
 
   // --- Refusal decode (combinational, off the latched request) --------------
@@ -218,74 +220,66 @@ module dbg_ctrl #(
   } bus_state_e;
 
   bus_state_e  bus_state_r;
-  logic        bus_write_r;
-  logic [31:0] bus_addr_r;
-  logic [31:0] bus_wdata_r;
-  logic [3:0]  bus_wstrb_r;
+  logic        bus_write;
+  logic [31:0] bus_wdata;
+  logic [3:0]  bus_wstrb;
   logic        bus_start;
 
   assign bus_start = req_pending_r && !refuse &&
                       (req_cmd_r == CMD_READ || req_cmd_r == CMD_WRITE) &&
                       bus_state_r == BUS_IDLE && !rsp_valid_r;
 
+  // Area: the transfer is driven straight off the request latch rather than
+  // from a second set of address/data/strobe registers. The latch cannot
+  // change while a transfer is in flight - dbg_req_ready needs both
+  // !req_pending_r and !rsp_valid_r - and the response (which reuses
+  // req_wdata_r) is only written on the edge that ends BUS_OWNED. cpu_ss
+  // registers whatever it saw on the last BUS_OWNED cycle (dbg_*_r), so
+  // nothing downstream sees the latch change under it.
+  //
+  // wdata must land in the same byte lane(s) bus_wstrb marks active: the
+  // memory side (ram_ss.sv's gen_sram lanes) reads wdata[i*8 +: 8] wherever
+  // wstrb[i] is set, not always wdata[7:0]. req_wdata_r arrives as a plain
+  // byte/halfword value in the low bits (the debug port's own convention,
+  // matching req_size_r), so it is shifted left into the lane(s) the address
+  // selects, the same shift bus_wstrb itself uses.
   always_comb begin
+    bus_write = (req_cmd_r == CMD_WRITE);
+    case (req_size_r)
+      2'd0: begin                                                 // byte
+        bus_wstrb = 4'b0001 << req_addr_r[1:0];
+        case (req_addr_r[1:0])
+          2'd0:    bus_wdata = {24'b0, req_wdata_r[7:0]};
+          2'd1:    bus_wdata = {16'b0, req_wdata_r[7:0],  8'b0};
+          2'd2:    bus_wdata = {8'b0,  req_wdata_r[7:0], 16'b0};
+          default: bus_wdata = {       req_wdata_r[7:0], 24'b0};
+        endcase
+      end
+      2'd1: begin                                                 // halfword
+        bus_wstrb = req_addr_r[1] ? 4'b1100 : 4'b0011;
+        bus_wdata = req_addr_r[1] ? {req_wdata_r[15:0], 16'b0} : {16'b0, req_wdata_r[15:0]};
+      end
+      default: begin                                              // word
+        bus_wstrb = 4'b1111;
+        bus_wdata = req_wdata_r;
+      end
+    endcase
+
     dbg_req   = (bus_state_r == BUS_OWNED);
-    dbg_write = bus_write_r;
-    dbg_addr  = bus_addr_r;
-    dbg_wdata = bus_wdata_r;
-    dbg_wstrb = bus_wstrb_r;
+    dbg_write = bus_write;
+    dbg_addr  = req_addr_r;
+    dbg_wdata = bus_wdata;
+    dbg_wstrb = bus_wstrb;
   end
 
   always_ff @(posedge clk, negedge rst_n) begin
     if (~rst_n) begin
       bus_state_r <= BUS_IDLE;
-      bus_write_r <= 1'b0;
-      bus_addr_r  <= '0;
-      bus_wdata_r <= '0;
-      bus_wstrb_r <= '0;
     end else begin
       case (bus_state_r)
-        BUS_IDLE: begin
-          if (bus_start) begin
-            bus_state_r <= BUS_OWNED;
-            bus_write_r <= (req_cmd_r == CMD_WRITE);
-            bus_addr_r  <= req_addr_r;
-            // wdata must land in the same byte lane(s) bus_wstrb_r marks
-            // active: the memory side (ram_ss.sv's gen_sram lanes) reads
-            // wdata[i*8 +: 8] wherever wstrb[i] is set, not always
-            // wdata[7:0]. req_wdata_r arrives as a plain byte/halfword
-            // value in the low bits (the debug port's own convention,
-            // matching req_size_r), so it has to be shifted left into the
-            // lane(s) the address selects, the same shift bus_wstrb_r
-            // itself uses -- leaving it unshifted silently wrote every
-            // non-lane-0 byte as zero.
-            case (req_size_r)
-              2'd0: begin                                                 // byte
-                bus_wstrb_r <= 4'b0001 << req_addr_r[1:0];
-                case (req_addr_r[1:0])
-                  2'd0:    bus_wdata_r <= {24'b0, req_wdata_r[7:0]};
-                  2'd1:    bus_wdata_r <= {16'b0, req_wdata_r[7:0],  8'b0};
-                  2'd2:    bus_wdata_r <= {8'b0,  req_wdata_r[7:0], 16'b0};
-                  default: bus_wdata_r <= {       req_wdata_r[7:0], 24'b0};
-                endcase
-              end
-              2'd1: begin                                                 // halfword
-                bus_wstrb_r <= req_addr_r[1] ? 4'b1100 : 4'b0011;
-                bus_wdata_r <= req_addr_r[1] ? {req_wdata_r[15:0], 16'b0} : {16'b0, req_wdata_r[15:0]};
-              end
-              default: begin                                              // word
-                bus_wstrb_r <= 4'b1111;
-                bus_wdata_r <= req_wdata_r;
-              end
-            endcase
-          end
-        end
-        BUS_OWNED: begin
-          if (dbg_ready) begin
-            bus_state_r <= BUS_IDLE;
-          end
-        end
-        default: bus_state_r <= BUS_IDLE;
+        BUS_IDLE:  if (bus_start) bus_state_r <= BUS_OWNED;
+        BUS_OWNED: if (dbg_ready) bus_state_r <= BUS_IDLE;
+        default:   bus_state_r <= BUS_IDLE;
       endcase
     end
   end
@@ -409,15 +403,21 @@ module dbg_ctrl #(
   // its reset value and SEL_PC/REG_DBGPC are refused below - this needs
   // picorv32's own reg_pc ported to a real output, per GRPR-DBG-INFO-003.
 
+  // Area: no snapshot copy of the 36-bit record. picorv32 only updates
+  // trace_data when an instruction retires and holds it otherwise, and the
+  // only reads that return it (STATE_READ, which is refused unless
+  // status_cpu_halted) happen with the CPU frozen, so reading it live gives
+  // the same value a snapshot would. Only the valid bit is kept, to return 0
+  // (rather than picorv32's 'x) before the first record and after RESUME.
+  //
+  // Behaviour change: REG_READ of DBGTRACE/DBGTRACEH with the CPU running now
+  // returns 0 after a RESUME, not the stale pre-resume record.
+
   always_ff @(posedge clk, negedge rst_n) begin
     if (~rst_n) begin
-      dbgtrace_r       <= '0;
-      dbgtrace_flags_r <= '0;
       dbgtrace_valid_r <= 1'b0;
     end else begin
       if (cpu_trace_valid) begin
-        dbgtrace_r       <= cpu_trace_data[31:0];
-        dbgtrace_flags_r <= cpu_trace_data[35:32];
         dbgtrace_valid_r <= 1'b1;
       end
 
@@ -426,6 +426,9 @@ module dbg_ctrl #(
       end
     end
   end
+
+  assign dbgtrace_r       = dbgtrace_valid_r ? cpu_trace_data[31:0]  : 32'b0;
+  assign dbgtrace_flags_r = dbgtrace_valid_r ? cpu_trace_data[35:32] : 4'b0;
 
   // --- Bus error capture (GRPR-DBG-017) -------------------------------------
 
@@ -439,15 +442,15 @@ module dbg_ctrl #(
       busdata_r      <= '0;
     end else begin
       if (bus_state_r == BUS_OWNED && dbg_ready) begin
-        busaddr_r <= bus_addr_r;
-        busdata_r <= bus_write_r ? bus_wdata_r : dbg_rdata;
+        busaddr_r <= req_addr_r;
+        busdata_r <= bus_write ? bus_wdata : dbg_rdata;
         if (dbg_bus_error) begin
           status_bus_err <= 1'b1;
           buserr_valid   <= 1'b1;
           buserr_cause   <= 1'b0;   // AHB error response (no unmapped-address
                                     // detection distinct from cpu_ss's own
                                     // decode exists yet)
-          buserr_write   <= bus_write_r;
+          buserr_write   <= bus_write;
         end
       end
 
@@ -543,7 +546,6 @@ module dbg_ctrl #(
       req_wdata_r   <= '0;
       req_size_r    <= '0;
       rsp_valid_r   <= 1'b0;
-      rsp_rdata_r   <= '0;
       rsp_err_r     <= 1'b0;
     end else begin
       // Accept a new request.
@@ -570,22 +572,22 @@ module dbg_ctrl #(
             // dbg_rdata is the whole word the memory returned; a byte/
             // halfword-sized READ has to bring its target lane(s) back
             // down to rsp_rdata's low bits, the mirror image of how
-            // bus_wdata_r above shifts a byte/halfword *up* into the lane
+            // bus_wdata above shifts a byte/halfword *up* into the lane
             // wstrb marks for a WRITE. Left unshifted, a READ at a
             // non-zero byte offset would return the whole word instead of
             // just the requested byte.
             case (req_size_r)
               2'd0:    // byte
                 case (req_addr_r[1:0])
-                  2'd0:    rsp_rdata_r <= {24'b0, dbg_rdata[7:0]};
-                  2'd1:    rsp_rdata_r <= {24'b0, dbg_rdata[15:8]};
-                  2'd2:    rsp_rdata_r <= {24'b0, dbg_rdata[23:16]};
-                  default: rsp_rdata_r <= {24'b0, dbg_rdata[31:24]};
+                  2'd0:    req_wdata_r <= {24'b0, dbg_rdata[7:0]};
+                  2'd1:    req_wdata_r <= {24'b0, dbg_rdata[15:8]};
+                  2'd2:    req_wdata_r <= {24'b0, dbg_rdata[23:16]};
+                  default: req_wdata_r <= {24'b0, dbg_rdata[31:24]};
                 endcase
               2'd1:    // halfword
-                rsp_rdata_r <= req_addr_r[1] ? {16'b0, dbg_rdata[31:16]} : {16'b0, dbg_rdata[15:0]};
+                req_wdata_r <= req_addr_r[1] ? {16'b0, dbg_rdata[31:16]} : {16'b0, dbg_rdata[15:0]};
               default: // word
-                rsp_rdata_r <= dbg_rdata;
+                req_wdata_r <= dbg_rdata;
             endcase
             rsp_err_r     <= dbg_bus_error;
           end
@@ -594,10 +596,10 @@ module dbg_ctrl #(
           rsp_valid_r   <= 1'b1;
           rsp_err_r     <= refuse;
           case (req_cmd_r)
-            CMD_STATUS:     rsp_rdata_r <= status_word;   // GRPR-DBG-018: by command, not offset
-            CMD_STATE_READ: rsp_rdata_r <= state_read_data;
-            CMD_REG_READ:   rsp_rdata_r <= reg_read_data;
-            default:        rsp_rdata_r <= 32'b0;
+            CMD_STATUS:     req_wdata_r <= status_word;   // GRPR-DBG-018: by command, not offset
+            CMD_STATE_READ: req_wdata_r <= state_read_data;
+            CMD_REG_READ:   req_wdata_r <= reg_read_data;
+            default:        req_wdata_r <= 32'b0;
           endcase
         end
       end
