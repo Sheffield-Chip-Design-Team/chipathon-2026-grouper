@@ -131,6 +131,14 @@ SYNTH_STRATEGY: "AREA 3"   # Optimise for Area
 SYNTH_SIZING: true
 SYNTH_ABC_DFF: true
 
+# Yosys `clockgate` pass: groups of >= MIN_WIDTH enable-flops sharing a clock and
+# enable get one ICG instead of a mux per flop. Cell string is
+# <cell>/<enable pin>/<clk pin>/<gated clk pin>. icgtp_1 = 61.5 um^2, latch_posedge_precontrol.
+# NOTE the cell's TE (test enable) pin is not driven by the pass -- check the
+# synthesised netlist ties it low (see TRIAL_NOTES / area plan).
+SYNTH_CLOCKGATE_MIN_WIDTH: 9
+SYNTH_CLOCKGATE_POSEDGE_ICG: "gf180mcu_fd_sc_mcu7t5v0__icgtp_1/E/CLK/Q"
+
 # SYNTH_ABC_USE_MFS3: true # - this breaks picorv32 synth - leave it disabled
 
 # ---------------------------------------------------------------------------
