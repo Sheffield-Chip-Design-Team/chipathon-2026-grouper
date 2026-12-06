@@ -7,7 +7,11 @@ module ahb_gpio_ctrl #(
   parameter int ADDR_WIDTH = 32,
   parameter int DATA_WIDTH = 32,
   parameter int NUM_GPIO   = 16,
-  // Reset defaults for GPIO_ALTSEL/GPIO_IE (GRPR-SOC-027, GRPR-SOC-028):
+  // Reset defaults for GPIO_ALTSEL/GPIO_IE (GRPR-SOC-027, GRPR-SOC-028).
+  // These are deliberately non-zero, FOR DEBUG PURPOSES: pads 0-3 reset onto the
+  // SPI Slave alternate function (pads 0-2 with their input buffer on) so the
+  // debug port is reachable with no firmware running. All other registers reset
+  // to 0, and every other pad resets to GPIO with its input disabled.
   parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = 16'h000F,
   parameter logic [NUM_GPIO-1:0] RESET_IE     = 16'h0007
 ) (

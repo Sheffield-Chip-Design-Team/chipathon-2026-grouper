@@ -132,6 +132,13 @@ RW_REGS = [
 ]
 
 
+# Registers that do not reset to zero. Pads 0-3 reset onto the SPI Slave
+# alternate function (pads 0-2 with their input buffer on) FOR DEBUG PURPOSES,
+# so the debug port is reachable before any firmware runs (GRPR-SOC-027/-028).
+# Must match RESET_ALTSEL / RESET_IE in hw/rtl/gpio/ahb_gpio_ctrl.sv.
+RESET_VALUES = {"GPIO_ALTSEL": 0x000F, "GPIO_IE": 0x0007}
+
+
 def reg_name(addr):
     """Register name for an address, tolerating byte/halfword sub-offsets."""
     word = addr & ~0x3
@@ -303,18 +310,19 @@ def assert_two_cycle_error(trace, what):
 
 @cocotb.test()
 async def test_reset_values(dut):
-    """Every register resets to 0, and no pad is driven or claimed."""
+    """Every register resets to 0 except ALTSEL/IE (debug port), and no pad is driven."""
     await start_dut(dut)
 
-    phase("reset state: all registers zero (GRPR-GPIO-012)")
+    phase("reset state: registers zero, bar ALTSEL/IE set for debug (GRPR-GPIO-012)")
     for name, addr, _ in RW_REGS:
         value = await read_ok(dut, addr, name)
-        check_eq(value, 0, f"{name} reset value")
+        check_eq(value, RESET_VALUES.get(name, 0), f"{name} reset value")
 
     phase("reset state: no pad driven, no peripheral connected, inputs off")
-    for _, _, port_name in RW_REGS:
+    for name, _, port_name in RW_REGS:
         if port_name is not None:
-            check_eq(port(dut, port_name), 0, f"{port_name} out of reset")
+            expect = RESET_VALUES.get(name, 0)
+            check_eq(port(dut, port_name), expect, f"{port_name} out of reset")
 
 
 # --------------------------------------------------------------------------

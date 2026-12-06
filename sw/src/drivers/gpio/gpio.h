@@ -17,6 +17,12 @@
 #define GPIO_NUM_PADS  16
 #define GPIO_PAD_MASK  0xFFFFu
 
+// Not all-zero at reset, for debug purposes: pads 0-3 come out of reset
+// already assigned to the SPI Slave (the debug port), so an external host can
+// reach it with no firmware running. See ahb_gpio_ctrl.sv RESET_ALTSEL/RESET_IE.
+#define GPIO_RESET_ALTSEL  0x000Fu  // pads 0-3 = SPI Slave alternate function
+#define GPIO_RESET_IE      0x0007u  // pads 0-2 (SS/SCK/MOSI) input buffers on; pad 3 is MISO
+
 #define GPIO_OUT_ADDR        (AHB_GPIO_BASE + 0x00)  // RW output data
 #define GPIO_IN_ADDR         (AHB_GPIO_BASE + 0x04)  // RO live pad value
 #define GPIO_OE_ADDR         (AHB_GPIO_BASE + 0x08)  // RW output enable

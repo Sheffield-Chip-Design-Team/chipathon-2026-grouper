@@ -143,7 +143,12 @@ Reset leaves every pad un-driven and un-pulled. Pads 4–15 additionally reset
 assigned to GPIO with their input buffer disabled — nothing is driven and no
 serial peripheral is connected on those pins until firmware says so.
 
-**Pads 0–3 are the exception**, and reset already assigned to the SPI Slave's
+**Pads 0–3 are the exception**, and `GPIO_ALTSEL` (`0x000F`) and `GPIO_IE`
+(`0x0007`: pads 0–2, the SPI Slave inputs; pad 3 is MISO) deliberately reset to
+non-zero values **for debug purposes**, so the debug port is reachable before
+any firmware runs. They are the only registers that do not reset to zero.
+`sw/tests/test_gpio_regs.c` checks these values (`GPIO_RESET_ALTSEL`,
+`GPIO_RESET_IE` in `gpio.h`). Pads 0–3 therefore reset already assigned to the SPI Slave's
 alternate function (`GRPR-SOC-027`, `GRPR-SOC-028`) rather than to GPIO — see
 `GRPR-GPIO-016` below for why. This is what lets an external host reach the
 SPI Slave with no firmware running at all
