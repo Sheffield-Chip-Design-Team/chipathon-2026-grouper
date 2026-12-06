@@ -331,7 +331,7 @@ FP_MACRO_VERTICAL_HALO: 10
 #     PDN_VWIDTH). TRIAL_NOTES.md Session 5.4; worked around by moving the group.
 #
 #   Landscape, south edge (job 4850): the PIN SHAPES themselves overlapped the
-#     Metal2 VDD straps -- gpio_15_bidir_ie, gpio_10_bidir_cs, gpio_6_bidir_cs --
+#     Metal2 VDD straps -- gpio_15_IE, gpio_10_CS, gpio_6_CS --
 #     for 7 LVS errors, with route DRC still 0 because a fixed pin terminal is
 #     not something DRT places.
 #
@@ -374,14 +374,14 @@ FP_MACRO_VERTICAL_HALO: 10
 # achieved (the old W edge, Metal3). Spreading over S/E/N lands every edge at
 # ~34um, comfortably clear. W is left for the control signals.
 #
-# The bits are also written out one stanza per bit rather than as a `.*_bidir_`
+# The bits are also written out one stanza per bit rather than as a `gpio_.*_`
 # regex. That is deliberate: @bus_major sorts regex matches as STRINGS, so the
 # old file placed bits in the order 0,10,11,12,13,14,15,1,2,...,9 on every
 # edge. Explicit per-bit stanzas place them numerically.
 #
 # The PATTERNS are this repo's, not the landscape branch's. chip_core's
 # pad-facing ports are flat scalars -- one net per pad line, named
-# <function>_<pad kind>_<signal> -- so `gpio_0_bidir_in` names one pin exactly.
+# <pad name>_<SIGNAL> (signal upper-case, required by the chipathon auto-integration) -- so `gpio_0_IN` names one pin exactly.
 # Bussed patterns like `bidir_in\[\d+\]` match nothing here and would silently
 # leave every group unplaced. uart_rx/uart_tx are plain signals rather than pad
 # interfaces (chip_top maps them onto pads), so they sit with the control
@@ -723,7 +723,7 @@ DRT_OPT_ITERS: 32
 
 # Hard Metal2 blockages at the two PDN "intermediate stripe" (see
 # pdn_cfg.tcl) columns where job 5336 shorted a signal net against them.
-# net1874 (drives gpio_0_bidir_sl, with 3 late antenna-repair diodes on its
+# net1874 (drives gpio_0_SL, with 3 late antenna-repair diodes on its
 # fanout) routed a jog directly across both stripes' footprints -- a real
 # physical short (VSS at the first, VDD at the second), not insufficient
 # spacing. This is not the already-fixed I/O-pin-vs-strap collision (that

@@ -171,15 +171,15 @@ if { $::env(PDN_MULTILAYER) == 1 } {
     # overlapping a power strap -- a dead short from a functional output to VDD.
     # Job 4850 lost LVS to exactly that, 3 pins on the south edge:
     #
-    #   gpio_15_bidir_ie  x= 381.08  VDD strap 381.08..386.12  (pin on the edge)
-    #   gpio_10_bidir_cs  x= 923.16  VDD strap 922.04..927.08
-    #   gpio_6_bidir_cs   x=1465.24  VDD strap 1463.00..1468.04
+    #   gpio_15_IE  x= 381.08  VDD strap 381.08..386.12  (pin on the edge)
+    #   gpio_10_CS  x= 923.16  VDD strap 922.04..927.08
+    #   gpio_6_CS   x=1465.24  VDD strap 1463.00..1468.04
     #
     # netgen reported them as "(no pin, node is VDD)" against the extracted
     # layout, net count 18083 vs 18086, "Top level cell failed pin matching",
     # 7 LVS errors. NOTHING EARLIER IN THE FLOW CATCHES THIS: the pin shape is a
     # fixed terminal, not something detailed routing places, so DRT routes
-    # around the strap (gpio_6_bidir_cs got a Metal3 jog off the pin to escape)
+    # around the strap (gpio_6_CS got a Metal3 jog off the pin to escape)
     # and reports route DRC 0. Magic is the first step that sees the geometry.
     #
     # Do not "fix" this by nudging pins instead. IO_PIN_ORDER_CFG assigns edges
