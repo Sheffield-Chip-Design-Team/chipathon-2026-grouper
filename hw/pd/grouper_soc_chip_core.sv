@@ -9,10 +9,11 @@
 // rather than a bus. The GPIO pad map is the concatenations in the instance
 // below - pad index N is gpio[N] - and there is nothing else to it.
 //
-// Only GPIO carries the pad-control interface, because only GPIO is
-// configurable at run time. uart_rx and uart_tx leave here as plain signals;
-// mapping them onto pads - pulls off for uart_rx, oe=1 / ie=0 for uart_tx - is
-// chip_top's job, along with every spare pad in the slot. That keeps this port
+// Only GPIO is configurable at run time, but every pad the integration DEF
+// names (hw/pd/integration/A12) needs its full control set on this boundary:
+// uart_tx_*, the PU/PD pulls on clk/rst_n/uart_rx, and PDRV0/1 on every bidir
+// pad. The fixed ones are tied to constants here. chip_top still owns every
+// spare pad in the slot. That keeps this port
 // list independent of which slot the padring is built for, and it is why the
 // pad budget is fixed here rather than parameterised (a flat port list cannot
 // be).
@@ -31,7 +32,24 @@ module grouper_soc_chip_core (
 
     // --- UART ---------------------------------------------------------------
     input  wire uart_rx,           // from an input-only pad
-    output wire uart_tx,           // to a bidir pad held as an output
+    output wire uart_tx_OUT,       // uart_tx pad: a bidir pad held as an output
+    output wire uart_tx_OE,
+    output wire uart_tx_CS,
+    output wire uart_tx_SL,
+    output wire uart_tx_IE,
+    output wire uart_tx_PU,
+    output wire uart_tx_PD,
+    output wire uart_tx_PDRV0,
+    output wire uart_tx_PDRV1,
+    input  wire uart_tx_IN,        // unused: input buffer is off (IE=0)
+
+    // --- Pull controls on the input-only pads (all tied off) -----------------
+    output wire clk_PU,
+    output wire clk_PD,
+    output wire rst_n_PU,
+    output wire rst_n_PD,
+    output wire uart_rx_PU,
+    output wire uart_rx_PD,
 
     // --- Bidirectional pads -------------------------------------------------
     //   *_in  Input value                
@@ -51,6 +69,8 @@ module grouper_soc_chip_core (
     output wire gpio_0_IE,
     output wire gpio_0_PU,
     output wire gpio_0_PD,
+    output wire gpio_0_PDRV0,
+    output wire gpio_0_PDRV1,
 
     input  wire gpio_1_IN,    // gpio_1 PAD
     output wire gpio_1_OUT,
@@ -60,6 +80,8 @@ module grouper_soc_chip_core (
     output wire gpio_1_IE,
     output wire gpio_1_PU,
     output wire gpio_1_PD,
+    output wire gpio_1_PDRV0,
+    output wire gpio_1_PDRV1,
 
     input  wire gpio_2_IN,    // gpio_2 PAD
     output wire gpio_2_OUT,
@@ -69,6 +91,8 @@ module grouper_soc_chip_core (
     output wire gpio_2_IE,
     output wire gpio_2_PU,
     output wire gpio_2_PD,
+    output wire gpio_2_PDRV0,
+    output wire gpio_2_PDRV1,
 
     input  wire gpio_3_IN,    // gpio_3 PAD
     output wire gpio_3_OUT,
@@ -78,6 +102,8 @@ module grouper_soc_chip_core (
     output wire gpio_3_IE,
     output wire gpio_3_PU,
     output wire gpio_3_PD,
+    output wire gpio_3_PDRV0,
+    output wire gpio_3_PDRV1,
 
     input  wire gpio_4_IN,    // gpio_4 PAD
     output wire gpio_4_OUT,
@@ -87,6 +113,8 @@ module grouper_soc_chip_core (
     output wire gpio_4_IE,
     output wire gpio_4_PU,
     output wire gpio_4_PD,
+    output wire gpio_4_PDRV0,
+    output wire gpio_4_PDRV1,
 
     input  wire gpio_5_IN,    // gpio_5 PAD
     output wire gpio_5_OUT,
@@ -96,6 +124,8 @@ module grouper_soc_chip_core (
     output wire gpio_5_IE,
     output wire gpio_5_PU,
     output wire gpio_5_PD,
+    output wire gpio_5_PDRV0,
+    output wire gpio_5_PDRV1,
 
     input  wire gpio_6_IN,    // gpio_6 PAD
     output wire gpio_6_OUT,
@@ -105,6 +135,8 @@ module grouper_soc_chip_core (
     output wire gpio_6_IE,
     output wire gpio_6_PU,
     output wire gpio_6_PD,
+    output wire gpio_6_PDRV0,
+    output wire gpio_6_PDRV1,
 
     input  wire gpio_7_IN,    // gpio_7 PAD
     output wire gpio_7_OUT,
@@ -114,6 +146,8 @@ module grouper_soc_chip_core (
     output wire gpio_7_IE,
     output wire gpio_7_PU,
     output wire gpio_7_PD,
+    output wire gpio_7_PDRV0,
+    output wire gpio_7_PDRV1,
 
     input  wire gpio_8_IN,    // gpio_8 PAD
     output wire gpio_8_OUT,
@@ -123,6 +157,8 @@ module grouper_soc_chip_core (
     output wire gpio_8_IE,
     output wire gpio_8_PU,
     output wire gpio_8_PD,
+    output wire gpio_8_PDRV0,
+    output wire gpio_8_PDRV1,
 
     input  wire gpio_9_IN,    // gpio_9 PAD
     output wire gpio_9_OUT,
@@ -132,6 +168,8 @@ module grouper_soc_chip_core (
     output wire gpio_9_IE,
     output wire gpio_9_PU,
     output wire gpio_9_PD,
+    output wire gpio_9_PDRV0,
+    output wire gpio_9_PDRV1,
 
     input  wire gpio_10_IN,   // gpio_10 PAD
     output wire gpio_10_OUT,
@@ -141,6 +179,8 @@ module grouper_soc_chip_core (
     output wire gpio_10_IE,
     output wire gpio_10_PU,
     output wire gpio_10_PD,
+    output wire gpio_10_PDRV0,
+    output wire gpio_10_PDRV1,
 
     input  wire gpio_11_IN,   // gpio_11 PAD
     output wire gpio_11_OUT,
@@ -150,6 +190,8 @@ module grouper_soc_chip_core (
     output wire gpio_11_IE,
     output wire gpio_11_PU,
     output wire gpio_11_PD,
+    output wire gpio_11_PDRV0,
+    output wire gpio_11_PDRV1,
 
     input  wire gpio_12_IN,   // gpio_12 PAD
     output wire gpio_12_OUT,
@@ -159,6 +201,8 @@ module grouper_soc_chip_core (
     output wire gpio_12_IE,
     output wire gpio_12_PU,
     output wire gpio_12_PD,
+    output wire gpio_12_PDRV0,
+    output wire gpio_12_PDRV1,
 
     input  wire gpio_13_IN,   // gpio_13 PAD
     output wire gpio_13_OUT,
@@ -168,6 +212,8 @@ module grouper_soc_chip_core (
     output wire gpio_13_IE,
     output wire gpio_13_PU,
     output wire gpio_13_PD,
+    output wire gpio_13_PDRV0,
+    output wire gpio_13_PDRV1,
 
     input  wire gpio_14_IN,   // gpio_14 PAD
     output wire gpio_14_OUT,
@@ -177,6 +223,8 @@ module grouper_soc_chip_core (
     output wire gpio_14_IE,
     output wire gpio_14_PU,
     output wire gpio_14_PD,
+    output wire gpio_14_PDRV0,
+    output wire gpio_14_PDRV1,
 
     input  wire gpio_15_IN,   // gpio_15 PAD
     output wire gpio_15_OUT,
@@ -185,7 +233,9 @@ module grouper_soc_chip_core (
     output wire gpio_15_SL,
     output wire gpio_15_IE,
     output wire gpio_15_PU,
-    output wire gpio_15_PD
+    output wire gpio_15_PD,
+    output wire gpio_15_PDRV0,
+    output wire gpio_15_PDRV1
 
 );
 
@@ -204,7 +254,7 @@ module grouper_soc_chip_core (
         .clk            (clk),
         .async_rst_n    (rst_n),
 
-        .uart_tx        (uart_tx),
+        .uart_tx        (uart_tx_OUT),
         .uart_rx        (uart_rx),
 
         .gpio_in        ({gpio_15_IN, gpio_14_IN, gpio_13_IN, gpio_12_IN, gpio_11_IN,
@@ -247,6 +297,41 @@ module grouper_soc_chip_core (
                              gpio_5_PD, gpio_4_PD, gpio_3_PD, gpio_2_PD, gpio_1_PD,
                              gpio_0_PD})
     );
+
+    // --- Constant pad controls ----------------------------------------------
+    // uart_tx: permanent output, input buffer off, CMOS, fast slew, no pulls.
+    assign uart_tx_OE = 1'b1;
+    assign uart_tx_CS = 1'b0;
+    assign uart_tx_SL = 1'b0;
+    assign uart_tx_IE = 1'b0;
+    assign uart_tx_PU = 1'b0;
+    assign uart_tx_PD = 1'b0;
+    wire unused_uart_tx_in = uart_tx_IN;
+
+    // Input-only pads: pulls off.
+    assign clk_PU = 1'b0;   assign clk_PD = 1'b0;
+    assign rst_n_PU = 1'b0; assign rst_n_PD = 1'b0;
+    assign uart_rx_PU = 1'b0; assign uart_rx_PD = 1'b0;
+
+    // Pad drive strength. Tied to 2'b00 on every bidir pad: the core has no
+    // register for it and chip_top never wired it before.
+    assign uart_tx_PDRV0 = 1'b0; assign uart_tx_PDRV1 = 1'b0;
+    assign gpio_0_PDRV0 = 1'b0; assign gpio_0_PDRV1 = 1'b0;
+    assign gpio_1_PDRV0 = 1'b0; assign gpio_1_PDRV1 = 1'b0;
+    assign gpio_2_PDRV0 = 1'b0; assign gpio_2_PDRV1 = 1'b0;
+    assign gpio_3_PDRV0 = 1'b0; assign gpio_3_PDRV1 = 1'b0;
+    assign gpio_4_PDRV0 = 1'b0; assign gpio_4_PDRV1 = 1'b0;
+    assign gpio_5_PDRV0 = 1'b0; assign gpio_5_PDRV1 = 1'b0;
+    assign gpio_6_PDRV0 = 1'b0; assign gpio_6_PDRV1 = 1'b0;
+    assign gpio_7_PDRV0 = 1'b0; assign gpio_7_PDRV1 = 1'b0;
+    assign gpio_8_PDRV0 = 1'b0; assign gpio_8_PDRV1 = 1'b0;
+    assign gpio_9_PDRV0 = 1'b0; assign gpio_9_PDRV1 = 1'b0;
+    assign gpio_10_PDRV0 = 1'b0; assign gpio_10_PDRV1 = 1'b0;
+    assign gpio_11_PDRV0 = 1'b0; assign gpio_11_PDRV1 = 1'b0;
+    assign gpio_12_PDRV0 = 1'b0; assign gpio_12_PDRV1 = 1'b0;
+    assign gpio_13_PDRV0 = 1'b0; assign gpio_13_PDRV1 = 1'b0;
+    assign gpio_14_PDRV0 = 1'b0; assign gpio_14_PDRV1 = 1'b0;
+    assign gpio_15_PDRV0 = 1'b0; assign gpio_15_PDRV1 = 1'b0;
 
 endmodule
 

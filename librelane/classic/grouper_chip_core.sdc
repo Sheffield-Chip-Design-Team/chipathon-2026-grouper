@@ -43,16 +43,28 @@ set clocks [get_clocks $clock_port]
 set core_input_ports [get_ports {
     rst_n
     uart_rx
+    uart_tx_IN
     gpio_*_IN
 }]
 
 set_input_delay -min 0                   -clock $clocks $core_input_ports
 set_input_delay -max $input_delay_value  -clock $clocks $core_input_ports
 
-# Outputs: everything chip_core drives towards the padring - uart_tx, plus each
+# Outputs: everything chip_core drives towards the padring - uart_tx_*, plus each
 # GPIO pad's value and its six control lines.
 set core_output_ports [get_ports {
-    uart_tx
+    uart_tx_OUT
+    uart_tx_OE
+    uart_tx_CS
+    uart_tx_SL
+    uart_tx_IE
+    uart_tx_PU
+    uart_tx_PD
+    uart_tx_PDRV*
+    clk_P*
+    rst_n_P*
+    uart_rx_P*
+    gpio_*_PDRV*
     gpio_*_OUT
     gpio_*_OE
     gpio_*_CS

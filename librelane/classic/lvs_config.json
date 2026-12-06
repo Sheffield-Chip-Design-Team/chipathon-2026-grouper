@@ -13,7 +13,7 @@
         "LVS_NOFLATTEN": [ ],
         "LVS_IGNORE": [ ],
         "LVS_SPICE_FILES": [
-                "$PDK_ROOT/$PDK/lib.ref/gf180mcu_ocd_ip_sram/spice/$SRAM_MACRO.spice",
+                "$UPRJ_ROOT/ip/gf180mcu_ocd_ip_sram/cells/$SRAM_MACRO/$SRAM_MACRO.spice",
                 "$UPRJ_ROOT/spice/$TOP_LAYOUT.spice"
         ],
         "LVS_VERILOG_FILES": [

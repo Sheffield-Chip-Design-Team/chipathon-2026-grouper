@@ -199,7 +199,18 @@ module chip_top #(
         .rst_n      (rst_n_PAD2CORE),
 
         .uart_rx    (input_PAD2CORE[UART_RX_PAD]),
-        .uart_tx    (bidir_CORE2PAD[UART_TX_PAD]),
+        .uart_tx_OUT  (bidir_CORE2PAD[UART_TX_PAD]),
+        .uart_tx_OE   (bidir_CORE2PAD_OE[UART_TX_PAD]),
+        .uart_tx_CS   (bidir_CORE2PAD_CS[UART_TX_PAD]),
+        .uart_tx_SL   (bidir_CORE2PAD_SL[UART_TX_PAD]),
+        .uart_tx_IE   (bidir_CORE2PAD_IE[UART_TX_PAD]),
+        .uart_tx_PU   (bidir_CORE2PAD_PU[UART_TX_PAD]),
+        .uart_tx_PD   (bidir_CORE2PAD_PD[UART_TX_PAD]),
+        .uart_tx_PDRV0(),
+        .uart_tx_PDRV1(),
+        .uart_tx_IN   (bidir_PAD2CORE[UART_TX_PAD]),
+        .clk_PU(), .clk_PD(), .rst_n_PU(), .rst_n_PD(),
+        .uart_rx_PU(), .uart_rx_PD(),
 
         .gpio_0_IN   (bidir_PAD2CORE[0]),         // gpio0
         .gpio_0_OUT  (bidir_CORE2PAD[0]),
@@ -209,6 +220,7 @@ module chip_top #(
         .gpio_0_IE   (bidir_CORE2PAD_IE[0]),
         .gpio_0_PU   (bidir_CORE2PAD_PU[0]),
         .gpio_0_PD   (bidir_CORE2PAD_PD[0]),
+        .gpio_0_PDRV0(), .gpio_0_PDRV1(),
 
         .gpio_1_IN   (bidir_PAD2CORE[1]),         // gpio1
         .gpio_1_OUT  (bidir_CORE2PAD[1]),
@@ -218,6 +230,7 @@ module chip_top #(
         .gpio_1_IE   (bidir_CORE2PAD_IE[1]),
         .gpio_1_PU   (bidir_CORE2PAD_PU[1]),
         .gpio_1_PD   (bidir_CORE2PAD_PD[1]),
+        .gpio_1_PDRV0(), .gpio_1_PDRV1(),
 
         .gpio_2_IN   (bidir_PAD2CORE[2]),         // gpio2
         .gpio_2_OUT  (bidir_CORE2PAD[2]),
@@ -227,6 +240,7 @@ module chip_top #(
         .gpio_2_IE   (bidir_CORE2PAD_IE[2]),
         .gpio_2_PU   (bidir_CORE2PAD_PU[2]),
         .gpio_2_PD   (bidir_CORE2PAD_PD[2]),
+        .gpio_2_PDRV0(), .gpio_2_PDRV1(),
 
         .gpio_3_IN   (bidir_PAD2CORE[3]),         // gpio3
         .gpio_3_OUT  (bidir_CORE2PAD[3]),
@@ -236,6 +250,7 @@ module chip_top #(
         .gpio_3_IE   (bidir_CORE2PAD_IE[3]),
         .gpio_3_PU   (bidir_CORE2PAD_PU[3]),
         .gpio_3_PD   (bidir_CORE2PAD_PD[3]),
+        .gpio_3_PDRV0(), .gpio_3_PDRV1(),
 
         .gpio_4_IN   (bidir_PAD2CORE[4]),         // gpio4
         .gpio_4_OUT  (bidir_CORE2PAD[4]),
@@ -245,6 +260,7 @@ module chip_top #(
         .gpio_4_IE   (bidir_CORE2PAD_IE[4]),
         .gpio_4_PU   (bidir_CORE2PAD_PU[4]),
         .gpio_4_PD   (bidir_CORE2PAD_PD[4]),
+        .gpio_4_PDRV0(), .gpio_4_PDRV1(),
 
         .gpio_5_IN   (bidir_PAD2CORE[5]),         // gpio5
         .gpio_5_OUT  (bidir_CORE2PAD[5]),
@@ -254,6 +270,7 @@ module chip_top #(
         .gpio_5_IE   (bidir_CORE2PAD_IE[5]),
         .gpio_5_PU   (bidir_CORE2PAD_PU[5]),
         .gpio_5_PD   (bidir_CORE2PAD_PD[5]),
+        .gpio_5_PDRV0(), .gpio_5_PDRV1(),
 
         .gpio_6_IN   (bidir_PAD2CORE[6]),         // gpio6
         .gpio_6_OUT  (bidir_CORE2PAD[6]),
@@ -263,6 +280,7 @@ module chip_top #(
         .gpio_6_IE   (bidir_CORE2PAD_IE[6]),
         .gpio_6_PU   (bidir_CORE2PAD_PU[6]),
         .gpio_6_PD   (bidir_CORE2PAD_PD[6]),
+        .gpio_6_PDRV0(), .gpio_6_PDRV1(),
 
         .gpio_7_IN   (bidir_PAD2CORE[7]),         // gpio7
         .gpio_7_OUT  (bidir_CORE2PAD[7]),
@@ -272,6 +290,7 @@ module chip_top #(
         .gpio_7_IE   (bidir_CORE2PAD_IE[7]),
         .gpio_7_PU   (bidir_CORE2PAD_PU[7]),
         .gpio_7_PD   (bidir_CORE2PAD_PD[7]),
+        .gpio_7_PDRV0(), .gpio_7_PDRV1(),
 
         .gpio_8_IN   (bidir_PAD2CORE[8]),         // gpio8
         .gpio_8_OUT  (bidir_CORE2PAD[8]),
@@ -281,6 +300,7 @@ module chip_top #(
         .gpio_8_IE   (bidir_CORE2PAD_IE[8]),
         .gpio_8_PU   (bidir_CORE2PAD_PU[8]),
         .gpio_8_PD   (bidir_CORE2PAD_PD[8]),
+        .gpio_8_PDRV0(), .gpio_8_PDRV1(),
 
         .gpio_9_IN   (bidir_PAD2CORE[9]),         // gpio9
         .gpio_9_OUT  (bidir_CORE2PAD[9]),
@@ -290,6 +310,7 @@ module chip_top #(
         .gpio_9_IE   (bidir_CORE2PAD_IE[9]),
         .gpio_9_PU   (bidir_CORE2PAD_PU[9]),
         .gpio_9_PD   (bidir_CORE2PAD_PD[9]),
+        .gpio_9_PDRV0(), .gpio_9_PDRV1(),
 
         .gpio_10_IN  (bidir_PAD2CORE[10]),        // gpio10
         .gpio_10_OUT (bidir_CORE2PAD[10]),
@@ -299,6 +320,7 @@ module chip_top #(
         .gpio_10_IE  (bidir_CORE2PAD_IE[10]),
         .gpio_10_PU  (bidir_CORE2PAD_PU[10]),
         .gpio_10_PD  (bidir_CORE2PAD_PD[10]),
+        .gpio_10_PDRV0(), .gpio_10_PDRV1(),
 
         .gpio_11_IN  (bidir_PAD2CORE[11]),        // gpio11
         .gpio_11_OUT (bidir_CORE2PAD[11]),
@@ -308,6 +330,7 @@ module chip_top #(
         .gpio_11_IE  (bidir_CORE2PAD_IE[11]),
         .gpio_11_PU  (bidir_CORE2PAD_PU[11]),
         .gpio_11_PD  (bidir_CORE2PAD_PD[11]),
+        .gpio_11_PDRV0(), .gpio_11_PDRV1(),
 
         .gpio_12_IN  (bidir_PAD2CORE[12]),        // gpio12
         .gpio_12_OUT (bidir_CORE2PAD[12]),
@@ -317,6 +340,7 @@ module chip_top #(
         .gpio_12_IE  (bidir_CORE2PAD_IE[12]),
         .gpio_12_PU  (bidir_CORE2PAD_PU[12]),
         .gpio_12_PD  (bidir_CORE2PAD_PD[12]),
+        .gpio_12_PDRV0(), .gpio_12_PDRV1(),
 
         .gpio_13_IN  (bidir_PAD2CORE[13]),        // gpio13
         .gpio_13_OUT (bidir_CORE2PAD[13]),
@@ -326,6 +350,7 @@ module chip_top #(
         .gpio_13_IE  (bidir_CORE2PAD_IE[13]),
         .gpio_13_PU  (bidir_CORE2PAD_PU[13]),
         .gpio_13_PD  (bidir_CORE2PAD_PD[13]),
+        .gpio_13_PDRV0(), .gpio_13_PDRV1(),
 
         .gpio_14_IN  (bidir_PAD2CORE[14]),        // gpio14
         .gpio_14_OUT (bidir_CORE2PAD[14]),
@@ -335,6 +360,7 @@ module chip_top #(
         .gpio_14_IE  (bidir_CORE2PAD_IE[14]),
         .gpio_14_PU  (bidir_CORE2PAD_PU[14]),
         .gpio_14_PD  (bidir_CORE2PAD_PD[14]),
+        .gpio_14_PDRV0(), .gpio_14_PDRV1(),
 
         .gpio_15_IN  (bidir_PAD2CORE[15]),        // gpio15
         .gpio_15_OUT (bidir_CORE2PAD[15]),
@@ -343,7 +369,8 @@ module chip_top #(
         .gpio_15_SL  (bidir_CORE2PAD_SL[15]),
         .gpio_15_IE  (bidir_CORE2PAD_IE[15]),
         .gpio_15_PU  (bidir_CORE2PAD_PU[15]),
-        .gpio_15_PD  (bidir_CORE2PAD_PD[15])
+        .gpio_15_PD  (bidir_CORE2PAD_PD[15]),
+        .gpio_15_PDRV0(), .gpio_15_PDRV1()
     );
 
     // --- Pads the core does not configure ------------------------------------
@@ -353,14 +380,7 @@ module chip_top #(
     assign input_CORE2PAD_PU = '0;
     assign input_CORE2PAD_PD = '0;
 
-    // uart_tx: permanent output, input buffer off. Its value comes straight
-    // from the core's uart_tx port, connected above.
-    assign bidir_CORE2PAD_OE[UART_TX_PAD] = 1'b1;
-    assign bidir_CORE2PAD_CS[UART_TX_PAD] = 1'b0;
-    assign bidir_CORE2PAD_SL[UART_TX_PAD] = 1'b0;
-    assign bidir_CORE2PAD_IE[UART_TX_PAD] = 1'b0;
-    assign bidir_CORE2PAD_PU[UART_TX_PAD] = 1'b0;
-    assign bidir_CORE2PAD_PD[UART_TX_PAD] = 1'b0;
+    // uart_tx: its pad controls (OE=1, IE=0, no pulls) now come from the core.
 
     // Spare bidir pads: driven low so they never float, input buffer off.
     generate
