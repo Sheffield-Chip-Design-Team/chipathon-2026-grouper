@@ -2,7 +2,7 @@ name: Setup Simulation environment
 description: >
   Creates a venv, installs the pinned fusesoc/cocotb/pyuvm/edalize versions
   from pyproject.toml into it, and registers this repo's FuseSoC
-  libraries. Assumes actions/checkout has already run in the calling job,
+  libraries. Assumes actions/checkout (with submodules) has already run in the calling job,
   and that Verilator, a bare-metal RISC-V GCC (needed by the build_fw
   pre_build hooks on the SoC targets) plus a system python3 (with the venv
   module) are already available - the calling job is expected to run inside the
@@ -33,6 +33,6 @@ runs:
     - name: Register FuseSoC libraries
       shell: bash
       run: |
+        # picorv32 comes from the ip/picorv32 submodule, found by the recursive
+        # scan. Don't add it from GitHub: that tracks the fork's main branch.
         fusesoc library add grouper_soc .
-        fusesoc library add https://github.com/Sheffield-Chip-Design-Team/picorv32
-        fusesoc library update picorv32
