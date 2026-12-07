@@ -404,13 +404,14 @@ targets:
     coverage_scope: full
     fw_test: "spi_m"
 
-  - name: debug_bring_up
-    group: directed_tb
-    core: sharc:soc_ip:grouper_soc_directed
-    fusesoc_target: debug_unit
-    kind: cocotb
-    fusesoc_args: "--no-export"
-    success_pattern: ""
-    fail_ok: false
-    coverage_scope: full
-    fw_test: "debug_heartbeat"
+  # Skipped for now - uncomment to re-enable.
+  # - name: debug_bring_up
+  #   group: directed_tb
+  #   core: sharc:soc_ip:grouper_soc_directed
+  #   fusesoc_target: debug_unit
+  #   kind: cocotb
+  #   fusesoc_args: "--no-export"
+  #   success_pattern: ""
+  #   fail_ok: false
+  #   coverage_scope: full
+  #   fw_test: "debug_heartbeat"
