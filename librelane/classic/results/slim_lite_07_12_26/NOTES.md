@@ -34,10 +34,25 @@ This is **not** a clean timing signoff at the slow corner.
 
 ## Gate-level simulation
 
-Routed netlist, zero delay, flops powered up as 0, 1 and random: 3/3 tests pass
-each (`hw/pd/gl/gls_job.sh`). The tests cover pad controls at reset, the boot
-greeting and a 2-word RAM write/read-back over UART. **Not** covered: SPI master,
-GPIO registers, boot-from-RAM.
+Routed netlist, zero delay (`hw/pd/gl/gls_job.sh`; the `gls` job in
+`.github/workflows/sim-ci.yml`).
+
+| Suite | Flop power-up | Result |
+|---|---|---|
+| boot: pad controls, ROM greeting, 2-word RAM write/read-back | 0, 1, random | 3/3 each |
+| `uart_echo` | random | pass |
+| `gpio_regs` | random | 15/15 |
+| `gpio_echo` | random | 6/6, 64 patterns echoed |
+| `spi_m` against the APS6404L model | random | 9/9 |
+
+The firmware suites load the image straight into the SRAM models and boot it
+with `B`, so boot-from-RAM is covered and the UART bulk load is not.
+
+**Delay sim** (`--sdf`, `nom_tt`, random flops): boot suite 3/3. It is a weak
+check: cell delays only (no wire delays), the SRAM uses its model's own delays,
+Icarus performs no setup/hold checks, and the testbench clocks at 10 MHz, not
+the 16 MHz the chip was constrained to. STA remains the timing signoff; the
+`max_ss` failures above are untouched by it. Not run at `max_ss` or `min_ff`.
 
 ## `SYNTH_ABC_DFF` must stay false
 

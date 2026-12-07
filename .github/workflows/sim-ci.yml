@@ -74,6 +74,47 @@ jobs:
           name: results-${{ matrix.name }}
           path: ci-results/
 
+  # Gate-level sim of the committed hardened netlist (final/nl). It only tests
+  # what was last hardened: after an RTL change, final/ has to be regenerated.
+  gls:
+    name: gls ${{ matrix.suite }}
+    needs: load-config
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # boot: pad controls, ROM greeting, RAM round-trip. The flops without
+          # reset must not matter, so it runs with them as 0, 1 and random.
+          - {suite: boot, fw: "", flop_init: "0,1,random"}
+          - {suite: uart_echo, fw: uart_echo, flop_init: random}
+          - {suite: gpio_regs, fw: gpio_regs, flop_init: random}
+          - {suite: gpio_echo, fw: gpio_echo, flop_init: random}
+          - {suite: spi_m, fw: spi_m, flop_init: random}
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.load-config.outputs.verilator-image }}
+    env:
+      PDK_ROOT: /tmp/gf180mcu
+      PDK: gf180mcuD
+      STD_CELL_LIBRARY: gf180mcu_fd_sc_mcu7t5v0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-sim-env
+      - name: Install Icarus Verilog
+        run: apt-get update && apt-get install -y --no-install-recommends iverilog
+      - name: Fetch the standard-cell Verilog models
+        run: |
+          git clone --depth 1 --branch 1.8.0 --filter=blob:none --sparse \
+            https://github.com/wafer-space/gf180mcu.git "$PDK_ROOT"
+          git -C "$PDK_ROOT" sparse-checkout set gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog
+      - name: Run gate-level ${{ matrix.suite }}
+        env:
+          FW: ${{ matrix.fw }}
+        run: |
+          PYTHONPATH="$PWD" python3 hw/tb/top/run_chip_core_gl.py \
+            --netlist final/nl/grouper_soc_chip_core.nl.v \
+            --flop-init "${{ matrix.flop_init }}" ${FW:+--fw "$FW"}
+
   metrics:
     needs: sim
     if: always()

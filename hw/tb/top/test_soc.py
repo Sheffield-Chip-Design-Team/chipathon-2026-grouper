@@ -164,14 +164,18 @@ def check_pad_config(dut):
     """The pad-electrical registers reach the pad interface.
 
     These only leave the SoC, so firmware cannot check them - it writes a
-    distinct nibble pattern to each and this confirms it arrives.
+    distinct nibble pattern to each and this confirms it arrives. The
+    GROUPER_LITE chip_core ties all four to 0 whatever the registers hold; its
+    gate-level run sets PAD_CTRLS_TIED so that is what gets checked.
     """
+    tied = os.environ.get("PAD_CTRLS_TIED") == "1"
     for name, expected in (
         ("gpio_pu", 0x000F),
         ("gpio_pd", 0x00F0),
         ("gpio_cs", 0x0F00),
         ("gpio_sl", 0xF000),
     ):
+        expected = 0 if tied else expected
         actual = int(getattr(dut, name).value) & PAD_MASK
         log.info("CHECK %-10s got 0x%04x  expected 0x%04x", name, actual, expected)
         assert actual == expected, f"{name}: got {actual:#06x}, expected {expected:#06x}"

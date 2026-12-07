@@ -1,7 +1,8 @@
 #!/bin/bash
 # gls_job.sh - SGE job: macro-level GLS of a finished PnR run. Zero delay by
 # default; set SDF=<file> for a delay sim. FLOP_INIT picks the flop power-up
-# values to run (default 0,1,random). Exits non-zero if any test fails.
+# values to run (default 0,1,random). Set FW=uart_echo,spi_m,... to run sw/tests
+# firmware instead of the boot tests. Exits non-zero if any test fails.
 #
 #   RUN=/foss/runs/pnr-post-9541/grouper/librelane/classic/runs/post_ar \
 #   SRC=/foss/designs/grouper-sim/grouper  hqsub ... hw/pd/gl/gls_job.sh
@@ -25,7 +26,7 @@ python3 -c "import cocotb; print('cocotb', cocotb.__version__)" || { echo "FATAL
 
 export PYTHONPATH=$PWD
 python3 hw/tb/top/run_chip_core_gl.py --netlist "$NETLIST" --build-dir "$WORK/gl" \
-    --flop-init "${FLOP_INIT:-0,1,random}" ${SDF:+--sdf "$SDF"}
+    --flop-init "${FLOP_INIT:-0,1,random}" ${SDF:+--sdf "$SDF"} ${FW:+--fw "$FW"}
 rc=$?
 echo "===== gls exit code: $rc ====="
 exit $rc
