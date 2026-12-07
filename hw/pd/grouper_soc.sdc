@@ -1,6 +1,6 @@
 # Timing Constraints (SDC)
 # Chip: picorv32_hello_top
-# Clock: 16 MHz 62.5 ns period
+# Clock: 10 MHz, 100 ns period (set by CLOCK_PERIOD)
 
 current_design grouper_soc_chip_core
 set_units -time ns

@@ -646,7 +646,7 @@ DONT_USE_CELLS:
 
 # Clock -- direct port on this macro, no I/O pad in this flow
 CLOCK_PORT: clk
-CLOCK_PERIOD: 62.5 # 16MHz
+CLOCK_PERIOD: 100 # 10MHz - matches SYS_CLK_HZ in sw/src/config.h, which the boot ROM baud depends on
 
 CTS_OBSTRUCTION_AWARE: true
 CTS_DELAY_BUFFER_DERATE_PCT: 100

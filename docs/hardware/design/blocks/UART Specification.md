@@ -225,6 +225,9 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 
 ## Performance Targets
 
+> The chip now runs at 10 MHz (`GRPR-SOC-011`): 9600 and 19200 are within 0.2%,
+> 38400 to 115200 within 1.4%. The tables below are for 16 MHz.
+
 ### Standard baud rates at 16 MHz
 
 | HCLK | target baud rate| CLK_DIV+1 (ideal) | actual | error |

@@ -101,7 +101,7 @@ interconnect still sees one manager port and needs no arbiter.
 
 | ID | Requirement |
 |---|---|
-| `GRPR-SOC-011` | The SoC shall operate from a 16MHz single clock domain (no divided/gated internal clock domains in the current design). |
+| `GRPR-SOC-011` | The SoC shall operate from a 10MHz single clock domain (changed from 16MHz on 2026-12-07 to close slow-corner timing) (no divided/gated internal clock domains in the current design). |
 
 | `GRPR-SOC-012` | Reset shall be active-low (`HRESETn`/`rst_n`), asynchronous assert / synchronous de-assert, distributed to all synchronous logic. |
 

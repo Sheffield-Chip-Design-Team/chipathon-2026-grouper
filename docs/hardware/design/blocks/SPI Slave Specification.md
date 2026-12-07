@@ -578,7 +578,7 @@ with synchronisation it does not perform. Both are corrected here —
 
 | ID              | Requirement                                                |
 | --------------- | ---------------------------------------------------------- |
-| `GRPR-SPIS-011` | SPI clock speeds up to 4 MHz.                              |
+| `GRPR-SPIS-011` | SPI clock speeds up to 2.5 MHz (`HCLK`/4 at 10 MHz).                              |
 | `GRPR-SPIS-012` | Firmware-load throughput up to 0.5 MB/s.                   |
 | `GRPR-SPIS-013` | Receives one payload byte every 2 µs at maximum SPI clock. |
 

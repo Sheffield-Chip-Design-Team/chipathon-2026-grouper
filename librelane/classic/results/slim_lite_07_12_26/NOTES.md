@@ -1,3 +1,6 @@
+> **Superseded** by `../slim_lite_10MHz_07_12_26/`: this 16 MHz run fails setup at
+> the slow corner.
+
 # `results/slim_lite_07_12_26/` — job 9595 (slim "lite" build)
 
 SGE job 9595, `librelane/classic/pnr_slim.sh` with `config_slim.yaml`

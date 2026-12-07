@@ -20,7 +20,7 @@ Both SPI Master and QSPI are now wired into `periph_ss`; no fabric slot holds a 
 
 CPU memory is planned as a unified 4 KiB SRAM built from four `gf180mcu_ocd_ip_sram__sram1024x8m8wm1` macros (1024 × 8-bit words each, with byte/bit write enables) — see `ip/gf180mcu_ocd_ip_sram/` (vendored as a git submodule). **This is not yet integrated.** `hw/rtl/memory/ram_ss.sv` and `hw/pd/wrappers/sram1024x8_wrapper.sv` exist but are instantiated nowhere; `hw/rtl/memory/ahb_ram.sv` is still a behavioural `logic [] memory []` array, so the current hardened netlist implements RAM as a flop array. See "Outstanding RAM work" below.
 
-**Current hardened build (2026-12-07) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_07_12_26/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
+**Current hardened build (2026-12-07, timing closed at 10 MHz) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
 
 ## Commands
 
