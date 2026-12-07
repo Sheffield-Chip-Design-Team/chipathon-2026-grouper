@@ -74,10 +74,8 @@ librelane config_1650x1100_keepdlyc_fanout32.yaml \
   `-c 'STA_CORNERS=max_ss_125C_3v00'`, *not* JSON-array syntax `["..."]` — the parser doesn't
   decode nested brackets and silently wraps the literal string into a one-element list.
 
-> The repo `Makefile`'s `make librelane` targets point at `librelane/slots/slot_$(SLOT).yaml`
-> and `librelane/config.yaml`, which **do not exist** — the real configs are under
-> `librelane/classic/` and `librelane/chip/`. Invoke `librelane` against the real config path
-> directly (as above) rather than trusting `make librelane` unfixed.
+> For a normal build use `make classic CONFIG=<config>`: it runs `pnr_slim.sh`, which also
+> applies the clock-gate fix-ups a bare `librelane` call misses.
 
 ## Extracting real per-corner timing mid-flow
 
