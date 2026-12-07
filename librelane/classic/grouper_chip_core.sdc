@@ -171,3 +171,16 @@ if { [llength $rst_root] == 0 } {
     set_multicycle_path -setup 8 -through $rst_root
     set_multicycle_path -hold  7 -through $rst_root
 }
+
+# ---------------------------------------------------------------------------
+# JTAG: TCK is a second clock, asynchronous to the system clock. The crossing
+# is inside hazard3_apb_async_bridge.
+# ---------------------------------------------------------------------------
+if { [llength [get_ports -quiet jtag_tck]] > 0 } {
+    create_clock [get_ports jtag_tck] -name jtag_tck -period 100
+    set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) [get_clocks jtag_tck]
+    set_clock_groups -asynchronous -group [get_clocks $clock_port] -group [get_clocks jtag_tck]
+    set_input_delay  20 -clock jtag_tck [get_ports {jtag_tms jtag_tdi}]
+    set_output_delay 20 -clock jtag_tck [get_ports jtag_tdo_OUT]
+    set_false_path -to [get_ports {jtag_*_PU jtag_*_PD jtag_tdo_OE jtag_tdo_CS jtag_tdo_SL jtag_tdo_IE jtag_tdo_PDRV*}]
+}

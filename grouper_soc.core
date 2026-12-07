@@ -53,7 +53,6 @@ filesets:
       - sharc:common_ip:common:0.0.1
       - sharc:pd_ip:gf180mcu_rst_buf:0.0.1
       - sharc:amba_ip:ahb3lite_pkg:0.0.1
-      - yosys:cpu_ip:picorv32:1.0.0
       - sharc:comms_ip:ahb_uart:0.0.1
       - sharc:comms_ip:ahb_spi_m:0.0.1
       - sharc:comms_ip:ahb_spi_s:0.0.1
@@ -69,7 +68,40 @@ filesets:
       - hw/rtl/interconnect/ahb_stub_slave.sv:            {file_type: systemVerilogSource}
       - hw/rtl/interconnect_ss.sv:                        {file_type: systemVerilogSource}
 
-      - hw/rtl/debug/dbg_ctrl.sv:                         {file_type: systemVerilogSource}
+      - ip/hazard3/hdl/hazard3_config.vh:                   {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_config_inst.vh:              {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_csr_addr.vh:                 {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_ops.vh:                      {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_rvfi_monitor.vh:             {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_rvfi_standalone_defs.vh:     {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_width_const.vh:              {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/rv_opcodes.vh:                       {file_type: verilogSource, is_include_file: true, include_path: ip/hazard3/hdl}
+      - ip/hazard3/hdl/hazard3_core.v:                      {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_cpu_1port.v:                 {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_alu.v:                 {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_branchcmp.v:           {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_mul_fast.v:            {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_muldiv_seq.v:          {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_onehot_encode.v:       {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_onehot_priority.v:     {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_onehot_priority_dynamic.v: {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_priority_encode.v:     {file_type: verilogSource}
+      - ip/hazard3/hdl/arith/hazard3_shift_barrel.v:        {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_csr.v:                       {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_decode.v:                    {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_frontend.v:                  {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_instr_decompress.v:          {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_irq_ctrl.v:                  {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_pmp.v:                       {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_power_ctrl.v:                {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_regfile_1w2r.v:              {file_type: verilogSource}
+      - ip/hazard3/hdl/hazard3_triggers.v:                  {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/dm/hazard3_dm.v:               {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/dtm/hazard3_jtag_dtm.v:        {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/dtm/hazard3_jtag_dtm_core.v:   {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/cdc/hazard3_apb_async_bridge.v: {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/cdc/hazard3_reset_sync.v:      {file_type: verilogSource}
+      - ip/hazard3/hdl/debug/cdc/hazard3_sync_1bit.v:       {file_type: verilogSource}
       - hw/rtl/cpu_ss.sv:                                 {file_type: systemVerilogSource}
       - hw/rtl/rom_ss.sv:                                 {file_type: systemVerilogSource}
       - hw/rtl/ram_ss.sv:                                 {file_type: systemVerilogSource}

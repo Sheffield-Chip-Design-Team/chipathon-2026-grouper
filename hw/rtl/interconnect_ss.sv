@@ -341,8 +341,14 @@ module interconnect_ss #(
   // --- Response mux ----------------------------------------------------------
   // Split signals into their own processes to avoid lint issues with multiple drivers on the same signal
 
+  // Unmapped address: two-cycle AHB ERROR (issue #32).
+  logic err_second;
+  always_ff @(posedge HCLK, negedge HRESETn)
+    if (~HRESETn) err_second <= '0;
+    else          err_second <= invalid_addr_r && !err_second;
+
   always_comb begin
-    HREADY = 1;
+    HREADY = !(invalid_addr_r && !err_second);
     for (int j = 0; j < NUM_SLAVES; j++)
       if (mux_sel[j] == 1'b1) HREADY = slot_HREADYOUT[j];
   end

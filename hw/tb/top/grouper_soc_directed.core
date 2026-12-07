@@ -49,6 +49,8 @@ scripts:
   # idiom as fw_id.txt and cpu.trace.
   build_fw_ram_lite:
     cmd: [bash, -c, '"FW_LITE=1 FW_TEST=$${FW_TEST:-fibonnaci} exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link ram --baud $${FW_BAUD:-625000}"']
+  build_smoke:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/hazard3/build.sh"']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
 
@@ -125,6 +127,21 @@ targets:
     toplevel: grouper_soc_top
     hooks:
       pre_build: [build_fw_ram, build_bootloader, mark_preload]
+
+  hazard3:
+    description: Hazard3 trial - boot over UART, then halt and inspect over JTAG.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_hazard3
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+    toplevel: grouper_soc_top
+    hooks:
+      pre_build: [build_smoke, build_bootloader]
 
   lite:
     description: As default, built as the reduced GROUPER_LITE tape-out variant.

@@ -4,3 +4,6 @@
 [submodule "ip/picorv32"]
 	path = ip/picorv32
 	url = https://github.com/Sheffield-Chip-Design-Team/picorv32
+[submodule "ip/hazard3"]
+	path = ip/hazard3
+	url = https://github.com/Wren6991/Hazard3.git

@@ -31,6 +31,26 @@ module grouper_soc_chip_core (
     input  wire rst_n,             // reset (active low)
 
     // --- UART ---------------------------------------------------------------
+    input  wire jtag_tck,
+    output wire jtag_tck_PU,
+    output wire jtag_tck_PD,
+    input  wire jtag_tms,
+    output wire jtag_tms_PU,
+    output wire jtag_tms_PD,
+    input  wire jtag_tdi,
+    output wire jtag_tdi_PU,
+    output wire jtag_tdi_PD,
+    output wire jtag_tdo_OUT,
+    output wire jtag_tdo_OE,
+    output wire jtag_tdo_CS,
+    output wire jtag_tdo_SL,
+    output wire jtag_tdo_IE,
+    output wire jtag_tdo_PU,
+    output wire jtag_tdo_PD,
+    output wire jtag_tdo_PDRV0,
+    output wire jtag_tdo_PDRV1,
+    input  wire jtag_tdo_IN,
+
     input  wire uart_rx,           // from an input-only pad
     output wire uart_tx_OUT,       // uart_tx pad: a bidir pad held as an output
     output wire uart_tx_OE,
@@ -261,6 +281,10 @@ module grouper_soc_chip_core (
         .clk            (clk),
         .async_rst_n    (rst_n),
 
+        .jtag_tck       (jtag_tck),
+        .jtag_tms       (jtag_tms),
+        .jtag_tdi       (jtag_tdi),
+        .jtag_tdo       (jtag_tdo_OUT),
         .uart_tx        (uart_tx_OUT),
         .uart_rx        (uart_rx),
 
@@ -322,6 +346,17 @@ module grouper_soc_chip_core (
     );
 
     // --- Constant pad controls ----------------------------------------------
+    // JTAG pads: TCK/TMS/TDI inputs, TDO a permanent output. TCK pulls down,
+    // TMS and TDI pull up, so an unconnected port stays in reset/idle.
+    assign jtag_tck_PU = 1'b0; assign jtag_tck_PD = 1'b1;
+    assign jtag_tms_PU = 1'b1; assign jtag_tms_PD = 1'b0;
+    assign jtag_tdi_PU = 1'b1; assign jtag_tdi_PD = 1'b0;
+    assign jtag_tdo_OE = 1'b1;    assign jtag_tdo_CS = 1'b0;
+    assign jtag_tdo_SL = 1'b0;    assign jtag_tdo_IE = 1'b0;
+    assign jtag_tdo_PU = 1'b0;    assign jtag_tdo_PD = 1'b0;
+    assign jtag_tdo_PDRV0 = 1'b0; assign jtag_tdo_PDRV1 = 1'b0;
+    wire unused_jtag_tdo_in = jtag_tdo_IN;
+
     // uart_tx: permanent output, input buffer off, CMOS, fast slew, no pulls.
     assign uart_tx_OE = 1'b1;
     assign uart_tx_CS = 1'b0;

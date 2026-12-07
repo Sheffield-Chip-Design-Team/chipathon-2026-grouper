@@ -5,6 +5,12 @@ module grouper_soc_top #(
   input logic                  clk,         // system clock (from board-level oscillator)
   input logic                  async_rst_n, // Active low asynchronous reset (from push button)
 
+  // JTAG
+  input  logic                 jtag_tck,
+  input  logic                 jtag_tms,
+  input  logic                 jtag_tdi,
+  output logic                 jtag_tdo,
+
   // UART Interface
   output logic                 uart_tx,     // UART Transmit  
   input  logic                 uart_rx,     // UART Receive
@@ -91,6 +97,11 @@ module grouper_soc_top #(
   ) u_grouper_soc_dig_ss (
     .clk                       (clk_soc),
     .rst_n                     (rst_n_soc),
+
+    .jtag_tck                  (jtag_tck),
+    .jtag_tms                  (jtag_tms),
+    .jtag_tdi                  (jtag_tdi),
+    .jtag_tdo                  (jtag_tdo),
 
     .uart_tx                   (uart_tx),
     .uart_rx                   (uart_rx),
