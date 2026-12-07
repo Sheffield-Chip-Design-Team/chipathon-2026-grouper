@@ -92,5 +92,5 @@ verify against `hw/rtl/` and the plan, not the doc's intent alone.
 
 These sims are quick and normally run locally. If you do want them on the scheduler (batch
 sweep, shared box), wrap the loop above in a job script, sync the repo to NFS, and `hqsub` it
-— see the **sge-job** and **hlab-sge** skills for the sync + submit mechanics. Nothing
+— see the **sge-job** and **eda-hqe** skills for the sync + submit mechanics. Nothing
 block-level touches the PDK, so the container image doesn't matter for these.

@@ -37,7 +37,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    `ip/gf180mcu_ocd_ip_sram` first, never `--delete`:
 
    ```bash
-   export HLAB_SGE_URL=http://nas.home:4783
+   export EDA_HQE_URL=http://nas.home:4783
    LOCAL=/home/james/projects/grouper
    NFS=/srv/eda/designs/james/grouper-sim/grouper
    rsync -a --exclude='.git/' --exclude='librelane/classic/runs/' --exclude='.env/' \
@@ -90,12 +90,12 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    Add a **guard that asserts the fix under test is actually in the copied tree** and exits
    non-zero if not. A stale snapshot otherwise reads as "the fix didn't work."
 
-   There is **no `--image` flag** on `hqsub` — the scheduler picks the container image.
+   Leave `--image` unset to use the scheduler's default container image.
 
 3. **Submit:**
 
    ```bash
-   hqsub --name grouper-pnr-<tag> \
+   hqsub --snapshot --name grouper-pnr-<tag> \
        --cpus <2 synth-only | 20 full P&R> --mem <4G synth-only | 12G full P&R> \
        "$NFS/librelane/classic/pnr_<tag>.sh"
    ```
@@ -110,7 +110,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    **180 s+** for full P&R). Terminal states: `DONE` / `FAILED` / `CANCELLED`.
 
    ```bash
-   export HLAB_SGE_URL=http://nas.home:4783
+   export EDA_HQE_URL=http://nas.home:4783
    while true; do
      state=$(hqstat --json | python3 -c "
    import json,sys
