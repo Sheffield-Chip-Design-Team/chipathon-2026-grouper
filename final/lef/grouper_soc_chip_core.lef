@@ -154,1177 +154,1483 @@ MACRO grouper_soc_chip_core
     ANTENNADIFFAREA 0.820800 ;
     PORT
       LAYER Metal3 ;
-        RECT 0.000 184.800 0.560 185.360 ;
+        RECT 0.000 61.600 0.560 62.160 ;
     END
   END clk
-  PIN gpio_0_bidir_cs
+  PIN clk_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 308.000 0.560 308.560 ;
+    END
+  END clk_PD
+  PIN clk_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 184.800 0.560 185.360 ;
+    END
+  END clk_PU
+  PIN gpio_0_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 355.040 0.000 355.600 0.560 ;
+    END
+  END gpio_0_CS
+  PIN gpio_0_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 198.240 0.000 198.800 0.560 ;
+        RECT 331.520 0.000 332.080 0.560 ;
     END
-  END gpio_0_bidir_cs
-  PIN gpio_0_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 164.640 0.000 165.200 0.560 ;
-    END
-  END gpio_0_bidir_ie
-  PIN gpio_0_bidir_in
+  END gpio_0_IE
+  PIN gpio_0_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.183000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 63.840 0.000 64.400 0.560 ;
+        RECT 260.960 0.000 261.520 0.560 ;
     END
-  END gpio_0_bidir_in
-  PIN gpio_0_bidir_oe
+  END gpio_0_IN
+  PIN gpio_0_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 131.040 0.000 131.600 0.560 ;
+        RECT 308.000 0.000 308.560 0.560 ;
     END
-  END gpio_0_bidir_oe
-  PIN gpio_0_bidir_out
+  END gpio_0_OE
+  PIN gpio_0_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 97.440 0.000 98.000 0.560 ;
+        RECT 284.480 0.000 285.040 0.560 ;
     END
-  END gpio_0_bidir_out
-  PIN gpio_0_bidir_pd
+  END gpio_0_OUT
+  PIN gpio_0_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 402.080 0.000 402.640 0.560 ;
+    END
+  END gpio_0_PD
+  PIN gpio_0_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 449.120 0.000 449.680 0.560 ;
+    END
+  END gpio_0_PDRV0
+  PIN gpio_0_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 472.640 0.000 473.200 0.560 ;
+    END
+  END gpio_0_PDRV1
+  PIN gpio_0_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 378.560 0.000 379.120 0.560 ;
+    END
+  END gpio_0_PU
+  PIN gpio_0_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 425.600 0.000 426.160 0.560 ;
+    END
+  END gpio_0_SL
+  PIN gpio_10_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 151.200 1109.440 151.760 1110.000 ;
+    END
+  END gpio_10_CS
+  PIN gpio_10_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 265.440 0.000 266.000 0.560 ;
+        RECT 124.320 1109.440 124.880 1110.000 ;
     END
-  END gpio_0_bidir_pd
-  PIN gpio_0_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 231.840 0.000 232.400 0.560 ;
-    END
-  END gpio_0_bidir_pu
-  PIN gpio_0_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 299.040 0.000 299.600 0.560 ;
-    END
-  END gpio_0_bidir_sl
-  PIN gpio_10_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 160.160 1109.440 160.720 1110.000 ;
-    END
-  END gpio_10_bidir_cs
-  PIN gpio_10_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 125.440 1109.440 126.000 1110.000 ;
-    END
-  END gpio_10_bidir_ie
-  PIN gpio_10_bidir_in
+  END gpio_10_IE
+  PIN gpio_10_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 2.204000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 21.280 1109.440 21.840 1110.000 ;
+        RECT 43.680 1109.440 44.240 1110.000 ;
     END
-  END gpio_10_bidir_in
-  PIN gpio_10_bidir_oe
+  END gpio_10_IN
+  PIN gpio_10_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 90.720 1109.440 91.280 1110.000 ;
+        RECT 97.440 1109.440 98.000 1110.000 ;
     END
-  END gpio_10_bidir_oe
-  PIN gpio_10_bidir_out
+  END gpio_10_OE
+  PIN gpio_10_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 56.000 1109.440 56.560 1110.000 ;
+        RECT 70.560 1109.440 71.120 1110.000 ;
     END
-  END gpio_10_bidir_out
-  PIN gpio_10_bidir_pd
+  END gpio_10_OUT
+  PIN gpio_10_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 204.960 1109.440 205.520 1110.000 ;
+    END
+  END gpio_10_PD
+  PIN gpio_10_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 258.720 1109.440 259.280 1110.000 ;
+    END
+  END gpio_10_PDRV0
+  PIN gpio_10_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 285.600 1109.440 286.160 1110.000 ;
+    END
+  END gpio_10_PDRV1
+  PIN gpio_10_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 178.080 1109.440 178.640 1110.000 ;
+    END
+  END gpio_10_PU
+  PIN gpio_10_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 231.840 1109.440 232.400 1110.000 ;
+    END
+  END gpio_10_SL
+  PIN gpio_11_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 420.000 1109.440 420.560 1110.000 ;
+    END
+  END gpio_11_CS
+  PIN gpio_11_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 229.600 1109.440 230.160 1110.000 ;
+        RECT 393.120 1109.440 393.680 1110.000 ;
     END
-  END gpio_10_bidir_pd
-  PIN gpio_10_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 194.880 1109.440 195.440 1110.000 ;
-    END
-  END gpio_10_bidir_pu
-  PIN gpio_10_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 264.320 1109.440 264.880 1110.000 ;
-    END
-  END gpio_10_bidir_sl
-  PIN gpio_11_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 437.920 1109.440 438.480 1110.000 ;
-    END
-  END gpio_11_bidir_cs
-  PIN gpio_11_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 403.200 1109.440 403.760 1110.000 ;
-    END
-  END gpio_11_bidir_ie
-  PIN gpio_11_bidir_in
+  END gpio_11_IE
+  PIN gpio_11_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 2.204000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 299.040 1109.440 299.600 1110.000 ;
+        RECT 312.480 1109.440 313.040 1110.000 ;
     END
-  END gpio_11_bidir_in
-  PIN gpio_11_bidir_oe
+  END gpio_11_IN
+  PIN gpio_11_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 368.480 1109.440 369.040 1110.000 ;
+        RECT 366.240 1109.440 366.800 1110.000 ;
     END
-  END gpio_11_bidir_oe
-  PIN gpio_11_bidir_out
+  END gpio_11_OE
+  PIN gpio_11_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 333.760 1109.440 334.320 1110.000 ;
+        RECT 339.360 1109.440 339.920 1110.000 ;
     END
-  END gpio_11_bidir_out
-  PIN gpio_11_bidir_pd
+  END gpio_11_OUT
+  PIN gpio_11_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 473.760 1109.440 474.320 1110.000 ;
+    END
+  END gpio_11_PD
+  PIN gpio_11_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 527.520 1109.440 528.080 1110.000 ;
+    END
+  END gpio_11_PDRV0
+  PIN gpio_11_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 554.400 1109.440 554.960 1110.000 ;
+    END
+  END gpio_11_PDRV1
+  PIN gpio_11_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 446.880 1109.440 447.440 1110.000 ;
+    END
+  END gpio_11_PU
+  PIN gpio_11_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 500.640 1109.440 501.200 1110.000 ;
+    END
+  END gpio_11_SL
+  PIN gpio_12_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 688.800 1109.440 689.360 1110.000 ;
+    END
+  END gpio_12_CS
+  PIN gpio_12_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 507.360 1109.440 507.920 1110.000 ;
+        RECT 661.920 1109.440 662.480 1110.000 ;
     END
-  END gpio_11_bidir_pd
-  PIN gpio_11_bidir_pu
+  END gpio_12_IE
+  PIN gpio_12_IN
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 1.183000 ;
+    ANTENNADIFFAREA 0.410400 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 581.280 1109.440 581.840 1110.000 ;
+    END
+  END gpio_12_IN
+  PIN gpio_12_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 472.640 1109.440 473.200 1110.000 ;
+        RECT 635.040 1109.440 635.600 1110.000 ;
     END
-  END gpio_11_bidir_pu
-  PIN gpio_11_bidir_sl
+  END gpio_12_OE
+  PIN gpio_12_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 542.080 1109.440 542.640 1110.000 ;
+        RECT 608.160 1109.440 608.720 1110.000 ;
     END
-  END gpio_11_bidir_sl
-  PIN gpio_12_bidir_cs
+  END gpio_12_OUT
+  PIN gpio_12_PD
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 742.560 1109.440 743.120 1110.000 ;
+    END
+  END gpio_12_PD
+  PIN gpio_12_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 796.320 1109.440 796.880 1110.000 ;
+    END
+  END gpio_12_PDRV0
+  PIN gpio_12_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 823.200 1109.440 823.760 1110.000 ;
+    END
+  END gpio_12_PDRV1
+  PIN gpio_12_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
         RECT 715.680 1109.440 716.240 1110.000 ;
     END
-  END gpio_12_bidir_cs
-  PIN gpio_12_bidir_ie
+  END gpio_12_PU
+  PIN gpio_12_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 769.440 1109.440 770.000 1110.000 ;
+    END
+  END gpio_12_SL
+  PIN gpio_13_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 957.600 1109.440 958.160 1110.000 ;
+    END
+  END gpio_13_CS
+  PIN gpio_13_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 680.960 1109.440 681.520 1110.000 ;
+        RECT 930.720 1109.440 931.280 1110.000 ;
     END
-  END gpio_12_bidir_ie
-  PIN gpio_12_bidir_in
+  END gpio_13_IE
+  PIN gpio_13_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 576.800 1109.440 577.360 1110.000 ;
+        RECT 850.080 1109.440 850.640 1110.000 ;
     END
-  END gpio_12_bidir_in
-  PIN gpio_12_bidir_oe
+  END gpio_13_IN
+  PIN gpio_13_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 646.240 1109.440 646.800 1110.000 ;
+        RECT 903.840 1109.440 904.400 1110.000 ;
     END
-  END gpio_12_bidir_oe
-  PIN gpio_12_bidir_out
+  END gpio_13_OE
+  PIN gpio_13_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 611.520 1109.440 612.080 1110.000 ;
+        RECT 876.960 1109.440 877.520 1110.000 ;
     END
-  END gpio_12_bidir_out
-  PIN gpio_12_bidir_pd
+  END gpio_13_OUT
+  PIN gpio_13_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1011.360 1109.440 1011.920 1110.000 ;
+    END
+  END gpio_13_PD
+  PIN gpio_13_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1065.120 1109.440 1065.680 1110.000 ;
+    END
+  END gpio_13_PDRV0
+  PIN gpio_13_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1092.000 1109.440 1092.560 1110.000 ;
+    END
+  END gpio_13_PDRV1
+  PIN gpio_13_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 984.480 1109.440 985.040 1110.000 ;
+    END
+  END gpio_13_PU
+  PIN gpio_13_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1038.240 1109.440 1038.800 1110.000 ;
+    END
+  END gpio_13_SL
+  PIN gpio_14_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1226.400 1109.440 1226.960 1110.000 ;
+    END
+  END gpio_14_CS
+  PIN gpio_14_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 785.120 1109.440 785.680 1110.000 ;
+        RECT 1199.520 1109.440 1200.080 1110.000 ;
     END
-  END gpio_12_bidir_pd
-  PIN gpio_12_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 750.400 1109.440 750.960 1110.000 ;
-    END
-  END gpio_12_bidir_pu
-  PIN gpio_12_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 819.840 1109.440 820.400 1110.000 ;
-    END
-  END gpio_12_bidir_sl
-  PIN gpio_13_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 993.440 1109.440 994.000 1110.000 ;
-    END
-  END gpio_13_bidir_cs
-  PIN gpio_13_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 958.720 1109.440 959.280 1110.000 ;
-    END
-  END gpio_13_bidir_ie
-  PIN gpio_13_bidir_in
+  END gpio_14_IE
+  PIN gpio_14_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 854.560 1109.440 855.120 1110.000 ;
+        RECT 1118.880 1109.440 1119.440 1110.000 ;
     END
-  END gpio_13_bidir_in
-  PIN gpio_13_bidir_oe
+  END gpio_14_IN
+  PIN gpio_14_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 924.000 1109.440 924.560 1110.000 ;
+        RECT 1172.640 1109.440 1173.200 1110.000 ;
     END
-  END gpio_13_bidir_oe
-  PIN gpio_13_bidir_out
+  END gpio_14_OE
+  PIN gpio_14_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 889.280 1109.440 889.840 1110.000 ;
+        RECT 1145.760 1109.440 1146.320 1110.000 ;
     END
-  END gpio_13_bidir_out
-  PIN gpio_13_bidir_pd
+  END gpio_14_OUT
+  PIN gpio_14_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1280.160 1109.440 1280.720 1110.000 ;
+    END
+  END gpio_14_PD
+  PIN gpio_14_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1333.920 1109.440 1334.480 1110.000 ;
+    END
+  END gpio_14_PDRV0
+  PIN gpio_14_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1360.800 1109.440 1361.360 1110.000 ;
+    END
+  END gpio_14_PDRV1
+  PIN gpio_14_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1253.280 1109.440 1253.840 1110.000 ;
+    END
+  END gpio_14_PU
+  PIN gpio_14_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1307.040 1109.440 1307.600 1110.000 ;
+    END
+  END gpio_14_SL
+  PIN gpio_15_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1495.200 1109.440 1495.760 1110.000 ;
+    END
+  END gpio_15_CS
+  PIN gpio_15_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1062.880 1109.440 1063.440 1110.000 ;
+        RECT 1468.320 1109.440 1468.880 1110.000 ;
     END
-  END gpio_13_bidir_pd
-  PIN gpio_13_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1028.160 1109.440 1028.720 1110.000 ;
-    END
-  END gpio_13_bidir_pu
-  PIN gpio_13_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1097.600 1109.440 1098.160 1110.000 ;
-    END
-  END gpio_13_bidir_sl
-  PIN gpio_14_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1271.200 1109.440 1271.760 1110.000 ;
-    END
-  END gpio_14_bidir_cs
-  PIN gpio_14_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1236.480 1109.440 1237.040 1110.000 ;
-    END
-  END gpio_14_bidir_ie
-  PIN gpio_14_bidir_in
+  END gpio_15_IE
+  PIN gpio_15_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 1132.320 1109.440 1132.880 1110.000 ;
+        RECT 1387.680 1109.440 1388.240 1110.000 ;
     END
-  END gpio_14_bidir_in
-  PIN gpio_14_bidir_oe
+  END gpio_15_IN
+  PIN gpio_15_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1201.760 1109.440 1202.320 1110.000 ;
+        RECT 1441.440 1109.440 1442.000 1110.000 ;
     END
-  END gpio_14_bidir_oe
-  PIN gpio_14_bidir_out
+  END gpio_15_OE
+  PIN gpio_15_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1167.040 1109.440 1167.600 1110.000 ;
+        RECT 1414.560 1109.440 1415.120 1110.000 ;
     END
-  END gpio_14_bidir_out
-  PIN gpio_14_bidir_pd
+  END gpio_15_OUT
+  PIN gpio_15_PD
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1340.640 1109.440 1341.200 1110.000 ;
-    END
-  END gpio_14_bidir_pd
-  PIN gpio_14_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1305.920 1109.440 1306.480 1110.000 ;
-    END
-  END gpio_14_bidir_pu
-  PIN gpio_14_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1375.360 1109.440 1375.920 1110.000 ;
-    END
-  END gpio_14_bidir_sl
-  PIN gpio_15_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
         RECT 1548.960 1109.440 1549.520 1110.000 ;
     END
-  END gpio_15_bidir_cs
-  PIN gpio_15_bidir_ie
+  END gpio_15_PD
+  PIN gpio_15_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1602.720 1109.440 1603.280 1110.000 ;
+    END
+  END gpio_15_PDRV0
+  PIN gpio_15_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1629.600 1109.440 1630.160 1110.000 ;
+    END
+  END gpio_15_PDRV1
+  PIN gpio_15_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1522.080 1109.440 1522.640 1110.000 ;
+    END
+  END gpio_15_PU
+  PIN gpio_15_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1575.840 1109.440 1576.400 1110.000 ;
+    END
+  END gpio_15_SL
+  PIN gpio_1_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 590.240 0.000 590.800 0.560 ;
+    END
+  END gpio_1_CS
+  PIN gpio_1_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1514.240 1109.440 1514.800 1110.000 ;
+        RECT 566.720 0.000 567.280 0.560 ;
     END
-  END gpio_15_bidir_ie
-  PIN gpio_15_bidir_in
+  END gpio_1_IE
+  PIN gpio_1_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
     ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 1410.080 1109.440 1410.640 1110.000 ;
+        RECT 496.160 0.000 496.720 0.560 ;
     END
-  END gpio_15_bidir_in
-  PIN gpio_15_bidir_oe
+  END gpio_1_IN
+  PIN gpio_1_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1479.520 1109.440 1480.080 1110.000 ;
+        RECT 543.200 0.000 543.760 0.560 ;
     END
-  END gpio_15_bidir_oe
-  PIN gpio_15_bidir_out
+  END gpio_1_OE
+  PIN gpio_1_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1444.800 1109.440 1445.360 1110.000 ;
+        RECT 519.680 0.000 520.240 0.560 ;
     END
-  END gpio_15_bidir_out
-  PIN gpio_15_bidir_pd
+  END gpio_1_OUT
+  PIN gpio_1_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 637.280 0.000 637.840 0.560 ;
+    END
+  END gpio_1_PD
+  PIN gpio_1_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 684.320 0.000 684.880 0.560 ;
+    END
+  END gpio_1_PDRV0
+  PIN gpio_1_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 707.840 0.000 708.400 0.560 ;
+    END
+  END gpio_1_PDRV1
+  PIN gpio_1_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 613.760 0.000 614.320 0.560 ;
+    END
+  END gpio_1_PU
+  PIN gpio_1_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 660.800 0.000 661.360 0.560 ;
+    END
+  END gpio_1_SL
+  PIN gpio_2_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 825.440 0.000 826.000 0.560 ;
+    END
+  END gpio_2_CS
+  PIN gpio_2_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1618.400 1109.440 1618.960 1110.000 ;
+        RECT 801.920 0.000 802.480 0.560 ;
     END
-  END gpio_15_bidir_pd
-  PIN gpio_15_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1583.680 1109.440 1584.240 1110.000 ;
-    END
-  END gpio_15_bidir_pu
-  PIN gpio_15_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1653.120 1109.440 1653.680 1110.000 ;
-    END
-  END gpio_15_bidir_sl
-  PIN gpio_1_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 467.040 0.000 467.600 0.560 ;
-    END
-  END gpio_1_bidir_cs
-  PIN gpio_1_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 433.440 0.000 434.000 0.560 ;
-    END
-  END gpio_1_bidir_ie
-  PIN gpio_1_bidir_in
+  END gpio_2_IE
+  PIN gpio_2_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
     ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 332.640 0.000 333.200 0.560 ;
+        RECT 731.360 0.000 731.920 0.560 ;
     END
-  END gpio_1_bidir_in
-  PIN gpio_1_bidir_oe
+  END gpio_2_IN
+  PIN gpio_2_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 399.840 0.000 400.400 0.560 ;
+        RECT 778.400 0.000 778.960 0.560 ;
     END
-  END gpio_1_bidir_oe
-  PIN gpio_1_bidir_out
+  END gpio_2_OE
+  PIN gpio_2_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 366.240 0.000 366.800 0.560 ;
+        RECT 754.880 0.000 755.440 0.560 ;
     END
-  END gpio_1_bidir_out
-  PIN gpio_1_bidir_pd
+  END gpio_2_OUT
+  PIN gpio_2_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 872.480 0.000 873.040 0.560 ;
+    END
+  END gpio_2_PD
+  PIN gpio_2_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 919.520 0.000 920.080 0.560 ;
+    END
+  END gpio_2_PDRV0
+  PIN gpio_2_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 943.040 0.000 943.600 0.560 ;
+    END
+  END gpio_2_PDRV1
+  PIN gpio_2_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 848.960 0.000 849.520 0.560 ;
+    END
+  END gpio_2_PU
+  PIN gpio_2_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 896.000 0.000 896.560 0.560 ;
+    END
+  END gpio_2_SL
+  PIN gpio_3_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1060.640 0.000 1061.200 0.560 ;
+    END
+  END gpio_3_CS
+  PIN gpio_3_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 534.240 0.000 534.800 0.560 ;
+        RECT 1037.120 0.000 1037.680 0.560 ;
     END
-  END gpio_1_bidir_pd
-  PIN gpio_1_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 500.640 0.000 501.200 0.560 ;
-    END
-  END gpio_1_bidir_pu
-  PIN gpio_1_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 567.840 0.000 568.400 0.560 ;
-    END
-  END gpio_1_bidir_sl
-  PIN gpio_2_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 735.840 0.000 736.400 0.560 ;
-    END
-  END gpio_2_bidir_cs
-  PIN gpio_2_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 702.240 0.000 702.800 0.560 ;
-    END
-  END gpio_2_bidir_ie
-  PIN gpio_2_bidir_in
+  END gpio_3_IE
+  PIN gpio_3_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 601.440 0.000 602.000 0.560 ;
+        RECT 966.560 0.000 967.120 0.560 ;
     END
-  END gpio_2_bidir_in
-  PIN gpio_2_bidir_oe
+  END gpio_3_IN
+  PIN gpio_3_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 668.640 0.000 669.200 0.560 ;
+        RECT 1013.600 0.000 1014.160 0.560 ;
     END
-  END gpio_2_bidir_oe
-  PIN gpio_2_bidir_out
+  END gpio_3_OE
+  PIN gpio_3_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 635.040 0.000 635.600 0.560 ;
+        RECT 990.080 0.000 990.640 0.560 ;
     END
-  END gpio_2_bidir_out
-  PIN gpio_2_bidir_pd
+  END gpio_3_OUT
+  PIN gpio_3_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1107.680 0.000 1108.240 0.560 ;
+    END
+  END gpio_3_PD
+  PIN gpio_3_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1154.720 0.000 1155.280 0.560 ;
+    END
+  END gpio_3_PDRV0
+  PIN gpio_3_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1178.240 0.000 1178.800 0.560 ;
+    END
+  END gpio_3_PDRV1
+  PIN gpio_3_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1084.160 0.000 1084.720 0.560 ;
+    END
+  END gpio_3_PU
+  PIN gpio_3_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1131.200 0.000 1131.760 0.560 ;
+    END
+  END gpio_3_SL
+  PIN gpio_4_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1295.840 0.000 1296.400 0.560 ;
+    END
+  END gpio_4_CS
+  PIN gpio_4_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 803.040 0.000 803.600 0.560 ;
+        RECT 1272.320 0.000 1272.880 0.560 ;
     END
-  END gpio_2_bidir_pd
-  PIN gpio_2_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 769.440 0.000 770.000 0.560 ;
-    END
-  END gpio_2_bidir_pu
-  PIN gpio_2_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 836.640 0.000 837.200 0.560 ;
-    END
-  END gpio_2_bidir_sl
-  PIN gpio_3_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1004.640 0.000 1005.200 0.560 ;
-    END
-  END gpio_3_bidir_cs
-  PIN gpio_3_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 971.040 0.000 971.600 0.560 ;
-    END
-  END gpio_3_bidir_ie
-  PIN gpio_3_bidir_in
+  END gpio_4_IE
+  PIN gpio_4_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 870.240 0.000 870.800 0.560 ;
+        RECT 1201.760 0.000 1202.320 0.560 ;
     END
-  END gpio_3_bidir_in
-  PIN gpio_3_bidir_oe
+  END gpio_4_IN
+  PIN gpio_4_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 937.440 0.000 938.000 0.560 ;
+        RECT 1248.800 0.000 1249.360 0.560 ;
     END
-  END gpio_3_bidir_oe
-  PIN gpio_3_bidir_out
+  END gpio_4_OE
+  PIN gpio_4_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 903.840 0.000 904.400 0.560 ;
+        RECT 1225.280 0.000 1225.840 0.560 ;
     END
-  END gpio_3_bidir_out
-  PIN gpio_3_bidir_pd
+  END gpio_4_OUT
+  PIN gpio_4_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1342.880 0.000 1343.440 0.560 ;
+    END
+  END gpio_4_PD
+  PIN gpio_4_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1389.920 0.000 1390.480 0.560 ;
+    END
+  END gpio_4_PDRV0
+  PIN gpio_4_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1413.440 0.000 1414.000 0.560 ;
+    END
+  END gpio_4_PDRV1
+  PIN gpio_4_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1319.360 0.000 1319.920 0.560 ;
+    END
+  END gpio_4_PU
+  PIN gpio_4_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1366.400 0.000 1366.960 0.560 ;
+    END
+  END gpio_4_SL
+  PIN gpio_5_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 1531.040 0.000 1531.600 0.560 ;
+    END
+  END gpio_5_CS
+  PIN gpio_5_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1071.840 0.000 1072.400 0.560 ;
+        RECT 1507.520 0.000 1508.080 0.560 ;
     END
-  END gpio_3_bidir_pd
-  PIN gpio_3_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1038.240 0.000 1038.800 0.560 ;
-    END
-  END gpio_3_bidir_pu
-  PIN gpio_3_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1105.440 0.000 1106.000 0.560 ;
-    END
-  END gpio_3_bidir_sl
-  PIN gpio_4_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1273.440 0.000 1274.000 0.560 ;
-    END
-  END gpio_4_bidir_cs
-  PIN gpio_4_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1239.840 0.000 1240.400 0.560 ;
-    END
-  END gpio_4_bidir_ie
-  PIN gpio_4_bidir_in
+  END gpio_5_IE
+  PIN gpio_5_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 0.498500 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal2 ;
-        RECT 1139.040 0.000 1139.600 0.560 ;
+        RECT 1436.960 0.000 1437.520 0.560 ;
     END
-  END gpio_4_bidir_in
-  PIN gpio_4_bidir_oe
+  END gpio_5_IN
+  PIN gpio_5_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1206.240 0.000 1206.800 0.560 ;
+        RECT 1484.000 0.000 1484.560 0.560 ;
     END
-  END gpio_4_bidir_oe
-  PIN gpio_4_bidir_out
+  END gpio_5_OE
+  PIN gpio_5_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1172.640 0.000 1173.200 0.560 ;
+        RECT 1460.480 0.000 1461.040 0.560 ;
     END
-  END gpio_4_bidir_out
-  PIN gpio_4_bidir_pd
+  END gpio_5_OUT
+  PIN gpio_5_PD
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1340.640 0.000 1341.200 0.560 ;
+        RECT 1578.080 0.000 1578.640 0.560 ;
     END
-  END gpio_4_bidir_pd
-  PIN gpio_4_bidir_pu
+  END gpio_5_PD
+  PIN gpio_5_PDRV0
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1307.040 0.000 1307.600 0.560 ;
+        RECT 1625.120 0.000 1625.680 0.560 ;
     END
-  END gpio_4_bidir_pu
-  PIN gpio_4_bidir_sl
+  END gpio_5_PDRV0
+  PIN gpio_5_PDRV1
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1374.240 0.000 1374.800 0.560 ;
+        RECT 1648.640 0.000 1649.200 0.560 ;
     END
-  END gpio_4_bidir_sl
-  PIN gpio_5_bidir_cs
+  END gpio_5_PDRV1
+  PIN gpio_5_PU
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1542.240 0.000 1542.800 0.560 ;
+        RECT 1554.560 0.000 1555.120 0.560 ;
     END
-  END gpio_5_bidir_cs
-  PIN gpio_5_bidir_ie
+  END gpio_5_PU
+  PIN gpio_5_SL
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal2 ;
-        RECT 1508.640 0.000 1509.200 0.560 ;
+        RECT 1601.600 0.000 1602.160 0.560 ;
     END
-  END gpio_5_bidir_ie
-  PIN gpio_5_bidir_in
-    DIRECTION INPUT ;
-    USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
-    ANTENNADIFFAREA 0.410400 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1407.840 0.000 1408.400 0.560 ;
-    END
-  END gpio_5_bidir_in
-  PIN gpio_5_bidir_oe
+  END gpio_5_SL
+  PIN gpio_6_CS
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
-      LAYER Metal2 ;
-        RECT 1475.040 0.000 1475.600 0.560 ;
+      LAYER Metal3 ;
+        RECT 1674.440 137.760 1675.000 138.320 ;
     END
-  END gpio_5_bidir_oe
-  PIN gpio_5_bidir_out
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1441.440 0.000 1442.000 0.560 ;
-    END
-  END gpio_5_bidir_out
-  PIN gpio_5_bidir_pd
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1609.440 0.000 1610.000 0.560 ;
-    END
-  END gpio_5_bidir_pd
-  PIN gpio_5_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1575.840 0.000 1576.400 0.560 ;
-    END
-  END gpio_5_bidir_pu
-  PIN gpio_5_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal2 ;
-        RECT 1643.040 0.000 1643.600 0.560 ;
-    END
-  END gpio_5_bidir_sl
-  PIN gpio_6_bidir_cs
+  END gpio_6_CS
+  PIN gpio_6_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 168.000 1675.000 168.560 ;
+        RECT 1674.440 110.880 1675.000 111.440 ;
     END
-  END gpio_6_bidir_cs
-  PIN gpio_6_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 134.400 1675.000 134.960 ;
-    END
-  END gpio_6_bidir_ie
-  PIN gpio_6_bidir_in
+  END gpio_6_IE
+  PIN gpio_6_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 0.498500 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 33.600 1675.000 34.160 ;
+        RECT 1674.440 30.240 1675.000 30.800 ;
     END
-  END gpio_6_bidir_in
-  PIN gpio_6_bidir_oe
+  END gpio_6_IN
+  PIN gpio_6_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 100.800 1675.000 101.360 ;
+        RECT 1674.440 84.000 1675.000 84.560 ;
     END
-  END gpio_6_bidir_oe
-  PIN gpio_6_bidir_out
+  END gpio_6_OE
+  PIN gpio_6_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 67.200 1675.000 67.760 ;
+        RECT 1674.440 57.120 1675.000 57.680 ;
     END
-  END gpio_6_bidir_out
-  PIN gpio_6_bidir_pd
+  END gpio_6_OUT
+  PIN gpio_6_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 191.520 1675.000 192.080 ;
+    END
+  END gpio_6_PD
+  PIN gpio_6_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 245.280 1675.000 245.840 ;
+    END
+  END gpio_6_PDRV0
+  PIN gpio_6_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 272.160 1675.000 272.720 ;
+    END
+  END gpio_6_PDRV1
+  PIN gpio_6_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 164.640 1675.000 165.200 ;
+    END
+  END gpio_6_PU
+  PIN gpio_6_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 218.400 1675.000 218.960 ;
+    END
+  END gpio_6_SL
+  PIN gpio_7_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 406.560 1675.000 407.120 ;
+    END
+  END gpio_7_CS
+  PIN gpio_7_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 235.200 1675.000 235.760 ;
+        RECT 1674.440 379.680 1675.000 380.240 ;
     END
-  END gpio_6_bidir_pd
-  PIN gpio_6_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 201.600 1675.000 202.160 ;
-    END
-  END gpio_6_bidir_pu
-  PIN gpio_6_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 268.800 1675.000 269.360 ;
-    END
-  END gpio_6_bidir_sl
-  PIN gpio_7_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 436.800 1675.000 437.360 ;
-    END
-  END gpio_7_bidir_cs
-  PIN gpio_7_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 403.200 1675.000 403.760 ;
-    END
-  END gpio_7_bidir_ie
-  PIN gpio_7_bidir_in
+  END gpio_7_IE
+  PIN gpio_7_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 0.498500 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 302.400 1675.000 302.960 ;
+        RECT 1674.440 299.040 1675.000 299.600 ;
     END
-  END gpio_7_bidir_in
-  PIN gpio_7_bidir_oe
+  END gpio_7_IN
+  PIN gpio_7_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 369.600 1675.000 370.160 ;
+        RECT 1674.440 352.800 1675.000 353.360 ;
     END
-  END gpio_7_bidir_oe
-  PIN gpio_7_bidir_out
+  END gpio_7_OE
+  PIN gpio_7_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 336.000 1675.000 336.560 ;
+        RECT 1674.440 325.920 1675.000 326.480 ;
     END
-  END gpio_7_bidir_out
-  PIN gpio_7_bidir_pd
+  END gpio_7_OUT
+  PIN gpio_7_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 460.320 1675.000 460.880 ;
+    END
+  END gpio_7_PD
+  PIN gpio_7_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 514.080 1675.000 514.640 ;
+    END
+  END gpio_7_PDRV0
+  PIN gpio_7_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 540.960 1675.000 541.520 ;
+    END
+  END gpio_7_PDRV1
+  PIN gpio_7_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 433.440 1675.000 434.000 ;
+    END
+  END gpio_7_PU
+  PIN gpio_7_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 487.200 1675.000 487.760 ;
+    END
+  END gpio_7_SL
+  PIN gpio_8_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 675.360 1675.000 675.920 ;
+    END
+  END gpio_8_CS
+  PIN gpio_8_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 504.000 1675.000 504.560 ;
+        RECT 1674.440 648.480 1675.000 649.040 ;
     END
-  END gpio_7_bidir_pd
-  PIN gpio_7_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 470.400 1675.000 470.960 ;
-    END
-  END gpio_7_bidir_pu
-  PIN gpio_7_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 537.600 1675.000 538.160 ;
-    END
-  END gpio_7_bidir_sl
-  PIN gpio_8_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 705.600 1675.000 706.160 ;
-    END
-  END gpio_8_bidir_cs
-  PIN gpio_8_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 672.000 1675.000 672.560 ;
-    END
-  END gpio_8_bidir_ie
-  PIN gpio_8_bidir_in
+  END gpio_8_IE
+  PIN gpio_8_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 0.498500 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 571.200 1675.000 571.760 ;
+        RECT 1674.440 567.840 1675.000 568.400 ;
     END
-  END gpio_8_bidir_in
-  PIN gpio_8_bidir_oe
+  END gpio_8_IN
+  PIN gpio_8_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 638.400 1675.000 638.960 ;
+        RECT 1674.440 621.600 1675.000 622.160 ;
     END
-  END gpio_8_bidir_oe
-  PIN gpio_8_bidir_out
+  END gpio_8_OE
+  PIN gpio_8_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 604.800 1675.000 605.360 ;
+        RECT 1674.440 594.720 1675.000 595.280 ;
     END
-  END gpio_8_bidir_out
-  PIN gpio_8_bidir_pd
+  END gpio_8_OUT
+  PIN gpio_8_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 729.120 1675.000 729.680 ;
+    END
+  END gpio_8_PD
+  PIN gpio_8_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 782.880 1675.000 783.440 ;
+    END
+  END gpio_8_PDRV0
+  PIN gpio_8_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 809.760 1675.000 810.320 ;
+    END
+  END gpio_8_PDRV1
+  PIN gpio_8_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 702.240 1675.000 702.800 ;
+    END
+  END gpio_8_PU
+  PIN gpio_8_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 756.000 1675.000 756.560 ;
+    END
+  END gpio_8_SL
+  PIN gpio_9_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 944.160 1675.000 944.720 ;
+    END
+  END gpio_9_CS
+  PIN gpio_9_IE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 772.800 1675.000 773.360 ;
+        RECT 1674.440 917.280 1675.000 917.840 ;
     END
-  END gpio_8_bidir_pd
-  PIN gpio_8_bidir_pu
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 739.200 1675.000 739.760 ;
-    END
-  END gpio_8_bidir_pu
-  PIN gpio_8_bidir_sl
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 806.400 1675.000 806.960 ;
-    END
-  END gpio_8_bidir_sl
-  PIN gpio_9_bidir_cs
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 974.400 1675.000 974.960 ;
-    END
-  END gpio_9_bidir_cs
-  PIN gpio_9_bidir_ie
-    DIRECTION OUTPUT ;
-    USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
-    PORT
-      LAYER Metal3 ;
-        RECT 1674.440 940.800 1675.000 941.360 ;
-    END
-  END gpio_9_bidir_ie
-  PIN gpio_9_bidir_in
+  END gpio_9_IE
+  PIN gpio_9_IN
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.102000 ;
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 840.000 1675.000 840.560 ;
+        RECT 1674.440 836.640 1675.000 837.200 ;
     END
-  END gpio_9_bidir_in
-  PIN gpio_9_bidir_oe
+  END gpio_9_IN
+  PIN gpio_9_OE
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 907.200 1675.000 907.760 ;
+        RECT 1674.440 890.400 1675.000 890.960 ;
     END
-  END gpio_9_bidir_oe
-  PIN gpio_9_bidir_out
+  END gpio_9_OE
+  PIN gpio_9_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 873.600 1675.000 874.160 ;
+        RECT 1674.440 863.520 1675.000 864.080 ;
     END
-  END gpio_9_bidir_out
-  PIN gpio_9_bidir_pd
+  END gpio_9_OUT
+  PIN gpio_9_PD
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 1041.600 1675.000 1042.160 ;
+        RECT 1674.440 997.920 1675.000 998.480 ;
     END
-  END gpio_9_bidir_pd
-  PIN gpio_9_bidir_pu
+  END gpio_9_PD
+  PIN gpio_9_PDRV0
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 1008.000 1675.000 1008.560 ;
+        RECT 1674.440 1051.680 1675.000 1052.240 ;
     END
-  END gpio_9_bidir_pu
-  PIN gpio_9_bidir_sl
+  END gpio_9_PDRV0
+  PIN gpio_9_PDRV1
     DIRECTION OUTPUT ;
     USE SIGNAL ;
-    ANTENNADIFFAREA 1.182800 ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal3 ;
-        RECT 1674.440 1075.200 1675.000 1075.760 ;
+        RECT 1674.440 1078.560 1675.000 1079.120 ;
     END
-  END gpio_9_bidir_sl
+  END gpio_9_PDRV1
+  PIN gpio_9_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 971.040 1675.000 971.600 ;
+    END
+  END gpio_9_PU
+  PIN gpio_9_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 1674.440 1024.800 1675.000 1025.360 ;
+    END
+  END gpio_9_SL
   PIN rst_n
     DIRECTION INPUT ;
     USE SIGNAL ;
@@ -1332,244 +1638,416 @@ MACRO grouper_soc_chip_core
     ANTENNADIFFAREA 0.410400 ;
     PORT
       LAYER Metal3 ;
-        RECT 0.000 554.400 0.560 554.960 ;
+        RECT 0.000 431.200 0.560 431.760 ;
     END
   END rst_n
+  PIN rst_n_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 677.600 0.560 678.160 ;
+    END
+  END rst_n_PD
+  PIN rst_n_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 554.400 0.560 554.960 ;
+    END
+  END rst_n_PU
   PIN uart_rx
     DIRECTION INPUT ;
     USE SIGNAL ;
-    ANTENNAGATEAREA 0.396000 ;
+    ANTENNAGATEAREA 1.183000 ;
     ANTENNADIFFAREA 0.410400 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 800.800 0.560 801.360 ;
+    END
+  END uart_rx
+  PIN uart_rx_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal3 ;
+        RECT 0.000 1047.200 0.560 1047.760 ;
+    END
+  END uart_rx_PD
+  PIN uart_rx_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
     PORT
       LAYER Metal3 ;
         RECT 0.000 924.000 0.560 924.560 ;
     END
-  END uart_rx
-  PIN uart_tx
+  END uart_rx_PU
+  PIN uart_tx_CS
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 119.840 0.000 120.400 0.560 ;
+    END
+  END uart_tx_CS
+  PIN uart_tx_IE
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 96.320 0.000 96.880 0.560 ;
+    END
+  END uart_tx_IE
+  PIN uart_tx_IN
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 25.760 0.000 26.320 0.560 ;
+    END
+  END uart_tx_IN
+  PIN uart_tx_OE
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.536800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 72.800 0.000 73.360 0.560 ;
+    END
+  END uart_tx_OE
+  PIN uart_tx_OUT
     DIRECTION OUTPUT ;
     USE SIGNAL ;
     ANTENNADIFFAREA 1.182800 ;
     PORT
       LAYER Metal2 ;
-        RECT 30.240 0.000 30.800 0.560 ;
+        RECT 49.280 0.000 49.840 0.560 ;
     END
-  END uart_tx
+  END uart_tx_OUT
+  PIN uart_tx_PD
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 166.880 0.000 167.440 0.560 ;
+    END
+  END uart_tx_PD
+  PIN uart_tx_PDRV0
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 213.920 0.000 214.480 0.560 ;
+    END
+  END uart_tx_PDRV0
+  PIN uart_tx_PDRV1
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 237.440 0.000 238.000 0.560 ;
+    END
+  END uart_tx_PDRV1
+  PIN uart_tx_PU
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 143.360 0.000 143.920 0.560 ;
+    END
+  END uart_tx_PU
+  PIN uart_tx_SL
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.360800 ;
+    PORT
+      LAYER Metal2 ;
+        RECT 190.400 0.000 190.960 0.560 ;
+    END
+  END uart_tx_SL
   OBS
       LAYER Nwell ;
         RECT 6.290 15.250 1668.670 1094.110 ;
       LAYER Metal1 ;
         RECT 6.720 15.380 1668.240 1093.980 ;
       LAYER Metal2 ;
-        RECT 0.140 1109.140 20.980 1109.780 ;
-        RECT 22.140 1109.140 55.700 1109.780 ;
-        RECT 56.860 1109.140 90.420 1109.780 ;
-        RECT 91.580 1109.140 125.140 1109.780 ;
-        RECT 126.300 1109.140 159.860 1109.780 ;
-        RECT 161.020 1109.140 194.580 1109.780 ;
-        RECT 195.740 1109.140 229.300 1109.780 ;
-        RECT 230.460 1109.140 264.020 1109.780 ;
-        RECT 265.180 1109.140 298.740 1109.780 ;
-        RECT 299.900 1109.140 333.460 1109.780 ;
-        RECT 334.620 1109.140 368.180 1109.780 ;
-        RECT 369.340 1109.140 402.900 1109.780 ;
-        RECT 404.060 1109.140 437.620 1109.780 ;
-        RECT 438.780 1109.140 472.340 1109.780 ;
-        RECT 473.500 1109.140 507.060 1109.780 ;
-        RECT 508.220 1109.140 541.780 1109.780 ;
-        RECT 542.940 1109.140 576.500 1109.780 ;
-        RECT 577.660 1109.140 611.220 1109.780 ;
-        RECT 612.380 1109.140 645.940 1109.780 ;
-        RECT 647.100 1109.140 680.660 1109.780 ;
-        RECT 681.820 1109.140 715.380 1109.780 ;
-        RECT 716.540 1109.140 750.100 1109.780 ;
-        RECT 751.260 1109.140 784.820 1109.780 ;
-        RECT 785.980 1109.140 819.540 1109.780 ;
-        RECT 820.700 1109.140 854.260 1109.780 ;
-        RECT 855.420 1109.140 888.980 1109.780 ;
-        RECT 890.140 1109.140 923.700 1109.780 ;
-        RECT 924.860 1109.140 958.420 1109.780 ;
-        RECT 959.580 1109.140 993.140 1109.780 ;
-        RECT 994.300 1109.140 1027.860 1109.780 ;
-        RECT 1029.020 1109.140 1062.580 1109.780 ;
-        RECT 1063.740 1109.140 1097.300 1109.780 ;
-        RECT 1098.460 1109.140 1132.020 1109.780 ;
-        RECT 1133.180 1109.140 1166.740 1109.780 ;
-        RECT 1167.900 1109.140 1201.460 1109.780 ;
-        RECT 1202.620 1109.140 1236.180 1109.780 ;
-        RECT 1237.340 1109.140 1270.900 1109.780 ;
-        RECT 1272.060 1109.140 1305.620 1109.780 ;
-        RECT 1306.780 1109.140 1340.340 1109.780 ;
-        RECT 1341.500 1109.140 1375.060 1109.780 ;
-        RECT 1376.220 1109.140 1409.780 1109.780 ;
-        RECT 1410.940 1109.140 1444.500 1109.780 ;
-        RECT 1445.660 1109.140 1479.220 1109.780 ;
-        RECT 1480.380 1109.140 1513.940 1109.780 ;
-        RECT 1515.100 1109.140 1548.660 1109.780 ;
-        RECT 1549.820 1109.140 1583.380 1109.780 ;
-        RECT 1584.540 1109.140 1618.100 1109.780 ;
-        RECT 1619.260 1109.140 1652.820 1109.780 ;
-        RECT 1653.980 1109.140 1674.820 1109.780 ;
-        RECT 0.140 0.860 1674.820 1109.140 ;
-        RECT 0.140 0.090 29.940 0.860 ;
-        RECT 31.100 0.090 63.540 0.860 ;
-        RECT 64.700 0.090 97.140 0.860 ;
-        RECT 98.300 0.090 130.740 0.860 ;
-        RECT 131.900 0.090 164.340 0.860 ;
-        RECT 165.500 0.090 197.940 0.860 ;
-        RECT 199.100 0.090 231.540 0.860 ;
-        RECT 232.700 0.090 265.140 0.860 ;
-        RECT 266.300 0.090 298.740 0.860 ;
-        RECT 299.900 0.090 332.340 0.860 ;
-        RECT 333.500 0.090 365.940 0.860 ;
-        RECT 367.100 0.090 399.540 0.860 ;
-        RECT 400.700 0.090 433.140 0.860 ;
-        RECT 434.300 0.090 466.740 0.860 ;
-        RECT 467.900 0.090 500.340 0.860 ;
-        RECT 501.500 0.090 533.940 0.860 ;
-        RECT 535.100 0.090 567.540 0.860 ;
-        RECT 568.700 0.090 601.140 0.860 ;
-        RECT 602.300 0.090 634.740 0.860 ;
-        RECT 635.900 0.090 668.340 0.860 ;
-        RECT 669.500 0.090 701.940 0.860 ;
-        RECT 703.100 0.090 735.540 0.860 ;
-        RECT 736.700 0.090 769.140 0.860 ;
-        RECT 770.300 0.090 802.740 0.860 ;
-        RECT 803.900 0.090 836.340 0.860 ;
-        RECT 837.500 0.090 869.940 0.860 ;
-        RECT 871.100 0.090 903.540 0.860 ;
-        RECT 904.700 0.090 937.140 0.860 ;
-        RECT 938.300 0.090 970.740 0.860 ;
-        RECT 971.900 0.090 1004.340 0.860 ;
-        RECT 1005.500 0.090 1037.940 0.860 ;
-        RECT 1039.100 0.090 1071.540 0.860 ;
-        RECT 1072.700 0.090 1105.140 0.860 ;
-        RECT 1106.300 0.090 1138.740 0.860 ;
-        RECT 1139.900 0.090 1172.340 0.860 ;
-        RECT 1173.500 0.090 1205.940 0.860 ;
-        RECT 1207.100 0.090 1239.540 0.860 ;
-        RECT 1240.700 0.090 1273.140 0.860 ;
-        RECT 1274.300 0.090 1306.740 0.860 ;
-        RECT 1307.900 0.090 1340.340 0.860 ;
-        RECT 1341.500 0.090 1373.940 0.860 ;
-        RECT 1375.100 0.090 1407.540 0.860 ;
-        RECT 1408.700 0.090 1441.140 0.860 ;
-        RECT 1442.300 0.090 1474.740 0.860 ;
-        RECT 1475.900 0.090 1508.340 0.860 ;
-        RECT 1509.500 0.090 1541.940 0.860 ;
-        RECT 1543.100 0.090 1575.540 0.860 ;
-        RECT 1576.700 0.090 1609.140 0.860 ;
-        RECT 1610.300 0.090 1642.740 0.860 ;
-        RECT 1643.900 0.090 1674.820 0.860 ;
+        RECT 0.140 1109.140 43.380 1109.780 ;
+        RECT 44.540 1109.140 70.260 1109.780 ;
+        RECT 71.420 1109.140 97.140 1109.780 ;
+        RECT 98.300 1109.140 124.020 1109.780 ;
+        RECT 125.180 1109.140 150.900 1109.780 ;
+        RECT 152.060 1109.140 177.780 1109.780 ;
+        RECT 178.940 1109.140 204.660 1109.780 ;
+        RECT 205.820 1109.140 231.540 1109.780 ;
+        RECT 232.700 1109.140 258.420 1109.780 ;
+        RECT 259.580 1109.140 285.300 1109.780 ;
+        RECT 286.460 1109.140 312.180 1109.780 ;
+        RECT 313.340 1109.140 339.060 1109.780 ;
+        RECT 340.220 1109.140 365.940 1109.780 ;
+        RECT 367.100 1109.140 392.820 1109.780 ;
+        RECT 393.980 1109.140 419.700 1109.780 ;
+        RECT 420.860 1109.140 446.580 1109.780 ;
+        RECT 447.740 1109.140 473.460 1109.780 ;
+        RECT 474.620 1109.140 500.340 1109.780 ;
+        RECT 501.500 1109.140 527.220 1109.780 ;
+        RECT 528.380 1109.140 554.100 1109.780 ;
+        RECT 555.260 1109.140 580.980 1109.780 ;
+        RECT 582.140 1109.140 607.860 1109.780 ;
+        RECT 609.020 1109.140 634.740 1109.780 ;
+        RECT 635.900 1109.140 661.620 1109.780 ;
+        RECT 662.780 1109.140 688.500 1109.780 ;
+        RECT 689.660 1109.140 715.380 1109.780 ;
+        RECT 716.540 1109.140 742.260 1109.780 ;
+        RECT 743.420 1109.140 769.140 1109.780 ;
+        RECT 770.300 1109.140 796.020 1109.780 ;
+        RECT 797.180 1109.140 822.900 1109.780 ;
+        RECT 824.060 1109.140 849.780 1109.780 ;
+        RECT 850.940 1109.140 876.660 1109.780 ;
+        RECT 877.820 1109.140 903.540 1109.780 ;
+        RECT 904.700 1109.140 930.420 1109.780 ;
+        RECT 931.580 1109.140 957.300 1109.780 ;
+        RECT 958.460 1109.140 984.180 1109.780 ;
+        RECT 985.340 1109.140 1011.060 1109.780 ;
+        RECT 1012.220 1109.140 1037.940 1109.780 ;
+        RECT 1039.100 1109.140 1064.820 1109.780 ;
+        RECT 1065.980 1109.140 1091.700 1109.780 ;
+        RECT 1092.860 1109.140 1118.580 1109.780 ;
+        RECT 1119.740 1109.140 1145.460 1109.780 ;
+        RECT 1146.620 1109.140 1172.340 1109.780 ;
+        RECT 1173.500 1109.140 1199.220 1109.780 ;
+        RECT 1200.380 1109.140 1226.100 1109.780 ;
+        RECT 1227.260 1109.140 1252.980 1109.780 ;
+        RECT 1254.140 1109.140 1279.860 1109.780 ;
+        RECT 1281.020 1109.140 1306.740 1109.780 ;
+        RECT 1307.900 1109.140 1333.620 1109.780 ;
+        RECT 1334.780 1109.140 1360.500 1109.780 ;
+        RECT 1361.660 1109.140 1387.380 1109.780 ;
+        RECT 1388.540 1109.140 1414.260 1109.780 ;
+        RECT 1415.420 1109.140 1441.140 1109.780 ;
+        RECT 1442.300 1109.140 1468.020 1109.780 ;
+        RECT 1469.180 1109.140 1494.900 1109.780 ;
+        RECT 1496.060 1109.140 1521.780 1109.780 ;
+        RECT 1522.940 1109.140 1548.660 1109.780 ;
+        RECT 1549.820 1109.140 1575.540 1109.780 ;
+        RECT 1576.700 1109.140 1602.420 1109.780 ;
+        RECT 1603.580 1109.140 1629.300 1109.780 ;
+        RECT 1630.460 1109.140 1666.980 1109.780 ;
+        RECT 0.140 0.860 1666.980 1109.140 ;
+        RECT 0.140 0.140 25.460 0.860 ;
+        RECT 26.620 0.140 48.980 0.860 ;
+        RECT 50.140 0.140 72.500 0.860 ;
+        RECT 73.660 0.140 96.020 0.860 ;
+        RECT 97.180 0.140 119.540 0.860 ;
+        RECT 120.700 0.140 143.060 0.860 ;
+        RECT 144.220 0.140 166.580 0.860 ;
+        RECT 167.740 0.140 190.100 0.860 ;
+        RECT 191.260 0.140 213.620 0.860 ;
+        RECT 214.780 0.140 237.140 0.860 ;
+        RECT 238.300 0.140 260.660 0.860 ;
+        RECT 261.820 0.140 284.180 0.860 ;
+        RECT 285.340 0.140 307.700 0.860 ;
+        RECT 308.860 0.140 331.220 0.860 ;
+        RECT 332.380 0.140 354.740 0.860 ;
+        RECT 355.900 0.140 378.260 0.860 ;
+        RECT 379.420 0.140 401.780 0.860 ;
+        RECT 402.940 0.140 425.300 0.860 ;
+        RECT 426.460 0.140 448.820 0.860 ;
+        RECT 449.980 0.140 472.340 0.860 ;
+        RECT 473.500 0.140 495.860 0.860 ;
+        RECT 497.020 0.140 519.380 0.860 ;
+        RECT 520.540 0.140 542.900 0.860 ;
+        RECT 544.060 0.140 566.420 0.860 ;
+        RECT 567.580 0.140 589.940 0.860 ;
+        RECT 591.100 0.140 613.460 0.860 ;
+        RECT 614.620 0.140 636.980 0.860 ;
+        RECT 638.140 0.140 660.500 0.860 ;
+        RECT 661.660 0.140 684.020 0.860 ;
+        RECT 685.180 0.140 707.540 0.860 ;
+        RECT 708.700 0.140 731.060 0.860 ;
+        RECT 732.220 0.140 754.580 0.860 ;
+        RECT 755.740 0.140 778.100 0.860 ;
+        RECT 779.260 0.140 801.620 0.860 ;
+        RECT 802.780 0.140 825.140 0.860 ;
+        RECT 826.300 0.140 848.660 0.860 ;
+        RECT 849.820 0.140 872.180 0.860 ;
+        RECT 873.340 0.140 895.700 0.860 ;
+        RECT 896.860 0.140 919.220 0.860 ;
+        RECT 920.380 0.140 942.740 0.860 ;
+        RECT 943.900 0.140 966.260 0.860 ;
+        RECT 967.420 0.140 989.780 0.860 ;
+        RECT 990.940 0.140 1013.300 0.860 ;
+        RECT 1014.460 0.140 1036.820 0.860 ;
+        RECT 1037.980 0.140 1060.340 0.860 ;
+        RECT 1061.500 0.140 1083.860 0.860 ;
+        RECT 1085.020 0.140 1107.380 0.860 ;
+        RECT 1108.540 0.140 1130.900 0.860 ;
+        RECT 1132.060 0.140 1154.420 0.860 ;
+        RECT 1155.580 0.140 1177.940 0.860 ;
+        RECT 1179.100 0.140 1201.460 0.860 ;
+        RECT 1202.620 0.140 1224.980 0.860 ;
+        RECT 1226.140 0.140 1248.500 0.860 ;
+        RECT 1249.660 0.140 1272.020 0.860 ;
+        RECT 1273.180 0.140 1295.540 0.860 ;
+        RECT 1296.700 0.140 1319.060 0.860 ;
+        RECT 1320.220 0.140 1342.580 0.860 ;
+        RECT 1343.740 0.140 1366.100 0.860 ;
+        RECT 1367.260 0.140 1389.620 0.860 ;
+        RECT 1390.780 0.140 1413.140 0.860 ;
+        RECT 1414.300 0.140 1436.660 0.860 ;
+        RECT 1437.820 0.140 1460.180 0.860 ;
+        RECT 1461.340 0.140 1483.700 0.860 ;
+        RECT 1484.860 0.140 1507.220 0.860 ;
+        RECT 1508.380 0.140 1530.740 0.860 ;
+        RECT 1531.900 0.140 1554.260 0.860 ;
+        RECT 1555.420 0.140 1577.780 0.860 ;
+        RECT 1578.940 0.140 1601.300 0.860 ;
+        RECT 1602.460 0.140 1624.820 0.860 ;
+        RECT 1625.980 0.140 1648.340 0.860 ;
+        RECT 1649.500 0.140 1666.980 0.860 ;
       LAYER Metal3 ;
-        RECT 0.090 1076.060 1674.870 1109.220 ;
-        RECT 0.090 1074.900 1674.140 1076.060 ;
-        RECT 0.090 1042.460 1674.870 1074.900 ;
-        RECT 0.090 1041.300 1674.140 1042.460 ;
-        RECT 0.090 1008.860 1674.870 1041.300 ;
-        RECT 0.090 1007.700 1674.140 1008.860 ;
-        RECT 0.090 975.260 1674.870 1007.700 ;
-        RECT 0.090 974.100 1674.140 975.260 ;
-        RECT 0.090 941.660 1674.870 974.100 ;
-        RECT 0.090 940.500 1674.140 941.660 ;
-        RECT 0.090 924.860 1674.870 940.500 ;
-        RECT 0.860 923.700 1674.870 924.860 ;
-        RECT 0.090 908.060 1674.870 923.700 ;
-        RECT 0.090 906.900 1674.140 908.060 ;
-        RECT 0.090 874.460 1674.870 906.900 ;
-        RECT 0.090 873.300 1674.140 874.460 ;
-        RECT 0.090 840.860 1674.870 873.300 ;
-        RECT 0.090 839.700 1674.140 840.860 ;
-        RECT 0.090 807.260 1674.870 839.700 ;
-        RECT 0.090 806.100 1674.140 807.260 ;
-        RECT 0.090 773.660 1674.870 806.100 ;
-        RECT 0.090 772.500 1674.140 773.660 ;
-        RECT 0.090 740.060 1674.870 772.500 ;
-        RECT 0.090 738.900 1674.140 740.060 ;
-        RECT 0.090 706.460 1674.870 738.900 ;
-        RECT 0.090 705.300 1674.140 706.460 ;
-        RECT 0.090 672.860 1674.870 705.300 ;
-        RECT 0.090 671.700 1674.140 672.860 ;
-        RECT 0.090 639.260 1674.870 671.700 ;
-        RECT 0.090 638.100 1674.140 639.260 ;
-        RECT 0.090 605.660 1674.870 638.100 ;
-        RECT 0.090 604.500 1674.140 605.660 ;
-        RECT 0.090 572.060 1674.870 604.500 ;
-        RECT 0.090 570.900 1674.140 572.060 ;
-        RECT 0.090 555.260 1674.870 570.900 ;
-        RECT 0.860 554.100 1674.870 555.260 ;
-        RECT 0.090 538.460 1674.870 554.100 ;
-        RECT 0.090 537.300 1674.140 538.460 ;
-        RECT 0.090 504.860 1674.870 537.300 ;
-        RECT 0.090 503.700 1674.140 504.860 ;
-        RECT 0.090 471.260 1674.870 503.700 ;
-        RECT 0.090 470.100 1674.140 471.260 ;
-        RECT 0.090 437.660 1674.870 470.100 ;
-        RECT 0.090 436.500 1674.140 437.660 ;
-        RECT 0.090 404.060 1674.870 436.500 ;
-        RECT 0.090 402.900 1674.140 404.060 ;
-        RECT 0.090 370.460 1674.870 402.900 ;
-        RECT 0.090 369.300 1674.140 370.460 ;
-        RECT 0.090 336.860 1674.870 369.300 ;
-        RECT 0.090 335.700 1674.140 336.860 ;
-        RECT 0.090 303.260 1674.870 335.700 ;
-        RECT 0.090 302.100 1674.140 303.260 ;
-        RECT 0.090 269.660 1674.870 302.100 ;
-        RECT 0.090 268.500 1674.140 269.660 ;
-        RECT 0.090 236.060 1674.870 268.500 ;
-        RECT 0.090 234.900 1674.140 236.060 ;
-        RECT 0.090 202.460 1674.870 234.900 ;
-        RECT 0.090 201.300 1674.140 202.460 ;
-        RECT 0.090 185.660 1674.870 201.300 ;
-        RECT 0.860 184.500 1674.870 185.660 ;
-        RECT 0.090 168.860 1674.870 184.500 ;
-        RECT 0.090 167.700 1674.140 168.860 ;
-        RECT 0.090 135.260 1674.870 167.700 ;
-        RECT 0.090 134.100 1674.140 135.260 ;
-        RECT 0.090 101.660 1674.870 134.100 ;
-        RECT 0.090 100.500 1674.140 101.660 ;
-        RECT 0.090 68.060 1674.870 100.500 ;
-        RECT 0.090 66.900 1674.140 68.060 ;
-        RECT 0.090 34.460 1674.870 66.900 ;
-        RECT 0.090 33.300 1674.140 34.460 ;
-        RECT 0.090 0.140 1674.870 33.300 ;
+        RECT 0.090 1079.420 1674.440 1109.220 ;
+        RECT 0.090 1078.260 1674.140 1079.420 ;
+        RECT 0.090 1052.540 1674.440 1078.260 ;
+        RECT 0.090 1051.380 1674.140 1052.540 ;
+        RECT 0.090 1048.060 1674.440 1051.380 ;
+        RECT 0.860 1046.900 1674.440 1048.060 ;
+        RECT 0.090 1025.660 1674.440 1046.900 ;
+        RECT 0.090 1024.500 1674.140 1025.660 ;
+        RECT 0.090 998.780 1674.440 1024.500 ;
+        RECT 0.090 997.620 1674.140 998.780 ;
+        RECT 0.090 971.900 1674.440 997.620 ;
+        RECT 0.090 970.740 1674.140 971.900 ;
+        RECT 0.090 945.020 1674.440 970.740 ;
+        RECT 0.090 943.860 1674.140 945.020 ;
+        RECT 0.090 924.860 1674.440 943.860 ;
+        RECT 0.860 923.700 1674.440 924.860 ;
+        RECT 0.090 918.140 1674.440 923.700 ;
+        RECT 0.090 916.980 1674.140 918.140 ;
+        RECT 0.090 891.260 1674.440 916.980 ;
+        RECT 0.090 890.100 1674.140 891.260 ;
+        RECT 0.090 864.380 1674.440 890.100 ;
+        RECT 0.090 863.220 1674.140 864.380 ;
+        RECT 0.090 837.500 1674.440 863.220 ;
+        RECT 0.090 836.340 1674.140 837.500 ;
+        RECT 0.090 810.620 1674.440 836.340 ;
+        RECT 0.090 809.460 1674.140 810.620 ;
+        RECT 0.090 801.660 1674.440 809.460 ;
+        RECT 0.860 800.500 1674.440 801.660 ;
+        RECT 0.090 783.740 1674.440 800.500 ;
+        RECT 0.090 782.580 1674.140 783.740 ;
+        RECT 0.090 756.860 1674.440 782.580 ;
+        RECT 0.090 755.700 1674.140 756.860 ;
+        RECT 0.090 729.980 1674.440 755.700 ;
+        RECT 0.090 728.820 1674.140 729.980 ;
+        RECT 0.090 703.100 1674.440 728.820 ;
+        RECT 0.090 701.940 1674.140 703.100 ;
+        RECT 0.090 678.460 1674.440 701.940 ;
+        RECT 0.860 677.300 1674.440 678.460 ;
+        RECT 0.090 676.220 1674.440 677.300 ;
+        RECT 0.090 675.060 1674.140 676.220 ;
+        RECT 0.090 649.340 1674.440 675.060 ;
+        RECT 0.090 648.180 1674.140 649.340 ;
+        RECT 0.090 622.460 1674.440 648.180 ;
+        RECT 0.090 621.300 1674.140 622.460 ;
+        RECT 0.090 595.580 1674.440 621.300 ;
+        RECT 0.090 594.420 1674.140 595.580 ;
+        RECT 0.090 568.700 1674.440 594.420 ;
+        RECT 0.090 567.540 1674.140 568.700 ;
+        RECT 0.090 555.260 1674.440 567.540 ;
+        RECT 0.860 554.100 1674.440 555.260 ;
+        RECT 0.090 541.820 1674.440 554.100 ;
+        RECT 0.090 540.660 1674.140 541.820 ;
+        RECT 0.090 514.940 1674.440 540.660 ;
+        RECT 0.090 513.780 1674.140 514.940 ;
+        RECT 0.090 488.060 1674.440 513.780 ;
+        RECT 0.090 486.900 1674.140 488.060 ;
+        RECT 0.090 461.180 1674.440 486.900 ;
+        RECT 0.090 460.020 1674.140 461.180 ;
+        RECT 0.090 434.300 1674.440 460.020 ;
+        RECT 0.090 433.140 1674.140 434.300 ;
+        RECT 0.090 432.060 1674.440 433.140 ;
+        RECT 0.860 430.900 1674.440 432.060 ;
+        RECT 0.090 407.420 1674.440 430.900 ;
+        RECT 0.090 406.260 1674.140 407.420 ;
+        RECT 0.090 380.540 1674.440 406.260 ;
+        RECT 0.090 379.380 1674.140 380.540 ;
+        RECT 0.090 353.660 1674.440 379.380 ;
+        RECT 0.090 352.500 1674.140 353.660 ;
+        RECT 0.090 326.780 1674.440 352.500 ;
+        RECT 0.090 325.620 1674.140 326.780 ;
+        RECT 0.090 308.860 1674.440 325.620 ;
+        RECT 0.860 307.700 1674.440 308.860 ;
+        RECT 0.090 299.900 1674.440 307.700 ;
+        RECT 0.090 298.740 1674.140 299.900 ;
+        RECT 0.090 273.020 1674.440 298.740 ;
+        RECT 0.090 271.860 1674.140 273.020 ;
+        RECT 0.090 246.140 1674.440 271.860 ;
+        RECT 0.090 244.980 1674.140 246.140 ;
+        RECT 0.090 219.260 1674.440 244.980 ;
+        RECT 0.090 218.100 1674.140 219.260 ;
+        RECT 0.090 192.380 1674.440 218.100 ;
+        RECT 0.090 191.220 1674.140 192.380 ;
+        RECT 0.090 185.660 1674.440 191.220 ;
+        RECT 0.860 184.500 1674.440 185.660 ;
+        RECT 0.090 165.500 1674.440 184.500 ;
+        RECT 0.090 164.340 1674.140 165.500 ;
+        RECT 0.090 138.620 1674.440 164.340 ;
+        RECT 0.090 137.460 1674.140 138.620 ;
+        RECT 0.090 111.740 1674.440 137.460 ;
+        RECT 0.090 110.580 1674.140 111.740 ;
+        RECT 0.090 84.860 1674.440 110.580 ;
+        RECT 0.090 83.700 1674.140 84.860 ;
+        RECT 0.090 62.460 1674.440 83.700 ;
+        RECT 0.860 61.300 1674.440 62.460 ;
+        RECT 0.090 57.980 1674.440 61.300 ;
+        RECT 0.090 56.820 1674.140 57.980 ;
+        RECT 0.090 31.100 1674.440 56.820 ;
+        RECT 0.090 29.940 1674.140 31.100 ;
+        RECT 0.090 0.700 1674.440 29.940 ;
       LAYER Metal4 ;
-        RECT 5.740 930.600 20.140 1109.270 ;
-        RECT 5.740 27.840 7.750 930.600 ;
-        RECT 11.290 27.840 20.140 930.600 ;
-        RECT 5.740 4.570 20.140 27.840 ;
-        RECT 25.780 4.570 110.300 1109.270 ;
-        RECT 115.940 4.570 200.460 1109.270 ;
-        RECT 206.100 4.570 290.620 1109.270 ;
-        RECT 296.260 4.570 380.780 1109.270 ;
-        RECT 386.420 4.570 470.940 1109.270 ;
-        RECT 476.580 4.570 561.100 1109.270 ;
-        RECT 566.740 4.570 651.260 1109.270 ;
-        RECT 656.900 4.570 741.420 1109.270 ;
-        RECT 747.060 4.570 831.580 1109.270 ;
-        RECT 837.220 4.570 921.740 1109.270 ;
-        RECT 927.380 4.570 1011.900 1109.270 ;
-        RECT 1017.540 4.570 1102.060 1109.270 ;
-        RECT 1107.700 4.570 1192.220 1109.270 ;
-        RECT 1197.860 4.570 1282.380 1109.270 ;
-        RECT 1288.020 4.570 1372.540 1109.270 ;
-        RECT 1378.180 4.570 1462.700 1109.270 ;
-        RECT 1468.340 4.570 1552.860 1109.270 ;
-        RECT 1558.500 4.570 1643.020 1109.270 ;
-        RECT 1648.660 4.570 1673.140 1109.270 ;
+        RECT 14.140 60.010 20.140 1097.510 ;
+        RECT 25.780 60.010 110.300 1097.510 ;
+        RECT 115.940 60.010 200.460 1097.510 ;
+        RECT 206.100 60.010 290.620 1097.510 ;
+        RECT 296.260 60.010 380.780 1097.510 ;
+        RECT 386.420 60.010 470.940 1097.510 ;
+        RECT 476.580 60.010 561.100 1097.510 ;
+        RECT 566.740 60.010 651.260 1097.510 ;
+        RECT 656.900 60.010 741.420 1097.510 ;
+        RECT 747.060 60.010 831.580 1097.510 ;
+        RECT 837.220 60.010 921.740 1097.510 ;
+        RECT 927.380 60.010 1011.900 1097.510 ;
+        RECT 1017.540 60.010 1102.060 1097.510 ;
+        RECT 1107.700 60.010 1192.220 1097.510 ;
+        RECT 1197.860 60.010 1282.380 1097.510 ;
+        RECT 1288.020 60.010 1372.540 1097.510 ;
+        RECT 1378.180 60.010 1462.700 1097.510 ;
+        RECT 1468.340 60.010 1552.860 1097.510 ;
+        RECT 1558.500 60.010 1643.020 1097.510 ;
+        RECT 1648.660 60.010 1662.500 1097.510 ;
       LAYER Metal5 ;
-        RECT 5.660 1025.180 1667.060 1101.370 ;
-        RECT 5.660 935.180 1667.060 1018.580 ;
-        RECT 5.660 845.180 1667.060 928.580 ;
-        RECT 5.660 755.180 1667.060 838.580 ;
-        RECT 5.660 665.180 1667.060 748.580 ;
-        RECT 5.660 575.180 1667.060 658.580 ;
-        RECT 5.660 485.180 1667.060 568.580 ;
-        RECT 5.660 395.180 1667.060 478.580 ;
-        RECT 5.660 305.180 1667.060 388.580 ;
-        RECT 5.660 215.180 1667.060 298.580 ;
-        RECT 5.660 125.180 1667.060 208.580 ;
-        RECT 5.660 35.180 1667.060 118.580 ;
-        RECT 5.660 6.530 1667.060 28.580 ;
+        RECT 14.060 1025.180 1604.900 1094.170 ;
+        RECT 14.060 935.180 1604.900 1018.580 ;
+        RECT 14.060 845.180 1604.900 928.580 ;
+        RECT 14.060 755.180 1604.900 838.580 ;
+        RECT 14.060 665.180 1604.900 748.580 ;
+        RECT 14.060 575.180 1604.900 658.580 ;
+        RECT 14.060 485.180 1604.900 568.580 ;
+        RECT 14.060 395.180 1604.900 478.580 ;
+        RECT 14.060 305.180 1604.900 388.580 ;
+        RECT 14.060 215.180 1604.900 298.580 ;
+        RECT 14.060 176.630 1604.900 208.580 ;
   END
 END grouper_soc_chip_core
 END LIBRARY

@@ -12,8 +12,15 @@ module ahb_gpio_ctrl #(
   // SPI Slave alternate function (pads 0-2 with their input buffer on) so the
   // debug port is reachable with no firmware running. All other registers reset
   // to 0, and every other pad resets to GPIO with its input disabled.
+`ifdef GROUPER_LITE
+  // Slim variant has no SPI Slave / debug port: pads 4-7 reset onto the SPI
+  // Master alternate function, with only MISO (pad 7) input-enabled.
+  parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = 16'h00F0,
+  parameter logic [NUM_GPIO-1:0] RESET_IE     = 16'h0080
+`else
   parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = 16'h000F,
   parameter logic [NUM_GPIO-1:0] RESET_IE     = 16'h0007
+`endif
 ) (
   input logic                   HCLK,
   input logic                   HRESETn,

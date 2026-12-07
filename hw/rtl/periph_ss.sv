@@ -118,6 +118,7 @@ module periph_ss #(
   logic                  gpio_ctrl_HREADYOUT;
   logic                  gpio_ctrl_HRESP;
 
+`ifndef GROUPER_LITE
   // Now wired to ahb_qspi
   logic [ADDR_WIDTH-1:0] qpsi_HADDR;
   logic [2:0]            qpsi_HBURST;
@@ -132,6 +133,8 @@ module periph_ss #(
   logic [DATA_WIDTH-1:0] qpsi_HRDATA;
   logic                  qpsi_HREADYOUT;
   logic                  qpsi_HRESP;
+`endif
+
 
   // FIXME - slot wired to a sized, pad-connected ahb_stub_slave, not ahb_spi_m
   logic [ADDR_WIDTH-1:0] spi_m_HADDR;
@@ -148,6 +151,7 @@ module periph_ss #(
   logic                  spi_m_HREADYOUT;
   logic                  spi_m_HRESP;
 
+`ifndef GROUPER_LITE
   logic [ADDR_WIDTH-1:0] spi_s_HADDR;
   logic [2:0]            spi_s_HBURST;
   logic                  spi_s_HMASTLOCK;
@@ -161,7 +165,10 @@ module periph_ss #(
   logic [DATA_WIDTH-1:0] spi_s_HRDATA;
   logic                  spi_s_HREADYOUT;
   logic                  spi_s_HRESP;
+`endif
 
+
+`ifndef GROUPER_LITE
   // Only the low EXT_*_WIDTH bits of HADDR/HWDATA leave the block, and HSEL
   // and HREADYIN have no external port at all - see the external peripheral
   // section at the bottom of this file.
@@ -180,6 +187,8 @@ module periph_ss #(
   logic [DATA_WIDTH-1:0] ext_periph_HRDATA;
   logic                  ext_periph_HREADYOUT;
   logic                  ext_periph_HRESP;
+`endif
+
 
 `ifdef DEBUG_PERIPH
   logic [ADDR_WIDTH-1:0] debug_HADDR;
@@ -270,6 +279,7 @@ logic [3:0] mux_qspi_sio_oe;
     .gpio_ctrl_HREADYOUT    (gpio_ctrl_HREADYOUT),
     .gpio_ctrl_HRESP        (gpio_ctrl_HRESP),
 
+`ifndef GROUPER_LITE
     .qpsi_HADDR             (qpsi_HADDR),
     .qpsi_HBURST            (qpsi_HBURST),
     .qpsi_HMASTLOCK         (qpsi_HMASTLOCK),
@@ -283,6 +293,8 @@ logic [3:0] mux_qspi_sio_oe;
     .qpsi_HRDATA            (qpsi_HRDATA),
     .qpsi_HREADYOUT         (qpsi_HREADYOUT),
     .qpsi_HRESP             (qpsi_HRESP),
+`endif
+
 
     .spi_m_HADDR            (spi_m_HADDR),
     .spi_m_HBURST           (spi_m_HBURST),
@@ -296,7 +308,9 @@ logic [3:0] mux_qspi_sio_oe;
     .spi_m_HSEL             (spi_m_HSEL),
     .spi_m_HRDATA           (spi_m_HRDATA),
     .spi_m_HREADYOUT        (spi_m_HREADYOUT),
-    .spi_m_HRESP            (spi_m_HRESP),
+    .spi_m_HRESP            (spi_m_HRESP)
+`ifndef GROUPER_LITE
+    ,
 
     .spi_s_HADDR            (spi_s_HADDR),
     .spi_s_HBURST           (spi_s_HBURST),
@@ -325,6 +339,7 @@ logic [3:0] mux_qspi_sio_oe;
     .ext_periph_HRDATA      (ext_periph_HRDATA),
     .ext_periph_HREADYOUT   (ext_periph_HREADYOUT),
     .ext_periph_HRESP       (ext_periph_HRESP)
+`endif
 
   `ifdef DEBUG_PERIPH
     ,
@@ -373,6 +388,7 @@ logic [3:0] mux_qspi_sio_oe;
     .uart_rx      (uart_rx)
   );
 
+`ifndef GROUPER_LITE
   //--- QSPI -----------------------------------------------------------------------------
 
   ahb_qspi #(
@@ -406,6 +422,8 @@ logic [3:0] mux_qspi_sio_oe;
 
     .irq          ()
   );
+
+`endif
 
   //--- SPI Master ------------------------------------------------------------------------
   
@@ -448,6 +466,7 @@ logic [3:0] mux_qspi_sio_oe;
     .irq          ()
   );
 
+`ifndef GROUPER_LITE
   //--- SPI Slave -------------------------------------------------------------------------
 
 
@@ -491,6 +510,8 @@ logic [3:0] mux_qspi_sio_oe;
     .dbg_rsp_err   (dbg_rsp_err),
     .irq           ( )
   );
+
+`endif
   //--- Input/Output Subsystem (GPIO MUX) -----------------------------------------------------------------
 
   io_ss #(
@@ -562,6 +583,7 @@ logic [3:0] mux_qspi_sio_oe;
   // bridge above exists - an external slave cannot tell it is selected
   // without them.
 
+`ifndef GROUPER_LITE
   assign ext_HADDR     = ext_periph_HADDR[EXT_ADDR_WIDTH-1:0];
   assign ext_HBURST    = ext_periph_HBURST;
   assign ext_HMASTLOCK = ext_periph_HMASTLOCK;
@@ -573,6 +595,42 @@ logic [3:0] mux_qspi_sio_oe;
   assign ext_periph_HRDATA    = {{(DATA_WIDTH-EXT_DATA_WIDTH){1'b0}}, ext_HRDATA};
   assign ext_periph_HREADYOUT = ext_HREADY;
   assign ext_periph_HRESP     = ext_HRESP;
+`else
+  // GROUPER_LITE: no external window, no SPI slave, no QSPI, no debug-port
+  // master. Ports are kept so digital_ss/grouper_soc_top need no edits; the
+  // outputs are tied here and the unused inputs are waived.
+  assign ext_HADDR     = '0;
+  assign ext_HBURST    = '0;
+  assign ext_HMASTLOCK = 1'b0;
+  assign ext_HPROT     = '0;
+  assign ext_HSIZE     = '0;
+  assign ext_HTRANS    = '0;
+  assign ext_HWDATA    = '0;
+  assign ext_HWRITE    = 1'b0;
+
+  assign dbg_req_valid = 1'b0;
+  assign dbg_req_cmd   = '0;
+  assign dbg_req_addr  = '0;
+  assign dbg_req_wdata = '0;
+  assign dbg_req_size  = '0;
+  assign dbg_rsp_ready = 1'b0;
+
+  // io_ss still has spi_s / qspi mux ports: drive them idle so those pads
+  // fall through to plain GPIO.
+  assign mux_spi_s_miso_o = 1'b0;
+  assign mux_qspi_sck_o   = 1'b0;
+  assign mux_qspi_ce_n_o  = 2'b11;
+  assign mux_qspi_sio_o   = '0;
+  assign mux_qspi_sio_oe  = '0;
+
+  /* verilator lint_off UNUSEDSIGNAL */
+  logic lite_unused;
+  assign lite_unused = &{1'b0, ext_HRDATA, ext_HREADY, ext_HRESP,
+                         dbg_req_ready, dbg_rsp_valid, dbg_rsp_rdata, dbg_rsp_err,
+                         mux_spi_s_ss_i, mux_spi_s_sck_i, mux_spi_s_mosi_i,
+                         mux_qspi_sio_i};
+  /* verilator lint_on UNUSEDSIGNAL */
+`endif
 
   //--- Debug Peripheral -------------------------------------------------------------------------
   // Only instantiated if DEBUG_PERIPH is defined, otherwise the trace signals are unused.

@@ -273,6 +273,23 @@ module cpu_ss #(
   // Debug Unit
   //--------------------------------------------------------------------------
 
+`ifdef GROUPER_LITE
+  // Slim variant: no debug port (periph_ss ties dbg_req_valid low), so the
+  // debug unit is left out. These constants are its idle state.
+  assign dbg_req_ready   = 1'b0;
+  assign dbg_rsp_valid   = 1'b0;
+  assign dbg_rsp_rdata   = '0;
+  assign dbg_rsp_err     = 1'b0;
+  assign dbg_lock_active = 1'b0;
+  assign dbg_own         = 1'b0;
+  assign dbg_req         = 1'b0;
+  assign dbg_write       = 1'b0;
+  assign dbg_addr        = '0;
+  assign dbg_wdata       = '0;
+  assign dbg_wstrb       = '0;
+  assign cpu_freeze      = 1'b0;
+  assign cpu_rst_req     = 1'b0;
+`else
   dbg_ctrl #(
     .ADDR_WIDTH       (ADDR_WIDTH),
     .DATA_WIDTH       (DATA_WIDTH)
@@ -310,6 +327,7 @@ module cpu_ss #(
     .cpu_trace_valid  (cpu_trace_valid),
     .cpu_trace_data   (cpu_trace_data)
   );
+`endif
 
   assign dbg_bus_error = dbg_own && bus_error;
 

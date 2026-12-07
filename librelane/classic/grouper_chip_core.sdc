@@ -112,7 +112,11 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 # net through cpu_ss into spi_m/spi_s/uart_rx/the RAM macro wrappers - worst
 # slack -26.86 ns. That's timing pressure on a mode-select signal that was
 # never meant to close same-cycle.
-set_false_path -through [get_nets {*dbg_own}]
+# The net does not exist in the GROUPER_LITE build, which has no debug unit.
+set dbg_own_nets [get_nets -quiet {*dbg_own}]
+if { [llength $dbg_own_nets] > 0 } {
+    set_false_path -through $dbg_own_nets
+}
 
 # gpio_*_IN, when gpio_sync_en_n[i] is set, bypasses the 2-FF
 # synchroniser entirely (grouper_soc_top.sv:68, gpio_in_dig[i] =

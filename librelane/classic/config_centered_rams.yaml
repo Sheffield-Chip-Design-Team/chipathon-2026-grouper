@@ -188,7 +188,10 @@ SYNTH_AUTONAME: false
 
 SYNTH_STRATEGY: "AREA 3"
 SYNTH_SIZING: true
-SYNTH_ABC_DFF: true
+# Keep false. With `abc -dff`, synthesis miscompiles picorv32: register-file
+# writes are lost and the netlist does not boot, while DRC, LVS and STA stay
+# clean (reproduced 2026-12-07, Yosys 0.70). Only gate-level sim catches it.
+SYNTH_ABC_DFF: false
 # SYNTH_ABC_USE_MFS3: true # - this breaks picorv32 synth - leave it disabled
 
 # ---------------------------------------------------------------------------

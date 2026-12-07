@@ -129,7 +129,10 @@ SYNTH_AUTONAME: false
 
 SYNTH_STRATEGY: "AREA 3"   # Optimise for Area
 SYNTH_SIZING: true
-SYNTH_ABC_DFF: true
+# Keep false. With `abc -dff`, synthesis miscompiles picorv32: register-file
+# writes are lost and the netlist does not boot, while DRC, LVS and STA stay
+# clean (reproduced 2026-12-07, Yosys 0.70). Only gate-level sim catches it.
+SYNTH_ABC_DFF: false
 
 # Yosys `clockgate` pass: groups of >= MIN_WIDTH enable-flops sharing a clock and
 # enable get one ICG instead of a mux per flop. Cell string is

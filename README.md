@@ -1,6 +1,14 @@
 # Grouper SoC gf180mcu Chipathon 2026 ASIC
 
 
+> [!IMPORTANT]
+> **Reduced build for the time being.** The current hardened netlist (`final/`)
+> is the `GROUPER_LITE` variant: **QSPI, SPI slave, the external peripheral
+> window and the debug unit are removed**. **Debug capability is limited** to the
+> UART boot ROM (memory read/write and boot-from-RAM): no CPU halt, step,
+> register access or trace. It still fails setup at the slow corner. Details:
+> [`librelane/classic/results/slim_lite_07_12_26/NOTES.md`](librelane/classic/results/slim_lite_07_12_26/NOTES.md).
+
 # Grouper SoC — Simulation Quick Start
 
 ## 1) Create + activate a virtual environment

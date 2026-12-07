@@ -239,6 +239,13 @@ module grouper_soc_chip_core (
 
 );
 
+`ifdef GROUPER_LITE
+    // Slim variant: the CS/SL/PU/PD pad controls are constants (CMOS input, fast
+    // slew, no pulls) so their registers and routing are dropped, but every port
+    // is kept for the integration DEF. soc_top's outputs go to unused nets.
+    wire [15:0] lite_nc_cs, lite_nc_sl, lite_nc_pu, lite_nc_pd;
+`endif
+
     // --- Grouper SoC --------------------------------------------------------
     //
     // Instance name is load-bearing: librelane/classic/config.yaml places the
@@ -272,30 +279,46 @@ module grouper_soc_chip_core (
                              gpio_5_OE, gpio_4_OE, gpio_3_OE, gpio_2_OE, gpio_1_OE,
                              gpio_0_OE}),
 
+`ifdef GROUPER_LITE
+        .gpio_cs        (lite_nc_cs),
+`else
         .gpio_cs        ({gpio_15_CS, gpio_14_CS, gpio_13_CS, gpio_12_CS, gpio_11_CS,
                              gpio_10_CS, gpio_9_CS, gpio_8_CS, gpio_7_CS, gpio_6_CS,
                              gpio_5_CS, gpio_4_CS, gpio_3_CS, gpio_2_CS, gpio_1_CS,
                              gpio_0_CS}),
+`endif
 
+`ifdef GROUPER_LITE
+        .gpio_sl        (lite_nc_sl),
+`else
         .gpio_sl        ({gpio_15_SL, gpio_14_SL, gpio_13_SL, gpio_12_SL, gpio_11_SL,
                              gpio_10_SL, gpio_9_SL, gpio_8_SL, gpio_7_SL, gpio_6_SL,
                              gpio_5_SL, gpio_4_SL, gpio_3_SL, gpio_2_SL, gpio_1_SL,
                              gpio_0_SL}),
+`endif
 
         .gpio_ie        ({gpio_15_IE, gpio_14_IE, gpio_13_IE, gpio_12_IE, gpio_11_IE,
                              gpio_10_IE, gpio_9_IE, gpio_8_IE, gpio_7_IE, gpio_6_IE,
                              gpio_5_IE, gpio_4_IE, gpio_3_IE, gpio_2_IE, gpio_1_IE,
                              gpio_0_IE}),
 
+`ifdef GROUPER_LITE
+        .gpio_pu        (lite_nc_pu),
+`else
         .gpio_pu        ({gpio_15_PU, gpio_14_PU, gpio_13_PU, gpio_12_PU, gpio_11_PU,
                              gpio_10_PU, gpio_9_PU, gpio_8_PU, gpio_7_PU, gpio_6_PU,
                              gpio_5_PU, gpio_4_PU, gpio_3_PU, gpio_2_PU, gpio_1_PU,
                              gpio_0_PU}),
+`endif
 
+`ifdef GROUPER_LITE
+        .gpio_pd        (lite_nc_pd)
+`else
         .gpio_pd        ({gpio_15_PD, gpio_14_PD, gpio_13_PD, gpio_12_PD, gpio_11_PD,
                              gpio_10_PD, gpio_9_PD, gpio_8_PD, gpio_7_PD, gpio_6_PD,
                              gpio_5_PD, gpio_4_PD, gpio_3_PD, gpio_2_PD, gpio_1_PD,
                              gpio_0_PD})
+`endif
     );
 
     // --- Constant pad controls ----------------------------------------------
@@ -332,6 +355,25 @@ module grouper_soc_chip_core (
     assign gpio_13_PDRV0 = 1'b0; assign gpio_13_PDRV1 = 1'b0;
     assign gpio_14_PDRV0 = 1'b0; assign gpio_14_PDRV1 = 1'b0;
     assign gpio_15_PDRV0 = 1'b0; assign gpio_15_PDRV1 = 1'b0;
+
+`ifdef GROUPER_LITE
+    assign gpio_0_CS = 1'b0; assign gpio_0_SL = 1'b0; assign gpio_0_PU = 1'b0; assign gpio_0_PD = 1'b0;
+    assign gpio_1_CS = 1'b0; assign gpio_1_SL = 1'b0; assign gpio_1_PU = 1'b0; assign gpio_1_PD = 1'b0;
+    assign gpio_2_CS = 1'b0; assign gpio_2_SL = 1'b0; assign gpio_2_PU = 1'b0; assign gpio_2_PD = 1'b0;
+    assign gpio_3_CS = 1'b0; assign gpio_3_SL = 1'b0; assign gpio_3_PU = 1'b0; assign gpio_3_PD = 1'b0;
+    assign gpio_4_CS = 1'b0; assign gpio_4_SL = 1'b0; assign gpio_4_PU = 1'b0; assign gpio_4_PD = 1'b0;
+    assign gpio_5_CS = 1'b0; assign gpio_5_SL = 1'b0; assign gpio_5_PU = 1'b0; assign gpio_5_PD = 1'b0;
+    assign gpio_6_CS = 1'b0; assign gpio_6_SL = 1'b0; assign gpio_6_PU = 1'b0; assign gpio_6_PD = 1'b0;
+    assign gpio_7_CS = 1'b0; assign gpio_7_SL = 1'b0; assign gpio_7_PU = 1'b0; assign gpio_7_PD = 1'b0;
+    assign gpio_8_CS = 1'b0; assign gpio_8_SL = 1'b0; assign gpio_8_PU = 1'b0; assign gpio_8_PD = 1'b0;
+    assign gpio_9_CS = 1'b0; assign gpio_9_SL = 1'b0; assign gpio_9_PU = 1'b0; assign gpio_9_PD = 1'b0;
+    assign gpio_10_CS = 1'b0; assign gpio_10_SL = 1'b0; assign gpio_10_PU = 1'b0; assign gpio_10_PD = 1'b0;
+    assign gpio_11_CS = 1'b0; assign gpio_11_SL = 1'b0; assign gpio_11_PU = 1'b0; assign gpio_11_PD = 1'b0;
+    assign gpio_12_CS = 1'b0; assign gpio_12_SL = 1'b0; assign gpio_12_PU = 1'b0; assign gpio_12_PD = 1'b0;
+    assign gpio_13_CS = 1'b0; assign gpio_13_SL = 1'b0; assign gpio_13_PU = 1'b0; assign gpio_13_PD = 1'b0;
+    assign gpio_14_CS = 1'b0; assign gpio_14_SL = 1'b0; assign gpio_14_PU = 1'b0; assign gpio_14_PD = 1'b0;
+    assign gpio_15_CS = 1'b0; assign gpio_15_SL = 1'b0; assign gpio_15_PU = 1'b0; assign gpio_15_PD = 1'b0;
+`endif
 
 endmodule
 
