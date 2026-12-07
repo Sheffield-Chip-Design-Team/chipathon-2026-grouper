@@ -9,8 +9,8 @@
 module grouper_soc_hello_tb;
   timeunit 1ns/1ps;
 
-  localparam int TX_BAUD_RATE = 19200;   // Baud rate of uart_tx
-  localparam int RX_BAUD_RATE = 19200;   // Baud rate of uart_rx (useful for testing resync)
+  localparam int TX_BAUD_RATE = 625_000;  // Baud rate of uart_tx
+  localparam int RX_BAUD_RATE = 625_000;  // Baud rate of uart_rx (useful for testing resync)
 
   // The firmware computes its baud divisor from a hardcoded core clock
   localparam int CLK_FREQ = 10_000_000;  // Frequency of the clock in Hz
@@ -36,7 +36,7 @@ module grouper_soc_hello_tb;
 
   // Test Tasks ---------------------------------------------------------------------------------
 
-  // Report which firmware is in the ROM.
+  // Report which image was built last.
   task report_firmware();
     int    fd;
     string id;
@@ -142,6 +142,19 @@ module grouper_soc_hello_tb;
   // grouper_soc_top does not expose the external AHB master - it ties those
   // signals off internally, and this testbench never drove them.
 
+  // RAM preload ------------------------------------------------------------------------------
+
+  // The RAM-linked firmware, written straight into the four byte-lane SRAM macros
+  // instead of being sent to the bootloader over the UART.
+  logic [31:0] image [1024] = '{default: '0};
+  event        preload;
+
+  for (genvar j = 0; j < 4; j++) begin : gen_preload
+    always @(preload)
+      for (int i = 0; i < 1024; i++)
+        DUT.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[j].u_wrapper.u_sram_macro.mem[i] = image[i][8*j +: 8];
+  end
+
   // Clock and Reset ------------------------------------------------------------------------
 
   initial begin
@@ -186,8 +199,14 @@ module grouper_soc_hello_tb;
   initial begin
     uart_rx = 1'b1;
 
+    // The bootloader says "hi"; load the firmware, then tell it to boot from RAM.
     @(uart_tx_newline);
-    
+    $readmemh("code.hex", image);
+    ->preload;
+    uart_rx_send("B");
+
+    @(uart_tx_newline);
+
     uart_rx_send("W");
     uart_rx_send("o");
     uart_rx_send("r");
@@ -206,6 +225,9 @@ module grouper_soc_hello_tb;
 
     // Send a break
     uart_rx = 0;
+
+    @(uart_tx_newline);  // "Bye!"
+    $finish;
   end
 
   // Checks -----------------------------------------------------------------------
@@ -233,4 +255,4 @@ module grouper_soc_hello_tb;
     $finish;
   end
 
-endmodule
+endmodule

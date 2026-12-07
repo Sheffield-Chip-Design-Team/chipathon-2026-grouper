@@ -14,6 +14,15 @@ scripts:
   build_fw:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh"']
 
+  # main.c is too big for the 1 KiB ROM, so it is linked for RAM and booted
+  # through the ROM bootloader, as grouper_soc_directed does. The baud must match
+  # the testbench. Order matters: build_fw.sh clears sw/build.
+  build_fw_ram:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link ram --baud 625000"']
+
+  build_bootloader:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_bootloader.sh --baud 625000"']
+
   build_fw_debug:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --debug"']
 
@@ -55,7 +64,7 @@ targets:
         - --coverage
     toplevel: grouper_soc_hello_tb
     hooks:
-      pre_build: [build_fw]
+      pre_build: [build_fw_ram, build_bootloader]
 
   tb_top:
     description: Grouper SoC top-level simulation.
@@ -64,7 +73,7 @@ targets:
     flow_options: *flow_opts
     toplevel: grouper_soc_hello_tb
     hooks:
-      pre_build: [build_fw]
+      pre_build: [build_fw_ram, build_bootloader]
 
   tb_top_debug:
     description: As tb_top, plus debug firmware and the ahb_debug peripheral.
