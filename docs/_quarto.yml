@@ -1,0 +1,46 @@
+# Quarto build of the GrouperSoC documentation.
+#   quarto preview docs     # live site
+#   quarto render docs      # site in docs/_site
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.md
+    - guide/*.md
+    - spec/*.md
+
+website:
+  title: "GrouperSoC"
+  repo-url: https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper
+  repo-subdir: docs
+  repo-actions: [issue]
+  search: true
+  page-navigation: true
+  sidebar:
+    style: docked
+    contents:
+      - href: index.md
+        text: "Home"
+      - section: "Guide"
+        contents:
+          - guide/getting-started.md
+          - guide/flow.md
+      - section: "Specification"
+        contents:
+          - spec/01-overview.md
+          - spec/02-integration.md
+          - spec/03-memory-map.md
+          - spec/04-cpu.md
+          - spec/05-boot-and-software.md
+          - spec/06-peripherals.md
+          - spec/07-clock-and-reset.md
+          - spec/08-verification.md
+          - spec/09-physical-design.md
+          - spec/10-known-issues.md
+
+format:
+  html:
+    theme: { light: cosmo, dark: darkly }
+    toc: true
+    toc-depth: 3
+    code-copy: true
