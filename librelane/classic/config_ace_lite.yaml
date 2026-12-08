@@ -2,8 +2,8 @@
 # macros, 10 MHz) in the chipathon ACE slot, 1620 x 1620 um. It is
 # config_ace2.yaml with the ACE2 floorplan swapped for the ACE integration from
 # Tim's origin/timn/ace-8k-sram (config_ace.yaml, job 9677: route DRC / Magic
-# DRC / LVS 0). Only the slot integration is taken, not his RAM_8K / GF180_ICG
-# RTL:
+# DRC / LVS 0). The slot integration and his GF180_ICG clock gate are taken; his
+# RAM_8K (8 KiB) change is not:
 #   * Pins come from the organisers' DEF, hw/pd/integration/A12/project_defs/ACE/
 #     (strict template match). Pads are on the west edge and the top-left.
 #   * Macros: Tim's bottom row (gen_sram[0..3], S, pins facing up); the top
@@ -121,6 +121,9 @@ VERILOG_DEFINES:
 - ROM_INIT_CONST
 # Slim variant: no SPI slave / QSPI / ext window; gpio CS,SL,PU,PD tied to constants in chip_core.
 - GROUPER_LITE
+# ACE (Tim's config_ace.yaml): clk_gate.sv instantiates the PDK ICG (icgtp_4, TE
+# tied low) instead of a latch + AND, so CTS builds a tree on the gated clock.
+- GF180_ICG
 
 #---------------------------------------------------------------------------
 # Elaboration + Synthesis
