@@ -2,7 +2,13 @@ module digital_ss #(
   parameter int                      ADDR_WIDTH = 32,
   parameter int                      DATA_WIDTH = 32,
   parameter int                      ROM_ADDR_WIDTH = 8,
+`ifdef RAM_8K
+  // 8 KiB on eight SRAM macros (two banks). Software still links for 4 KiB
+  // (sw/boot/*.ld, RAM_SIZE in sw/src/config.h) until those are widened too.
+  parameter int                      RAM_ADDR_WIDTH = 11,
+`else
   parameter int                      RAM_ADDR_WIDTH = 10,
+`endif
   parameter int                      EXT_ADDR_WIDTH = 8,
   parameter int                      EXT_DATA_WIDTH = 8,
   parameter int                      NUM_GPIO   = 16
