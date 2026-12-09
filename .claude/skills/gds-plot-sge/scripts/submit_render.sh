@@ -53,7 +53,7 @@ GEN_SCRIPT="$JOB_DIR/raster_gds_job.$$.sh"
 chmod +x "$GEN_SCRIPT"
 
 echo "==> submitting"
-JOB_ID=$(hqsub --name gds-plot-render --cpus 1 --mem 4G "$GEN_SCRIPT" | awk '{print $NF}')
+JOB_ID=$(hqsub --name gds-plot-render --cpus 1 --mem 4G "$GEN_SCRIPT" | grep -oE 'job [0-9]+' | awk '{print $2}')
 [ -n "$JOB_ID" ] || die "hqsub did not return a job id"
 echo "==> job $JOB_ID submitted, waiting..."
 
