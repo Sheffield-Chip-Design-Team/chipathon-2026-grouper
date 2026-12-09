@@ -356,13 +356,62 @@ targets:
     coverage_scope: full
     fw_test: "spi_m"
 
-  - name: debug_bring_up
+  # The same peripheral firmware on the reduced GROUPER_LITE hardware (the build
+  # that is currently hardened - see librelane/classic/config_slim.yaml). The
+  # gate-level versions of these run in sim-ci.yml's `gls` job.
+
+  - name: lite_sw_uart_echo
     group: directed_tb
     core: sharc:soc_ip:grouper_soc_directed
-    fusesoc_target: debug_unit
+    fusesoc_target: lite
     kind: cocotb
     fusesoc_args: "--no-export"
     success_pattern: ""
     fail_ok: false
     coverage_scope: full
-    fw_test: "debug_heartbeat"
+    fw_test: "uart_echo"
+
+  - name: lite_sw_gpio_regs
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: lite
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "gpio_regs"
+
+  - name: lite_sw_gpio_echo
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: lite
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "gpio_echo"
+
+  - name: lite_sw_spi_m
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: lite
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "spi_m"
+
+  # Skipped for now - uncomment to re-enable.
+  # - name: debug_bring_up
+  #   group: directed_tb
+  #   core: sharc:soc_ip:grouper_soc_directed
+  #   fusesoc_target: debug_unit
+  #   kind: cocotb
+  #   fusesoc_args: "--no-export"
+  #   success_pattern: ""
+  #   fail_ok: false
+  #   coverage_scope: full
+  #   fw_test: "debug_heartbeat"

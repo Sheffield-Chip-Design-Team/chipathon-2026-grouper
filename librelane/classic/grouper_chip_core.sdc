@@ -32,34 +32,46 @@ if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
 set clocks [get_clocks $clock_port]
 
 # Inputs: async reset, uart_rx, and the pad-side input values coming back from
-# the padring. gpio_*_bidir_in is an input to chip_core even though the pad is
+# the padring. gpio_*_IN is an input to chip_core even though the pad is
 # bidirectional.
 #
 # chip_core's pad-facing ports are flat scalars named
-# <function>_<pad kind>_<signal> - `gpio_0_bidir_in` - so these are name globs,
+# <pad name>_<SIGNAL> (signal upper-case, required by the chipathon auto-integration) - `gpio_0_IN` - so these are name globs,
 # not bus selects, and the leading `*` is what catches every function prefix.
 # `bidir_in[*]` would match nothing and STA would report "[STA-0366] port
 # 'bidir_in[*]' not found", leaving the ports with no input delay at all.
 set core_input_ports [get_ports {
     rst_n
     uart_rx
-    *_bidir_in
+    uart_tx_IN
+    gpio_*_IN
 }]
 
 set_input_delay -min 0                   -clock $clocks $core_input_ports
 set_input_delay -max $input_delay_value  -clock $clocks $core_input_ports
 
-# Outputs: everything chip_core drives towards the padring - uart_tx, plus each
+# Outputs: everything chip_core drives towards the padring - uart_tx_*, plus each
 # GPIO pad's value and its six control lines.
 set core_output_ports [get_ports {
-    uart_tx
-    *_bidir_out
-    *_bidir_oe
-    *_bidir_cs
-    *_bidir_sl
-    *_bidir_ie
-    *_bidir_pu
-    *_bidir_pd
+    uart_tx_OUT
+    uart_tx_OE
+    uart_tx_CS
+    uart_tx_SL
+    uart_tx_IE
+    uart_tx_PU
+    uart_tx_PD
+    uart_tx_PDRV*
+    clk_P*
+    rst_n_P*
+    uart_rx_P*
+    gpio_*_PDRV*
+    gpio_*_OUT
+    gpio_*_OE
+    gpio_*_CS
+    gpio_*_SL
+    gpio_*_IE
+    gpio_*_PU
+    gpio_*_PD
 }]
 
 set_output_delay $output_delay_value -clock $clocks $core_output_ports
@@ -100,23 +112,13 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 # net through cpu_ss into spi_m/spi_s/uart_rx/the RAM macro wrappers - worst
 # slack -26.86 ns. That's timing pressure on a mode-select signal that was
 # never meant to close same-cycle.
-#
-# `-hierarchical` doesn't help here: Yosys.Synthesis flattens the design (see
-# grouper_soc_chip_core.nl.v), so by the time OpenROAD reads this SDC there is
-# no hierarchy left for -hierarchical to descend - just one flat net whose
-# name happens to contain literal dots from the flattening scheme:
-# `u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.dbg_own`. get_nets with a
-# bare, non-wildcarded `dbg_own` pattern does an exact match against that
-# whole flat name and finds nothing - confirmed as
-# "Warning: grouper_chip_core.sdc line 103, net 'dbg_own' not found." in
-# every corner's 10-openroad-staprepnr/*/sta.log (job 5347, the run this
-# exception was meant to fix, and still present at 53-openroad-stapostpnr -
-# the exception never took, which is why job 5347's max_ss violations went
-# up (409) instead of down from job 5342's 394). A leading glob picks up the
-# flat name by suffix instead of requiring an exact match.
-set_false_path -through [get_nets {*dbg_own}]
+# The net does not exist in the GROUPER_LITE build, which has no debug unit.
+set dbg_own_nets [get_nets -quiet {*dbg_own}]
+if { [llength $dbg_own_nets] > 0 } {
+    set_false_path -through $dbg_own_nets
+}
 
-# gpio_*_bidir_in, when gpio_sync_en_n[i] is set, bypasses the 2-FF
+# gpio_*_IN, when gpio_sync_en_n[i] is set, bypasses the 2-FF
 # synchroniser entirely (grouper_soc_top.sv:68, gpio_in_dig[i] =
 # gpio_sync_en_n[i] ? gpio_in[i] : gpio_in_sync[i]) and reaches downstream
 # logic combinationally - "a deliberate CDC opt-out... no metastability
@@ -131,6 +133,41 @@ set_false_path -through [get_nets {*dbg_own}]
 #
 # Only gpio_1/gpio_15 violated in job 5342 - the bypass mux is identical on
 # all NUM_GPIO pins, so this is a per-run placement artifact, not something
-# special about these two. Revisit whether all *_bidir_in ports should carry
+# special about these two. Revisit whether all gpio_*_IN ports should carry
 # this exception instead of just the two that happened to fail this run.
-set_false_path -from [get_ports {gpio_1_bidir_in gpio_15_bidir_in}]
+set_false_path -from [get_ports {gpio_1_IN gpio_15_IN}]
+
+# uart_rx and every gpio_*_IN are async board-level inputs resolved by the
+# 2-FF sync (hw/rtl/common/sync.sv). They have no phase relationship to clk,
+# so the port -> first-flop leg is not a real setup/hold check. With min input
+# delay 0 and CTS insertion delay on the flop clock it shows up as a hold
+# violation that repair_timing cannot close (job 9541 stalled on
+# u_uart_rx.u_sync._0_/D). False path, not multicycle: there is no edge
+# relationship to relax. The sync's stage1 -> stage2 path stays timed.
+set_false_path -from [get_ports {uart_rx gpio_*_IN}]
+
+# ---------------------------------------------------------------------------
+# Multicycle: global reset tree
+# ---------------------------------------------------------------------------
+#
+# hw/rtl/common/reset_controller.sv releases rst_n with the SoC clock stopped
+# and only restarts it 2**CTR_WIDTH cycles later (CTR_WIDTH = 3 in
+# grouper_soc_top.sv), and asserts it on the same edge the clock stops. So no
+# flop on the reset tree sees a clock edge within 8 cycles of rst_n moving,
+# and the recovery/removal checks across the ~1000-load tree (job 4315's
+# worst setup path was this net's buffer tree) only need to close in 8.
+#
+# Anchored on the explicitly instantiated root buffer
+# (hw/pd/tech/gf180mcu_rst_buf_mapped.v, reached as
+# u_grouper_soc_top.u_glbl_rst_buf.u_rst_buf.u_buf) because the controller's
+# output flop has no stable name once flattened. Leading glob for the same
+# reason as *dbg_own above.
+# -hold 7 keeps the removal check at the launch edge rather than moving it
+# with the setup multiplier. If CTR_WIDTH changes, change these with it.
+set rst_root [get_pins {*u_glbl_rst_buf.u_rst_buf.u_buf/Z}]
+if { [llength $rst_root] == 0 } {
+    puts "\[WARNING] reset root buffer u_glbl_rst_buf.u_rst_buf.u_buf/Z not found - reset multicycle NOT applied"
+} else {
+    set_multicycle_path -setup 8 -through $rst_root
+    set_multicycle_path -hold  7 -through $rst_root
+}

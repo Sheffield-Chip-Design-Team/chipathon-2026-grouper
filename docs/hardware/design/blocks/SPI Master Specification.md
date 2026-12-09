@@ -101,8 +101,8 @@ Written once at init. Not touched per transfer.
 | 16 | IE_COMPLETE | R/W | Interrupt enable for `IRQ_STATUS.TXN_COMPLETE` |
 | 17 | IE_ERR | R/W | Interrupt enable for the `IRQ_STATUS` error bits |
 
-Reset value `0x0000_0100`: CLKDIV = 1, giving the 4 MHz default SCK of
-`GRPR-SPIM-013` from a 16 MHz system clock. The block is disabled at reset,
+Reset value `0x0000_0100`: CLKDIV = 1, giving the 2.5 MHz default SCK of
+`GRPR-SPIM-013` from a 10 MHz system clock. The block is disabled at reset,
 so firmware must set ENABLE before the first transfer.
 
 Writing CTRL while STATUS.BUSY = 1 is ignored and sets `IRQ_STATUS.CFG_ERR`.
@@ -284,7 +284,7 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
 
 | ID | Requirement |
 |---|---|
-| `GRPR-SPIM-013` | Default SCK 4 MHz, 8 MHz max, 31.25KHz min (16MHz system clk) |
+| `GRPR-SPIM-013` | Default SCK 2.5 MHz, 5 MHz max, 19.5 kHz min (10 MHz system clk, `GRPR-SOC-011`) |
 
 ## Size Estimate
 

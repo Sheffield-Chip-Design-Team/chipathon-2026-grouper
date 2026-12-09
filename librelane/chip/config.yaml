@@ -26,7 +26,7 @@ meta:
 
 DESIGN_NAME: chip_top
 VERILOG_FILES:
-# GrouperSoC RTL (same order as the fusesoc `rtl` fileset in grouper_soc.core)
+# Same RTL as librelane/classic/config_slim.yaml, plus the padring top
 - dir::../../hw/rtl/ahb3lite/ahb3lite_pkg.sv
 - dir::../../hw/rtl/common/clk_div.sv
 - dir::../../hw/rtl/common/clk_gate.sv
@@ -36,11 +36,17 @@ VERILOG_FILES:
 - dir::../../hw/rtl/common/shift_reg.sv
 - dir::../../hw/rtl/common/small_sync_fifo.sv
 - dir::../../hw/rtl/common/sync.sv
+- dir::../../hw/pd/wrappers/gf180mcu_rst_buf_wrapper.sv
+- dir::../../hw/pd/tech/gf180mcu_rst_buf_mapped.v
+- dir::../../hw/rtl/common/reset_controller.sv
+- dir::../../hw/rtl/common/clk_div_prog.sv
 - dir::../../ip/picorv32/picorv32.v
-- dir::../../hw/rtl/gpio/gpio_ctrl_pkg.sv
+- dir::../../hw/rtl/debug/dbg_ctrl.sv
 - dir::../../hw/rtl/gpio/ahb_gpio_ctrl.sv
-- dir::../../hw/rtl/spi_s/ahb_spi_s.sv
-- dir::../../hw/rtl/uart/uart_clk_div.sv
+- dir::../../hw/rtl/spi_m/spi_m_rx.sv
+- dir::../../hw/rtl/spi_m/spi_m_tx.sv
+- dir::../../hw/rtl/spi_m/spi_m_core.sv
+- dir::../../hw/rtl/spi_m/ahb_spi_m.sv
 - dir::../../hw/rtl/uart/uart_rx.sv
 - dir::../../hw/rtl/uart/uart_tx.sv
 - dir::../../hw/rtl/uart/uart.sv
@@ -48,28 +54,28 @@ VERILOG_FILES:
 - dir::../../hw/rtl/interconnect/ahb_debug.sv
 - dir::../../hw/rtl/interconnect/ahb_conn_buff.sv
 - dir::../../hw/rtl/interconnect/ahb_stub_slave.sv
-- dir::../../hw/rtl/ahb_interconnect_ss.sv
-- dir::../../hw/rtl/memory/ahb_rom.sv
-- dir::../../hw/rtl/memory/ahb_ram.sv
+- dir::../../hw/rtl/interconnect_ss.sv
+- dir::../../hw/rtl/rom_ss.sv
+- dir::../../hw/rtl/ram_ss.sv
+- dir::../../hw/pd/wrappers/gf180mcu_ocd_sram_1024x8m8wm1_wrapper.sv
 - dir::../../hw/rtl/io_ss.sv
 - dir::../../hw/rtl/cpu_ss.sv
 - dir::../../hw/rtl/periph_ss.sv
 - dir::../../hw/rtl/digital_ss.sv
 - dir::../../hw/rtl/grouper_soc_top.sv
-# Padring + core wrapper. chip_top instantiates grouper_soc_chip_core, which
-# has one port per pad line and holds the GPIO pad map.
-- dir::../../hw/pd/grouper_soc_chip_top.sv
 - dir::../../hw/pd/grouper_soc_chip_core.sv
+- dir::../../hw/pd/grouper_soc_chip_top.sv
 
 VERILOG_INCLUDE_DIRS:
-# slot_defines.svh, included by grouper_soc_chip_top.sv
+# slot_defines.svh, then the boot ROM image (boot.vmem)
 - dir::../../hw/pd
-# code.hex / code.vmem, included by ahb_rom.sv
-- dir::../../sw
+- dir::../../sw/boot
 
-# Enable plugin for better SystemVerilog support
-# USE_SLANG: True
-# SLANG_ARGUMENTS: ['--keep-hierarchy']
+# The slot files set VERILOG_DEFINES (slot, ROM_INIT_CONST, GROUPER_LITE).
+USE_SLANG: true
+SLANG_ARGUMENTS: ['--keep-hierarchy']
+SYNTH_HIERARCHY_MODE: deferred_flatten
+SYNTH_ABC_DFF: false   # true miscompiles picorv32
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
@@ -198,14 +204,14 @@ MAGIC_EXT_UNIQUE: notopports
 MACROS:
   gf180mcu_ws_ip__id:
     gds:
-      - dir::../ip/gf180mcu_ws_ip__id/gds/gf180mcu_ws_ip__id.gds
+      - dir::../../ip/gf180mcu_ws_ip__id/gds/gf180mcu_ws_ip__id.gds
     lef:
-      - dir::../ip/gf180mcu_ws_ip__id/lef/gf180mcu_ws_ip__id.lef
+      - dir::../../ip/gf180mcu_ws_ip__id/lef/gf180mcu_ws_ip__id.lef
     vh:
-      - dir::../ip/gf180mcu_ws_ip__id/vh/gf180mcu_ws_ip__id.v
+      - dir::../../ip/gf180mcu_ws_ip__id/vh/gf180mcu_ws_ip__id.v
     lib:
       "*":
-        - dir::../ip/gf180mcu_ws_ip__id/lib/gf180mcu_ws_ip__id.lib
+        - dir::../../ip/gf180mcu_ws_ip__id/lib/gf180mcu_ws_ip__id.lib
     instances:
       chip_id:
         location: [26, 26]
@@ -213,29 +219,51 @@ MACROS:
 
   gf180mcu_ws_ip__logo:
     gds:
-      - dir::../ip/gf180mcu_ws_ip__logo/gds/gf180mcu_ws_ip__logo.gds
+      - dir::../../ip/gf180mcu_ws_ip__logo/gds/gf180mcu_ws_ip__logo.gds
     lef:
-      - dir::../ip/gf180mcu_ws_ip__logo/lef/gf180mcu_ws_ip__logo.lef
+      - dir::../../ip/gf180mcu_ws_ip__logo/lef/gf180mcu_ws_ip__logo.lef
     vh:
-      - dir::../ip/gf180mcu_ws_ip__logo/vh/gf180mcu_ws_ip__logo.v
+      - dir::../../ip/gf180mcu_ws_ip__logo/vh/gf180mcu_ws_ip__logo.v
     lib:
       "*":
-        - dir::../ip/gf180mcu_ws_ip__logo/lib/gf180mcu_ws_ip__logo.lib
+        - dir::../../ip/gf180mcu_ws_ip__logo/lib/gf180mcu_ws_ip__logo.lib
     instances:
       wafer_space_logo:
         location: ["expr::$DIE_AREA[2] + -169.25", "expr::$DIE_AREA[3] + -169.25"]
         orientation: N
 
-# No user macros yet: chip_core now holds grouper_soc_top, whose RAM
-# (hw/rtl/memory/ahb_ram.sv) is still behavioral. When the hardened
-# gf180mcu_ocd_ip_sram macros replace it, add them here (see the MACROS
-# block in librelane/classic/config.yaml for the placement recipe).
-# chip_id + wafer.space logo (above) are the only placed macros today.
 
-# No macro PDN connections needed beyond what the PDN grid already
-# supplies through chip_id / logo.  Keep the key as an empty list so
-# the rest of the config still parses.
-PDN_MACRO_CONNECTIONS: []
+  gf180mcu_ocd_ip_sram__sram1024x8m8wm1:
+    gds:
+      - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1.gds
+    lef:
+      - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1.lef
+    vh:
+      - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1__blackbox_pp.v
+    instances:
+      "i_chip_core.u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[0].u_wrapper.u_sram_macro":
+        location: [500, 500]
+        orientation: S
+      "i_chip_core.u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[1].u_wrapper.u_sram_macro":
+        location: [820, 500]
+        orientation: S
+      "i_chip_core.u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[2].u_wrapper.u_sram_macro":
+        location: [1140, 500]
+        orientation: S
+      "i_chip_core.u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[3].u_wrapper.u_sram_macro":
+        location: [1460, 500]
+        orientation: S
+    lib:
+      "*_tt_025C_3v30":
+        - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1__tt_025C_3v30.lib
+      "*_ss_125C_3v00":
+        - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1__ss_125C_3v00.lib
+      "*_ff_n40C_3v60":
+        - dir::../../ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1__ff_n40C_3v60.lib
+
+# SRAM power. Placement and PDN over the macros have not been run yet.
+PDN_MACRO_CONNECTIONS:
+- ".*u_sram_macro VDD VSS VDD VSS"
 
 # Halo size around macros while cutting rows.
 # Workaround for: https://github.com/The-OpenROAD-Project/OpenROAD/issues/8868

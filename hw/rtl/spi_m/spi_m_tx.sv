@@ -352,13 +352,28 @@ module spi_m_tx #(
     endcase
   end
 
+  // Shift storage only: no reset. Loaded on start and only read in ST_ADDR.
+  // Left-align the low-order (addr_bytes+1) bytes so the first byte to
+  // transmit sits in [31:24].
+  always_ff @(posedge clk)
+    if (state == ST_IDLE) begin
+      if (start) begin
+        unique case (addr_bytes)
+          2'd0: addr_shift <= {addr[7:0],  24'h0};
+          2'd1: addr_shift <= {addr[15:0], 16'h0};
+          2'd2: addr_shift <= {addr[23:0],  8'h0};
+          2'd3: addr_shift <= addr;
+        endcase
+      end
+    end else if (advance && state == ST_ADDR && last_bit)
+      addr_shift <= {addr_shift[23:0], 8'h00};
+
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state       <= ST_IDLE;
       addr_count  <= '0;
       data_count  <= '0;
       dummy_count <= '0;
-      addr_shift  <= '0;
     end else begin
       state <= next_state;
 
@@ -366,20 +381,9 @@ module spi_m_tx #(
         addr_count  <= '0;
         data_count  <= '0;
         dummy_count <= '0;
-        // Left-align the low-order (addr_bytes+1) bytes so the first byte to
-        // transmit sits in [31:24].
-        if (start) begin
-          unique case (addr_bytes)
-            2'd0: addr_shift <= {addr[7:0],  24'h0};
-            2'd1: addr_shift <= {addr[15:0], 16'h0};
-            2'd2: addr_shift <= {addr[23:0],  8'h0};
-            2'd3: addr_shift <= addr;
-          endcase
-        end
       end else if (advance) begin
         if (state == ST_ADDR && last_bit) begin
           addr_count <= addr_count + 1'b1;
-          addr_shift <= {addr_shift[23:0], 8'h00};
         end
 
         if (state == ST_DUMMY)

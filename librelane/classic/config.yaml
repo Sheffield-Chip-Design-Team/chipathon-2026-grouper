@@ -56,6 +56,9 @@ VERILOG_FILES:
 - dir::../../hw/rtl/common/shift_reg.sv
 - dir::../../hw/rtl/common/small_sync_fifo.sv
 - dir::../../hw/rtl/common/sync.sv
+- dir::../../hw/pd/wrappers/gf180mcu_rst_buf_wrapper.sv
+- dir::../../hw/pd/tech/gf180mcu_rst_buf_mapped.v
+- dir::../../hw/rtl/common/reset_controller.sv
 - dir::../../hw/rtl/common/clk_div_prog.sv
 # picorv32 CPU
 - dir::../../ip/picorv32/picorv32.v
@@ -126,7 +129,18 @@ SYNTH_AUTONAME: false
 
 SYNTH_STRATEGY: "AREA 3"   # Optimise for Area
 SYNTH_SIZING: true
-SYNTH_ABC_DFF: true
+# Keep false. With `abc -dff`, synthesis miscompiles picorv32: register-file
+# writes are lost and the netlist does not boot, while DRC, LVS and STA stay
+# clean (reproduced 2026-12-07, Yosys 0.70). Only gate-level sim catches it.
+SYNTH_ABC_DFF: false
+
+# Yosys `clockgate` pass: groups of >= MIN_WIDTH enable-flops sharing a clock and
+# enable get one ICG instead of a mux per flop. Cell string is
+# <cell>/<enable pin>/<clk pin>/<gated clk pin>. icgtp_1 = 61.5 um^2, latch_posedge_precontrol.
+# NOTE the cell's TE (test enable) pin is not driven by the pass -- check the
+# synthesised netlist ties it low (see TRIAL_NOTES / area plan).
+SYNTH_CLOCKGATE_MIN_WIDTH: 9
+SYNTH_CLOCKGATE_POSEDGE_ICG: "gf180mcu_fd_sc_mcu7t5v0__icgtp_1/E/CLK/Q"
 
 # SYNTH_ABC_USE_MFS3: true # - this breaks picorv32 synth - leave it disabled
 
@@ -328,7 +342,7 @@ FP_MACRO_VERTICAL_HALO: 10
 #     PDN_VWIDTH). TRIAL_NOTES.md Session 5.4; worked around by moving the group.
 #
 #   Landscape, south edge (job 4850): the PIN SHAPES themselves overlapped the
-#     Metal2 VDD straps -- gpio_15_bidir_ie, gpio_10_bidir_cs, gpio_6_bidir_cs --
+#     Metal2 VDD straps -- gpio_15_IE, gpio_10_CS, gpio_6_CS --
 #     for 7 LVS errors, with route DRC still 0 because a fixed pin terminal is
 #     not something DRT places.
 #
@@ -371,14 +385,14 @@ FP_MACRO_VERTICAL_HALO: 10
 # achieved (the old W edge, Metal3). Spreading over S/E/N lands every edge at
 # ~34um, comfortably clear. W is left for the control signals.
 #
-# The bits are also written out one stanza per bit rather than as a `.*_bidir_`
+# The bits are also written out one stanza per bit rather than as a `gpio_.*_`
 # regex. That is deliberate: @bus_major sorts regex matches as STRINGS, so the
 # old file placed bits in the order 0,10,11,12,13,14,15,1,2,...,9 on every
 # edge. Explicit per-bit stanzas place them numerically.
 #
 # The PATTERNS are this repo's, not the landscape branch's. chip_core's
 # pad-facing ports are flat scalars -- one net per pad line, named
-# <function>_<pad kind>_<signal> -- so `gpio_0_bidir_in` names one pin exactly.
+# <pad name>_<SIGNAL> (signal upper-case, required by the chipathon auto-integration) -- so `gpio_0_IN` names one pin exactly.
 # Bussed patterns like `bidir_in\[\d+\]` match nothing here and would silently
 # leave every group unplaced. uart_rx/uart_tx are plain signals rather than pad
 # interfaces (chip_top maps them onto pads), so they sit with the control
@@ -649,7 +663,7 @@ DONT_USE_CELLS:
 
 # Clock -- direct port on this macro, no I/O pad in this flow
 CLOCK_PORT: clk
-CLOCK_PERIOD: 62.5 # 16MHz
+CLOCK_PERIOD: 100 # 10MHz - matches SYS_CLK_HZ in sw/src/config.h, which the boot ROM baud depends on
 
 CTS_OBSTRUCTION_AWARE: true
 CTS_DELAY_BUFFER_DERATE_PCT: 100
@@ -720,7 +734,7 @@ DRT_OPT_ITERS: 32
 
 # Hard Metal2 blockages at the two PDN "intermediate stripe" (see
 # pdn_cfg.tcl) columns where job 5336 shorted a signal net against them.
-# net1874 (drives gpio_0_bidir_sl, with 3 late antenna-repair diodes on its
+# net1874 (drives gpio_0_SL, with 3 late antenna-repair diodes on its
 # fanout) routed a jog directly across both stripes' footprints -- a real
 # physical short (VSS at the first, VDD at the second), not insufficient
 # spacing. This is not the already-fixed I/O-pin-vs-strap collision (that

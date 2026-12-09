@@ -79,5 +79,5 @@ parameterised stubs as three distinct `$paramod\ahb_stub_slave\…` modules in t
 netlist, so a single classic-flow synthesis reports each one separately:
 
 ```bash
-make report-stub-ge RUN_TAG=<tag>
+make report-stub-ge CLASSIC_RUN_TAG=<tag>
 ```

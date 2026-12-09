@@ -18,7 +18,11 @@
 module interconnect_ss #(
   parameter int ADDR_WIDTH = 32,
   parameter int DATA_WIDTH = 32,
-`ifdef DEBUG_PERIPH
+`ifdef GROUPER_LITE
+  // Slim PnR variant: UART, GPIO, SPI master only (no QSPI, SPI slave, ext
+  // window or debug). Slots are renumbered densely below.
+  localparam int NUM_SLAVES = 3
+`elsif DEBUG_PERIPH
   localparam int NUM_SLAVES = 7
 `else
   localparam int NUM_SLAVES = 6
@@ -75,6 +79,7 @@ module interconnect_ss #(
   input  logic                   gpio_ctrl_HREADYOUT,
   input  logic                   gpio_ctrl_HRESP,
 
+`ifndef GROUPER_LITE
   // QSPI (slot 2)
   output logic [ADDR_WIDTH-1:0]  qpsi_HADDR,
   output logic [2:0]             qpsi_HBURST,
@@ -89,6 +94,7 @@ module interconnect_ss #(
   input  logic [DATA_WIDTH-1:0]  qpsi_HRDATA,
   input  logic                   qpsi_HREADYOUT,
   input  logic                   qpsi_HRESP,
+`endif
 
   // SPI master (slot 3)
   output logic [ADDR_WIDTH-1:0]  spi_m_HADDR,
@@ -103,8 +109,9 @@ module interconnect_ss #(
   output logic                   spi_m_HSEL,
   input  logic [DATA_WIDTH-1:0]  spi_m_HRDATA,
   input  logic                   spi_m_HREADYOUT,
-  input  logic                   spi_m_HRESP,
-
+  input  logic                   spi_m_HRESP
+`ifndef GROUPER_LITE
+  ,
   // SPI slave (slot 4)
   output logic [ADDR_WIDTH-1:0]  spi_s_HADDR,
   output logic [2:0]             spi_s_HBURST,
@@ -134,6 +141,7 @@ module interconnect_ss #(
   input  logic [DATA_WIDTH-1:0]  ext_periph_HRDATA,
   input  logic                   ext_periph_HREADYOUT,
   input  logic                   ext_periph_HRESP
+`endif
 
 `ifdef DEBUG_PERIPH
   ,
@@ -158,10 +166,14 @@ module interconnect_ss #(
   // and must stay in step with the address decode.
   localparam int SLOT_UART       = 0;
   localparam int SLOT_GPIO_CTRL  = 1;
+`ifdef GROUPER_LITE
+  localparam int SLOT_SPI_M      = 2;
+`else
   localparam int SLOT_QPSI       = 2;
   localparam int SLOT_SPI_M      = 3;
   localparam int SLOT_SPI_S      = 4;
   localparam int SLOT_EXT_PERIPH = 5;
+`endif
 `ifdef DEBUG_PERIPH
   localparam int SLOT_DEBUG      = 6;
 `endif
@@ -189,12 +201,16 @@ module interconnect_ss #(
 
       [32'h8000_3000 : 32'h8000_3fff]: hsel[SLOT_UART]       = '1; // UART - 4KiB
       [32'h8000_4000 : 32'h8000_4fff]: hsel[SLOT_GPIO_CTRL]  = '1; // GPIO - 4KiB
+    `ifndef GROUPER_LITE
       [32'h8000_5000 : 32'h8000_5fff]: hsel[SLOT_QPSI]       = '1; // QPSI - 4KiB
+    `endif
       [32'h8000_6000 : 32'h8000_6fff]: hsel[SLOT_SPI_M]      = '1; // SPI Master - 4KiB
+    `ifndef GROUPER_LITE
       [32'h8000_7000 : 32'h8000_7fff]: hsel[SLOT_SPI_S]      = '1; // SPI Slave  - 4KiB
       [32'h8001_0000 : 32'h8001_ffff]: hsel[SLOT_EXT_PERIPH] = '1; // External Peripherals - 64KiB
+    `endif
     `ifdef DEBUG_PERIPH
-      [32'hf8000_2000 : 32'hf8000_2fff]: hsel[SLOT_DEBUG]      = '1; // Debug - 4KiB
+      [32'hf000_2000 : 32'hf000_2fff]: hsel[SLOT_DEBUG]      = '1; // Debug - 4KiB
     `endif
       default: invalid_addr = '1;
     endcase
@@ -246,6 +262,7 @@ module interconnect_ss #(
   assign slot_HREADYOUT[SLOT_GPIO_CTRL]  = gpio_ctrl_HREADYOUT;
   assign slot_HRESP[SLOT_GPIO_CTRL]      = gpio_ctrl_HRESP;
 
+`ifndef GROUPER_LITE
   assign qpsi_HADDR                 = HADDR;
   assign qpsi_HBURST                = HBURST;
   assign qpsi_HMASTLOCK             = HMASTLOCK;
@@ -259,6 +276,7 @@ module interconnect_ss #(
   assign slot_HRDATA[SLOT_QPSI]     = qpsi_HRDATA;
   assign slot_HREADYOUT[SLOT_QPSI]  = qpsi_HREADYOUT;
   assign slot_HRESP[SLOT_QPSI]      = qpsi_HRESP;
+`endif
 
   assign spi_m_HADDR                 = HADDR;
   assign spi_m_HBURST                = HBURST;
@@ -274,6 +292,7 @@ module interconnect_ss #(
   assign slot_HREADYOUT[SLOT_SPI_M]  = spi_m_HREADYOUT;
   assign slot_HRESP[SLOT_SPI_M]      = spi_m_HRESP;
 
+`ifndef GROUPER_LITE
   assign spi_s_HADDR                 = HADDR;
   assign spi_s_HBURST                = HBURST;
   assign spi_s_HMASTLOCK             = HMASTLOCK;
@@ -301,6 +320,7 @@ module interconnect_ss #(
   assign slot_HRDATA[SLOT_EXT_PERIPH]     = ext_periph_HRDATA;
   assign slot_HREADYOUT[SLOT_EXT_PERIPH]  = ext_periph_HREADYOUT;
   assign slot_HRESP[SLOT_EXT_PERIPH]      = ext_periph_HRESP;
+`endif
 
 `ifdef DEBUG_PERIPH
   assign debug_HADDR                 = HADDR;

@@ -1,0 +1,57 @@
+[WARNING ORD-0032] Invalid thread number specification: None.
+Reading timing models for corner nom_tt_025C_3v30…
+Reading timing library for the 'nom_tt_025C_3v30' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib'…
+Reading timing library for the 'nom_tt_025C_3v30' corner at '/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_3v30.lib.gz'…
+Reading timing library for the 'nom_tt_025C_3v30' corner at '/foss/runs/pnr-slim-9595/grouper/ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1__tt_025C_3v30.lib'…
+Reading OpenROAD database at '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/11-openroad-tapendcapinsertion/grouper_soc_chip_core.odb'…
+Reading design constraints file at '/foss/runs/pnr-slim-9595/grouper/librelane/classic/grouper_chip_core.sdc'…
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 12.5
+[INFO] Setting input delay to: 12.5
+[INFO] Setting load to: 0.07291
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.15
+[INFO] Setting timing derate to: 5.0%
+[INFO] Setting global connections...
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[0\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[1\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[2\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[3\].u_wrapper.u_sram_macro
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
++ pdngen 
+[INFO PDN-0001] Inserting grid: stdcell_grid
+[INFO PDN-0001] Inserting grid: sram_grid - u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[0\].u_wrapper.u_sram_macro
+[INFO PDN-0001] Inserting grid: sram_grid - u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[1\].u_wrapper.u_sram_macro
+[INFO PDN-0001] Inserting grid: sram_grid - u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[2\].u_wrapper.u_sram_macro
+[INFO PDN-0001] Inserting grid: sram_grid - u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[3\].u_wrapper.u_sram_macro
+[WARNING PDN-0110] No via inserted between Metal3 and Metal4 at (200.7600, 202.8000) - (205.8000, 203.0000) on VDD
+[WARNING PDN-0110] No via inserted between Metal3 and Metal4 at (381.0800, 202.8000) - (386.1200, 203.0000) on VDD
+[WARNING PDN-0110] No via inserted between Metal3 and Metal4 at (386.1100, 712.8100) - (386.1200, 715.8100) on VDD
+[WARNING PDN-0110] No via inserted between Metal3 and Metal4 at (476.0500, 712.8100) - (476.2800, 715.8100) on VSS
+[WARNING PDN-0110] No via inserted between Metal3 and Metal4 at (1017.2000, 200.0000) - (1017.2400, 202.1300) on VSS
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[0\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[1\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[2\].u_wrapper.u_sram_macro
+.*u_sram_macro matched with u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[3\].u_wrapper.u_sram_macro
+[INFO ODB-0403] 0 connections made, 0 conflicts skipped.
+Updating metrics…
+Cell type report:                       Count       Area
+  Macro                                     4  621654.21
+  Endcap cell                             826    3626.47
+  Tap cell                               7245   31808.45
+  Tie cell                                262    2300.57
+  Buffer                                  348    9874.01
+  Inverter                               2105   26065.80
+  Clock gate cell                          48    2950.35
+  Sequential cell                        2546  168371.84
+  Multi-Input combinational cell        11426  209514.28
+  Total                                 24810 1076165.98
+Writing OpenROAD database to '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/13-openroad-generatepdn/grouper_soc_chip_core.odb'…
+Writing netlist to '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/13-openroad-generatepdn/grouper_soc_chip_core.nl.v'…
+Writing powered netlist to '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/13-openroad-generatepdn/grouper_soc_chip_core.pnl.v'…
+Writing layout to '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/13-openroad-generatepdn/grouper_soc_chip_core.def'…
+Writing timing constraints to '/foss/runs/pnr-slim-9595/grouper/librelane/classic/runs/slim/13-openroad-generatepdn/grouper_soc_chip_core.sdc'…
+[INFO PSM-0040] All shapes on net VDD are connected.
+[INFO PSM-0040] All shapes on net VSS are connected.

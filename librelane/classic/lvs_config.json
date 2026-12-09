@@ -1,30 +1,23 @@
 {
-	"STD_CELL_LIBRARY": "gf180mcu_fd_sc_mcu7t5v0",
-	"INCLUDE_CONFIGS": [
-		"$LVS_ROOT/tech/$PDK/lvs_config.base.json"
-	],
-	"TOP_SOURCE": "grouper_soc_chip_core",
-	"TOP_LAYOUT": "$TOP_SOURCE",
-	"EXTRACT_FLATGLOB": [
-		""
-	],
-	"EXTRACT_ABSTRACT": [
-		""
-	],
-	"LVS_FLATTEN": [
-		""
-	],
-	"LVS_NOFLATTEN": [
-		""
-	],
-	"LVS_IGNORE": [
-		""
-	],
-	"LVS_SPICE_FILES": [
-		""
-	],
-	"LVS_VERILOG_FILES": [
-		""
-	],
-	"LAYOUT_FILE": "$UPRJ_ROOT/final/gds/$TOP_LAYOUT.gds"
+        "SRAM_MACRO": "gf180mcu_ocd_ip_sram__sram1024x8m8wm1",
+        "STD_CELL_LIBRARY": "gf180mcu_fd_sc_mcu7t5v0",
+        "INCLUDE_CONFIGS": [
+                "$LVS_ROOT/tech/$PDK/lvs_config.sram.json",
+                "$LVS_ROOT/tech/$PDK/lvs_config.base.json"
+        ],
+        "TOP_SOURCE": "grouper_soc_chip_core",
+        "TOP_LAYOUT": "$TOP_SOURCE",
+        "EXTRACT_FLATGLOB": [ ],
+        "EXTRACT_ABSTRACT": [ ],
+        "LVS_FLATTEN": [ ],
+        "LVS_NOFLATTEN": [ ],
+        "LVS_IGNORE": [ ],
+        "LVS_SPICE_FILES": [
+                "$UPRJ_ROOT/ip/gf180mcu_ocd_ip_sram/cells/$SRAM_MACRO/$SRAM_MACRO.spice",
+                "$UPRJ_ROOT/spice/$TOP_LAYOUT.spice"
+        ],
+        "LVS_VERILOG_FILES": [
+                ""
+        ],
+        "LAYOUT_FILE": "$UPRJ_ROOT/final/gds/$TOP_LAYOUT.gds"
 }

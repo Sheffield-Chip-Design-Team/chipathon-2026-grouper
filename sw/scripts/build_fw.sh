@@ -233,6 +233,8 @@ INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/
 CFLAGS="$MARCH -Os -g -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns"
 CFLAGS="$CFLAGS -ffunction-sections -fdata-sections -Wall -Wextra $DEBUG_FLAGS"
 CFLAGS="$CFLAGS -DUART_BAUD_RATE=$BAUD $INCS"
+# FW_LITE=1 builds for the reduced GROUPER_LITE hardware (different reset values).
+[ "${FW_LITE:-0}" = 1 ] && CFLAGS="$CFLAGS -DGROUPER_LITE"
 LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
 
 # custom_ops.S, irq_vec.S and the headers are pulled in by textual #include,

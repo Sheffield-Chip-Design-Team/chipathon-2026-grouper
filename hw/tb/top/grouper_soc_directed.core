@@ -47,6 +47,8 @@ scripts:
   # one. A hook runs with the work root as cwd, and each target has its own, so
   # this cannot leak into another target's run. Same signal-by-file-presence
   # idiom as fw_id.txt and cpu.trace.
+  build_fw_ram_lite:
+    cmd: [bash, -c, '"FW_LITE=1 FW_TEST=$${FW_TEST:-fibonnaci} exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link ram --baud $${FW_BAUD:-625000}"']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
 
@@ -60,6 +62,11 @@ parameters:
     datatype: bool
     paramtype: vlogdefine
     description: Enable picorv32's instruction trace. Needs DEBUG_PERIPH too.
+    default: false
+  GROUPER_LITE:
+    datatype: bool
+    paramtype: vlogdefine
+    description: The reduced tape-out build - no QSPI, SPI slave, external window or debug unit.
     default: false
   MACRO_RAM:
     datatype: bool
@@ -118,6 +125,28 @@ targets:
     toplevel: grouper_soc_top
     hooks:
       pre_build: [build_fw_ram, build_bootloader, mark_preload]
+
+  lite:
+    description: As default, built as the reduced GROUPER_LITE tape-out variant.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_soc
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+        - --trace
+        - --coverage
+        - --public-flat-rw
+      run_options:
+        - --trace
+    toplevel: grouper_soc_top
+    parameters:
+      - GROUPER_LITE=true
+    hooks:
+      pre_build: [build_fw_ram_lite, build_bootloader, mark_preload]
 
   # The application firmware in the ROM, with no bootloader in the picture -
   # what `default` was before the preload flow took that slot. Only firmware

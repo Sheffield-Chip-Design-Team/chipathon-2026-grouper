@@ -27,10 +27,14 @@
 #define OUT_PADS  0xFF00u
 
 static void test_reset_state(void) {
-  // Nothing driven, no pad claimed by a peripheral, no pad locked.
+  // Nothing driven, no pad locked. ALTSEL and IE are the exceptions: pads 0-3
+  // reset assigned to the SPI Slave (and pads 0-2 with their input buffer on)
+  // for debug purposes, so a host can reach the debug port before any firmware
+  // runs. Every other pad resets to GPIO with its input disabled.
   G_CHECK_EQ(g_rd32(GPIO_OUT_ADDR) & GPIO_PAD_MASK, 0);
   G_CHECK_EQ(g_rd32(GPIO_OE_ADDR) & GPIO_PAD_MASK, 0);
-  G_CHECK_EQ(g_rd32(GPIO_ALTSEL_ADDR) & GPIO_PAD_MASK, 0);
+  G_CHECK_EQ(g_rd32(GPIO_ALTSEL_ADDR) & GPIO_PAD_MASK, GPIO_RESET_ALTSEL);
+  G_CHECK_EQ(g_rd32(GPIO_IE_ADDR) & GPIO_PAD_MASK, GPIO_RESET_IE);
   G_CHECK_EQ(g_rd32(GPIO_RO_MASK_ADDR) & GPIO_PAD_MASK, 0);
 }
 

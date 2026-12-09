@@ -234,12 +234,19 @@ module spi_s_core #(
 
   assign busy = !spi_s_ss && (spi_state != FSM_IDLE);
 
+  // Shift storage only: no reset. Every bit read back (23 of them for the
+  // legacy phase, 31 for ADDR32) has been shifted in earlier in the same
+  // address phase, so reset/flush state is never observed.
+  always_ff @(posedge clk)
+    if (!flush && !spi_s_ss && sample_edge &&
+        (spi_state == FSM_ADDRESS || spi_state == FSM_ADDR32))
+      address_shift <= {address_shift[30:0], spi_s_mosi};
+
   always_ff @(posedge clk, negedge rst_n) begin
     if (~rst_n) begin
       spi_state         <= FSM_IDLE;
       spi_command       <= '0;
       spi_address       <= '0;
-      address_shift     <= '0;
       address_bit_count <= '0;
       resp_byte_count   <= '0;
       dbg_sel           <= '0;
@@ -251,7 +258,6 @@ module spi_s_core #(
       spi_state         <= FSM_IDLE;
       spi_command       <= '0;
       spi_address       <= '0;
-      address_shift     <= '0;
       address_bit_count <= '0;
       resp_byte_count   <= '0;
       dbg_sel           <= '0;
@@ -332,8 +338,6 @@ module spi_s_core #(
           spi_address <= spi_address + 32'd1;
 
         else if (spi_state == FSM_ADDRESS) begin
-          address_shift <= {address_shift[30:0], spi_s_mosi};
-
           if (address_bit_count == 6'd23) begin
             spi_address       <= {8'b0, address_shift[22:0], spi_s_mosi};
             address_bit_count <= 6'd0;
@@ -374,8 +378,6 @@ module spi_s_core #(
         end
 
         else if (spi_state == FSM_ADDR32) begin
-          address_shift <= {address_shift[30:0], spi_s_mosi};
-
           if (address_bit_count == 6'd31) begin
             spi_address       <= {address_shift[30:0], spi_s_mosi};
             address_bit_count <= 6'd0;

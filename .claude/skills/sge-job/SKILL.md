@@ -1,18 +1,18 @@
 ---
 name: sge-job
-description: GrouperSoC-specific homelab-sge usage — the NFS designs layout, how the repo is snapshotted into the container, the read-only /foss/designs constraint, PDK selection inside the image, and where LibreLane run outputs land. For general hqsub/hqstat/hqdel/hqhost/hqwait/hqlogin mechanics, use the hlab-sge skill first; this skill only covers what's specific to this repo. Triggers on "submit a job", "check job <ID>", "hqsub", "hqstat", "SGE", "job scheduler", "PDK on SGE", "sync to NFS".
+description: GrouperSoC-specific homelab-sge usage — the NFS designs layout, how the repo is snapshotted into the container, the read-only /foss/designs constraint, PDK selection inside the image, and where LibreLane run outputs land. For general hqsub/hqstat/hqdel/hqhost/hqwait/hqlogin mechanics, use the eda-hqe skill first; this skill only covers what's specific to this repo. Triggers on "submit a job", "check job <ID>", "hqsub", "hqstat", "SGE", "job scheduler", "PDK on SGE", "sync to NFS".
 ---
 
 # homelab-sge — GrouperSoC-specific usage
 
 For the general `hq*` CLI (submit, poll, log, wait, cancel, interactive sessions,
-auth token setup), use the **hlab-sge** skill — this skill only covers what's specific to
+auth token setup), use the **eda-hqe** skill — this skill only covers what's specific to
 GrouperSoC: how the repo is staged onto NFS, how it maps into the container, why
 `/foss/designs` being read-only changes every LibreLane invocation, PDK selection, and
 where run outputs land.
 
 ```bash
-export HLAB_SGE_URL=http://nas.home:4783
+export EDA_HQE_URL=http://nas.home:4783
 ```
 
 ## Paths — the SGE owner here is `james`
@@ -37,7 +37,7 @@ the script plus `hqstat --json`.
 every job with no submit-time flag) exists on this scheduler but holds no GrouperSoC data —
 it's the LoRa capture store for the Trouper project. Nothing here needs it.
 
-## Sync before every job — and know that `hqsub` snapshots
+## Sync before every job — and submit with `--snapshot`
 
 NFS is **not** a git checkout and does not track your local working tree. Sync your working
 copy across before each submit:
@@ -58,14 +58,14 @@ rsync -a --exclude='.git/' --exclude='librelane/classic/runs/' --exclude='.env/'
 - Sanity-check that the files that matter made it across before trusting a run — `diff` the
   config, the SDC, and any RTL you just changed against the local copies.
 
-**`hqsub` takes a content-addressed snapshot at submit time.** The job does not read
-`/srv/eda/designs/james/...` live; the daemon hashes and copies it to
-`/srv/eda/designs/james/.hlab-sge-snapshots/<digest>/` (visible as `source_dir` in
+**Pass `--snapshot`.** `hqsub` mounts the live designs directory by default. With
+`--snapshot` the daemon hashes and copies it to
+`/srv/eda/designs/james/.eda-hqe-snapshots/<digest>/` (visible as `source_dir` in
 `hqstat --json`) and mounts *that*. Consequences:
 
 - Editing NFS after `hqsub` returns has **no effect** on the already-queued job.
 - Two rapid submits of different trees each get their own snapshot — but see the
-  concurrent-`--project` warning in the hlab-sge skill.
+  concurrent-`--project` warning in the eda-hqe skill.
 
 Write job scripts to NFS too (not just locally) — `hqsub`'s positional script argument must
 resolve to a path the daemon can read.
@@ -120,13 +120,13 @@ Option 1 is the default for GrouperSoC because the flow needs a writable tree an
 ## The ROM image must be built inside the job
 
 `librelane/classic/config.yaml` sets `ROM_INIT_CONST`, so `hw/rtl/rom_ss.sv` \`include\`s
-`code.vmem` resolved against `VERILOG_INCLUDE_DIRS` (`sw/boot`). **`sw/boot/code.vmem` is
+`boot.vmem` resolved against `VERILOG_INCLUDE_DIRS` (`sw/boot`). **`sw/boot/boot.vmem` is
 gitignored and does not exist in a fresh tree** — synthesis fails on the missing include.
 Build it in the job script, after the copy-to-writable step:
 
 ```bash
-./sw/scripts/build_bootloader.sh --no-disasm     # writes sw/boot/{code.hex,code.vmem}
-[ -s sw/boot/code.vmem ] || { echo "ROM image build failed"; exit 1; }
+./sw/scripts/build_bootloader.sh --no-disasm     # writes sw/boot/{boot.hex,boot.vmem}
+[ -s sw/boot/boot.vmem ] || { echo "ROM image build failed"; exit 1; }
 ```
 
 This needs a bare-metal RISC-V GCC supporting `-march=rv32emc -mabi=ilp32e`. The
@@ -199,7 +199,7 @@ directory — those are usually the more useful ones for a PnR failure.
 ## Complete example — a synth-only sanity job
 
 ```bash
-export HLAB_SGE_URL=http://nas.home:4783
+export EDA_HQE_URL=http://nas.home:4783
 LOCAL=/home/james/projects/grouper
 NFS=/srv/eda/designs/james/grouper-sim/grouper
 
@@ -220,9 +220,9 @@ rm -rf "$WORK"; mkdir -p "$WORK/grouper" || exit 1
 cp -a "$SRC/." "$WORK/grouper/" || exit 1
 cd "$WORK/grouper" || exit 1
 
-# config.yaml sets ROM_INIT_CONST, so rom_ss.sv includes sw/boot/code.vmem (gitignored).
+# config.yaml sets ROM_INIT_CONST, so rom_ss.sv includes sw/boot/boot.vmem (gitignored).
 ./sw/scripts/build_bootloader.sh --no-disasm
-[ -s sw/boot/code.vmem ] || { echo "ROM image build failed"; exit 1; }
+[ -s sw/boot/boot.vmem ] || { echo "ROM image build failed"; exit 1; }
 
 cd librelane/classic || exit 1
 /foss/tools/bin/librelane config.yaml \
@@ -231,7 +231,7 @@ cd librelane/classic || exit 1
 EOF
 
 # 3. Submit and wait
-JOB_ID=$(hqsub --name grouper-synth-check --cpus 2 --mem 4G \
+JOB_ID=$(hqsub --snapshot --name grouper-synth-check --cpus 2 --mem 4G \
     "$NFS/librelane/classic/synth_check.sh" | awk '{print $NF}')
 hqwait "$JOB_ID"
 
@@ -243,3 +243,11 @@ For a full P&R, swap `--cpus 2 --mem 4G` for `--cpus 20 --mem 12G`, drop
 `hqwait` (see the run-pnr skill). Pin with `--node gaming-pc` when you want the 22-core box
 — but re-check `hqhost --json` for that node's `state`, since a pinned job whose node goes
 `unreachable` waits in `PENDING` forever with no error.
+
+## Container environment traps
+
+- It presets `PDK=ihp-sg13g2`. Set `PDK=gf180mcuD` and `--scl gf180mcu_fd_sc_mcu7t5v0` yourself.
+- Its `PYTHONPATH` shadows a venv, and FuseSoC then silently drops the top-level cores
+  ("core was not found"). `unset PYTHONPATH` before creating the venv.
+- The RISC-V GCC is in `/foss/tools/riscv-gnu-toolchain/bin`, which is not on `PATH`.
+- There is no `lz4.h`, so Verilator `--trace-fst` builds fail.

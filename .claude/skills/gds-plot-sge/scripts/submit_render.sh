@@ -2,7 +2,7 @@
 # Driver: sync the repo to NFS, submit a GDS render job to homelab-sge, wait
 # for it, and copy the resulting PNG back into the local working tree.
 # Run this from the *host* (not inside a container) with hq* on PATH and
-# HLAB_SGE_URL / the token already configured -- see the hlab-sge skill.
+# EDA_HQE_URL / the token already configured -- see the eda-hqe skill.
 #
 # Usage:
 #   .claude/skills/gds-plot-sge/scripts/submit_render.sh <gds-rel-path> [out-name] [width] [height]
@@ -29,7 +29,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 [ -e "$LOCAL/$GDS_REL" ] || die "gds not found locally: $LOCAL/$GDS_REL"
 
-export HLAB_SGE_URL=${HLAB_SGE_URL:-http://nas.home:4783}
+export EDA_HQE_URL=${EDA_HQE_URL:-http://nas.home:4783}
 
 echo "==> syncing $LOCAL -> $NFS"
 rsync -a --exclude='.git/' --exclude='librelane/classic/runs/' --exclude='.env/' \
@@ -53,7 +53,7 @@ GEN_SCRIPT="$JOB_DIR/raster_gds_job.$$.sh"
 chmod +x "$GEN_SCRIPT"
 
 echo "==> submitting"
-JOB_ID=$(hqsub --name gds-plot-render --cpus 1 --mem 4G "$GEN_SCRIPT" | awk '{print $NF}')
+JOB_ID=$(hqsub --name gds-plot-render --cpus 1 --mem 4G "$GEN_SCRIPT" | grep -oE 'job [0-9]+' | awk '{print $2}')
 [ -n "$JOB_ID" ] || die "hqsub did not return a job id"
 echo "==> job $JOB_ID submitted, waiting..."
 

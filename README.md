@@ -1,6 +1,15 @@
 # Grouper SoC gf180mcu Chipathon 2026 ASIC
 
 
+> [!IMPORTANT]
+> **Reduced build for the time being.** The current hardened netlist (`final/`)
+> is the `GROUPER_LITE` variant: **QSPI, SPI slave, the external peripheral
+> window and the debug unit are removed**. **Debug capability is limited** to the
+> UART boot ROM (memory read/write and boot-from-RAM): no CPU halt, step,
+> register access or trace. Timing is closed at **10 MHz**; max-slew violations
+> remain open. Details:
+> [`librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`](librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md).
+
 # Grouper SoC — Simulation Quick Start
 
 ## 1) Create + activate a virtual environment
@@ -48,18 +57,17 @@ build. Every peripheral has one too, e.g. `sharc:comms_ip:ahb_uart`.
 fusesoc run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
 ```
 
-Boots the CPU out of ROM and runs `sw/src/main.c` to completion; the run is
-good when the console reaches `Bye!`.
+`sw/src/main.c` is too big for the 1 KiB ROM, so it is linked for RAM: the ROM
+holds the bootloader, the testbench writes the image into the SRAM macros and
+sends `B` to boot it. The run is good when the console reaches `Bye!`.
 
 > [!IMPORTANT]
 > The core is **`grouper_soc_tb`**, not `grouper_soc`. `grouper_soc` is RTL
 > only — it has just `default` and `lint`, and no testbench of its own.
 
-Other targets on this core: `tb_top_debug` adds the `ahb_debug` peripheral and
-builds the firmware with `-DDEBUG`, so `debug()`/`debug_str()` produce output;
-`tb_top_trace` adds picorv32's instruction trace on top of that. Both change
-the design under test by instantiating a ninth AHB slave, so use plain
-`tb_top` when you want the configuration that tapes out.
+Other targets on this core: `tb_top_debug` and `tb_top_trace` add the
+`ahb_debug` peripheral and `-DDEBUG` firmware (and the CPU trace). They still
+link the firmware for ROM, so it does not fit and they do not currently build.
 
 ### Top level, cocotb testbench
 
@@ -102,7 +110,18 @@ fusesoc run ahb_spi_s_directed       # SPI slave
 ```
 
 These are exactly what CI runs — see `.github/sim-ci-targets.yaml` for the
-full matrix and which legs are currently allowed to fail.
+full matrix and which legs are currently allowed to fail. The Debug Unit leg
+(`debug_bring_up`) is commented out there for now.
+
+### Make shortcuts
+
+```bash
+make fusesoc-setup              # submodules + FuseSoC library, once
+make lint
+make tb-top
+make sim-soc FW_TEST=gpio_regs  # SIM_TARGET=default|lite|debug|trace
+make test-block BLOCK=uart      # or: make test-blocks
+```
 
 ### Toolchain note
 
@@ -128,25 +147,34 @@ Simply run `nix-shell` in the root of this repository.
 > [!NOTE]
 > Since we are working on a branch of LibreLane, OpenROAD needs to be compiled locally. This will be done automatically by Nix, and the binary will be cached locally. 
 
-With this shell enabled, run the implementation:
+With this shell enabled, fetch the PDK once and harden the `grouper_soc_chip_core`
+macro with the LibreLane classic flow:
 
 ```
-make librelane
+make clone-pdk
+make classic                          # config_slim.yaml, the current hardened build
+make classic CONFIG=config_ace2.yaml  # the same design on the ACE2 slot floorplan
+make classic CONFIG=config.yaml       # the full (non-lite) build
+make classic-synth                    # synthesis only
 ```
+
+Runs land in `librelane/classic/runs/<tag>/`.
 
 ## View the Design
 
-After completion, you can view the design using the OpenROAD GUI:
+```
+make classic-openroad                 # takes the same CONFIG= as the build
+make classic-klayout
+```
+
+The padring (`chip_top`) flow in `librelane/chip/` is separate:
 
 ```
-make librelane-openroad
+make chip                             # SLOT=1x1|0p5x1|1x0p5|0p5x0p5
 ```
 
-Or using KLayout:
-
-```
-make librelane-klayout
-```
+It saves its views to `final_chip/`. Only synthesis has been run; place-and-route
+and signoff with the SRAM macros are untested.
 
 ## Verification and Simulation
 

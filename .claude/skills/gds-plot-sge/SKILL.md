@@ -40,7 +40,7 @@ This does, in order:
 2. Generates a one-off copy of `scripts/raster_gds_job.sh` with `GDS_IN`/`OUT_NAME`/
    `WIDTH`/`HEIGHT` baked in as `export` lines at the top, and writes it to the same NFS
    tree. **`hqsub` has no `--env` flag** (checked directly with `hqsub --help`, contradicting
-   an env-var-injection assumption that seemed natural from the `hlab-sge` skill's examples)
+   an env-var-injection assumption that seemed natural from the `eda-hqe` skill's examples)
    — baking the values into the generated script is the actual way to parameterize a job.
 3. `hqsub`s it (1 CPU, 4G — this is a KLayout raster job, not a PnR job) and `hqwait`s.
 4. Resolves the job's `run_dir` via `hqstat --json --all` and copies
@@ -89,6 +89,6 @@ automatically on the next submit; there is nothing to duplicate or keep in sync 
 - **gds-plot** — the underlying `raster_gds.py`/`render_gds.py`, the layer/color scheme, and
   why `render_gds.py`/`render_gds.sh` are broken and kept only for reference. Use that skill
   directly (not this one) on any host where the invoking user *is* in the `docker` group.
-- **hlab-sge** — general `hqsub`/`hqstat`/`hqlog`/`hqwait` mechanics.
+- **eda-hqe** — general `hqsub`/`hqstat`/`hqlog`/`hqwait` mechanics.
 - **sge-job** — GrouperSoC's NFS layout, `/foss/designs` read-only constraint, and why PnR
   jobs (unlike this one) need the copy-to-`/foss/runs` step.

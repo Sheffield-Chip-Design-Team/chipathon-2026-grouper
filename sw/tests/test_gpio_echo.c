@@ -106,6 +106,10 @@ int main(void) {
 
   g_test_begin("gpio_echo");
 
+  // Release every pad to GPIO: some reset onto a peripheral (which ones depends
+  // on the build).
+  gpio_set_altsel(0x0000);
+
   test_pad_config_registers();
   test_sync_bypass();
 

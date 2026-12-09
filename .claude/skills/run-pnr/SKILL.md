@@ -37,7 +37,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    `ip/gf180mcu_ocd_ip_sram` first, never `--delete`:
 
    ```bash
-   export HLAB_SGE_URL=http://nas.home:4783
+   export EDA_HQE_URL=http://nas.home:4783
    LOCAL=/home/james/projects/grouper
    NFS=/srv/eda/designs/james/grouper-sim/grouper
    rsync -a --exclude='.git/' --exclude='librelane/classic/runs/' --exclude='.env/' \
@@ -53,7 +53,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    - **`/foss/designs` is read-only.** Copy the staged tree into `/foss/runs/...` and run
      from there, or LibreLane dies with `OSError: [Errno 30] Read-only file system`.
    - **The ROM image must be built inside the job.** `config.yaml` sets `ROM_INIT_CONST`, so
-     `rom_ss.sv` includes `sw/boot/code.vmem`, which is gitignored and absent from a fresh
+     `rom_ss.sv` includes `sw/boot/boot.vmem`, which is gitignored and absent from a fresh
      tree. Synthesis fails on the missing include.
 
    ```bash
@@ -71,7 +71,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    cd "$REPO" || exit 1
 
    ./sw/scripts/build_bootloader.sh --no-disasm
-   [ -s sw/boot/code.vmem ] || { echo "FATAL: ROM image build failed"; exit 1; }
+   [ -s sw/boot/boot.vmem ] || { echo "FATAL: ROM image build failed"; exit 1; }
 
    cd "$REPO/librelane/classic" || exit 1
    librelane config.yaml \
@@ -90,12 +90,12 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    Add a **guard that asserts the fix under test is actually in the copied tree** and exits
    non-zero if not. A stale snapshot otherwise reads as "the fix didn't work."
 
-   There is **no `--image` flag** on `hqsub` — the scheduler picks the container image.
+   Leave `--image` unset to use the scheduler's default container image.
 
 3. **Submit:**
 
    ```bash
-   hqsub --name grouper-pnr-<tag> \
+   hqsub --snapshot --name grouper-pnr-<tag> \
        --cpus <2 synth-only | 20 full P&R> --mem <4G synth-only | 12G full P&R> \
        "$NFS/librelane/classic/pnr_<tag>.sh"
    ```
@@ -110,7 +110,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
    **180 s+** for full P&R). Terminal states: `DONE` / `FAILED` / `CANCELLED`.
 
    ```bash
-   export HLAB_SGE_URL=http://nas.home:4783
+   export EDA_HQE_URL=http://nas.home:4783
    while true; do
      state=$(hqstat --json | python3 -c "
    import json,sys
@@ -163,7 +163,7 @@ separate PnR-only variant (see CLAUDE.md) and is not what a normal run uses.
   "the flow exits 2 on a clean physical result because of the deferred LVS (unwired `io_ss`
   bidir slots — RTL, not PD)". **That was wrong**, and it buried a genuine layout defect for
   several runs. Job 4850's 7 LVS errors were three top-level output pins physically shorted
-  to VDD (`gpio_15_bidir_ie`, `gpio_10_bidir_cs`, `gpio_6_bidir_cs`), because the Metal2 PDN
+  to VDD (`gpio_15_IE`, `gpio_10_CS`, `gpio_6_CS`), because the Metal2 PDN
   straps were extended to the die boundary and swept through the I/O band where the N/S
   Metal2 pins sit. Fixed in `librelane/classic/pdn_cfg.tcl` by withholding
   `-extend_to_boundary` from the Metal2 straps; the long comment there has the geometry.
