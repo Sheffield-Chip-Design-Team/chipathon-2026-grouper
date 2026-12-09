@@ -64,4 +64,5 @@ Treat netlists from earlier runs as suspect until they have passed GLS. The full
 ## Notes
 
 - The boot ROM in this netlist was built during the run.
-- `pnr_slim.sh` expects the source tree at `/foss/designs/grouper-sim/grouper`.
+- At the time of this run `pnr_slim.sh` expected the source tree at
+  `/foss/designs/grouper-sim/grouper`; it now finds the tree from its own location.
