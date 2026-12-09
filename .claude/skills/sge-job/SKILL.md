@@ -243,3 +243,11 @@ For a full P&R, swap `--cpus 2 --mem 4G` for `--cpus 20 --mem 12G`, drop
 `hqwait` (see the run-pnr skill). Pin with `--node gaming-pc` when you want the 22-core box
 — but re-check `hqhost --json` for that node's `state`, since a pinned job whose node goes
 `unreachable` waits in `PENDING` forever with no error.
+
+## Container environment traps
+
+- It presets `PDK=ihp-sg13g2`. Set `PDK=gf180mcuD` and `--scl gf180mcu_fd_sc_mcu7t5v0` yourself.
+- Its `PYTHONPATH` shadows a venv, and FuseSoC then silently drops the top-level cores
+  ("core was not found"). `unset PYTHONPATH` before creating the venv.
+- The RISC-V GCC is in `/foss/tools/riscv-gnu-toolchain/bin`, which is not on `PATH`.
+- There is no `lz4.h`, so Verilator `--trace-fst` builds fail.
