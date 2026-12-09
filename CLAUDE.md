@@ -20,7 +20,7 @@ Both SPI Master and QSPI are now wired into `periph_ss`; no fabric slot holds a 
 
 CPU memory is planned as a unified 4 KiB SRAM built from four `gf180mcu_ocd_ip_sram__sram1024x8m8wm1` macros (1024 × 8-bit words each, with byte/bit write enables) — see `ip/gf180mcu_ocd_ip_sram/` (vendored as a git submodule). **This is not yet integrated.** `hw/rtl/memory/ram_ss.sv` and `hw/pd/wrappers/sram1024x8_wrapper.sv` exist but are instantiated nowhere; `hw/rtl/memory/ahb_ram.sv` is still a behavioural `logic [] memory []` array, so the current hardened netlist implements RAM as a flop array. See "Outstanding RAM work" below.
 
-**Current hardened build (2026-12-07, timing closed at 10 MHz) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
+**Current hardened build (2026-12-07, timing closed at 10 MHz) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`. `final/` now holds the same lite build in the 1620×1620 ACE slot with the `GF180_ICG` clock gate (`config_ace_lite.yaml`, job 9735, signoff clean except max slew): see `reports/ace_lite_icg_08_12_2026/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
 
 ## Commands
 
@@ -46,7 +46,8 @@ fusesoc library add grouper_soc .
 # lint the whole SoC (seconds; catches an unelaboratable block before a slow leg)
 fusesoc run --no-export --target=lint sharc:soc_ip:grouper_soc
 
-# top level, SystemVerilog TB - boots from ROM, runs sw/src/main.c, prints "Bye!"
+# top level, SystemVerilog TB - ROM bootloader boots a RAM-linked sw/src/main.c
+# (preloaded into the SRAM macros), prints "Bye!"
 fusesoc run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
 
 # top level, cocotb TB - same SoC driven from hw/tb/top/test_soc.py
@@ -58,7 +59,7 @@ FW_TEST=gpio_regs fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
 
 `grouper_soc` is **RTL-only** (`default`, `lint`). The testbenches are separate cores: `sharc:soc_ip:grouper_soc_tb` (`hw/tb/top/grouper_soc_tb.core` — `tb_top`, `tb_top_debug`, `tb_top_trace`) and `sharc:soc_ip:grouper_soc_directed` (`hw/tb/top/grouper_soc_directed.core` — `default`, `debug`, `trace`).
 
-The `debug`/`trace` tiers set `DEBUG_PERIPH=true`, which instantiates a **ninth** AHB slave (`ahb_debug`). That is not the configuration that tapes out — use plain `tb_top`/`default` for the 8-slave shipping fabric. `debug` also needs firmware built with `-DDEBUG` (`FW_DEBUG=1`, which those targets set), otherwise `debug()`/`debug_str()` compile to no-ops.
+The `debug`/`trace` tiers set `DEBUG_PERIPH=true`, which instantiates a **ninth** AHB slave (`ahb_debug`). That is not the configuration that tapes out — use plain `tb_top`/`default` for the 8-slave shipping fabric. `debug` also needs firmware built with `-DDEBUG` (`FW_DEBUG=1`, which those targets set), otherwise `debug()`/`debug_str()` compile to no-ops. `tb_top_debug`/`tb_top_trace` still link for ROM, so their firmware does not fit the 1 KiB ROM. The `debug_bring_up` CI leg (target `debug_unit`) is commented out for now.
 
 ### Block-level tests
 
@@ -116,12 +117,14 @@ grep -E '_eirq|_estack' sw/build/firmware.map     # stack = _estack - _eirq
 
 ```bash
 make clone-pdk       # fetches wafer-space/gf180mcu into ./gf180mcu (not present by default)
-make librelane       # full flow; SLOT=1x1 by default (1x1, 0p5x1, 1x0p5, 0p5x0p5)
-make librelane-openroad / librelane-klayout      # open the last run
+make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace2.yaml | config.yaml
+make classic-synth / classic-openroad / classic-klayout
+make lint / tb-top / sim-soc FW_TEST=... / test-block BLOCK=... / test-blocks   # fusesoc
+make chip            # padring (chip_top) flow, SLOT=1x1; synthesis verified, PnR not yet run
 make sim / sim-gl    # cocotb/chip_top_tb.py against RTL / the netlist in final/
 ```
 
-> The `make librelane*` targets pass `librelane/slots/slot_$(SLOT).yaml` and `librelane/config.yaml`, but those paths do not exist — the configs live under `librelane/chip/`. `librelane/classic/config.yaml` likewise points `PNR_SDC_FILE` at a `grouper_chip_top.sdc` that isn't there (only `grouper_chip_core.sdc` is). Fix the paths before trusting a `make librelane` invocation.
+> `make classic` goes through `librelane/classic/pnr_slim.sh` (synthesis, ICG fix-ups, PnR); don't call `librelane` on those configs directly. `make chip` saves to `final_chip/`, not `final/`.
 
 `cocotb/chip_top_tb.py` is still the unmodified wafer.space template: it runs a counter test, sources `../src/chip_top.sv` (this repo's equivalents are in `hw/pd/`), and pulls the PDK's `sram512x8m8wm1` model rather than the OCD `sram1024x8m8wm1` one. It needs rewriting before `make sim`/`sim-gl` means anything here.
 
@@ -177,7 +180,7 @@ Adding a peripheral means a slave port on `ahb_interconnect_ss` (`SLOT_*` localp
 - `hw/rtl/common/` holds reusable building blocks (`clk_div`, `clk_gate`, `clk_out`, `sync`, `pulse_sync`, `small_sync_fifo`, `shift_reg`, `downcounter`) shared across peripherals.
 - `ip/picorv32/` is the team's fork (`Sheffield-Chip-Design-Team/picorv32`), a submodule, and the single source of CPU RTL for **both** flows: FuseSoC resolves `yosys:cpu_ip:picorv32:1.0.0` from `ip/picorv32/picorv32.core` by recursive scan, and the LibreLane configs list `dir::../../ip/picorv32/picorv32.v` directly. Nothing under `librelane/` may reference `fusesoc_libraries/` — that is gitignored tool cache, so a path into it is unpinned and absent on a fresh clone.
 - `hw/pd/` holds the physical-design wrappers: `grouper_soc_chip_core.sv`, `grouper_soc_chip_top.sv`, `slot_defines.svh`, `grouper_soc.sdc`, and `wrappers/sram1024x8_wrapper.sv`.
-- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow, 1100×1100, signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
+- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow; `config_slim.yaml` is 1675×1110, `config_ace2.yaml` is the 2235×2235 ACE2 slot with pins from `hw/pd/integration/A12/`; signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
 - **The `DRY_RUN` define** (`librelane/classic/dry_run_config.yaml` only) builds a PnR-only variant that omits the SRAM macros entirely: `ahb_ram.sv` becomes counters on the address and data lines, `ahb_rom.sv` shrinks to 64 bytes holding the `sw/dry_run/rom_boot.S` stub, and `ahb_spi_s` is replaced by `ahb_stub_slave`. It characterises area/congestion/timing before the hardened RAM lands — it is not functional, and nothing in simulation should ever define it. That config carries its own `dry_run.sdc` (constraining `chip_core`'s ports, not `chip_top`'s `*_PAD` ones) and `dry_run_pdn_cfg.tcl` (no `sram_grid`).
 
 ### Outstanding RAM work
@@ -289,8 +292,8 @@ Verification after each RTL step:
 - After step 3, run `block-regression` for uart, spi_s and spi_m.
 - Run `grouper_soc_directed` with `FW_TEST` set to each of `uart_echo`, `gpio_regs`, `spi_m`,
   `qspi`, `stdlib_*` and `debug_heartbeat`.
-  `gpio_regs` already fails 13/14 on the ALTSEL reset value before any of this, and `tb_top`'s
-  default firmware overflows the ROM by 1428 B — neither is caused by this work.
+  `gpio_regs` already fails 13/14 on the ALTSEL reset value before any of this; that is not
+  caused by this work.
 - For PnR, compare against step 1: cell area, `dffrnq`/`dffq` counts, per-corner hold/setup,
   slew/cap counts and GRT overflow.
 

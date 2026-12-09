@@ -73973,7 +73973,7 @@
             "Y": [ 20645, 20646, 20647 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$opt_expr.cc:768:replace_const_cells$9296": {
+        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$opt_expr.cc:768:replace_const_cells$9290": {
           "hide_name": 1,
           "type": "$not",
           "parameters": {
@@ -73992,7 +73992,7 @@
             "Y": [ 20658, 20659, 20660, 20661 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$opt_expr.cc:768:replace_const_cells$9298": {
+        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$opt_expr.cc:768:replace_const_cells$9292": {
           "hide_name": 1,
           "type": "$and",
           "parameters": {
@@ -109280,7 +109280,7 @@
             "Q": [ 25182, 25183, 25184 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9273": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9267": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109302,7 +109302,7 @@
             "Y": [ 25185, 25186, 25187 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9275": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9269": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109325,7 +109325,7 @@
             "Y": [ 25189, 25190, 25191 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9276_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9270_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109350,7 +109350,7 @@
             "Y": [ 25188 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9277": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9271": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109372,7 +109372,7 @@
             "Y": [ 25192, 25193, 25194 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9281": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9275": {
           "hide_name": 1,
           "type": "$pmux",
           "parameters": {
@@ -109396,7 +109396,7 @@
             "Y": [ 25201, 25202, 25203 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9282_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9276_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109421,7 +109421,7 @@
             "Y": [ 25195 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9283_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9277_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109446,7 +109446,7 @@
             "Y": [ 25196 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9284_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9278_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109471,7 +109471,7 @@
             "Y": [ 25197 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9285_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9279_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109496,7 +109496,7 @@
             "Y": [ 25198 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9286_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9280_CMP0": {
           "hide_name": 1,
           "type": "$eq",
           "parameters": {
@@ -109521,7 +109521,7 @@
             "Y": [ 25199 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9287_CMP0": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9281_CMP0": {
           "hide_name": 1,
           "type": "$logic_not",
           "parameters": {
@@ -109542,7 +109542,7 @@
             "Y": [ 25200 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9288": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9282": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109564,7 +109564,7 @@
             "Y": [ 25204, 25205, 25206 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9291": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9285": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109586,7 +109586,7 @@
             "Y": [ 25166, 25167, 25168 ]
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9294": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9288": {
           "hide_name": 1,
           "type": "$mux",
           "parameters": {
@@ -109607,73 +109607,6 @@
             "B": [ "0", "0", "0" ],
             "S": [ 25175 ],
             "Y": [ 25178, 25179, 25180 ]
-          }
-        },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.\\u_clk_gate.$5": {
-          "hide_name": 1,
-          "type": "$dlatch",
-          "parameters": {
-            "EN_POLARITY": "00000000000000000000000000000000",
-            "WIDTH": "00000000000000000000000000000001"
-          },
-          "attributes": {
-            "src": "../../hw/rtl/common/clk_gate.sv:23.3"
-          },
-          "port_directions": {
-            "D": "input",
-            "EN": "input",
-            "Q": "output"
-          },
-          "connections": {
-            "D": [ 25207 ],
-            "EN": [ 2 ],
-            "Q": [ 25208 ]
-          }
-        },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.\\u_clk_gate.$6": {
-          "hide_name": 1,
-          "type": "$and",
-          "parameters": {
-            "A_SIGNED": "00000000000000000000000000000000",
-            "A_WIDTH": "00000000000000000000000000000001",
-            "B_SIGNED": "00000000000000000000000000000000",
-            "B_WIDTH": "00000000000000000000000000000001",
-            "Y_WIDTH": "00000000000000000000000000000001"
-          },
-          "attributes": {
-            "src": "../../hw/rtl/common/clk_gate.sv:28.18-28.36"
-          },
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 2 ],
-            "B": [ 25208 ],
-            "Y": [ 492 ]
-          }
-        },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.\\u_clk_gate.$procmux$9268": {
-          "hide_name": 1,
-          "type": "$mux",
-          "parameters": {
-            "WIDTH": "00000000000000000000000000000001"
-          },
-          "attributes": {
-            "src": "../../hw/rtl/common/clk_gate.sv:25.7-25.27|../../hw/rtl/common/clk_gate.sv:24.5-25.27"
-          },
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "S": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 25177 ],
-            "B": [ "x" ],
-            "S": [ 2 ],
-            "Y": [ 25207 ]
           }
         },
         "u_grouper_soc_top.gen_gpio_sync[0].u_gpio_sync": {
@@ -110178,6 +110111,28 @@
             "GWEN": [ 24983 ],
             "Q": [ 828, 829, 830, 831, 832, 833, 834, 835 ],
             "WEN": [ 24984, 24984, 24984, 24984, 24984, 24984, 24984, 24984 ]
+          }
+        },
+        "u_grouper_soc_top.u_reset_controller.u_clk_gate.u_icg": {
+          "hide_name": 0,
+          "type": "gf180mcu_fd_sc_mcu7t5v0__icgtp_4",
+          "parameters": {
+          },
+          "attributes": {
+            "hdlname": "u_grouper_soc_top u_reset_controller u_clk_gate u_icg",
+            "src": "../../hw/rtl/common/clk_gate.sv:23.36"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "E": "input",
+            "Q": "output",
+            "TE": "input"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "E": [ 25177 ],
+            "Q": [ 492 ],
+            "TE": [ "0" ]
           }
         },
         "u_grouper_soc_top.u_reset_controller.u_sync": {
@@ -127618,7 +127573,7 @@
             "src": "../../hw/rtl/spi_m/ahb_spi_m.sv:480.7-550.14"
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$rtlil.cc:3245:Not$9297": {
+        "$flatten\\u_grouper_soc_top.\\u_grouper_soc_dig_ss.\\u_periph_ss.\\u_spi_m.$auto$rtlil.cc:3245:Not$9291": {
           "hide_name": 1,
           "bits": [ 20658, 20659, 20660, 20661 ],
           "attributes": {
@@ -135632,69 +135587,63 @@
             "src": "../../hw/rtl/common/reset_controller.sv:74.7-82.14"
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9273_Y": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9267_Y": {
           "hide_name": 1,
           "bits": [ 25185, 25186, 25187 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9275_Y": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9269_Y": {
           "hide_name": 1,
           "bits": [ 25189, 25190, 25191 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9276_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9270_CMP": {
           "hide_name": 1,
           "bits": [ 25188 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9281_Y": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9275_Y": {
           "hide_name": 1,
           "bits": [ 25201, 25202, 25203 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9282_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9276_CMP": {
           "hide_name": 1,
           "bits": [ 25195 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9283_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9277_CMP": {
           "hide_name": 1,
           "bits": [ 25196 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9284_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9278_CMP": {
           "hide_name": 1,
           "bits": [ 25197 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9285_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9279_CMP": {
           "hide_name": 1,
           "bits": [ 25198 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9286_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9280_CMP": {
           "hide_name": 1,
           "bits": [ 25199 ],
           "attributes": {
           }
         },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9287_CMP": {
+        "$flatten\\u_grouper_soc_top.\\u_reset_controller.$procmux$9281_CMP": {
           "hide_name": 1,
           "bits": [ 25200 ],
-          "attributes": {
-          }
-        },
-        "$flatten\\u_grouper_soc_top.\\u_reset_controller.\\u_clk_gate.$4": {
-          "hide_name": 1,
-          "bits": [ 25207 ],
           "attributes": {
           }
         },
@@ -141000,14 +140949,6 @@
           "attributes": {
             "hdlname": "u_grouper_soc_top u_reset_controller state",
             "src": "../../hw/rtl/common/reset_controller.sv:32.25"
-          }
-        },
-        "u_grouper_soc_top.u_reset_controller.u_clk_gate.latched_en": {
-          "hide_name": 0,
-          "bits": [ 25208 ],
-          "attributes": {
-            "hdlname": "u_grouper_soc_top u_reset_controller u_clk_gate latched_en",
-            "src": "../../hw/rtl/common/clk_gate.sv:17.9"
           }
         },
         "uart_rx": {
