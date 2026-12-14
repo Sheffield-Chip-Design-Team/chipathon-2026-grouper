@@ -35,5 +35,14 @@ grep -c "\.TE(" $SD/grouper_soc_chip_core.nl.v
 $LL $CFG $A --with-initial-state $SD/state_out.json --from ${FROM_STEP:-Checker.NetlistAssignStatements} \
     ${TO_STEP:+--to $TO_STEP} --run-tag $TAG --overwrite
 rc=$?
+# ACE slot: bridge the template's west-edge Metal2 VDD/VSS fingers up to the core
+# ring (scripts/build_ace_pdn_bridges.py). LVS never sees this GDS: DRC it separately.
+if [ $rc -eq 0 ] && grep -q "^FP_DEF_TEMPLATE:.*project_defs/ACE/" $CFG; then
+    mkdir -p runs/$TAG/bridges
+    ${KLAYOUT:-klayout} -b -r scripts/build_ace_pdn_bridges.py \
+        -rd macro_gds=runs/$TAG/final/gds/grouper_soc_chip_core.gds \
+        -rd template_def=$REPO/hw/pd/integration/A12/project_defs/ACE/A12_ACE.def \
+        -rd output_gds=runs/$TAG/bridges/grouper_soc_chip_core.gds || { echo "PDN bridges failed"; rc=1; }
+fi
 echo "===== exit $rc ====="
 exit $rc

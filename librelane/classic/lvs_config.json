@@ -13,11 +13,13 @@
         "LVS_NOFLATTEN": [ ],
         "LVS_IGNORE": [ ],
         "LVS_SPICE_FILES": [
-                "$UPRJ_ROOT/ip/gf180mcu_ocd_ip_sram/cells/$SRAM_MACRO/$SRAM_MACRO.spice",
-                "$UPRJ_ROOT/spice/$TOP_LAYOUT.spice"
+                "$PDK_ROOT/$PDK/libs.ref/gf180mcu_fd_sc_mcu7t5v0/spice/gf180mcu_fd_sc_mcu7t5v0.spice",
+                "$PDK_ROOT/$PDK/libs.ref/gf180mcu_fd_io/spice/gf180mcu_fd_io.spice",
+                "$PDK_ROOT/$PDK/libs.ref/gf180mcu_fd_io/spice/gf180mcu_ef_io.spice",
+                "$UPRJ_ROOT/ip/gf180mcu_ocd_ip_sram/cells/$SRAM_MACRO/$SRAM_MACRO.spice"
         ],
         "LVS_VERILOG_FILES": [
-                ""
+                "$UPRJ_ROOT/final/pnl/$TOP_LAYOUT.pnl.v"
         ],
         "LAYOUT_FILE": "$UPRJ_ROOT/final/gds/$TOP_LAYOUT.gds"
 }
