@@ -25,6 +25,8 @@
 #   ECO_SETUP_BUF_PCT     repair_timing -setup -max_buffer_percent (default 20)
 #   ECO_HOLD_BUF_PCT      repair_timing -hold -max_buffer_percent (default 20)
 #   ECO_SKIP_SETUP        1: slew/cap/hold only
+#   ECO_PARASITICS        global_routing (default) | placement
+#   ECO_SPLIT_CLOCK_NETS  clock nets to split by x (ECO_SPLIT_GROUPS, ECO_SPLIT_BUF)
 #   ECO_DRT_ITERS         detailed_route -droute_end_iter (default 32)
 #   ECO_KEEPOUT_X_UM      Metal2 blockage columns while rerouting (as antenna_eco)
 #   ECO_FILL_CELLS        filler patterns (as antenna_eco)
@@ -73,7 +75,68 @@ if { [env_or ECO_FULL_GRT 0] } {
     global_route -congestion_iterations 50 -allow_congestion
 }
 global_route -start_incremental -allow_congestion
-estimate_parasitics -global_routing
+# ECO_SPLIT_CLOCK_NETS: clock nets whose sinks are too far apart for one
+# driver (repair_design leaves clock nets alone). Each net's loads are split
+# by x into ECO_SPLIT_GROUPS groups; each group gets its own ECO_SPLIT_BUF,
+# driven from the original net and placed at the group's pin centroid (then
+# legalised with everything else). Job 10270: clkbuf_leaf_16 (clkbuf_16)
+# drove four SRAM CLK pins ~1 mm apart, 1.42 pF, 3.87 ns slew in max_ss.
+# Done after -start_incremental, so the incremental router sees the new nets.
+proc eco_split_clock_net {netname groups bufname} {
+    set block [ord::get_db_block]
+    set db [ord::get_db]
+    set net [$block findNet $netname]
+    if { $net eq "NULL" } { puts "\[ECO\] split: no net $netname"; return }
+    set master [$db findMaster $bufname]
+    if { $master eq "NULL" } { puts "\[ECO\] split: no master $bufname"; return }
+    set loads {}
+    foreach it [$net getITerms] {
+        if { [$it isOutputSignal] } { continue }
+        set mt [[$it getMTerm] getSigType]
+        if { $mt eq "POWER" || $mt eq "GROUND" } { continue }
+        set bb [$it getBBox]
+        lappend loads [list [expr {([$bb xMin] + [$bb xMax]) / 2}] [expr {([$bb yMin] + [$bb yMax]) / 2}] $it]
+    }
+    set loads [lsort -integer -index 0 $loads]
+    set n [llength $loads]
+    if { $n < $groups } { puts "\[ECO\] split: $netname has $n loads"; return }
+    set per [expr {int(ceil($n / double($groups)))}]
+    for {set g 0} {$g < $groups} {incr g} {
+        set grp [lrange $loads [expr {$g * $per}] [expr {($g + 1) * $per - 1}]]
+        if { [llength $grp] == 0 } { continue }
+        set sx 0; set sy 0
+        foreach l $grp { incr sx [lindex $l 0]; incr sy [lindex $l 1] }
+        set cx [expr {$sx / [llength $grp]}]; set cy [expr {$sy / [llength $grp]}]
+        set base "eco_clksplit_${g}_[string map {. _ / _ [ _ ] _} $netname]"
+        set inst [odb::dbInst_create $block $master $base]
+        $inst setLocation $cx $cy
+        $inst setPlacementStatus PLACED
+        set newnet [odb::dbNet_create $block "${base}_net"]
+        $newnet setSigType CLOCK
+        foreach l $grp {
+            set it [lindex $l 2]
+            $it disconnect
+            $it connect $newnet
+        }
+        [$inst findITerm I] connect $net
+        [$inst findITerm Z] connect $newnet
+        puts "\[ECO\] split: $netname group $g: [llength $grp] loads -> $base at ([expr {$cx / double([$block getDbUnitsPerMicron])}], [expr {$cy / double([$block getDbUnitsPerMicron])}]) um"
+    }
+}
+
+foreach n [env_or ECO_SPLIT_CLOCK_NETS ""] {
+    eco_split_clock_net $n [env_or ECO_SPLIT_GROUPS 2] [env_or ECO_SPLIT_BUF gf180mcu_fd_sc_mcu7t5v0__clkbuf_8]
+}
+
+# ECO_PARASITICS=placement: Steiner-tree estimate instead of the global routes.
+# On an odb an earlier ECO round wrote, repair_design with the global-route
+# estimate stops on RSZ-0074 for round-1 buffers, whatever the retry or a full
+# fresh global route (jobs 10261-10263); the placement estimate builds no
+# route tree. It reads long detoured nets lower, so pair it with wider
+# slew/cap margins.
+set est_src [env_or ECO_PARASITICS global_routing]
+puts "\[ECO\] parasitics estimate: $est_src"
+estimate_parasitics -$est_src
 
 proc probe_slews {tag} {
     global probe_pins

@@ -25,6 +25,14 @@ set_max_fanout $::env(MAX_FANOUT_CONSTRAINT) [current_design]
 if { [info exists ::env(MAX_TRANSITION_CONSTRAINT)] } {
     set_max_transition $::env(MAX_TRANSITION_CONSTRAINT) [current_design]
 }
+# Max-cap policy (decided 2026-12-14): this design-wide limit (0.2 pF, the
+# flow default) holds for DATA nets only. Clock-tree nets are held to the cell
+# library's own output limit instead (gf180mcu ss: clkbuf_4 1.42 pF ...
+# clkbuf_16 5.65 pF); their slew stays under MAX_TRANSITION_CONSTRAINT here.
+# OpenSTA always applies the tighter of this and the library limit, so the
+# flow's max-cap checker still counts clock buffers over 0.2 pF (~86 in the
+# ACE hz8k build): those are waived. librelane/classic/eco/eco_common.tcl
+# (eco_cap_split) reports the data and clock counts separately.
 if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
     set_max_capacitance $::env(MAX_CAPACITANCE_CONSTRAINT) [current_design]
 }

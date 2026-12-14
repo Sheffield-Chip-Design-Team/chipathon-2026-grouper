@@ -50,7 +50,53 @@ proc eco_count_violators {kind corner} {
     return $n
 }
 
-# Same metrics as the flow's signoff STA, one line per corner.
+# Pin names report_check_types lists as violating.
+proc eco_violator_pins {kind corner} {
+    set tmp [file join [env_or ECO_OUT_DIR /tmp] .drv_pins.rpt]
+    report_check_types $kind -violators -corner $corner > $tmp
+    set f [open $tmp]; set rpt [read $f]; close $f; file delete $tmp
+    set pins {}
+    foreach line [split $rpt "\n"] {
+        if { [string match "*VIOLATED*" $line] } { lappend pins [lindex $line 0] }
+    }
+    return $pins
+}
+
+proc eco_pin_on_clock_net {name} {
+    set pin [get_pins -quiet $name]
+    if { $pin eq "" } { return 0 }
+    set net [get_nets -quiet -of_objects $pin]
+    if { $net eq "" } { return 0 }
+    if { [catch {set dbnet [sta::sta_to_db_net $net]}] || $dbnet eq "NULL" } { return 0 }
+    return [expr {[$dbnet getSigType] eq "CLOCK"}]
+}
+
+# Max-cap policy (user decision, 2026-12-14): data nets are held to the SDC's
+# design-wide limit (MAX_CAPACITANCE_CONSTRAINT, 0.2 pF); clock-tree nets only
+# to the cell library's own output limit (clkbuf_4 1.42 pF ... clkbuf_16
+# 5.65 pF in ss), since the flow-wide 0.2 pF is a default, not a cell limit.
+# OpenSTA always takes the tighter of the design and library limits, so no SDC
+# can relax a clock pin; the split is done here instead: clock violators are
+# re-checked with the design limit lifted, which leaves only library limits.
+# Returns {data_viol clock_viol_vs_lib}.
+proc eco_cap_split {corner} {
+    set design_cap [env_or ECO_MAX_CAP 0.2]
+    set data 0
+    foreach p [eco_violator_pins -max_capacitance $corner] {
+        if { ![eco_pin_on_clock_net $p] } { incr data }
+    }
+    set_max_capacitance 1e6 [current_design]
+    set clk 0
+    foreach p [eco_violator_pins -max_capacitance $corner] {
+        if { [eco_pin_on_clock_net $p] } { incr clk }
+    }
+    set_max_capacitance $design_cap [current_design]
+    return [list $data $clk]
+}
+
+# Same metrics as the flow's signoff STA, one line per corner. cap_viol is the
+# raw count against the SDC limit (what the flow's checker reports); cap_data
+# and cap_clk_lib are the counts under the policy above.
 proc eco_snapshot {tag corners} {
     foreach c $corners {
         set ws   [worst_slack -corner $c -max]
@@ -59,7 +105,8 @@ proc eco_snapshot {tag corners} {
         set htns [total_negative_slack -corner $c -min]
         set nsl  [eco_count_violators -max_slew $c]
         set ncp  [eco_count_violators -max_capacitance $c]
-        puts [format "ECOSTA %-10s %-18s setup_ws %8.3f setup_tns %10.2f hold_ws %7.3f hold_tns %8.2f slew_viol %4d cap_viol %4d" \
-            $tag $c $ws $tns $hws $htns $nsl $ncp]
+        lassign [eco_cap_split $c] ncd ncc
+        puts [format "ECOSTA %-10s %-18s setup_ws %8.3f setup_tns %10.2f hold_ws %7.3f hold_tns %8.2f slew_viol %4d cap_viol %4d cap_data %4d cap_clk_lib %4d" \
+            $tag $c $ws $tns $hws $htns $nsl $ncp $ncd $ncc]
     }
 }

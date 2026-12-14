@@ -54,9 +54,11 @@ for r in $(seq 1 "$rounds"); do
     grep -A1 'u_icg/E' "$out/r$r/rcx_sta.$c.log" | head -1 || true
   done
 
-  drv=$(awk '{for(i=1;i<=NF;i++) if($i=="slew_viol"||$i=="cap_viol") s+=$(i+1)} END{print s+0}' "$out/sta_r$r.txt")
+  # Max cap under the clock/data policy (eco_common.tcl eco_cap_split): data
+  # nets against the SDC limit, clock nets against the library's.
+  drv=$(awk '{for(i=1;i<=NF;i++) if($i=="slew_viol"||$i=="cap_data"||$i=="cap_clk_lib") s+=$(i+1)} END{print s+0}' "$out/sta_r$r.txt")
   ws=$(awk '$3=="max_ss_125C_3v00"{for(i=1;i<=NF;i++) if($i=="setup_ws") print $(i+1)}' "$out/sta_r$r.txt")
-  echo "===== round $r: route DRC ${drc:-0}, slew+cap violations $drv, max_ss setup WNS $ws ====="
+  echo "===== round $r: route DRC ${drc:-0}, slew+cap (policy) violations $drv, max_ss setup WNS $ws ====="
   ln -sfn "r$r" "$out/final"
   [ "${drc:-0}" -gt 0 ] && break
   if [ "$drv" -eq 0 ]; then
@@ -67,7 +69,7 @@ for r in $(seq 1 "$rounds"); do
   prev_ws=$ws
 done
 
-echo "===== timing ECO done: route DRC ${drc:-0}, slew+cap violations $drv, result in $out/final ====="
+echo "===== timing ECO done: route DRC ${drc:-0}, slew+cap (policy) violations $drv, result in $out/final ====="
 [ "${drc:-0}" -gt 0 ] && exit 4
 [ "$drv" -gt 0 ] && exit 3
 exit 0
