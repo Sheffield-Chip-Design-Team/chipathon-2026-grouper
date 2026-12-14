@@ -1,6 +1,6 @@
 // IO subsystem
 //
-// Sits between the serial peripherals (SPI S/M, QSPI) and the GPIO pads, and
+// Sits between the serial peripherals (SPI master, QSPI) and the GPIO pads, and
 // owns the GPIO mux CSRs. The serial port names keep the *pad* direction
 // suffix (`_i` = chip input pin, `_o` = chip output pin), so relative to this
 // module a pad input is an output port (it is driven towards the peripheral)
@@ -11,7 +11,7 @@
 module io_ss #(
   parameter int ADDR_WIDTH = 32,
   parameter int DATA_WIDTH = 32,
-  parameter int NUM_GPIO   = 16
+  parameter int NUM_GPIO   = 20
 ) (
   input logic                    HCLK,
   input logic                    HRESETn,
@@ -34,12 +34,6 @@ module io_ss #(
   input logic                   HSEL,
 
   // Serial Interface Signals
-
-  // SPI Slave interface
-  output logic                   spi_s_ss_i,
-  output logic                   spi_s_sck_i,
-  output logic                   spi_s_mosi_i,
-  input  logic                   spi_s_miso_o,
 
   // SPI Master interface
   input  logic                   spi_m_sck_o,
@@ -64,21 +58,15 @@ module io_ss #(
   output wire [NUM_GPIO-1:0]     gpio_pu,
   output wire [NUM_GPIO-1:0]     gpio_pd,
 
-  output wire [NUM_GPIO-1:0]     gpio_sync_en_n,
-  input  wire                    dbg_lock_active  // Gate pad 3 output enable until the debug lock is removed.
-
+  output wire [NUM_GPIO-1:0]     gpio_sync_en_n
 );
 
   //--- Pin assignment -------------------------------------------------------
   //
   // The only place in the design where a pad is tied to a peripheral. The mux
   // below is written against the generic mux_n_* buses and names nothing.
-  // Pad 15 has no alternate function - it is the spare.
+  // Pads 0-3 and 15 upwards have no alternate function: plain GPIO.
 
-  localparam int PIN_SPI_S_SS    = 0;
-  localparam int PIN_SPI_S_SCK   = 1;
-  localparam int PIN_SPI_S_MOSI  = 2;
-  localparam int PIN_SPI_S_MISO  = 3;
   localparam int PIN_SPI_M_SS    = 4;
   localparam int PIN_SPI_M_SCK   = 5;
   localparam int PIN_SPI_M_MOSI  = 6;
@@ -91,11 +79,11 @@ module io_ss #(
   localparam int PIN_QSPI_SIO2   = 13;
   localparam int PIN_QSPI_SIO3   = 14;
 
-  // NUM_GPIO is exposed up through periph_ss and digital_ss, but the table
-  // above is fixed for 16 pads. Fail loudly rather than silently mis-routing.
+  // The pin assignment above needs pads 4-14, and the register file is one
+  // 32-bit word per field.
   initial begin : check_num_gpio
-    if (NUM_GPIO != 16)
-      $error("%m: NUM_GPIO must be 16 - the pin assignment table is not parameterised");
+    if (NUM_GPIO < 16 || NUM_GPIO > 32)
+      $error("%m: NUM_GPIO must be 16..32");
   end
 
   //--- CSR values from the GPIO control block -------------------------------
@@ -162,20 +150,13 @@ module io_ss #(
   //--- Alternate function -> pad --------------------------------------------
   //
   // Marshal the serial outputs onto the generic per-pad buses. Pads whose
-  // alternate function is an input, and pad 15 which has none, contribute 0
+  // alternate function is an input, and pads with none, contribute 0
   // and hold their output enable low - the mux below still selects them when
   // ALTSEL says so, which correctly parks the pad as an input.
 
   always_comb begin
     mux_n_o  = '0;
     mux_n_oe = '0;
-
-    // SPI slave: three pad inputs, one output. The output's enable is
-    // additionally gated by dbg_lock_active (GRPR-GPIO-016): pad 3 is
-    // selected as this alternate function from reset (GRPR-SOC-028), but
-    // must not drive until a debug lock is accepted.
-    mux_n_o [PIN_SPI_S_MISO] = spi_s_miso_o;
-    mux_n_oe[PIN_SPI_S_MISO] = dbg_lock_active;
 
     // SPI master: three pad outputs, one input.
     mux_n_o [PIN_SPI_M_SS]   = spi_m_ss_o;
@@ -216,17 +197,9 @@ module io_ss #(
   //--- Pad -> alternate function --------------------------------------------
   //
   // Gated by alt_sel so a pad left in GPIO mode cannot drive a peripheral
-  // input - without this, toggling a GPIO would clock the SPI slave.
+  // input.
 
   assign mux_n_i = gpio_in & alt_sel;
-
-  // The AND above idles every unselected input at 0, which is the right idle
-  // for all of these except spi_s_ss: it is active low, so an idle of 0 would
-  // read as "selected" and the SPI slave would respond to a bus it does not
-  // own. Force it high when its pad is not assigned to the SPI slave.
-  assign spi_s_ss_i   = alt_sel[PIN_SPI_S_SS] ? mux_n_i[PIN_SPI_S_SS] : 1'b1;
-  assign spi_s_sck_i  = mux_n_i[PIN_SPI_S_SCK];
-  assign spi_s_mosi_i = mux_n_i[PIN_SPI_S_MOSI];
 
   assign spi_m_miso_i = mux_n_i[PIN_SPI_M_MISO];
 

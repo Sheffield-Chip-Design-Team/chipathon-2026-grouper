@@ -12,21 +12,15 @@
 // Register map: planning/Hardware/design/blocks/GPIO Mux.md
 // RTL:          hw/rtl/gpio/ahb_gpio_ctrl.sv
 //
-// Bit n of every register applies to pad n. Bits 31:16 are reserved.
+// Bit n of every register applies to pad n. Bits 31:20 are reserved.
 
-#define GPIO_NUM_PADS  16
-#define GPIO_PAD_MASK  0xFFFFu
+#define GPIO_NUM_PADS  20
+#define GPIO_PAD_MASK  0xFFFFFu
 
-// Not all-zero at reset, for debug purposes: pads 0-3 come out of reset
-// already assigned to the SPI Slave (the debug port), so an external host can
-// reach it with no firmware running. See ahb_gpio_ctrl.sv RESET_ALTSEL/RESET_IE.
-#ifdef GROUPER_LITE  // no SPI Slave: pads 4-7 reset onto the SPI Master instead
+// Not all-zero at reset: pads 4-7 come out of reset assigned to the SPI Master,
+// with only MISO input-enabled. See ahb_gpio_ctrl.sv RESET_ALTSEL/RESET_IE.
 #define GPIO_RESET_ALTSEL  0x00F0u
 #define GPIO_RESET_IE      0x0080u  // pad 7 (MISO)
-#else
-#define GPIO_RESET_ALTSEL  0x000Fu  // pads 0-3 = SPI Slave alternate function
-#define GPIO_RESET_IE      0x0007u  // pads 0-2 (SS/SCK/MOSI) input buffers on; pad 3 is MISO
-#endif
 
 #define GPIO_OUT_ADDR        (AHB_GPIO_BASE + 0x00)  // RW output data
 #define GPIO_IN_ADDR         (AHB_GPIO_BASE + 0x04)  // RO live pad value
@@ -42,11 +36,7 @@
 
 // Pin assignment. Which alternate function each pad carries when its
 // GPIO_ALTSEL bit is set - see hw/rtl/io_ss.sv, which is where this is
-// actually encoded. Pad 15 has no alternate function.
-#define GPIO_PIN_SPI_S_SS    0
-#define GPIO_PIN_SPI_S_SCK   1
-#define GPIO_PIN_SPI_S_MOSI  2
-#define GPIO_PIN_SPI_S_MISO  3
+// actually encoded. Pads 0-3 and 15-19 have none.
 #define GPIO_PIN_SPI_M_SS    4
 #define GPIO_PIN_SPI_M_SCK   5
 #define GPIO_PIN_SPI_M_MOSI  6

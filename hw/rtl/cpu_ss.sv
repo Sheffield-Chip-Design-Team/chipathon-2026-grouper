@@ -98,6 +98,7 @@ module cpu_ss
     .EXTENSION_E         (1),
     .EXTENSION_M         (1),
     .CSR_COUNTER         (1),
+    .EXTENSION_XH3IRQ    (1),   // per-source enables (meiea CSR)
     .DEBUG_SUPPORT       (1),
     .BREAKPOINT_TRIGGERS (2),
     .NUM_IRQS            (NUM_IRQ)

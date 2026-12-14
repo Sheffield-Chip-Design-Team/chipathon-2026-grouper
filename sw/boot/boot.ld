@@ -22,7 +22,7 @@
  *  RAM_BASE in sw/src/config.h. Both are aliased across their whole 512 MiB
  *  slice; these are the intended aliases.
  *
- *  Lengths are what cpu_ss's ROM_ADDR_WIDTH=8 / RAM_ADDR_WIDTH=10 address
+ *  Lengths are what cpu_ss's ROM_ADDR_WIDTH=8 / RAM_ADDR_WIDTH=11 address
  *  (hw/rtl/digital_ss.sv). rom_ss implements fewer words than the ROM window
  *  holds, so build_bootloader.sh checks the image against rom_ss's MEM_WORDS
  *  as well - that is the limit that actually bites.
@@ -31,7 +31,7 @@
 MEMORY
 {
    ROM   (rx)  : ORIGIN = 0x00000000, LENGTH = 1K
-   RAM   (rwx) : ORIGIN = 0x40000000, LENGTH = 4K
+   RAM   (rwx) : ORIGIN = 0x40000000, LENGTH = 8K
 }
 
 
@@ -126,7 +126,7 @@ SECTIONS
     * decrements sp: it spills its locals to fixed offsets 0..15(sp) at
     * whatever sp holds on entry. ORIGIN+LENGTH is one-past-the-end of RAM,
     * and RAM is aliased across its whole region - ram_addr takes only
-    * RAM_ADDR_WIDTH=10 word bits, see hw/rtl/cpu_ss.sv - so that address
+    * RAM_ADDR_WIDTH=11 word bits, see hw/rtl/cpu_ss.sv - so that address
     * wraps to word 0 and those spills land on top of the image being
     * loaded. Bias the initial sp down by the frame so it addresses the top
     * of real RAM instead.

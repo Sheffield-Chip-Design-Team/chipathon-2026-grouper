@@ -7,13 +7,8 @@
 
 // Cycle counting and delays.
 //
-// picorv32 is instantiated with ENABLE_COUNTERS and ENABLE_COUNTERS64 set
-// (hw/rtl/cpu_ss.sv), so rdcycle/rdcycleh and rdinstret are real instructions
-// on this core. Without those parameters they would trap as illegal
-// instructions.
-//
-// Note BARREL_SHIFTER is 0: shifts cost a cycle per bit position, so anything
-// timed with these is measuring a core where shifting is expensive.
+// Hazard3 has CSR_COUNTER set (hw/rtl/cpu_ss.sv). The counters come out of reset
+// stopped; start_irq_rv32e.S starts them.
 
 static inline uint32_t g_cycles(void) {
     uint32_t v;

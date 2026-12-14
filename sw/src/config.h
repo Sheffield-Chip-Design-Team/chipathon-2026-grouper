@@ -13,7 +13,7 @@
 
 // --- Memory ---------------------------------------------------------------
 //
-// ROM and RAM are not fabric slaves: cpu_ss serves them from picorv32's native
+// ROM and RAM are not fabric slaves: cpu_ss serves them from the CPU's own
 // memory port and only puts 0x8000_0000 and up on HADDR. The decode is on
 // mem_la_addr[31:29] in hw/rtl/cpu_ss.sv, so each region aliases across its
 // whole 512 MiB slice - the bases below are the intended aliases.
@@ -31,12 +31,12 @@
 #define ROM_BASE          0x00000000
 #define RAM_BASE          0x40000000
 
-// Sizes come from cpu_ss's ROM_ADDR_WIDTH/RAM_ADDR_WIDTH (8 and 10 word
+// Sizes come from cpu_ss's ROM_ADDR_WIDTH/RAM_ADDR_WIDTH (8 and 11 word
 // address bits, see the defaults in hw/rtl/digital_ss.sv). Note that rom_ss
 // only implements MEM_WORDS of the ROM window - sw/scripts/build_bootloader.sh
 // checks the image against that, which is the tighter limit.
 #define ROM_SIZE          0x00000400   // 1 KiB   (256 x 32b)
-#define RAM_SIZE          0x00001000   // 4 KiB   (1024 x 32b)
+#define RAM_SIZE          0x00002000   // 8 KiB   (2048 x 32b)
 
 // Bank switch control register. Anything in 0x6000_0000-0x7fff_ffff decodes to
 // it, but cpu_ss only commits a write at this exact address (see

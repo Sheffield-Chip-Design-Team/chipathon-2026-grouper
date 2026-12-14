@@ -88,7 +88,7 @@ RX_BAUD = TX_BAUD
 TX_BIT_PS = round(1e12 / TX_BAUD)
 RX_BIT_PS = round(1e12 / RX_BAUD)
 
-NUM_GPIO = 16
+NUM_GPIO = 20
 PAD_MASK = (1 << NUM_GPIO) - 1
 
 # Pad split agreed with sw/tests/test_gpio_regs.c and test_gpio_echo.c.
@@ -484,7 +484,7 @@ async def wait_qspi_select(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         if (
             pad_oe(dut, QSPI_SCK)
@@ -499,7 +499,7 @@ async def wait_qspi_deselect(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         if pad_out(dut, QSPI_CE_N0) == 1:
             return
@@ -512,7 +512,7 @@ async def wait_qspi_rising_edge(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         current = pad_out(dut, QSPI_SCK)
 
@@ -657,9 +657,10 @@ async def load_firmware(dut, uart, image="firmware.bin", addr=bootloader.RAM_BAS
 # target that still does it the honest way.
 
 RAM_LANES = 4
+RAM_BANK_WORDS = 1024   # two banks of four macros: gen_sram[4*bank + lane]
 
 def ram_lane_arrays(dut):
-    """Handles to the four byte-lane SRAM macro arrays.
+    """Handles to the eight SRAM macro arrays, indexed 4*bank + lane.
 
     Needs the signals to be public, which the `default` target arranges with
     verilator's --public-flat-rw. Without it the traversal fails, so say so
@@ -669,7 +670,7 @@ def ram_lane_arrays(dut):
         ram = dut.u_grouper_soc_dig_ss.u_ram_ss
         return [
             ram.gen_macro_ram.gen_sram[j].u_wrapper.u_sram_macro.mem
-            for j in range(RAM_LANES)
+            for j in range(2 * RAM_LANES)
         ]
     except AttributeError as exc:
         raise AssertionError(
@@ -698,7 +699,8 @@ async def preload_ram(dut, image="firmware.bin", addr=bootloader.RAM_BASE):
 
     for index, word in enumerate(words):
         for lane in range(RAM_LANES):
-            lanes[lane][base + index].value = (word >> (8 * lane)) & 0xFF
+            bank, row = divmod(base + index, RAM_BANK_WORDS)
+            lanes[4 * bank + lane][row].value = (word >> (8 * lane)) & 0xFF
 
     # Let the scheduled writes land before anything reads the array.
     await ClockCycles(dut.clk, 2)
@@ -720,7 +722,8 @@ async def verify_ram(dut, words, addr=bootloader.RAM_BASE):
     for index in range(len(words)):
         value = 0
         for lane in range(RAM_LANES):
-            value |= int(lanes[lane][base + index].value) << (8 * lane)
+            bank, row = divmod(base + index, RAM_BANK_WORDS)
+            value |= int(lanes[4 * bank + lane][row].value) << (8 * lane)
         got.append(value)
 
     complaint = bootloader.compare_words(words, got, addr)
@@ -1368,6 +1371,10 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
     """
     if FW_TEST == "uart_echo":
         await drive_uart_echo(dut, uart)
+    elif FW_TEST == "uart_irq":
+        await uart.wait_for("irq: send")
+        await uart_rx_send_str(dut, "IRQ!")
+        await expect_test_result(uart, FW_TEST, timeout_ms=timeout_ms)
     elif FW_TEST == "gpio_echo":
         await drive_gpio_patterns(dut, pads, uart)
     elif FW_TEST == "qspi":

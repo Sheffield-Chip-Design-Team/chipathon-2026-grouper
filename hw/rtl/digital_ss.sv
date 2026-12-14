@@ -5,7 +5,7 @@ module digital_ss #(
   parameter int                      RAM_ADDR_WIDTH = 11,
   parameter int                      EXT_ADDR_WIDTH = 8,
   parameter int                      EXT_DATA_WIDTH = 8,
-  parameter int                      NUM_GPIO   = 16
+  parameter int                      NUM_GPIO   = 20
 )(
   // Clock and Reset
   input logic                        clk,                     // System clock
@@ -83,23 +83,6 @@ module digital_ss #(
   logic                       cpu_trace_valid;
   logic [35:0]                cpu_trace_data;
 
-  // Debug Unit lock-active indication (GRPR-DBG-044), passed through to
-  // io_ss's pad-3 output-enable gate (GRPR-GPIO-016).
-  logic                       dbg_lock_active;
-
-  // Debug port between cpu_ss (slave) and the SPI Slave transport (master,
-  // inside periph_ss). GRPR-DBG-042.
-  logic                       dbg_req_valid;
-  logic                       dbg_req_ready;
-  logic [3:0]                 dbg_req_cmd;
-  logic [ADDR_WIDTH-1:0]      dbg_req_addr;
-  logic [DATA_WIDTH-1:0]      dbg_req_wdata;
-  logic [1:0]                 dbg_req_size;
-  logic                       dbg_rsp_valid;
-  logic                       dbg_rsp_ready;
-  logic [DATA_WIDTH-1:0]      dbg_rsp_rdata;
-  logic                       dbg_rsp_err;
-
   // --- CPU Subsystem ------------------------------------------------------------
   // Hazard3 with JTAG debug; serves ROM and RAM and masters the peripheral bus.
 
@@ -144,13 +127,7 @@ module digital_ss #(
     .irq        ({uart_rx_error_irq, uart_rx_irq})
   );
 
-  // The picorv32 debug unit and instruction trace are gone; the SPI slave's
-  // debug port and the trace peripheral are tied off.
-  assign dbg_req_ready   = 1'b0;
-  assign dbg_rsp_valid   = 1'b0;
-  assign dbg_rsp_rdata   = '0;
-  assign dbg_rsp_err     = 1'b0;
-  assign dbg_lock_active = 1'b0;
+  // The picorv32 instruction trace is gone; the trace peripheral is tied off.
   assign cpu_trace_valid = 1'b0;
   assign cpu_trace_data  = '0;
 
@@ -179,7 +156,7 @@ module digital_ss #(
   );
 
   // --- Peripheral Subsystem --------------------------------------------------------
-  // Interconnect + AHBlite Peripheral blocks (UART, GPIO, SPI M/S, QSPI)
+  // Interconnect + AHBlite Peripheral blocks (UART, GPIO, SPI master, QSPI)
 
   periph_ss #(
     .ADDR_WIDTH          (ADDR_WIDTH),
@@ -221,21 +198,6 @@ module digital_ss #(
     // CPU instruction trace
     .trace_valid         (cpu_trace_valid),
     .trace_data          (cpu_trace_data),
-
-    // Debug Unit lock-active indication, passed through to io_ss.
-    .dbg_lock_active     (dbg_lock_active),
-
-    // Debug port, terminated at the SPI Slave transport inside periph_ss.
-    .dbg_req_valid       (dbg_req_valid),
-    .dbg_req_ready       (dbg_req_ready),
-    .dbg_req_cmd         (dbg_req_cmd),
-    .dbg_req_addr        (dbg_req_addr),
-    .dbg_req_wdata       (dbg_req_wdata),
-    .dbg_req_size        (dbg_req_size),
-    .dbg_rsp_valid       (dbg_rsp_valid),
-    .dbg_rsp_ready       (dbg_rsp_ready),
-    .dbg_rsp_rdata       (dbg_rsp_rdata),
-    .dbg_rsp_err         (dbg_rsp_err),
 
     // External AHB master interface
     .ext_HADDR           (ext_ahb_m_if_HADDR),

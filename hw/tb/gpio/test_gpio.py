@@ -84,7 +84,7 @@ log = logging.getLogger("cocotb.gpio_tb")
 
 CLK_PERIOD_NS = 10
 
-NUM_GPIO = 16
+NUM_GPIO = 20
 PIN_MASK = (1 << NUM_GPIO) - 1
 
 # Register map - docs/hardware/design/blocks/GPIO Mux.md
@@ -132,11 +132,10 @@ RW_REGS = [
 ]
 
 
-# Registers that do not reset to zero. Pads 0-3 reset onto the SPI Slave
-# alternate function (pads 0-2 with their input buffer on) FOR DEBUG PURPOSES,
-# so the debug port is reachable before any firmware runs (GRPR-SOC-027/-028).
-# Must match RESET_ALTSEL / RESET_IE in hw/rtl/gpio/ahb_gpio_ctrl.sv.
-RESET_VALUES = {"GPIO_ALTSEL": 0x000F, "GPIO_IE": 0x0007}
+# Registers that do not reset to zero: pads 4-7 reset onto the SPI Master, with
+# only MISO (pad 7) input-enabled. Must match RESET_ALTSEL / RESET_IE in
+# hw/rtl/gpio/ahb_gpio_ctrl.sv.
+RESET_VALUES = {"GPIO_ALTSEL": 0x00F0, "GPIO_IE": 0x0080}
 
 
 def reg_name(addr):
@@ -357,14 +356,14 @@ async def test_register_readback(dut):
 
 @cocotb.test()
 async def test_upper_bits_are_reserved(dut):
-    """Bits 31:16 read 0 and writing them changes nothing."""
+    """Bits above the last pad read 0 and writing them changes nothing."""
     await start_dut(dut)
 
-    phase("reserved bits 31:16 ignore writes and read back zero")
+    phase("reserved bits above the last pad ignore writes and read back zero")
     for name, addr, _ in RW_REGS:
         await write_ok(dut, addr, 0xFFFF_FFFF, what=name)
         value = await read_ok(dut, addr, name)
-        check_eq(value, 0x0000_FFFF, f"{name} after writing 0xffffffff",
+        check_eq(value, PIN_MASK, f"{name} after writing 0xffffffff",
                  level=logging.DEBUG)
 
 
@@ -478,9 +477,13 @@ async def test_byte_write_touches_one_lane(dut):
     await write_ok(dut, GPIO_OUT + 1, 0xBB << 8, size=HSIZE_BYTE)
     check_eq(await read_ok(dut, GPIO_OUT), 0xBBAA, "GPIO_OUT after byte-1 write")
 
-    # Bytes 2 and 3 land in the reserved half and must change nothing.
+    # Byte 2 carries pads 16-19; its top nibble is reserved.
     await write_ok(dut, GPIO_OUT + 2, 0xCC << 16, size=HSIZE_BYTE)
-    check_eq(await read_ok(dut, GPIO_OUT), 0xBBAA,
+    check_eq(await read_ok(dut, GPIO_OUT), 0xCBBAA, "GPIO_OUT after byte-2 write")
+
+    # Byte 3 is reserved and must change nothing.
+    await write_ok(dut, GPIO_OUT + 3, 0xDD << 24, size=HSIZE_BYTE)
+    check_eq(await read_ok(dut, GPIO_OUT), 0xCBBAA,
              "GPIO_OUT unchanged by a reserved-lane byte write")
 
 
@@ -496,8 +499,8 @@ async def test_halfword_write_touches_one_lane(dut):
     check_eq(await read_ok(dut, GPIO_OUT), 0x1234, "GPIO_OUT after halfword-0 write")
 
     await write_ok(dut, GPIO_OUT + 2, 0x5678 << 16, size=HSIZE_HALF)
-    check_eq(await read_ok(dut, GPIO_OUT), 0x1234,
-             "GPIO_OUT unchanged by a reserved-half write")
+    check_eq(await read_ok(dut, GPIO_OUT), 0x81234,
+             "GPIO_OUT after halfword-2 write (pads 16-19 only)")
 
 
 # --------------------------------------------------------------------------

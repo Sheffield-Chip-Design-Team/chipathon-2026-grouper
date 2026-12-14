@@ -15,7 +15,7 @@ module grouper_soc_hello_tb;
   // The firmware computes its baud divisor from a hardcoded core clock
   localparam int CLK_FREQ = 10_000_000;  // Frequency of the clock in Hz
 
-  localparam int NUM_GPIO = 16;          // Must match grouper_soc_top
+  localparam int NUM_GPIO = 20;          // Must match grouper_soc_top
 
   // Clock and reset
   logic clk;
@@ -126,6 +126,12 @@ module grouper_soc_hello_tb;
     .clk                       (clk),
     .async_rst_n               (rst_n),
 
+    // JTAG held idle: this bench never drives the debug module.
+    .jtag_tck                  (1'b0),
+    .jtag_tms                  (1'b1),
+    .jtag_tdi                  (1'b1),
+    .jtag_tdo                  (),
+
     .uart_tx                   (uart_tx),
     .uart_rx                   (uart_rx),
 
@@ -144,15 +150,16 @@ module grouper_soc_hello_tb;
 
   // RAM preload ------------------------------------------------------------------------------
 
-  // The RAM-linked firmware, written straight into the four byte-lane SRAM macros
-  // instead of being sent to the bootloader over the UART.
-  logic [31:0] image [1024] = '{default: '0};
+  // The RAM-linked firmware, written straight into the SRAM macros instead of
+  // being sent to the bootloader over the UART. Macro j holds byte lane j % 4 of
+  // bank j / 4.
+  logic [31:0] image [2048] = '{default: '0};
   event        preload;
 
-  for (genvar j = 0; j < 4; j++) begin : gen_preload
+  for (genvar j = 0; j < 8; j++) begin : gen_preload
     always @(preload)
       for (int i = 0; i < 1024; i++)
-        DUT.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[j].u_wrapper.u_sram_macro.mem[i] = image[i][8*j +: 8];
+        DUT.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[j].u_wrapper.u_sram_macro.mem[i] = image[(j/4)*1024 + i][8*(j%4) +: 8];
   end
 
   // Clock and Reset ------------------------------------------------------------------------
@@ -255,4 +262,4 @@ module grouper_soc_hello_tb;
     $finish;
   end
 
-endmodule
+endmodule

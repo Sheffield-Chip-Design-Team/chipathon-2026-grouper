@@ -1,5 +1,5 @@
 module grouper_soc_top #(
-  parameter int NUM_GPIO = 16
+  parameter int NUM_GPIO = 20
 )(
   // Clock and Reset Interfaces
   input logic                  clk,         // system clock (from board-level oscillator)
@@ -44,8 +44,8 @@ module grouper_soc_top #(
   // single-cycle recovery/removal - the SDC carries a multicycle exception
   // through u_rst_buf instead.
   //
-  // No whole-chip reset request source exists yet; dbg_ctrl's cpu_rst_req
-  // only holds picorv32 and stays inside cpu_ss.
+  // No whole-chip reset request source exists yet; the debug module's reset
+  // requests only hold the CPU and stay inside cpu_ss.
 
   reset_controller #(
     .CTR_WIDTH   (3)

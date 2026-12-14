@@ -24,13 +24,18 @@
 // outputs without a bus back to the testbench.
 
 // Pads 0-7 are driven by the testbench, pads 8-15 are driven by us.
+
+// GPIO_IN goes through a two-flop synchroniser, so a read straight after a
+// register write can still see the old pad value.
+static uint32_t gpio_in_settled(void) {
+  __asm__ volatile ("nop; nop; nop; nop");
+  return gpio_in();
+}
 #define OUT_PADS  0xFF00u
 
 static void test_reset_state(void) {
-  // Nothing driven, no pad locked. ALTSEL and IE are the exceptions: pads 0-3
-  // reset assigned to the SPI Slave (and pads 0-2 with their input buffer on)
-  // for debug purposes, so a host can reach the debug port before any firmware
-  // runs. Every other pad resets to GPIO with its input disabled.
+  // Nothing driven, no pad locked. ALTSEL and IE are the exceptions: pads 4-7
+  // reset assigned to the SPI Master, with only MISO (pad 7) input-enabled.
   G_CHECK_EQ(g_rd32(GPIO_OUT_ADDR) & GPIO_PAD_MASK, 0);
   G_CHECK_EQ(g_rd32(GPIO_OE_ADDR) & GPIO_PAD_MASK, 0);
   G_CHECK_EQ(g_rd32(GPIO_ALTSEL_ADDR) & GPIO_PAD_MASK, GPIO_RESET_ALTSEL);
@@ -45,10 +50,10 @@ static void test_input_enable(void) {
   gpio_set_ie(0x0000);
   gpio_set_oe(OUT_PADS);
   gpio_write(0xFF00);
-  G_CHECK_EQ(gpio_in(), 0x0000);
+  G_CHECK_EQ(gpio_in_settled(), 0x0000);
 
   gpio_set_ie(GPIO_PAD_MASK);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0xFF00);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0xFF00);
 }
 
 static void test_output_drive(void) {
@@ -58,15 +63,15 @@ static void test_output_drive(void) {
   // Whatever we drive on the output pads comes straight back through the
   // testbench's loopback.
   gpio_write(0xA500);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0xA500);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0xA500);
 
   gpio_write(0x5A00);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0x5A00);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0x5A00);
 
   // A pad with its output disabled follows the testbench, not GPIO_OUT.
   gpio_set_oe(0x0000);
   gpio_write(0xFF00);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0x0000);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0x0000);
 
   gpio_set_oe(OUT_PADS);
 }
@@ -88,13 +93,13 @@ static void test_altsel_releases_pad(void) {
   gpio_set_oe(OUT_PADS);
   gpio_write(0xFF00);
   gpio_set_altsel(0x0000);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0xFF00);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0xFF00);
 
   gpio_set_altsel(1u << GPIO_PIN_SPARE);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0x7F00);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0x7F00);
 
   gpio_set_altsel(0x0000);
-  G_CHECK_EQ(gpio_in() & OUT_PADS, 0xFF00);
+  G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0xFF00);
 }
 
 
