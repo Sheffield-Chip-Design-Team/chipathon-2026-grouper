@@ -113,8 +113,10 @@ check_placement -verbose
 global_route -end_incremental -allow_congestion
 puts "\[ECO\] instances: $n_inst_before -> [llength [$block getInsts]] (fillers removed)"
 
-global_connect
+# Fillers first, then global_connect, so the new fillers get VDD/VSS too
+# (job 10269: two unconnected fillcaps failed LVS).
 filler_placement $fill_pats
+global_connect
 
 # Temporary Metal2 blockages over the keepout columns while rerouting, as in
 # antenna_eco.tcl (PDN intermediate stripes that late reroutes shorted to).

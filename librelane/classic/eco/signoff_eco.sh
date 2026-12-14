@@ -39,6 +39,14 @@ SRAM=$WORK/grouper/ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x
   for l in $REF/gf180mcu_fd_io/lef/*.lef; do echo "read_lef $l"; done
   echo "read_lef $SRAM"
   echo "read_def $V/eco.def"
+  # The DEF round trip drops the odb's global-connect rules. Re-tie every
+  # std cell's power pins (the gf180mcu PDN's own mapping), so a filler an ECO
+  # placed after global_connect isn't left unconnected (job 10269, LVS).
+  echo 'add_global_connection -net VDD -inst_pattern {.*} -pin_pattern {^VDD$} -power'
+  echo 'add_global_connection -net VDD -inst_pattern {.*} -pin_pattern {^VNW$} -power'
+  echo 'add_global_connection -net VSS -inst_pattern {.*} -pin_pattern {^VSS$} -ground'
+  echo 'add_global_connection -net VSS -inst_pattern {.*} -pin_pattern {^VPW$} -ground'
+  echo 'global_connect'
   echo "write_db $V/$d.odb"
   echo "write_verilog $V/$d.nl.v"
   echo "write_verilog -include_pwr_gnd $V/$d.pnl.v"

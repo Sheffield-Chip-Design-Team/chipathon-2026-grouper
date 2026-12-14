@@ -217,8 +217,10 @@ foreach t $todo {
 }
 
 # Power pins of the new cells, then refill what the diodes left of each slot.
-global_connect
+# Fillers first, then global_connect, so the new fillers get VDD/VSS too
+# (job 10269: two unconnected fillcaps failed LVS).
 filler_placement $fill_pats
+global_connect
 
 # Temporary Metal2 blockages over the keepout columns while rerouting.
 set obs [list]
