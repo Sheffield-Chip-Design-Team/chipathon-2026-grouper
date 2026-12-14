@@ -136,3 +136,32 @@ async def test_ram_roundtrip(dut):
     log.info("uart_tx => %s", raw.hex(" "))
     complaint = bootloader.compare_words(words, got, bootloader.RAM_BASE)
     assert complaint is None, f"RAM readback mismatch (wrote {listed}): {complaint}"
+
+
+# Bank 0 control, then bank 1 (gen_sram[4..7], ram_addr[10] = haddr[12]) low
+# and mid. Clear of the bootloader's stack frame in the top bytes of RAM.
+BANK_ADDRS = (0x0000, 0x1000, 0x1800)
+
+
+@cocotb.test()
+async def test_ram_banks(dut):
+    """Round-trip words in both SRAM banks, so a broken bank 1 shows up on its own."""
+    uart = await bring_up(dut)
+    await uart.wait_for(bootloader.GREETING, timeout_ms=GREETING_TIMEOUT_MS)
+
+    bad = []
+    for n, offset in enumerate(BANK_ADDRS):
+        addr = bootloader.RAM_BASE + offset
+        words = [0xA5C3_1E87 ^ ((n * 2 + i + 1) * 0x0101_0101) for i in range(2)]
+        await soc.bootloader_write(GlDut(dut), uart, addr, words, verify=False)
+        uart.drain_bytes()
+        with uart.binary_mode():
+            await soc.uart_rx_send_bytes(GlDut(dut), bootloader.frame_read(addr, len(words)))
+            raw = await uart.recv_bytes(bootloader.read_response_len(len(words)))
+        got = bootloader.parse_words(raw, len(words))
+        complaint = bootloader.compare_words(words, got, addr)
+        log.info("bank %d @ %#010x: wrote %s, read %s -> %s", offset >> 12 & 1, addr,
+                 " ".join(f"{w:08x}" for w in words), raw.hex(" "), complaint or "OK")
+        if complaint:
+            bad.append(f"{addr:#010x}: {complaint}")
+    assert not bad, "RAM readback mismatch: " + "; ".join(bad)

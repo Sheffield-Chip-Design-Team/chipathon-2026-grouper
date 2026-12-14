@@ -26,7 +26,8 @@ python3 -c "import cocotb; print('cocotb', cocotb.__version__)" || { echo "FATAL
 
 export PYTHONPATH=$PWD
 python3 hw/tb/top/run_chip_core_gl.py --netlist "$NETLIST" --build-dir "$WORK/gl" \
-    --flop-init "${FLOP_INIT:-0,1,random}" ${SDF:+--sdf "$SDF"} ${FW:+--fw "$FW"}
+    --flop-init "${FLOP_INIT:-0,1,random}" ${SDF:+--sdf "$SDF"} ${FW:+--fw "$FW"} \
+    ${TESTCASE:+--testcase "$TESTCASE"}
 rc=$?
 echo "===== gls exit code: $rc ====="
 exit $rc

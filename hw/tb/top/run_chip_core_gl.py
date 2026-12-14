@@ -38,29 +38,23 @@ JTAG_IDLE = ".jtag_tck(1'b0), .jtag_tms(1'b1), .jtag_tdi(1'b1)"
 
 def fw_wrapper(netlist):
     """gl_fw_top: the netlist behind the port names test_soc.py drives."""
-    lanes = {int(m[2]): m[1] for m in re.finditer(
-        r"gf180mcu_ocd_ip_sram__sram1024x8m8wm1\s+(\\\S*gen_sram\[(\d)\]\S*)\s", netlist.read_text())}
-    assert sorted(lanes) == list(range(NUM_SRAM)), f"SRAM instances not found: {lanes}"
+    srams = re.findall(r"gf180mcu_ocd_ip_sram__sram1024x8m8wm1\s+\\\S*gen_sram\[\d\]", netlist.read_text())
+    assert len(srams) == NUM_SRAM, f"expected {NUM_SRAM} SRAM macros, found {len(srams)}"
     pins = [".clk(clk)", ".rst_n(async_rst_n)", ".uart_rx(uart_rx)",
             ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)", JTAG_IDLE]
     for n in range(NUM_GPIO):
         pins.append(f".gpio_{n}_IN(gpio_in[{n}])")
         for suffix in ("OUT", "OE", "IE", "PU", "PD", "CS", "SL"):
             pins.append(f".gpio_{n}_{suffix}(gpio_{suffix.lower()}[{n}])")
-    loads = "".join(
-        f'    $readmemh("ram_lane{n}.hex", u_core.{lanes[n]} .mem);\n' for n in range(NUM_SRAM))
     vectors = ", ".join(f"gpio_{s}" for s in ("out", "oe", "ie", "pu", "pd", "cs", "sl"))
     return f"""`timescale 1ns/1ps
 module gl_fw_top (
   input clk, input async_rst_n, input uart_rx, output uart_tx,
-  input [{NUM_GPIO - 1}:0] gpio_in, output [{NUM_GPIO - 1}:0] {vectors},
-  input ram_load
+  input [{NUM_GPIO - 1}:0] gpio_in, output [{NUM_GPIO - 1}:0] {vectors}
 );
   {TOP} u_core (
     {", ".join(pins)}
   );
-  always @(posedge ram_load) begin
-{loads}  end
 endmodule
 """
 
