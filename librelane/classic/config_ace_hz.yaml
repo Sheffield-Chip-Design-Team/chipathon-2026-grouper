@@ -794,8 +794,8 @@ PL_RESIZER_SETUP_MAX_BUFFER_PCT: 40
 # REVERT THESE FIRST if timing signoff comes back worse: they trade repair
 # aggressiveness for area, and the area is only needed while the design is
 # this close to the legalisation limit.
-DESIGN_REPAIR_MAX_SLEW_PCT: 10
-DESIGN_REPAIR_MAX_CAP_PCT:  10
+DESIGN_REPAIR_MAX_SLEW_PCT: 30   # 10 -> 30: 808 max_ss slew violations in job 10230
+DESIGN_REPAIR_MAX_CAP_PCT: 30   # 10 -> 30: 252 max_ss cap violations in job 10230
 
 # Routing / ESD
 DIODE_ON_PORTS: in
@@ -872,7 +872,7 @@ PL_MAX_DISPLACEMENT_X: 800
 PL_MAX_DISPLACEMENT_Y: 500
 
 # Fix antenna violations after DRT
-DRT_ANTENNA_REPAIR_ITERS: 0    # DRT's antenna reroute took a converged 4-violation
+DRT_ANTENNA_REPAIR_ITERS: 3   # 0 -> 3, diodes only: 20 long-Metal3 nets left after DRT in job 10230
                                # route to 128 (job 4296, drt-run-0 vs drt-run-1).
                                # Antennas are already repaired at step 40 (94 -> 0,
                                # 97 diodes) and the post-route count was 0 regardless.
@@ -1002,3 +1002,10 @@ MAGIC_EXT_UNIQUE: notopports
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 30   # match the post-GPL margin
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 30   # match the post-GPL margin
+RUN_POST_GRT_DESIGN_REPAIR: true   # ACE has room (63% stdcell); hung only on the slim floorplan
+RUN_POST_GRT_RESIZER_TIMING: true   # repair setup after GRT, with real routing estimates
+GRT_ANTENNA_REPAIR_ITERS: 5   # 3 -> 5
+GRT_ANTENNA_REPAIR_MARGIN: 20   # 10 -> 20: catch near-limit nets before DRT
+DRT_ANTENNA_REPAIR_DIODE_ONLY: true   # no jumper reroutes; those regressed the old route (job 4296)
