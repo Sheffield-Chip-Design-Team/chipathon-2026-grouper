@@ -41,5 +41,8 @@ async def test_firmware(dut):
     await soc.bootloader_boot(dut)
     set_baud(fast_baud)
 
-    await uart.wait_for("TEST_BEGIN", timeout_ms=BOOT_TIMEOUT_MS)
+    # Wait for the test name, not "TEST_BEGIN": the first characters after the
+    # bank switch arrive with a framing error and come out garbled (job 10254:
+    # "5E\xf5%9 gpio_regs"), though the image runs and passes.
+    await uart.wait_for(name, timeout_ms=BOOT_TIMEOUT_MS)
     await soc.score_firmware(dut, pads, uart)
