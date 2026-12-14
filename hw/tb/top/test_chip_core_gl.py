@@ -8,7 +8,7 @@ the port names those helpers expect (uart_tx, async_rst_n).
 What runs is the ROM that was synthesised into the netlist, i.e. the
 bootloader, so the tests speak its protocol (see sw/boot/bootloader.c):
 it prints "hi", echoes a newline for a ping, and reads/writes the RAM. A
-write+readback goes over the AHB bus into the four SRAM macros, which is the
+write+readback goes over the AHB bus into the SRAM macros, which is the
 part of the design RTL sim cannot vouch for.
 
 Run through run_chip_core_gl.py, zero-delay by default or with an SDF.
@@ -60,6 +60,9 @@ async def bring_up(dut):
     dut.uart_tx_IN.value = 1
     for pad in range(soc.NUM_GPIO):
         getattr(dut, f"gpio_{pad}_IN").value = 0
+    dut.jtag_tck.value = 0          # JTAG idle; the debug module must not see X
+    dut.jtag_tms.value = 1
+    dut.jtag_tdi.value = 1
 
     dut.rst_n.value = 1
     await Timer(1, unit="ns")
@@ -86,6 +89,8 @@ async def test_reset_pad_controls(dut):
         "uart_tx_PU": 0, "uart_tx_PD": 0, "uart_tx_PDRV0": 0, "uart_tx_PDRV1": 0,
         "clk_PU": 0, "clk_PD": 0, "rst_n_PU": 0, "rst_n_PD": 0,
         "uart_rx_PU": 0, "uart_rx_PD": 0,
+        "jtag_tck_PU": 0, "jtag_tck_PD": 1, "jtag_tms_PU": 1, "jtag_tms_PD": 0,
+        "jtag_tdi_PU": 1, "jtag_tdi_PD": 0, "jtag_tdo_OE": 1, "jtag_tdo_IE": 0,
     }
     for pad in range(soc.NUM_GPIO):
         expected[f"gpio_{pad}_PDRV0"] = 0

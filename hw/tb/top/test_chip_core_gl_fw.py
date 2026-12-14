@@ -28,9 +28,12 @@ def write_ram_lanes(image="firmware.bin"):
     words = bootloader.image_words(image)
     bootloader.check_image(words, bootloader.RAM_BASE)
     words += [0] * (bootloader.RAM_SIZE // 4 - len(words))
-    for lane in range(4):
-        with open(f"ram_lane{lane}.hex", "w") as out:
-            out.writelines(f"{(w >> (8 * lane)) & 0xFF:02x}\n" for w in words)
+    # Macro k holds byte lane k % 4 of bank k // 4; a bank is 1024 words.
+    for k in range(8):
+        bank, lane = divmod(k, 4)
+        with open(f"ram_lane{k}.hex", "w") as out:
+            out.writelines(f"{(w >> (8 * lane)) & 0xFF:02x}\n"
+                           for w in words[bank * 1024:(bank + 1) * 1024])
 
 
 @cocotb.test()

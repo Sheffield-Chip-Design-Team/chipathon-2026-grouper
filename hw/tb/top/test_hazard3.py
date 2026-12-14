@@ -127,7 +127,7 @@ async def hazard3_boot_and_debug(dut):
 
     await jtag.reset()
     idcode = await jtag.scan(32, 0)          # IDCODE is selected after reset
-    assert idcode == 1, f"IDCODE {idcode:#x}"
+    assert idcode == 0x67, f"IDCODE {idcode:#x}"
     await jtag.scan(5, 0x11, ir=True)        # DMI
 
     await jtag.dmi(0x10, 0x0000_0001, write=True)       # dmactive

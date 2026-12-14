@@ -34,8 +34,8 @@ static uint32_t gpio_in_settled(void) {
 #define OUT_PADS  0xFF00u
 
 static void test_reset_state(void) {
-  // Nothing driven, no pad locked. ALTSEL and IE are the exceptions: pads 4-7
-  // reset assigned to the SPI Master, with only MISO (pad 7) input-enabled.
+  // Every register resets to 0: nothing driven, no pad locked, every pad on
+  // GPIO with its input buffer off.
   G_CHECK_EQ(g_rd32(GPIO_OUT_ADDR) & GPIO_PAD_MASK, 0);
   G_CHECK_EQ(g_rd32(GPIO_OE_ADDR) & GPIO_PAD_MASK, 0);
   G_CHECK_EQ(g_rd32(GPIO_ALTSEL_ADDR) & GPIO_PAD_MASK, GPIO_RESET_ALTSEL);

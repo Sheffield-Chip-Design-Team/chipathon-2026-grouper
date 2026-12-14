@@ -27,7 +27,8 @@ CPU memory is planned as a unified 4 KiB SRAM built from four `gf180mcu_ocd_ip_s
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
 8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
 the SoC (their sources and block tests remain). GPIO is 20 pads: SPI master on
-4-7, QSPI on 8-14, the rest plain GPIO; `ALTSEL`/`IE` reset to `0xF0`/`0x80`.
+4-7, QSPI on 8-14, the rest plain GPIO; every GPIO register resets to 0, so
+firmware selects alternate functions itself.
 
 - Interrupts: the two UART sources are level signals into Hazard3's `irq[1:0]`,
   enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter

@@ -168,7 +168,12 @@ module cpu_ss
     .rst_n_out (rst_n_dmi)
   );
 
-  hazard3_jtag_dtm u_dtm (
+  // IDCODE: bit 0 must be 1 (IEEE 1149.1); OpenOCD's -expected-id must match.
+  localparam logic [31:0] JTAG_IDCODE = 32'h0000_0067;
+
+  hazard3_jtag_dtm #(
+    .IDCODE (JTAG_IDCODE)
+  ) u_dtm (
     .tck              (jtag_tck),
     .trst_n           (HRESETn),
     .tms              (jtag_tms),

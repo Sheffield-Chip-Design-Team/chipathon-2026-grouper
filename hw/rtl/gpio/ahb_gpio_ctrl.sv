@@ -7,12 +7,12 @@ module ahb_gpio_ctrl #(
   parameter int ADDR_WIDTH = 32,
   parameter int DATA_WIDTH = 32,
   parameter int NUM_GPIO   = 20,
-  // Reset defaults for GPIO_ALTSEL/GPIO_IE (GRPR-SOC-027, GRPR-SOC-028).
-  // Pads 4-7 reset onto the SPI Master alternate function, with only MISO
-  // (pad 7) input-enabled. All other registers reset to 0, and every other pad
-  // resets to GPIO with its input disabled.
-  parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = NUM_GPIO'(32'h0000_00F0),
-  parameter logic [NUM_GPIO-1:0] RESET_IE     = NUM_GPIO'(32'h0000_0080)
+  // Reset defaults for GPIO_ALTSEL/GPIO_IE. Zero, as the register map gives
+  // (GRPR-GPIO-012, issue #38): every pad resets to GPIO, undriven, with its
+  // input buffer off. The non-zero defaults existed only to reach the SPI
+  // slave's debug port without firmware; debug is now on dedicated JTAG pins.
+  parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = '0,
+  parameter logic [NUM_GPIO-1:0] RESET_IE     = '0
 ) (
   input logic                   HCLK,
   input logic                   HRESETn,
@@ -126,7 +126,9 @@ module ahb_gpio_ctrl #(
   // ---- AHB Control Logic ------------------------------------------------------
 
   // Generate the control signals in the address phase
-  assign access       = HREADYIN && HSEL && (HTRANS != HTRANS_IDLE);
+  // NONSEQ/SEQ only: IDLE and BUSY get a zero-wait OKAY and change nothing
+  // (IHI 0033 3.2, issue #33).
+  assign access       = HREADYIN && HSEL && HTRANS[1];
   assign read_enable  = access && ~HWRITE;
 
   assign word_address = access ? HADDR[5:2] : '0;

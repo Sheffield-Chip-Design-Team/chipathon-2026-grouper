@@ -73,7 +73,7 @@ module ahb_stub_slave #(
 
   // Address-phase access qualifier.
   logic access;
-  assign access = HREADYIN && HSEL && (HTRANS != HTRANS_IDLE);
+  assign access = HREADYIN && HSEL && HTRANS[1];  // NONSEQ/SEQ; BUSY is ignored (#33)
 
   // --- Sizing ----------------------------------------------------------------
   //

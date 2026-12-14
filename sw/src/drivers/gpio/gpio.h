@@ -17,10 +17,10 @@
 #define GPIO_NUM_PADS  20
 #define GPIO_PAD_MASK  0xFFFFFu
 
-// Not all-zero at reset: pads 4-7 come out of reset assigned to the SPI Master,
-// with only MISO input-enabled. See ahb_gpio_ctrl.sv RESET_ALTSEL/RESET_IE.
-#define GPIO_RESET_ALTSEL  0x00F0u
-#define GPIO_RESET_IE      0x0080u  // pad 7 (MISO)
+// Every register resets to 0: all pads are GPIO, undriven, input buffer off.
+// Firmware selects alternate functions (and MISO's input) itself.
+#define GPIO_RESET_ALTSEL  0x0000u
+#define GPIO_RESET_IE      0x0000u
 
 #define GPIO_OUT_ADDR        (AHB_GPIO_BASE + 0x00)  // RW output data
 #define GPIO_IN_ADDR         (AHB_GPIO_BASE + 0x04)  // RO live pad value

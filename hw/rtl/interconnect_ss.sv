@@ -310,7 +310,9 @@ module interconnect_ss #(
   // --- Response mux ----------------------------------------------------------
   // Split signals into their own processes to avoid lint issues with multiple drivers on the same signal
 
-  // Unmapped address: two-cycle AHB ERROR (issue #32).
+  // Unmapped address: two-cycle AHB ERROR (IHI 0033 5.1.3, issue #32).
+  // Cycle 1 HREADY low + HRESP high, cycle 2 both high. invalid_addr_r only
+  // updates while HREADY is high, so HRESP holds across both cycles.
   logic err_second;
   always_ff @(posedge HCLK, negedge HRESETn)
     if (~HRESETn) err_second <= '0;
@@ -335,7 +337,5 @@ module interconnect_ss #(
         HRDATA  = slot_HRDATA[j];
       end
   end
-
-  // TODO - Add appropriate decoder error response for bad addresses? (2 cycle response)
 
 endmodule
