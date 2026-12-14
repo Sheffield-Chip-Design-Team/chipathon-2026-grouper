@@ -22,15 +22,30 @@ cp -a "$SRC/." $WORK/grouper/ || exit 1
 V=$WORK/views
 d=$(basename "$ECO_SIGN_ODB" .odb)
 
-# The flow's views: nl (plain), pnl (with power), def, odb.
-cp "$ECO_SIGN_ODB" $V/$d.odb || exit 1
-cat > $V/views.tcl <<EOF
-read_db $V/$d.odb
-write_verilog $V/$d.nl.v
-write_verilog -include_pwr_gnd $V/$d.pnl.v
-write_def $V/$d.def
-EOF
-openroad -exit -no_splash $V/views.tcl > $V/views.log 2>&1 || { tail -20 $V/views.log; exit 1; }
+# The ECO scripts run the image's default openroad, which writes odb schema
+# 0.141; LibreLane runs /foss/tools/openroad-librelane, which reads only up to
+# 0.126 (job 10267). Hand the layout over as DEF and rebuild the odb with
+# LibreLane's openroad, then write the flow's views from that: nl (plain),
+# pnl (with power), def, odb.
+OR_NEW=${ECO_OPENROAD:-openroad}
+OR_LL=${ECO_OPENROAD_LL:-/foss/tools/openroad-librelane/bin/openroad}
+printf 'read_db %s\nwrite_def %s\n' "$ECO_SIGN_ODB" $V/eco.def > $V/to_def.tcl
+$OR_NEW -exit -no_splash $V/to_def.tcl > $V/to_def.log 2>&1 || { tail -20 $V/to_def.log; exit 1; }
+REF=$PDK_ROOT/$PDK/libs.ref
+SRAM=$WORK/grouper/ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x8m8wm1/gf180mcu_ocd_ip_sram__sram1024x8m8wm1.lef
+{
+  echo "read_lef $REF/$STD_CELL_LIBRARY/techlef/${STD_CELL_LIBRARY}__nom.tlef"
+  echo "read_lef $REF/$STD_CELL_LIBRARY/lef/$STD_CELL_LIBRARY.lef"
+  for l in $REF/gf180mcu_fd_io/lef/*.lef; do echo "read_lef $l"; done
+  echo "read_lef $SRAM"
+  echo "read_def $V/eco.def"
+  echo "write_db $V/$d.odb"
+  echo "write_verilog $V/$d.nl.v"
+  echo "write_verilog -include_pwr_gnd $V/$d.pnl.v"
+  echo "write_def $V/$d.def"
+} > $V/views.tcl
+$OR_LL -exit -no_splash $V/views.tcl > $V/views.log 2>&1 || { tail -20 $V/views.log; exit 1; }
+grep -E "ERROR|Error" $V/views.log && exit 1
 
 python3 - "$ECO_SIGN_BASE" $V $d <<'EOF' || exit 1
 import json, sys, os
