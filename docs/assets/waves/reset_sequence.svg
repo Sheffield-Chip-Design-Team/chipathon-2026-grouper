@@ -1,0 +1,66 @@
+<svg viewBox="0 0 416 162" width="416" height="162" role="img" aria-label="reset_controller: release sequence after the reset pad goes high" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>reset_controller: release sequence after the reset pad goes high</title>
+<style>
+svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.bg { fill: #ffffff; }
+.grid { stroke: #e3e6ea; stroke-width: 1; }
+.cyc, .lab { fill: #3d4651; }
+.cyc { font-size: 10px; }
+.bit { fill: none; stroke: #1f5fa8; stroke-width: 1.6; }
+.bus { fill: #eef4fb; stroke: #1f5fa8; stroke-width: 1.2; }
+.bus0 { fill: #f7f8fa; stroke: #8a96a3; stroke-width: 1.2; }
+.busx, .xx { fill: #f1d9d9; stroke: #b04848; stroke-width: 1; }
+.bv { fill: #14233a; font-size: 11px; }
+.mark { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mark-t { fill: #c0392b; font-size: 11px; }
+.shade { fill: #fff1c9; }
+.shade-t { fill: #8a6d1a; font-size: 11px; }
+.na { fill: #8a96a3; font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #16191d; }
+  .grid { stroke: #2b3138; }
+  .cyc, .lab { fill: #c4ccd5; }
+  .bit { stroke: #6fa8e8; }
+  .bus { fill: #1b2a3c; stroke: #6fa8e8; }
+  .bus0 { fill: #1d2126; stroke: #6c7783; }
+  .busx, .xx { fill: #3d2222; stroke: #d36b6b; }
+  .bv { fill: #e3eaf2; }
+  .mark { stroke: #ef7b6c; } .mark-t { fill: #ef7b6c; }
+  .shade { fill: #3a3218; } .shade-t { fill: #e0c46c; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="416" height="162"/>
+<line class="grid" x1="168" y1="20" x2="168" y2="140"/>
+<line class="grid" x1="202" y1="20" x2="202" y2="140"/>
+<line class="grid" x1="236" y1="20" x2="236" y2="140"/>
+<line class="grid" x1="270" y1="20" x2="270" y2="140"/>
+<line class="grid" x1="304" y1="20" x2="304" y2="140"/>
+<line class="grid" x1="338" y1="20" x2="338" y2="140"/>
+<line class="grid" x1="372" y1="20" x2="372" y2="140"/>
+<line class="grid" x1="406" y1="20" x2="406" y2="140"/>
+<text class="cyc" x="185.0" y="16" text-anchor="middle">0</text>
+<text class="cyc" x="219.0" y="16" text-anchor="middle">1</text>
+<text class="cyc" x="253.0" y="16" text-anchor="middle">2</text>
+<text class="cyc" x="287.0" y="16" text-anchor="middle">3</text>
+<text class="cyc" x="321.0" y="16" text-anchor="middle">4</text>
+<text class="cyc" x="355.0" y="16" text-anchor="middle">5</text>
+<text class="cyc" x="389.0" y="16" text-anchor="middle">6</text>
+<text class="cyc" x="160" y="16" text-anchor="end">x8 clk</text>
+<text class="lab" x="160" y="44.0" text-anchor="end">async_rst_n (pad)</text>
+<polyline class="bit" points="168,47 202,47 202,33 236,33 236,33 270,33 270,33 304,33 304,33 338,33 338,33 372,33 372,33 406,33"/>
+<text class="lab" x="160" y="70.0" text-anchor="end">state</text>
+<polygon class="bus" points="168,66.0 172,59 198,59 202,66.0 198,73 172,73"/>
+<polygon class="bus" points="202,66.0 206,59 232,59 236,66.0 232,73 206,73"/>
+<polygon class="bus" points="236,66.0 240,59 266,59 270,66.0 266,73 240,73"/>
+<polygon class="bus" points="270,66.0 274,59 300,59 304,66.0 300,73 274,73"/>
+<polygon class="bus" points="304,66.0 308,59 334,59 338,66.0 334,73 308,73"/>
+<polygon class="bus" points="338,66.0 342,59 402,59 406,66.0 402,73 342,73"/>
+<text class="bv" x="372.0" y="70.0" text-anchor="middle">RUN</text>
+<text class="lab" x="160" y="96.0" text-anchor="end">clk_soc enable</text>
+<polyline class="bit" points="168,99 202,99 202,99 236,99 236,85 270,85 270,99 304,99 304,99 338,99 338,85 372,85 372,85 406,85"/>
+<text class="lab" x="160" y="122.0" text-anchor="end">rst_n_soc</text>
+<polyline class="bit" points="168,125 202,125 202,125 236,125 236,125 270,125 270,125 304,125 304,111 338,111 338,111 372,111 372,111 406,111"/>
+<line class="mark" x1="202" y1="22" x2="202" y2="140"/>
+<text class="mark-t" x="205" y="32">1</text>
+<text class="mark-t" x="10" y="154">1  after 2-flop sync</text>
+</svg>

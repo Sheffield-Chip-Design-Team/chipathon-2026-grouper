@@ -1,0 +1,88 @@
+<svg viewBox="0 0 375 324" width="375" height="324" role="img" aria-label="cpu_ss: a RAM read straight after a RAM write waits one cycle" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>cpu_ss: a RAM read straight after a RAM write waits one cycle</title>
+<style>
+svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.bg { fill: #ffffff; }
+.grid { stroke: #e3e6ea; stroke-width: 1; }
+.cyc, .lab { fill: #3d4651; }
+.cyc { font-size: 10px; }
+.bit { fill: none; stroke: #1f5fa8; stroke-width: 1.6; }
+.bus { fill: #eef4fb; stroke: #1f5fa8; stroke-width: 1.2; }
+.bus0 { fill: #f7f8fa; stroke: #8a96a3; stroke-width: 1.2; }
+.busx, .xx { fill: #f1d9d9; stroke: #b04848; stroke-width: 1; }
+.bv { fill: #14233a; font-size: 11px; }
+.mark { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mark-t { fill: #c0392b; font-size: 11px; }
+.shade { fill: #fff1c9; }
+.shade-t { fill: #8a6d1a; font-size: 11px; }
+.na { fill: #8a96a3; font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #16191d; }
+  .grid { stroke: #2b3138; }
+  .cyc, .lab { fill: #c4ccd5; }
+  .bit { stroke: #6fa8e8; }
+  .bus { fill: #1b2a3c; stroke: #6fa8e8; }
+  .bus0 { fill: #1d2126; stroke: #6c7783; }
+  .busx, .xx { fill: #3d2222; stroke: #d36b6b; }
+  .bv { fill: #e3eaf2; }
+  .mark { stroke: #ef7b6c; } .mark-t { fill: #ef7b6c; }
+  .shade { fill: #3a3218; } .shade-t { fill: #e0c46c; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="375" height="324"/>
+<line class="grid" x1="168" y1="20" x2="168" y2="270"/>
+<line class="grid" x1="202" y1="20" x2="202" y2="270"/>
+<line class="grid" x1="236" y1="20" x2="236" y2="270"/>
+<line class="grid" x1="270" y1="20" x2="270" y2="270"/>
+<line class="grid" x1="304" y1="20" x2="304" y2="270"/>
+<line class="grid" x1="338" y1="20" x2="338" y2="270"/>
+<text class="cyc" x="185.0" y="16" text-anchor="middle">0</text>
+<text class="cyc" x="219.0" y="16" text-anchor="middle">1</text>
+<text class="cyc" x="253.0" y="16" text-anchor="middle">2</text>
+<text class="cyc" x="287.0" y="16" text-anchor="middle">3</text>
+<text class="cyc" x="321.0" y="16" text-anchor="middle">4</text>
+<text class="cyc" x="160" y="16" text-anchor="end">cycle</text>
+<text class="lab" x="160" y="44.0" text-anchor="end">HTRANS</text>
+<polygon class="bus" points="168,40.0 172,33 300,33 304,40.0 300,47 172,47"/>
+<text class="bv" x="236.0" y="44.0" text-anchor="middle">NONSEQ</text>
+<polygon class="bus" points="304,40.0 308,33 334,33 338,40.0 334,47 308,47"/>
+<text class="lab" x="160" y="70.0" text-anchor="end">HADDR</text>
+<polygon class="bus" points="168,66.0 172,59 198,59 202,66.0 198,73 172,73"/>
+<polygon class="bus" points="202,66.0 206,59 232,59 236,66.0 232,73 206,73"/>
+<polygon class="bus" points="236,66.0 240,59 334,59 338,66.0 334,73 240,73"/>
+<text class="bv" x="287.0" y="70.0" text-anchor="middle">0000_0040</text>
+<text class="lab" x="160" y="96.0" text-anchor="end">HWRITE</text>
+<polyline class="bit" points="168,85 202,85 202,99 236,99 236,99 270,99 270,99 304,99 304,99 338,99"/>
+<text class="lab" x="160" y="122.0" text-anchor="end">HREADY (to CPU)</text>
+<polyline class="bit" points="168,111 202,111 202,111 236,111 236,125 270,125 270,111 304,111 304,111 338,111"/>
+<text class="lab" x="160" y="148.0" text-anchor="end">ram_write</text>
+<polyline class="bit" points="168,151 202,151 202,137 236,137 236,151 270,151 270,151 304,151 304,151 338,151"/>
+<text class="lab" x="160" y="174.0" text-anchor="end">ram_read</text>
+<polyline class="bit" points="168,177 202,177 202,177 236,177 236,163 270,163 270,177 304,177 304,177 338,177"/>
+<text class="lab" x="160" y="200.0" text-anchor="end">ram_addr</text>
+<polygon class="busx" points="168,196.0 172,189 198,189 202,196.0 198,203 172,203"/>
+<text class="bv" x="185.0" y="200.0" text-anchor="middle">x</text>
+<polygon class="bus" points="202,196.0 206,189 232,189 236,196.0 232,203 206,203"/>
+<text class="bv" x="219.0" y="200.0" text-anchor="middle">40</text>
+<polygon class="bus" points="236,196.0 240,189 266,189 270,196.0 266,203 240,203"/>
+<text class="bv" x="253.0" y="200.0" text-anchor="middle">41</text>
+<polygon class="busx" points="270,196.0 274,189 334,189 338,196.0 334,203 274,203"/>
+<text class="bv" x="304.0" y="200.0" text-anchor="middle">x</text>
+<text class="lab" x="160" y="226.0" text-anchor="end">read_wait</text>
+<polyline class="bit" points="168,229 202,229 202,229 236,229 236,215 270,215 270,229 304,229 304,229 338,229"/>
+<text class="lab" x="160" y="252.0" text-anchor="end">HRDATA</text>
+<polygon class="busx" points="168,248.0 172,241 266,241 270,248.0 266,255 172,255"/>
+<text class="bv" x="219.0" y="252.0" text-anchor="middle">x</text>
+<polygon class="bus" points="270,248.0 274,241 300,241 304,248.0 300,255 274,255"/>
+<polygon class="busx" points="304,248.0 308,241 334,241 338,248.0 334,255 308,255"/>
+<text class="bv" x="321.0" y="252.0" text-anchor="middle">x</text>
+<line class="mark" x1="202" y1="22" x2="202" y2="270"/>
+<text class="mark-t" x="205" y="32">1</text>
+<text class="mark-t" x="10" y="284">1  write data phase + read address phase: collide</text>
+<line class="mark" x1="236" y1="22" x2="236" y2="270"/>
+<text class="mark-t" x="239" y="32">2</text>
+<text class="mark-t" x="10" y="300">2  read replayed</text>
+<line class="mark" x1="270" y1="22" x2="270" y2="270"/>
+<text class="mark-t" x="273" y="32">3</text>
+<text class="mark-t" x="10" y="316">3  held fetch accepted</text>
+</svg>

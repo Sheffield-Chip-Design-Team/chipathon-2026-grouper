@@ -1,0 +1,56 @@
+{
+ "title": "reset_controller: release sequence after the reset pad goes high",
+ "unit": "x8 clk",
+ "signals": {
+  "async_rst_n": "0111111",
+  "state": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   5
+  ],
+  "clk_en": "0010011",
+  "rst_n_o": "0000111"
+ },
+ "trigger": 0,
+ "start": 0,
+ "stop": 7,
+ "rows": [
+  [
+   "async_rst_n (pad)",
+   "async_rst_n",
+   "bit"
+  ],
+  [
+   "state",
+   "state",
+   {
+    "0": "IDLE",
+    "1": "RST, CLK off",
+    "2": "RST, CLK on",
+    "3": "RST, CLK off",
+    "4": "CLK off",
+    "5": "RUN"
+   }
+  ],
+  [
+   "clk_soc enable",
+   "clk_en",
+   "bit"
+  ],
+  [
+   "rst_n_soc",
+   "rst_n_o",
+   "bit"
+  ]
+ ],
+ "marks": [
+  [
+   1,
+   "after 2-flop sync"
+  ]
+ ]
+}

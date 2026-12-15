@@ -1,0 +1,62 @@
+{
+ "title": "UART: transmitting 0x41 (8N1, LSB first)",
+ "unit": "bit",
+ "signals": {
+  "uart_tx": "1101000001011",
+  "state": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   3,
+   0
+  ],
+  "bit": [
+   null,
+   null,
+   null,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   null,
+   null
+  ]
+ },
+ "trigger": 0,
+ "start": 0,
+ "stop": 13,
+ "rows": [
+  [
+   "uart_tx",
+   "uart_tx",
+   "bit"
+  ],
+  [
+   "TX state",
+   "state",
+   {
+    "0": "IDLE",
+    "1": "START",
+    "2": "DATA",
+    "3": "STOP"
+   }
+  ],
+  [
+   "data bit",
+   "bit",
+   "bus"
+  ]
+ ]
+}
