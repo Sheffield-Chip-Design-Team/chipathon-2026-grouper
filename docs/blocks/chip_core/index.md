@@ -50,6 +50,7 @@ same checks as the taped-out macro (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`):
 - the full KLayout deck on the bridged GDS finds only M4.4, M5.4 and MT.3, and LVS extracted from the bridged GDS
   matches the netlist (31,324 devices);
 - max slew / max cap at max_ss: 23 / 109 against LibreLane's defaults (#49);
+- zero-delay gate-level boot tests pass with flops powered up random;
 - its boot ROM is the image in `sw/boot/` on `dev` (`boot.vmem` md5 `5c4d4f24…`, built with GCC 16.1.0).
 
 ### On `main`: taped out

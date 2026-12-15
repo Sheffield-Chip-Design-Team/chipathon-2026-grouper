@@ -26,8 +26,9 @@ How it differs from the taped-out chip: `docs/system/known-issues.md`.
 `final/gds/grouper_soc_chip_core.gds` is the bridged GDS, sha256
 `09d24a3032a0dd072140990cc32945774cb6919a01eb0160e4e83d033cc0d9a6`. Every other view is the sign-off run's.
 
-**Gate-level simulation.** Zero-delay boot tests with flops powered up random (job 10451) were still running when
-this was committed. The 0 and 1 power-up runs were not done, by decision.
+**Gate-level simulation.** Zero-delay boot tests on `final/nl` with flops powered up random (job 10451): 4/4 pass
+(`test_reset_pad_controls`, `test_boot_greeting`, `test_ram_roundtrip`, `test_ram_banks`). This boots the ROM image in
+the layout. The 0 and 1 power-up runs were not done, by decision.
 
 ## Boot ROM
 
