@@ -20,8 +20,12 @@
 //                    it wrote.
 //   Bank switch      a reference register written by the same transfers.
 //
-// The CPU can be reset at any time: by a bank switch, and by the debug
-// module (ndmreset / hartreset), which the stub drives freely.
+// A CPU reset can be requested at any time: by a bank switch, and by the
+// debug module (ndmreset / hartreset), which the stub drives freely. cpu_ss
+// applies it only once the bus is idle (#44): it stops taking address phases
+// (HTRANS IDLE, nothing recorded), lets the data phase in flight finish, and
+// resets the CPU on the edge it completes. The address phase the CPU presents
+// in that last cycle is swallowed by the reset.
 //
 // Defines:
 //   FV_NO_DM_RESET   the debug module never resets the CPU (debugger idle).
@@ -108,9 +112,12 @@ module cpu_ss_fv (
 `ifdef FV_NO_BS_INFLIGHT
   // The CPU starts nothing while a bank-switch write is in its data phase or
   // the reset it triggers is pending, so that reset cuts no transfer off.
-  always @(*) if (rst_n_cpu && ((dut.dph_bs && dut.dph_write) || dut.bank_reset_r))
+  always @(*) if (rst_n_cpu && ((dut.dph_bs && dut.dph_write) || dut.bank_reset_req))
     assume (!c_htrans[1]);
 `endif
+
+  // Hazard3 issues single transfers only (hazard3_cpu_1port.v: hburst = 0).
+  always @(*) assume (dut.c_hburst == 3'b000);
 
   // CPU port: cpu_ss is the subordinate. The manager is held to AHB-Lite
   // from the CPU's own reset, which is when Hazard3's bus restarts.
@@ -216,6 +223,7 @@ module cpu_ss_fv (
 
   wire done = rst_n_cpu && r_valid && c_hready;   // data phase completes
 
+
   // What the CPU has written to the tracked RAM word, byte by byte.
   logic [31:0] cpu_t_data;
   logic [3:0]  cpu_t_valid = 4'b0;
@@ -276,6 +284,11 @@ module cpu_ss_fv (
     // Only peripheral addresses reach the peripheral bus.
     if (HTRANS[1])
       EXT_ONLY: assert (c_haddr[31]);
+
+    // An address phase taken while a reset is pending goes nowhere, so the
+    // CPU must be in reset before its data phase.
+    if ($past(rst_n_cpu && c_hready && c_htrans[1] && dut.block_r))
+      SWALLOWED_RESETS: assert (!rst_n_cpu);
   end
 
   // ---- Covers ------------------------------------------------------------------
@@ -284,10 +297,40 @@ module cpu_ss_fv (
     COVER_COLLIDE_READ: cover (done && !r_write && r_is_ram_t && dut.read_wait == 1'b0 &&
                                $past(dut.read_wait) && cpu_t_valid == 4'hf);
     COVER_ROM_READ:     cover (done && !r_write && r_kind == K_ROM && r_addr[2 +: ROM_AW] == rom_t);
-    COVER_BANK_SWITCH:  cover (dut.bank_reset_r && ref_bank);
+    COVER_BANK_SWITCH:  cover (dut.rst_go_r && ref_bank);
     COVER_EXT_WAIT:     cover (rst_n_cpu && r_valid && r_kind == K_EXT && !HREADY);
     COVER_EXT_ERROR:    cover (done && r_kind == K_EXT && c_hresp);
     COVER_BS_READ:      cover (done && !r_write && r_kind == K_BS && ref_bank);
+  end
+
+  // Each reset source arriving in each bus state, and the reset then being
+  // applied (V-CPUSS-COV-001). Sources: 0 bank switch, 1 ndmreset, 2 hart
+  // reset. States: 0 peripheral wait state, 1 first ERROR cycle, 2 RAM read
+  // replay, 3 bus idle.
+  wire [2:0] src = {dut.hart_reset_req, dut.sys_reset_req,
+                    dut.bank_write || dut.bank_reset_req};
+  wire [3:0] st  = {!r_valid && !p_valid && !dut.read_wait,
+                    dut.read_wait,
+                    p_valid && !HREADY && HRESP,
+                    p_valid && !HREADY && !HRESP};
+  for (genvar i = 0; i < 3; i++) begin : g_src
+    for (genvar j = 0; j < 4; j++) begin : g_st
+      logic seen = 1'b0;   // source i was active in state j
+      always @(posedge HCLK)
+        if (!HRESETn) seen <= 1'b0;
+        else if (rst_n_cpu && src[i] && st[j]) seen <= 1'b1;
+      // A bank switch can never coincide with a RAM read replay: the replay
+      // needs a RAM data phase, the bank switch write is a bank-switch data
+      // phase, and nothing is accepted after it. So that pair is asserted
+      // unreachable rather than covered.
+      if (i == 0 && j == 2) begin : g_never
+        always @(posedge HCLK) if (init_done && HRESETn)
+          BS_NOT_IN_REPLAY: assert (!seen);
+      end else begin : g_cov
+        always @(posedge HCLK) if (init_done && HRESETn)
+          COVER_RST_IN_STATE: cover (seen && $fell(rst_n_cpu));
+      end
+    end
   end
 
   // Per byte of the tracked RAM word.

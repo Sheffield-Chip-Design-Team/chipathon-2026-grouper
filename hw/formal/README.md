@@ -7,11 +7,14 @@ peripheral subsystem (`periph_ss`), the fabric and the GPIO controller.
 
 ```bash
 source ~/Documents/EDAs/env.sh     # sby, yosys with read_slang, bitwuzla
-make formal                        # the checks that must pass
-make formal-all                    # also the tasks that track open findings
+make formal                        # every check; all must pass
+make formal-all                    # also the tasks that track open findings (none now)
 make formal-isa                    # riscv-formal on Hazard3 (long; JOBS=N)
 sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc     # one task, from its directory
 ```
+
+On the cluster, `hw/formal/formal_job.sh` runs the same tasks in parallel as
+an SGE job (`TASKS`, `JOBS`, `TIMEOUT`; see the script's header).
 
 Counterexamples land in `hw/formal/<block>/<sby>_<task>/engine_0/*.vcd`.
 
@@ -97,12 +100,12 @@ recommendation (no locking manager in this SoC).
 | `interconnect … ship_mapped` / `debug_mapped` | prove | the same with unmapped addresses assumed away | **pass** (unbounded) |
 | `interconnect … ports_bmc` | bmc 20 | `ship_mapped` plus every ERRM rule on every peripheral port | **pass** |
 | `cpu … no_reset` | bmc 20 | `cpu_ss` with Hazard3, the DM and the DTM replaced by free stubs (`hazard3_stubs.sv`), real `hazard3_reset_sync`, ROM/RAM modelled one tracked word at a time: the CPU-side bus is a legal AHB-Lite subordinate (ERRS); the peripheral port is a legal manager (ERRM); the bank register changes only on a write of `0x7fff_fffc`; RAM never sees a read and a write in one cycle; a RAM byte holds its last write and reads return it, through the collide wait state; ROM and bank-switch reads return their own data; peripheral HREADY/HRESP/HRDATA reach the CPU only for its own peripheral data phase; local accesses get zero-wait OKAY; HTRANS reaches the peripherals only for peripheral addresses. CPU resets other than the system one are assumed away | **pass** |
-| `cpu … no_dm_reset` | bmc 20 | `no_reset` with the bank-switch CPU reset allowed | **fail**: finding H-1 |
-| `cpu … full` | bmc 20 | `no_dm_reset` with the debug module's hart and system resets free | **fail**: finding H-1 |
-| `cpu … cover` | cover 16 | a RAM read colliding with a write, a ROM read, a bank switch, a peripheral wait state, a peripheral ERROR, a bank-register read | **pass** (steps 5-10) |
-| `soc … soc_waived` | bmc 80 | `periph_ss` (the real UART, GPIO/`io_ss`, QSPI, SPI master and fabric; external port tied off as at the top level) under `cpu_ss`'s manager behaviour: ERRS and `RECS_MAX_WAIT` (16) on the CPU port and ERRS on every peripheral port, with the SPI-master TX-overflow case assumed away | **pass** (40 clocks) |
-| `soc … soc` | bmc 40 | `soc_waived` without that assumption | **fail**: finding H-2 |
-| `soc … bmc` | bmc 40 | `soc` against any legal manager | **fail**: finding H-2 |
+| `cpu … no_dm_reset` | bmc 20 | `no_reset` with the bank-switch CPU reset allowed | **pass**: H-1 fixed |
+| `cpu … full` | bmc 20 | `no_dm_reset` with the debug module's hart and system resets free | **pass**: H-1 fixed |
+| `cpu … cover` | cover 24 | a RAM read colliding with a write, a ROM read, a bank switch, a peripheral wait state, a peripheral ERROR, a bank-register read; and each CPU reset source (bank switch, `ndmreset`, hart reset) arriving during a peripheral wait state, the first ERROR cycle, a RAM read replay and an idle bus, then being applied | **pass** (steps 5-9) |
+| `soc … soc_waived` | bmc 80 | `periph_ss` (the real UART, GPIO/`io_ss`, QSPI, SPI master and fabric; external port tied off as at the top level) under `cpu_ss`'s manager behaviour: ERRS and `RECS_MAX_WAIT` (16) on the CPU port and ERRS on every peripheral port, with the SPI-master TX-overflow case assumed away (the old H-2 waiver) | **pass** (40 clocks) |
+| `soc … soc` | bmc 40 | `soc_waived` without that assumption | **pass**: H-2 fixed |
+| `soc … bmc` | bmc 40 | `soc` against any legal manager | **pass**: H-2 fixed |
 | `soc … cover` | cover 40 | a peripheral wait state, an ERROR, a read | **pass** |
 
 `periph_ss` runs with `multiclock on`: the SPI master and QSPI generate their
@@ -127,11 +130,26 @@ Each mutant is one deliberate RTL bug in a scratch copy; the check must fail.
 | `cpu_ss` bank switch on any write to `0x6000_0000`-`0x7fff_ffff` | `BANK_REG`, step 6 |
 | `cpu_ss` peripheral `HTRANS` not gated by `sel_ext` | `EXT_ONLY`, step 4 |
 
-## Open findings
+## Findings
 
 The picorv32-era findings 1-10 are closed on this branch: 1, 2 and 7 by
 #32, #33 and #38 (proven above), the rest by the replacement of picorv32 and
-its `cpu_ss`.
+its `cpu_ss`. H-1 and H-2 are fixed (2026-12-15, jobs 10390 and 10391):
+
+- H-1 by `052a550` and `62d516d`. A CPU reset request now waits for the bus:
+  `block_r` stops address phases from being taken, the data phase in flight
+  completes, and the reset is applied on that edge. The first version of the
+  fix (`052a550`) held `c_hready` low while waiting. That broke
+  `ERRS_IDLE_OKAY` and `ERRS_HREADYOUT_RESET` on the CPU port (job 10389),
+  so `62d516d` leaves `c_hready` alone and lets the reset swallow the CPU's
+  next address phase instead. The harness checks that with
+  `SWALLOWED_RESETS`, and assumes `HBURST` SINGLE, as Hazard3 drives it.
+  A bank switch cannot coincide with a RAM read replay; `BS_NOT_IN_REPLAY`
+  asserts that.
+- H-2 by `052a550`: a `DATA` store pushes its lanes within its own data
+  phase, and a lane that meets a full FIFO is dropped with `OVERFLOW` set.
+
+The original descriptions:
 
 - **H-1. A CPU reset orphans an in-flight peripheral transfer** (`cpu_ss.sv`).
   `dph_ext` and the other data-phase registers are reset by `rst_n_cpu`. The
@@ -153,7 +171,7 @@ its `cpu_ss`.
   after OVERFLOW already told firmware it was lost. Fails `soc … soc` and
   `soc … bmc`.
 
-Minor, not formal failures:
+Minor, not formal failures (still open):
 
 - `sw/src/config.h` still defines `AHB_SPI_S_BASE`; that window is unmapped
   now and returns ERROR.

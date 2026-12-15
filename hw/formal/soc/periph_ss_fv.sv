@@ -88,11 +88,10 @@ module periph_ss_fv (
 `endif
 
 `ifdef FV_NO_SPIM_TX_OVERFLOW
-  // Waiver for finding SPIM-OVF (hw/formal/README.md): no store to the SPI
-  // master's TX data register, and no byte of one still draining, while its
-  // TX FIFO is full.
-  always @(*) assume (!dut.u_spi_m.tx_full ||
-                      (!dut.u_spi_m.push_start && !(|dut.u_spi_m.push_pending)));
+  // Former waiver for finding H-2 (#45, fixed in 052a550): no DATA store
+  // has a lane left to push while the SPI master's TX FIFO is full. Kept so
+  // soc_waived still runs; soc and bmc now check the case it removes.
+  always @(*) assume (!(dut.u_spi_m.tx_full && (|dut.u_spi_m.lanes_left)));
 `endif
 
   // CPU port: periph_ss is the subordinate.
