@@ -220,6 +220,8 @@ module ahb_uart #(
       if (write_enable)
         unique case (word_address_r)
           ADDR_CTRL: begin
+            // Each field is written only from its own byte lane, so byte and
+            // halfword writes leave the other fields alone (GRPR-UART-001).
             if (byte_select_r[0]) begin
               ctrl_enable         <= HWDATA[0];
               ctrl_tx_en          <= HWDATA[1];
@@ -228,8 +230,9 @@ module ahb_uart #(
               ctrl_tx_break       <= HWDATA[4];
               ctrl_flush_tx_fifo  <= HWDATA[5];
               ctrl_flush_rx_fifo  <= HWDATA[6];
-              ctrl_clk_div        <= HWDATA[16 +: CLK_DIV_BITS];
             end
+            for (int i = 0; i < CLK_DIV_BITS; i++)
+              if (byte_select_r[(16 + i) / 8]) ctrl_clk_div[i] <= HWDATA[16 + i];
           end
           default: begin end
         endcase
