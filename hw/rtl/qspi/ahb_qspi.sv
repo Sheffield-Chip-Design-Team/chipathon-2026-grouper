@@ -11,7 +11,13 @@
 
 module ahb_qspi #(
   parameter int ADDR_WIDTH = 12,
-  parameter int DATA_WIDTH = 32
+  parameter int DATA_WIDTH = 32,
+  // A memory-mapped stream only continues while fewer than this many HCLK
+  // cycles have passed since it started; after that the next access closes
+  // CE# and starts a new transaction. The APS6404L allows CE# low for at most
+  // tCEM = 8 us so that it can refresh: 48 cycles at 10 MHz plus one further
+  // quad word at CLKDIV 0 (16 cycles) stays inside 80 cycles.
+  parameter int STREAM_MAX_CYCLES = 48
 ) (
   input  logic                  HCLK,
   input  logic                  HRESETn,
@@ -218,6 +224,8 @@ module ahb_qspi #(
   logic mem_nor_addr_error;
   logic mem_sequential;
   logic [22:0] mem_next_address;
+  logic [7:0]  stream_cycles;
+  logic        stream_expired;
 
   // Two-cycle AHB error response
   logic error_first_cycle;
@@ -231,7 +239,8 @@ module ahb_qspi #(
   assign mem_nor_write      = mem_request && HWRITE && cmd_target;
   assign mem_nor_addr_error = mem_request && cmd_target && HMEMADDR[22];
 
-  assign mem_sequential = mem_request && !mem_bad_access && !mem_nor_write && !mem_nor_addr_error && (HMEMADDR == mem_next_address) && (HWRITE == mem_write) && (cmd_target == mem_target);
+  assign stream_expired = stream_cycles >= 8'(STREAM_MAX_CYCLES);
+  assign mem_sequential = mem_request && !mem_bad_access && !mem_nor_write && !mem_nor_addr_error && !stream_expired && (HMEMADDR == mem_next_address) && (HWRITE == mem_write) && (cmd_target == mem_target);
 
   assign mem_next_address = mem_address + ((mem_size == 3'b000) ? 23'd1 : (mem_size == 3'b001) ? 23'd2 : 23'd4);
 
@@ -246,11 +255,15 @@ module ahb_qspi #(
   assign core_address           = mem_active ? {1'b0, mem_address} : address_reg;
   assign core_write_data        = mem_active ? mem_write_data : data_reg;
   assign core_data_bytes        = mem_active ? ((mem_size == 3'b000) ? 3'd1 : (mem_size == 3'b001) ? 3'd2 : 3'd4) : 3'd4;
-  assign core_stream_data_bytes = (HSIZE == 3'b000) ? 3'd1 : (HSIZE == 3'b001) ? 3'd2 : 3'd4;
+  // The continuation is consumed in MEM_CONTINUE, the streamed transfer's data
+  // phase, when the bus already carries the next address phase. Its size and
+  // byte lane therefore come from mem_size / mem_address, registered from its
+  // own address phase in MEM_STREAM_READY, never from HSIZE / HMEMADDR.
+  assign core_stream_data_bytes = (mem_size == 3'b000) ? 3'd1 : (mem_size == 3'b001) ? 3'd2 : 3'd4;
   assign core_stream_enable     = mem_active;
   assign core_stream_next       = mem_state == MEM_CONTINUE;
   assign core_stream_stop       = (mem_state == MEM_STOP) || (mem_state == MEM_RESTART_STOP);
-  assign core_stream_write_data = mapped_write_payload(HWDATA, HMEMADDR[1:0], HSIZE);
+  assign core_stream_write_data = mapped_write_payload(HWDATA, mem_address[1:0], mem_size);
 
   // AHB access size / byte lanes
   always_comb begin
@@ -480,7 +493,12 @@ module ahb_qspi #(
       mem_complete      <= 1'b0;
       mem_error_pending <= 1'b0;
       mapped_core_start <= 1'b0;
+      stream_cycles     <= 8'h00;
     end else begin
+      // Cycles since the current mapped transaction started (saturating).
+      if (mapped_core_start || !mem_active) stream_cycles <= 8'h00;
+      else if (!stream_expired) stream_cycles <= stream_cycles + 8'h01;
+
       mem_complete      <= 1'b0;
       mem_error_pending <= 1'b0;
       mapped_core_start <= 1'b0;
