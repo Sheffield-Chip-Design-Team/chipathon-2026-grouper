@@ -148,16 +148,14 @@ module ahb_spi_m #(
   logic                       data_read_ap;
   logic                       rx_pop_valid;
 
-  // Multi-byte DATA push (SPIM-ISSUE-017)
-  logic [3:0]                 push_pending;   // byte lanes still to push
-  logic [DATA_WIDTH-1:0]      push_data;
-  logic                       push_active;
-  logic                       push_start;
+  // Multi-byte DATA push (SPIM-ISSUE-017, #45)
+  logic [3:0]                 pushed_r;       // lanes pushed in earlier wait states
+  logic [3:0]                 lanes_left;     // lanes still to push, this cycle
+  logic [3:0]                 lanes_after;    // lanes still to push after it
   logic [1:0]                 push_index;
   logic                       tx_push;
   logic [7:0]                 tx_push_data;
   logic                       push_stall;
-  logic                       push_drop;      // lanes dropped on a full TX FIFO
 
   // Error response
   logic err_req;
@@ -348,7 +346,8 @@ module ahb_spi_m #(
             // A push to a full TX FIFO is dropped. That is an AHB access
             // error, so it flags OVERFLOW -- distinct from OVERRUN, which is
             // the in-transfer event of an RX byte arriving with the RX FIFO
-            // full (SPIM-SPEC-001).
+            // full (SPIM-SPEC-001). Every cycle of a DATA store's data phase
+            // still has a lane to push, so tx_full here means one was dropped.
             if (tx_full)
               int_overflow <= 1'b1;
           end
@@ -363,10 +362,6 @@ module ahb_spi_m #(
       // empty (SPIM-SPEC-001).
       if (data_read && !rx_pop_valid)
         int_underflow <= 1'b1;
-      // Any lane dropped on a full TX FIFO, including one left over from a
-      // store that has already retired.
-      if (push_drop)
-        int_overflow <= 1'b1;
       if (rx_pop_valid)
         rx_last_data <= rx_data;
     end
@@ -391,8 +386,17 @@ module ahb_spi_m #(
 // Lanes are pushed low byte first, which is the order the address phase and
 // the APS6404L both expect: a store of 0xDDCCBBAA sends AA, BB, CC, DD.
 //
-// If the FIFO fills part way through, the remaining lanes are dropped and
-// OVERFLOW is set
+// Every lane is pushed inside the store's own data phase, straight from
+// HWDATA, which the master holds stable across wait states. So by the time
+// the store completes, each of its lanes is either in the FIFO or dropped:
+// nothing is left over to push later (#45). The previous version latched the
+// store and drained it afterwards. A store that met a full FIFO completed
+// with OVERFLOW set, but its lanes stayed pending and went out once the FIFO
+// drained, and the drain re-asserted the stall against whatever transfer came
+// next, IDLE included.
+//
+// If the FIFO is full, or fills part way through, the store completes in that
+// cycle, the remaining lanes are dropped and OVERFLOW is set.
 
   // The lanes this store wants to push, from the byte strobes.
   logic [3:0] write_lanes;
@@ -407,112 +411,39 @@ module ahb_spi_m #(
                         cmd_addr_en, cmd_en, cmd_opcode, 1'b0} & ~cmd_lane_mask)
                     | (HWDATA & cmd_lane_mask);
 
+  // Only a DATA store in its data phase has lanes to push. pushed_r is
+  // non-zero only while that store is stalled, so an IDLE transfer, or any
+  // other transfer, can never see a push or a stall.
+  assign lanes_left = data_write ? (write_lanes & ~pushed_r) : 4'b0;
 
-  // A store retires with at most one lane still pending (see push_stall), so
-  // a pipelined DATA store can land while that lane drains. It must not be
-  // latched over it: it is held for that one cycle instead (store_wait in
-  // push_stall) and starts when push_pending is empty (#45). Before, it was
-  // simply not latched, and the store was lost with an OKAY response.
-  // stalled_q: the data phase was stalled last cycle, so it is still the same
-  // (held) transfer - a store draining its own lanes, not a new one.
-  logic stalled_q;
-  always_ff @(posedge HCLK, negedge HRESETn)
-    if (!HRESETn) stalled_q <= 1'b0;
-    else          stalled_q <= push_stall;
-
-  logic store_wait;
-  assign store_wait = data_write && (|push_pending) && !stalled_q;
-  assign push_start = data_write && !(|push_pending);
-
-  // Stall the data phase while more than one lane is still to go.
-  //
-  // The count has to include the lane being accepted *this* cycle, so this is
-  // written against the lanes outstanding after it retires, not against
-  // push_pending directly. push_pending is a register: on the cycle the store
-  // lands it is still zero, so a naive (|push_pending) asserts nothing here
-  // and then holds HREADYOUT low one cycle later - against the *next*
-  // transfer, which is how this first went wrong (it swallowed the CMD write
-  // that follows a push and the transfer never started).
-  //
-  // push_next is the lanes that will still be pending at the next edge:
-  // whatever this store asks for on its first cycle, or what is left after
-  // the current lane drains.
-  logic [3:0] push_next;
-  always_comb begin
-    if (push_start)
-      push_next = write_lanes;
-    else if (tx_push)
-      push_next = push_pending & ~(4'd1 << push_index);
-    else
-      push_next = push_pending;
-  end
-
-  // More than one lane left means at least one more cycle is needed, so hold
-  // the bus. A single remaining lane is accepted this cycle and the transfer
-  // retires with no wait state - the common case of a byte-at-a-time push,
-  // which stays zero-wait exactly as before.
-  //
-  // tx_full ends the stall immediately rather than hanging: the lanes still
-  // in hand are dropped in that same cycle (push_drop) and OVERFLOW is set.
-  // Stalling on a full FIFO would be device-paced and could deadlock the SoC.
-  //
-  // Dropping in the same cycle is what keeps the stall on the store's own
-  // data phase. The old rule dropped one cycle later, and only if the FIFO
-  // was still full then: if the SPI side freed a slot in between, the lanes
-  // were pushed after OVERFLOW had been reported, and with two or more of
-  // them left push_stall held HREADYOUT low against the *next* transfer,
-  // IDLE included - an AHB-Lite violation (IHI 0033C 3.2, #45). Now a store
-  // only retires with zero lanes left or one lane that the FIFO has room for,
-  // so the first term below can only ever stall a DATA store's data phase.
-  //
-  // store_wait holds a pipelined DATA store for the single cycle the previous
-  // store's last lane needs; that lane is pushed or dropped in that cycle.
-  assign push_stall = ((|(push_next & (push_next - 4'd1))) && !tx_full)
-                    || (store_wait && !tx_full);
-
-  // Select the lowest still-pending lane.
+  // The lowest lane still to push.
   always_comb begin
     push_index = 2'd0;
-    if      (push_pending[0]) push_index = 2'd0;
-    else if (push_pending[1]) push_index = 2'd1;
-    else if (push_pending[2]) push_index = 2'd2;
-    else if (push_pending[3]) push_index = 2'd3;
+    if      (lanes_left[0]) push_index = 2'd0;
+    else if (lanes_left[1]) push_index = 2'd1;
+    else if (lanes_left[2]) push_index = 2'd2;
+    else if (lanes_left[3]) push_index = 2'd3;
   end
 
-  assign tx_push_data = push_data[{3'd0, push_index} * 4'd8 +: 8];
-  assign tx_push      = (|push_pending) && !tx_full;
+  // One lane per cycle while the FIFO has room.
+  assign tx_push      = (|lanes_left) && !tx_full;
+  assign tx_push_data = HWDATA[{3'd0, push_index} * 4'd8 +: 8];
+  assign lanes_after  = tx_push ? (lanes_left & ~(4'd1 << push_index)) : lanes_left;
 
-  // Lanes in hand this cycle (a store starting now, or still pending) that the
-  // full FIFO cannot take: drop them now. A store that starts on a full FIFO
-  // keeps none of its lanes.
-  assign push_drop    = ((push_start && (|write_lanes)) || (|push_pending)) && tx_full;
+  // Hold the data phase while lanes remain after this cycle's push. A single
+  // lane is pushed in the cycle the store lands, so a byte store is still
+  // zero-wait, and a word store costs three wait states. A full FIFO ends the
+  // stall at once rather than pacing the bus on the SPI wire: cpu_ss is the
+  // only manager, so waiting for the FIFO to drain could deadlock the SoC.
+  assign push_stall = (|lanes_after) && !tx_full;
 
   always_ff @(posedge HCLK, negedge HRESETn) begin
-    if (!HRESETn) begin
-      push_pending <= '0;
-      push_data    <= '0;
-      push_active  <= 1'b0;
-    end else if (flush_tx) begin
-      push_pending <= '0;
-      push_active  <= 1'b0;
-    end else begin
-      if (push_start) begin
-        // Latch the store; HWDATA is only valid in this data phase.
-        push_data    <= HWDATA;
-        push_pending <= write_lanes;
-        push_active  <= 1'b1;
-      end else if (tx_push) begin
-        push_pending[push_index] <= 1'b0;
-      end
-
-      // Done once every lane has been pushed or dropped.
-      if (push_active && !(|push_pending))
-        push_active <= 1'b0;
-
-      // The FIFO is full with lanes in hand: drop them in this cycle.
-      if (push_drop)
-        push_pending <= '0;
-    end
+    if (!HRESETn)
+      pushed_r <= '0;
+    else if (push_stall)
+      pushed_r <= pushed_r | (4'd1 << push_index);
+    else
+      pushed_r <= '0;   // the store completes this cycle
   end
 
 //------------------------------------------------------
