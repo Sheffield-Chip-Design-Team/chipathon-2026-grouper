@@ -1,0 +1,1362 @@
+Starting…
+Skipping step 'Verilator Lint'…
+Skipping step 'Lint Timing Error Checker'…
+Skipping step 'Lint Errors Checker'…
+Skipping step 'Lint Warnings Checker'…
+Skipping step 'Generate JSON Header'…
+Skipping step 'Synthesis'…
+Running 'Checker.NetlistAssignStatements' at 'runs/ace_lite/01-checker-netlistassignstatements'…
+Running 'OpenROAD.CheckSDCFiles' at 'runs/ace_lite/02-openroad-checksdcfiles'…
+Running 'OpenROAD.CheckMacroInstances' at 'runs/ace_lite/03-openroad-checkmacroinstances'…
+Logging subprocess to [repr.filename]'runs/ace_lite/03-openroad-checkmacroinstances/openroad-checkmacroinstances.log'[/repr.filename]…
+Running 'OpenROAD.STAPrePNR' at 'runs/ace_lite/04-openroad-staprepnr'…
+Starting STA for the nom_tt_025C_3v30 timing corner…
+Starting STA for the min_ff_n40C_3v60 timing corner…
+Starting STA for the max_ss_125C_3v00 timing corner…
+Logging subprocess to [repr.filename]'runs/ace_lite/04-openroad-staprepnr/nom_tt_025C_3v30/sta.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/04-openroad-staprepnr/min_ff_n40C_3v60/sta.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/04-openroad-staprepnr/max_ss_125C_3v00/sta.log'[/repr.filename]…
+Finished STA for the nom_tt_025C_3v30 timing corner.
+Finished STA for the min_ff_n40C_3v60 timing corner.
+Finished STA for the max_ss_125C_3v00 timing corner.
+Running 'OpenROAD.Floorplan' at 'runs/ace_lite/05-openroad-floorplan'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/05-openroad-floorplan/openroad-floorplan.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.DumpRCValues' at 'runs/ace_lite/06-openroad-dumprcvalues'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/06-openroad-dumprcvalues/openroad-dumprcvalues.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'Odb.CheckMacroAntennaProperties' at 'runs/ace_lite/07-odb-checkmacroantennaproperties'…
+Logging subprocess to [repr.filename]'runs/ace_lite/07-odb-checkmacroantennaproperties/odb-checkmacroantennaproperties.log'[/repr.filename]…
+Cell 'gf180mcu_ocd_ip_sram__sram1024x8m8wm1' has (11) input pin(s) without antenna gate information. They might not be connected to a gate.
+Running 'Odb.SetPowerConnections' at 'runs/ace_lite/08-odb-setpowerconnections'…
+Logging subprocess to [repr.filename]'runs/ace_lite/08-odb-setpowerconnections/odb-setpowerconnections.log'[/repr.filename]…
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[0].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[0].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[10].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[10].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[11].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[11].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[12].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[12].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[13].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[13].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[14].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[14].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[15].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[15].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[1].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[1].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[2].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[2].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[3].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[3].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[4].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[4].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[5].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[5].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[6].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[6].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[7].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[7].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[8].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[8].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.gen_gpio_sync[9].u_gpio_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.gen_gpio_sync[9].u_gpio_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.u_glbl_rst_buf' of type 'gf180mcu_rst_buf_wrapper$grouper_soc_chip_core.u_grouper_soc_top.u_glbl_rst_buf'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync'.
+Macros inside hierarchical netlists are not currently supported in LibreLane: skipping submodule 'u_grouper_soc_top.u_reset_controller.u_sync' of type 'sync$grouper_soc_chip_core.u_grouper_soc_top.u_reset_controller.u_sync'.
+Running 'Odb.ManualMacroPlacement' at 'runs/ace_lite/09-odb-manualmacroplacement'…
+Logging subprocess to [repr.filename]'runs/ace_lite/09-odb-manualmacroplacement/odb-manualmacroplacement.log'[/repr.filename]…
+Running 'OpenROAD.CutRows' at 'runs/ace_lite/10-openroad-cutrows'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/10-openroad-cutrows/openroad-cutrows.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.TapEndcapInsertion' at 'runs/ace_lite/11-openroad-tapendcapinsertion'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/11-openroad-tapendcapinsertion/openroad-tapendcapinsertion.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'Odb.AddPDNObstructions' at 'runs/ace_lite/12-odb-addpdnobstructions'…
+'PDN_OBSTRUCTIONS' is not defined. Skipping 'Odb.AddPDNObstructions'…
+Running 'OpenROAD.GeneratePDN' at 'runs/ace_lite/13-openroad-generatepdn'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/13-openroad-generatepdn/openroad-generatepdn.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+[PDN-0110] No via inserted between Metal3 and Metal4 at (381.0800, 22.8000) - (386.1200, 23.0000) on VDD
+[PDN-0110] No via inserted between Metal3 and Metal4 at (561.4000, 22.8000) - (566.4400, 23.0000) on VDD
+[PDN-0110] No via inserted between Metal3 and Metal4 at (566.4300, 532.8100) - (566.4400, 535.8100) on VDD
+[PDN-0110] No via inserted between Metal3 and Metal4 at (656.3700, 532.8100) - (656.6000, 535.8100) on VSS
+[PDN-0110] No via inserted between Metal3 and Metal4 at (1197.5200, 20.0000) - (1197.5600, 22.1300) on VSS
+Running 'Odb.RemovePDNObstructions' at 'runs/ace_lite/14-odb-removepdnobstructions'…
+'PDN_OBSTRUCTIONS' is not defined. Skipping 'Odb.RemovePDNObstructions'…
+Running 'Odb.AddRoutingObstructions' at 'runs/ace_lite/15-odb-addroutingobstructions'…
+Logging subprocess to [repr.filename]'runs/ace_lite/15-odb-addroutingobstructions/odb-addroutingobstructions.log'[/repr.filename]…
+Running 'OpenROAD.GlobalPlacementSkipIO' at 'runs/ace_lite/16-openroad-globalplacementskipio'…
+I/O pins were loaded from /foss/runs/pnr-slim-9735/grouper/hw/pd/integration/A12/project_defs/ACE/A12_ACE.def. Returning state unaltered…
+Running 'OpenROAD.IOPlacement' at 'runs/ace_lite/17-openroad-ioplacement'…
+I/O pins were loaded from /foss/runs/pnr-slim-9735/grouper/hw/pd/integration/A12/project_defs/ACE/A12_ACE.def. Skipping OpenROAD.IOPlacement…
+Running 'Odb.CustomIOPlacement' at 'runs/ace_lite/18-odb-customioplacement'…
+No custom I/O placement file configured, skipping 'Odb.CustomIOPlacement'…
+Running 'Odb.ApplyDEFTemplate' at 'runs/ace_lite/19-odb-applydeftemplate'…
+Logging subprocess to [repr.filename]'runs/ace_lite/19-odb-applydeftemplate/odb-applydeftemplate.log'[/repr.filename]…
+Bterm VSS is declared as a 'GROUND' pin. It will be ignored.
+Bterm VDD is declared as a 'POWER' pin. It will be ignored.
+[ODB-0186] macro gf180mcu_fd_io__fill5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__cor references unknown site GF_COR_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fillnc references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill10 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_s references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__asig_5p0 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_24t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvdd references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill1 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_c references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_ef_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvss references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk2 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__cor references unknown site GF_COR_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fillnc references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill10 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_s references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__asig_5p0 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_24t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvdd references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill1 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_c references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_ef_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvss references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk2 references unknown site GF_IO_Site
+The die area specificied in FP_DEF_TEMPLATE is different than the design die area. Pin placement may be incorrect.
+Design area: 0.0 0.0 1620.0 1620.0. Template def area: 0.0 0.0 16200.0 16200.0
+Running 'OpenROAD.GlobalPlacement' at 'runs/ace_lite/20-openroad-globalplacement'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/20-openroad-globalplacement/openroad-globalplacement.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'Odb.WriteVerilogHeader' at 'runs/ace_lite/21-odb-writeverilogheader'…
+Logging subprocess to [repr.filename]'runs/ace_lite/21-odb-writeverilogheader/odb-writeverilogheader.log'[/repr.filename]…
+Running 'Checker.PowerGridViolations' at 'runs/ace_lite/22-checker-powergridviolations'…
+Check for power grid violations (as reported by OpenROAD PSM- you may ignore these if LVS passes) clear.
+Running 'OpenROAD.STAMidPNR' at 'runs/ace_lite/23-openroad-stamidpnr'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/23-openroad-stamidpnr/openroad-stamidpnr.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.RepairDesignPostGPL' at 'runs/ace_lite/24-openroad-repairdesignpostgpl'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/24-openroad-repairdesignpostgpl/openroad-repairdesignpostgpl.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+[RSZ-0020] found 2 floating nets.
+Running 'Odb.ManualGlobalPlacement' at 'runs/ace_lite/25-odb-manualglobalplacement'…
+'MANUAL_GLOBAL_PLACEMENTS' not set. Skipping 'Odb.ManualGlobalPlacement'…
+Running 'OpenROAD.DetailedPlacement' at 'runs/ace_lite/26-openroad-detailedplacement'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/26-openroad-detailedplacement/openroad-detailedplacement.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.CTS' at 'runs/ace_lite/27-openroad-cts'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/27-openroad-cts/openroad-cts.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+[CTS-0132] -balance_levels is obsolete.
+[CTS-0128] -obstruction_aware is obsolete.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._83_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._82_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._81_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._80_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._79_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._78_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._77_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._76_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._49_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._48_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._47_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._457_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._456_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._455_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._454_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._453_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._452_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._451_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._445_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._444_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._443_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._442_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._441_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._440_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._439_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._438_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._437_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._436_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._435_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._434_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._433_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._432_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._431_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._430_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._429_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._428_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._427_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._426_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._425_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._424_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._423_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._422_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._421_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._420_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._419_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._418_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._417_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._416_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._415_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._414_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._413_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._412_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._137_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._136_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._135_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._134_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._133_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._132_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._131_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._83_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._82_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._81_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._80_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._79_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._78_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._77_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._76_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._49_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._48_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._47_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._457_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._456_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._455_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._454_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._453_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._452_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._451_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._445_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._444_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._443_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._442_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._441_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._440_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._439_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._438_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._437_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._436_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._435_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._434_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._433_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._432_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._431_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._430_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._429_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._428_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._427_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._426_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._425_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._424_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._423_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._422_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._421_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._420_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._419_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._418_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._417_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._416_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._415_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._414_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._413_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._412_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._186_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._185_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._184_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._183_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._182_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._181_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._180_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._179_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._178_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._177_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._176_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._175_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._151_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._229_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._228_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._227_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._226_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._225_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._224_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._223_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._222_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._221_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._220_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._219_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._83_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._82_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._81_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._80_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._79_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._78_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._77_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._76_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._457_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._456_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._455_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._454_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._453_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._452_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._451_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._445_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._444_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._443_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._442_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._441_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._440_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._439_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._438_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._437_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._436_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._435_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._434_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._433_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._432_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._431_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._430_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._429_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._428_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._427_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._426_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._425_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._424_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._423_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._422_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._421_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._420_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._419_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._418_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._417_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._416_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._415_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._414_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._413_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._412_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1102_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1101_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1100_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1099_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1098_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1097_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1096_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1095_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1094_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1093_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1092_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1091_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1090_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1089_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1088_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1087_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1086_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1085_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1084_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1083_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1082_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1081_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1080_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1079_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1078_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1077_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1076_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1075_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1074_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1073_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1072_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1071_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1070_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1069_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._83_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._82_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._81_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._80_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._79_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._78_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._77_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._76_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._457_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._456_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._455_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._454_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._453_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._452_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._451_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._445_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._444_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._443_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._442_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._441_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._440_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._439_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._438_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._437_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._436_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._435_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._434_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._433_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._432_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._431_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._430_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._429_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._428_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._427_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._426_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._425_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._424_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._423_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._422_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._421_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._420_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._419_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._418_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._417_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._416_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._415_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._414_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._413_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._412_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._60_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._59_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._58_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._57_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._155_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._154_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._153_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._152_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._151_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._150_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._149_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._148_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_clk_div_prog._147_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1037_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1036_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1035_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1034_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1033_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1032_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1031_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1026_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1025_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1024_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1023_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1022_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1021_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1020_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1019_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1018_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1017_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1016_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1015_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1014_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1013_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1012_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1011_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1010_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1009_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1008_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1007_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1006_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1005_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1004_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1003_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1002_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1001_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1000_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0999_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0998_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0997_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0996_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0995_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0993_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0992_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0991_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0990_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0989_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0988_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0987_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0986_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0984_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0983_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0982_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0981_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0948_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0947_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0946_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0945_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0944_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0943_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0942_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0941_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0940_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0939_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1820_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1819_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1818_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1817_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1816_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1815_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1766_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1669_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1668_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._300_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._299_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._298_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._297_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2791_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2790_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2789_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2788_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2787_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2786_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2785_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2784_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2783_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2782_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2781_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2780_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2779_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2778_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2777_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2776_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2775_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2774_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2773_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2772_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2771_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2770_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2769_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2768_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2767_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2766_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2765_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2764_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2763_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2762_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2761_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2760_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2759_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2758_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2757_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2692_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2691_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2690_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2689_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2688_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk2.pcpi_div._2687_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2711_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2710_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2709_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2469_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2468_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2467_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2466_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2465_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.genblk1.pcpi_mul._2464_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15606_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15605_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15604_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15603_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15602_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15601_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15600_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15599_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15598_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15566_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15564_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15563_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15562_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15561_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15560_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15559_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15558_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15557_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15556_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15555_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15554_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15553_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15552_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15551_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15550_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15549_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15548_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15547_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15546_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15545_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15544_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15543_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15542_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15541_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15540_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15539_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15538_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15537_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15536_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15535_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15534_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15533_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15532_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15531_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15530_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15529_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15528_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15527_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15526_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15525_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15524_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15523_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15522_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15521_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15520_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15519_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15518_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15517_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15516_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15515_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15514_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15513_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15512_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15511_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15510_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15509_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15508_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15507_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15506_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15505_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15504_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15503_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15502_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15501_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15500_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15499_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15498_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15497_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15496_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15495_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15494_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15493_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15492_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15491_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15490_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15489_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15488_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15487_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15486_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15485_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15484_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15483_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15482_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15481_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15480_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15479_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15478_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15477_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15476_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15475_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15474_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15473_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15472_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15471_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15470_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15469_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15468_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15467_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15466_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15465_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15464_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15463_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15462_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15461_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15460_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15459_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15458_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15457_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15456_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15455_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15454_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15453_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15452_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15451_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15445_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15444_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15443_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15442_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15441_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15440_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15439_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15438_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15437_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15436_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15435_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15434_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15433_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15432_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15431_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15430_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15429_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15428_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15427_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15426_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15425_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15424_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15423_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15422_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15421_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15420_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15419_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15418_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15417_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15416_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15415_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15414_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15413_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15412_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15411_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15410_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15409_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15408_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15407_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15406_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15405_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15404_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15403_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15402_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15401_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15400_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15399_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15398_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15397_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15396_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15395_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15394_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15393_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15392_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15391_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15390_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15389_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15356_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15324_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15323_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15322_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15321_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15320_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15319_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15318_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15317_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15316_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15315_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15314_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15313_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15312_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15311_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15310_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15309_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15308_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15307_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15306_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15305_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15304_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15303_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15302_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15301_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15300_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15299_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15298_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15297_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15296_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15295_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15294_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15293_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15292_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15291_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15290_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15289_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15288_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15287_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15251_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15218_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15217_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15216_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15215_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15214_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15213_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15212_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15211_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15210_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15209_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15208_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15207_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15206_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15205_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15204_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15203_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15202_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15201_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15200_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15199_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15198_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15197_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15196_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15195_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15194_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15193_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15192_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15191_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15190_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15188_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15187_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15186_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15185_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15167_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15166_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15165_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15164_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15163_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15162_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15161_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15160_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15154_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15153_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15150_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15149_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15148_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15147_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15146_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15145_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15144_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15143_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15142_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15141_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15140_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15139_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15138_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15137_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15136_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15135_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15134_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15133_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15132_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15131_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15130_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15129_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15128_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15127_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15126_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15125_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15124_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15123_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15122_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15121_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15120_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15119_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15118_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15117_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15116_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15115_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15114_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15113_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15109_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15107_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15105_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15104_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15103_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15102_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15101_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15099_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15090_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15089_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15078_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15076_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15075_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15074_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15073_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15072_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15071_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15069_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15068_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15067_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15066_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15033_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15032_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15015_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15014_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15013_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15012_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15011_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15010_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15009_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15008_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15007_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15006_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15005_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15004_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15003_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15002_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15001_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._15000_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14999_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14998_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14997_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14996_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14995_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14994_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14993_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14992_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14991_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14990_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14989_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14988_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14987_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14986_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14985_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14984_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14983_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14982_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14981_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14980_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14979_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14978_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14977_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14976_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14975_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14974_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14973_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14972_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14971_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14970_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14969_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14968_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14967_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14966_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14965_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14964_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14963_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14962_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14961_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14960_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14959_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14958_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14957_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14956_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14955_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14954_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14953_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14952_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14951_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14950_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14949_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14948_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14947_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14946_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14945_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14944_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14943_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14942_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14941_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14940_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14939_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14938_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14937_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14936_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14935_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14934_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14933_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14932_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14931_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14930_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14929_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14928_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14927_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14926_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14925_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14924_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14923_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14922_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14921_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14920_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14919_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14918_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14917_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14916_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14915_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14914_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14913_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14912_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14911_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14910_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14909_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14908_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14907_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14906_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14905_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14904_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14903_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14902_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14901_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14900_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14899_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14898_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14897_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14896_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14895_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14894_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14893_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14892_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14891_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14890_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14889_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14888_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14886_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14885_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14884_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14883_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14882_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14881_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14880_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._14879_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._450_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._449_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._448_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._447_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._446_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[9\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[9\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[8\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[8\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[7\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[7\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[6\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[6\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[5\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[5\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[4\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[4\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[3\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[3\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[2\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[2\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[1\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[1\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[15\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[15\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[14\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[14\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[13\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[13\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[12\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[12\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[11\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[11\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[10\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[10\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[0\].u_gpio_sync._1_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.gen_gpio_sync\[0\].u_gpio_sync._0_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1058_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1060_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1077_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1078_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1080_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1081_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1065_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1067_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1068_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1069_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1070_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1071_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1072_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1073_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1074_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1050_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1051_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1053_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1054_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1057_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1059_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1061_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1062_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1063_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1052_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1055_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1056_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1064_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1066_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1075_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1076_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1079_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[3\].u_wrapper.u_sram_macro/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[2\].u_wrapper.u_sram_macro/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[1\].u_wrapper.u_sram_macro/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram\[0\].u_wrapper.u_sram_macro/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._142_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._145_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._146_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._147_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._148_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._149_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._141_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._143_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._144_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._150_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._204_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._205_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._207_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._208_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._209_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._210_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._211_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._212_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._213_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._206_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._214_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._215_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._216_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._217_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._218_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1045_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1046_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1053_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1058_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1061_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1065_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1066_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1067_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1068_/CLK.
+[CTS-0179] No paths found for pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1104_/CLK.
+[CTS-0179] message limit (1000) reached. This message will no longer print.
+Running 'OpenROAD.STAMidPNR-1' at 'runs/ace_lite/28-openroad-stamidpnr-1'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/28-openroad-stamidpnr-1/openroad-stamidpnr-1.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.ResizerTimingPostCTS' at 'runs/ace_lite/29-openroad-resizertimingpostcts'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/29-openroad-resizertimingpostcts/openroad-resizertimingpostcts.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.STAMidPNR-2' at 'runs/ace_lite/30-openroad-stamidpnr-2'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/30-openroad-stamidpnr-2/openroad-stamidpnr-2.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.GlobalRouting' at 'runs/ace_lite/31-openroad-globalrouting'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/31-openroad-globalrouting/openroad-globalrouting.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.CheckAntennas' at 'runs/ace_lite/32-openroad-checkantennas'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/32-openroad-checkantennas/openroad-checkantennas.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Gating variable for step 'OpenROAD.RepairDesignPostGRT' set to 'False'- the step will be skipped.
+Skipping step 'Repair Design (Post-Global Routing)'…
+Running 'Odb.DiodesOnPorts' at 'runs/ace_lite/33-odb-diodesonports'…
+Running 'Odb.PortDiodePlacement' at 'runs/ace_lite/33-odb-diodesonports/1-odb-portdiodeplacement'…
+Logging subprocess to [repr.filename]'runs/ace_lite/33-odb-diodesonports/1-odb-portdiodeplacement/odb-portdiodeplacement.log'[/repr.filename]…
+Running 'OpenROAD.DetailedPlacement' at 'runs/ace_lite/33-odb-diodesonports/2-openroad-detailedplacement'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/33-odb-diodesonports/2-openroad-detailedplacement/openroad-detailedplacement.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.GlobalRouting' at 'runs/ace_lite/33-odb-diodesonports/3-openroad-globalrouting'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/33-odb-diodesonports/3-openroad-globalrouting/openroad-globalrouting.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Gating variable for step 'Odb.HeuristicDiodeInsertion' set to 'False'- the step will be skipped.
+Skipping step 'Heuristic Diode Insertion'…
+Running 'OpenROAD.RepairAntennas' at 'runs/ace_lite/34-openroad-repairantennas'…
+Running 'OpenROAD.DiodeInsertion' at 'runs/ace_lite/34-openroad-repairantennas/1-openroad-diodeinsertion'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/34-openroad-repairantennas/1-openroad-diodeinsertion/openroad-diodeinsertion.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.CheckAntennas' at 'runs/ace_lite/34-openroad-repairantennas/2-openroad-checkantennas'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/34-openroad-repairantennas/2-openroad-checkantennas/openroad-checkantennas.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Gating variable for step 'OpenROAD.ResizerTimingPostGRT' set to 'False'- the step will be skipped.
+Skipping step 'Resizer Timing Optimizations (Post-Global Routing)'…
+Running 'OpenROAD.STAMidPNR-3' at 'runs/ace_lite/35-openroad-stamidpnr-3'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/35-openroad-stamidpnr-3/openroad-stamidpnr-3.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'OpenROAD.DetailedRouting' at 'runs/ace_lite/36-openroad-detailedrouting'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/36-openroad-detailedrouting/openroad-detailedrouting.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via1
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via1
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via2
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via2
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via3
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via3
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via4
+[DRT-0349] LEF58_ENCLOSURE with no CUTCLASS is not supported. Skipping for layer Via4
+Running 'Odb.RemoveRoutingObstructions' at 'runs/ace_lite/37-odb-removeroutingobstructions'…
+Logging subprocess to [repr.filename]'runs/ace_lite/37-odb-removeroutingobstructions/odb-removeroutingobstructions.log'[/repr.filename]…
+Running 'OpenROAD.CheckAntennas-1' at 'runs/ace_lite/38-openroad-checkantennas-1'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/38-openroad-checkantennas-1/openroad-checkantennas-1.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'Checker.TrDRC' at 'runs/ace_lite/39-checker-trdrc'…
+Check for Routing DRC errors clear.
+Running 'Odb.ReportDisconnectedPins' at 'runs/ace_lite/40-odb-reportdisconnectedpins'…
+Logging subprocess to [repr.filename]'runs/ace_lite/40-odb-reportdisconnectedpins/odb-reportdisconnectedpins.log'[/repr.filename]…
+Running 'Checker.DisconnectedPins' at 'runs/ace_lite/41-checker-disconnectedpins'…
+Check for critical disconnected pins clear.
+Running 'Odb.ReportWireLength' at 'runs/ace_lite/42-odb-reportwirelength'…
+Logging subprocess to [repr.filename]'runs/ace_lite/42-odb-reportwirelength/odb-reportwirelength.log'[/repr.filename]…
+Running 'Checker.WireLength' at 'runs/ace_lite/43-checker-wirelength'…
+Threshold for Threshold-surpassing long wires is not set. The checker will be skipped.
+Running 'OpenROAD.FillInsertion' at 'runs/ace_lite/44-openroad-fillinsertion'…
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/44-openroad-fillinsertion/openroad-fillinsertion.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+Running 'Odb.CellFrequencyTables' at 'runs/ace_lite/45-odb-cellfrequencytables'…
+Logging subprocess to [repr.filename]'runs/ace_lite/45-odb-cellfrequencytables/buffer_list.txt'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/45-odb-cellfrequencytables/odb-cellfrequencytables.log'[/repr.filename]…
+Running 'OpenROAD.RCX' at 'runs/ace_lite/46-openroad-rcx'…
+Running RCX for corners matching nom_* (/foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/46-openroad-rcx/nom/rcx.log)…
+Running RCX for corners matching min_* (/foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/46-openroad-rcx/min/rcx.log)…
+Running RCX for corners matching max_* (/foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/46-openroad-rcx/max/rcx.log)…
+OpenROAD will use None threads
+OpenROAD will use None threads
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/46-openroad-rcx/min/rcx.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/46-openroad-rcx/max/rcx.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/46-openroad-rcx/nom/rcx.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
+[ORD-0032] Invalid thread number specification: None.
+[ORD-0032] Invalid thread number specification: None.
+Finished RCX for corners matching max_*.
+Finished RCX for corners matching nom_*.
+Finished RCX for corners matching min_*.
+Running 'OpenROAD.STAPostPNR' at 'runs/ace_lite/47-openroad-stapostpnr'…
+Starting STA for the nom_tt_025C_3v30 timing corner…
+Starting STA for the min_ff_n40C_3v60 timing corner…
+Starting STA for the max_ss_125C_3v00 timing corner…
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/nom_tt_025C_3v30/sta.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/min_ff_n40C_3v60/sta.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/max_ss_125C_3v00/sta.log'[/repr.filename]…
+Finished STA for the nom_tt_025C_3v30 timing corner.
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/nom_tt_025C_3v30/filter_unannotated.log'[/repr.filename]…
+Finished STA for the min_ff_n40C_3v60 timing corner.
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/min_ff_n40C_3v60/filter_unannotated.log'[/repr.filename]…
+Finished STA for the max_ss_125C_3v00 timing corner.
+Logging subprocess to [repr.filename]'runs/ace_lite/47-openroad-stapostpnr/max_ss_125C_3v00/filter_unannotated.log'[/repr.filename]…
+Running 'OpenROAD.IRDropReport' at 'runs/ace_lite/48-openroad-irdropreport'…
+'VSRC_LOC_FILES' was not given a value, which may make the results of IR drop analysis inaccurate. If you are not integrating a top-level chip for manufacture, you may ignore this warning, otherwise, see the documentation for 'VSRC_LOC_FILES'.
+OpenROAD will use None threads
+Logging subprocess to [repr.filename]'runs/ace_lite/48-openroad-irdropreport/openroad-irdropreport.log'[/repr.filename]…
+[ORD-0032] Invalid thread number specification: None.
++ analyze_power_grid -net VDD -voltage_file /foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/48-openroad-irdropreport/net-VDD.csv
+[INFO PSM-0040] All shapes on net VDD are connected.
+########## IR report #################
+Net              : VDD
+Corner           : nom_tt_025C_3v30
+Total power      : 3.65e-04 W
+Supply voltage   : 3.30e+00 V
+Worstcase voltage: 3.30e+00 V
+Average voltage  : 3.30e+00 V
+Average IR drop  : 1.57e-06 V
+Worstcase IR drop: 2.96e-05 V
+Percentage drop  : 0.00 %
+######################################
++ analyze_power_grid -net VSS -voltage_file /foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/48-openroad-irdropreport/net-VSS.csv
+[INFO PSM-0040] All shapes on net VSS are connected.
+########## IR report #################
+Net              : VSS
+Corner           : nom_tt_025C_3v30
+Total power      : 3.65e-04 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 2.87e-05 V
+Average voltage  : 2.03e-06 V
+Average IR drop  : 2.03e-06 V
+Worstcase IR drop: 2.87e-05 V
+Percentage drop  : 0.00 %
+######################################
+
+Running 'Magic.StreamOut' at 'runs/ace_lite/49-magic-streamout'…
+Logging subprocess to [repr.filename]'runs/ace_lite/49-magic-streamout/gf180mcu_ocd_ip_sram__sram1024x8m8wm1.get_bbox.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/49-magic-streamout/magic-streamout.log'[/repr.filename]…
+Running 'KLayout.StreamOut' at 'runs/ace_lite/50-klayout-streamout'…
+Logging subprocess to [repr.filename]'runs/ace_lite/50-klayout-streamout/klayout-streamout.log'[/repr.filename]…
+Running 'KLayout.Render' at 'runs/ace_lite/51-klayout-render'…
+Logging subprocess to [repr.filename]'runs/ace_lite/51-klayout-render/klayout-render.log'[/repr.filename]…
+Running 'Magic.WriteLEF' at 'runs/ace_lite/52-magic-writelef'…
+Logging subprocess to [repr.filename]'runs/ace_lite/52-magic-writelef/magic-writelef.log'[/repr.filename]…
+Running 'Odb.CheckDesignAntennaProperties' at 'runs/ace_lite/53-odb-checkdesignantennaproperties'…
+Logging subprocess to [repr.filename]'runs/ace_lite/53-odb-checkdesignantennaproperties/odb-checkdesignantennaproperties.log'[/repr.filename]…
+[ODB-0186] macro gf180mcu_fd_io__fill5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__cor references unknown site GF_COR_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fillnc references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill10 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_s references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__asig_5p0 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__bi_24t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvdd references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk5 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__fill1 references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__in_c references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_ef_io__bi_t references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__dvss references unknown site GF_IO_Site
+[ODB-0186] macro gf180mcu_fd_io__brk2 references unknown site GF_IO_Site
+Cell 'grouper_soc_chip_core' has (1) input pin(s) without antenna gate information. They might not be connected to a gate.
+Running 'KLayout.XOR' at 'runs/ace_lite/54-klayout-xor'…
+Running XOR with 24 threads…
+Logging subprocess to [repr.filename]'runs/ace_lite/54-klayout-xor/klayout-xor.log'[/repr.filename]…
+Running 'Checker.XOR' at 'runs/ace_lite/55-checker-xor'…
+Check for XOR differences clear.
+Running 'Magic.DRC' at 'runs/ace_lite/56-magic-drc'…
+Logging subprocess to [repr.filename]'runs/ace_lite/56-magic-drc/magic-drc.log'[/repr.filename]…
+Running 'KLayout.DRC' at 'runs/ace_lite/57-klayout-drc'…
+Running KLayout DRC with 24 threads…
+Logging subprocess to [repr.filename]'runs/ace_lite/57-klayout-drc/klayout-drc.log'[/repr.filename]…
+Logging subprocess to [repr.filename]'runs/ace_lite/57-klayout-drc/xml_drc_report_to_json.log'[/repr.filename]…
+Running 'Checker.MagicDRC' at 'runs/ace_lite/58-checker-magicdrc'…
+Check for Magic DRC errors clear.
+Running 'Checker.KLayoutDRC' at 'runs/ace_lite/59-checker-klayoutdrc'…
+Check for KLayout DRC errors clear.
+Running 'Magic.SpiceExtraction' at 'runs/ace_lite/60-magic-spiceextraction'…
+Logging subprocess to [repr.filename]'runs/ace_lite/60-magic-spiceextraction/magic-spiceextraction.log'[/repr.filename]…
+Running 'Checker.IllegalOverlap' at 'runs/ace_lite/61-checker-illegaloverlap'…
+Check for Magic Illegal Overlap errors clear.
+Running 'Netgen.LVS' at 'runs/ace_lite/62-netgen-lvs'…
+Logging subprocess to [repr.filename]'runs/ace_lite/62-netgen-lvs/netgen-lvs.log'[/repr.filename]…
+Running 'Checker.LVS' at 'runs/ace_lite/63-checker-lvs'…
+Check for LVS errors clear.
+Gating variable for step 'Yosys.EQY' set to 'False'- the step will be skipped.
+Skipping step 'Equivalence Check'…
+Running 'Checker.SetupViolations' at 'runs/ace_lite/64-checker-setupviolations'…
+No setup violations found
+Running 'Checker.HoldViolations' at 'runs/ace_lite/65-checker-holdviolations'…
+No hold violations found
+Running 'Checker.MaxSlewViolations' at 'runs/ace_lite/66-checker-maxslewviolations'…
+Max Slew violations found in the following corners:
+* max_ss_125C_3v00
+* nom_tt_025C_3v30
+No max slew violations found
+Running 'Checker.MaxCapViolations' at 'runs/ace_lite/67-checker-maxcapviolations'…
+No max cap violations found
+Running 'Misc.ReportManufacturability' at 'runs/ace_lite/68-misc-reportmanufacturability'…
+Saving views to '/foss/runs/pnr-slim-9735/grouper/librelane/classic/runs/ace_lite/final'…
+Flow complete.

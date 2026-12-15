@@ -27,7 +27,7 @@
 MEMORY
 {
    ROM   (rx)  : ORIGIN = 0x00000000, LENGTH = 1K
-   RAM   (rwx) : ORIGIN = 0x40000000, LENGTH = 4K
+   RAM   (rwx) : ORIGIN = 0x40000000, LENGTH = 8K
 }
 
 
@@ -125,16 +125,6 @@ SECTIONS
       . = ALIGN(4);        /* Align the end of the section */
       _ebss = .;           /* Provide the name for the end of this section */
 
-   } > RAM
-
-   .irq :
-   {
-      . = ALIGN(4);        /* Align the start of the section */
-      _sirq = .;           /* Provide the name for the start of this section */
-
-      *(.irq.regs)
-
-      _eirq = .;           /* Provide the name for the end of this section */
    } > RAM
 
 

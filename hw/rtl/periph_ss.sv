@@ -5,7 +5,7 @@ module periph_ss #(
   parameter int                      DATA_WIDTH     = 32,
   parameter int                      EXT_ADDR_WIDTH = 8,
   parameter int                      EXT_DATA_WIDTH = 8,
-  parameter int                      NUM_GPIO       = 16
+  parameter int                      NUM_GPIO       = 20
 ) (
   input logic                        HCLK,
   input logic                        HRESETn,
@@ -49,24 +49,6 @@ module periph_ss #(
   input  logic                       trace_valid,
   input  logic [35:0]                trace_data,
   /* verilator lint_on UNUSED */
-
-  // Debug Unit lock-active indication (GRPR-DBG-044), passed straight
-  // through to io_ss's pad-3 output-enable gate (GRPR-GPIO-016).
-  input  logic                       dbg_lock_active,
-
-  // Debug port pass-through: ahb_spi_s is the master (it frames commands
-  // from its wire/register-window sides), cpu_ss is the slave. This block
-  // just forwards between them, so its own directions mirror ahb_spi_s's.
-  output logic                       dbg_req_valid,
-  input  logic                       dbg_req_ready,
-  output logic [3:0]                 dbg_req_cmd,
-  output logic [31:0]                dbg_req_addr,
-  output logic [31:0]                dbg_req_wdata,
-  output logic [1:0]                 dbg_req_size,
-  input  logic                       dbg_rsp_valid,
-  output logic                       dbg_rsp_ready,
-  input  logic [31:0]                dbg_rsp_rdata,
-  input  logic                       dbg_rsp_err,
 
   // External AHB master interface
   output logic [EXT_ADDR_WIDTH-1:0]  ext_HADDR,
@@ -151,22 +133,6 @@ module periph_ss #(
   logic                  spi_m_HREADYOUT;
   logic                  spi_m_HRESP;
 
-`ifndef GROUPER_LITE
-  logic [ADDR_WIDTH-1:0] spi_s_HADDR;
-  logic [2:0]            spi_s_HBURST;
-  logic                  spi_s_HMASTLOCK;
-  logic [3:0]            spi_s_HPROT;
-  logic [2:0]            spi_s_HSIZE;
-  logic [1:0]            spi_s_HTRANS;
-  logic [DATA_WIDTH-1:0] spi_s_HWDATA;
-  logic                  spi_s_HWRITE;
-  logic                  spi_s_HREADYIN;
-  logic                  spi_s_HSEL;
-  logic [DATA_WIDTH-1:0] spi_s_HRDATA;
-  logic                  spi_s_HREADYOUT;
-  logic                  spi_s_HRESP;
-`endif
-
 
 `ifndef GROUPER_LITE
   // Only the low EXT_*_WIDTH bits of HADDR/HWDATA leave the block, and HSEL
@@ -207,11 +173,6 @@ module periph_ss #(
 `endif
 
 // --- Internal Signals -----------------------------------------------------------------
-
-logic       mux_spi_s_ss_i;      // internal signal for SPI slave chip select
-logic       mux_spi_s_sck_i;     // internal signal for SPI slave clock
-logic       mux_spi_s_mosi_i;    // internal signal for SPI slave master out slave in
-logic       mux_spi_s_miso_o;    // internal signal for SPI slave master in slave out
 
 logic       mux_spi_m_ss_o;      //  internal signal for SPI master chip select 
 logic       mux_spi_m_sck_o;     //  internal signal for SPI master clock       
@@ -312,20 +273,6 @@ logic [3:0] mux_qspi_sio_oe;
 `ifndef GROUPER_LITE
     ,
 
-    .spi_s_HADDR            (spi_s_HADDR),
-    .spi_s_HBURST           (spi_s_HBURST),
-    .spi_s_HMASTLOCK        (spi_s_HMASTLOCK),
-    .spi_s_HPROT            (spi_s_HPROT),
-    .spi_s_HSIZE            (spi_s_HSIZE),
-    .spi_s_HTRANS           (spi_s_HTRANS),
-    .spi_s_HWDATA           (spi_s_HWDATA),
-    .spi_s_HWRITE           (spi_s_HWRITE),
-    .spi_s_HREADYIN         (spi_s_HREADYIN),
-    .spi_s_HSEL             (spi_s_HSEL),
-    .spi_s_HRDATA           (spi_s_HRDATA),
-    .spi_s_HREADYOUT        (spi_s_HREADYOUT),
-    .spi_s_HRESP            (spi_s_HRESP),
-
     .ext_periph_HADDR       (ext_periph_HADDR),
     .ext_periph_HBURST      (ext_periph_HBURST),
     .ext_periph_HMASTLOCK   (ext_periph_HMASTLOCK),
@@ -381,8 +328,10 @@ logic [3:0] mux_qspi_sio_oe;
     .HREADYIN     (uart_HREADYIN),
     .HSEL         (uart_HSEL),
 
-    .rx_irq       (uart_rx_irq),
-    .rx_error_irq (uart_rx_error_irq),
+    .rx_irq       (),
+    .rx_error_irq (),
+    .rx_pending   (uart_rx_irq),
+    .error_pending(uart_rx_error_irq),
 
     .uart_tx      (uart_tx),
     .uart_rx      (uart_rx)
@@ -466,52 +415,6 @@ logic [3:0] mux_qspi_sio_oe;
     .irq          ()
   );
 
-`ifndef GROUPER_LITE
-  //--- SPI Slave -------------------------------------------------------------------------
-
-
-  ahb_spi_s #(
-    .ADDR_WIDTH    (ADDR_WIDTH),
-    .DATA_WIDTH    (DATA_WIDTH),
-    .DEBUG_PORT_EN (1)
-  ) u_spi_s (
-    .HCLK         (HCLK),
-    .HRESETn      (HRESETn),
-
-    .HADDR        (spi_s_HADDR),
-    .HBURST       (spi_s_HBURST),
-    .HMASTLOCK    (spi_s_HMASTLOCK),
-    .HPROT        (spi_s_HPROT),
-    .HSIZE        (spi_s_HSIZE),
-    .HTRANS       (spi_s_HTRANS),
-    .HWDATA       (spi_s_HWDATA),
-    .HWRITE       (spi_s_HWRITE),
-    .HRDATA       (spi_s_HRDATA),
-    .HREADYOUT    (spi_s_HREADYOUT),
-    .HRESP        (spi_s_HRESP),
-    .HREADYIN     (spi_s_HREADYIN),
-    .HSEL         (spi_s_HSEL),
-
-    .spi_s_ss     (mux_spi_s_ss_i),
-    .spi_s_sck    (mux_spi_s_sck_i),
-    .spi_s_mosi   (mux_spi_s_mosi_i),
-    .spi_s_miso   (mux_spi_s_miso_o),
-
-    // Debug port (GRPR-DBG-042 on the cpu_ss side; ahb_spi_s is the master).
-    .dbg_req_valid (dbg_req_valid),
-    .dbg_req_ready (dbg_req_ready),
-    .dbg_req_cmd   (dbg_req_cmd),
-    .dbg_req_addr  (dbg_req_addr),
-    .dbg_req_wdata (dbg_req_wdata),
-    .dbg_req_size  (dbg_req_size),
-    .dbg_rsp_valid (dbg_rsp_valid),
-    .dbg_rsp_ready (dbg_rsp_ready),
-    .dbg_rsp_rdata (dbg_rsp_rdata),
-    .dbg_rsp_err   (dbg_rsp_err),
-    .irq           ( )
-  );
-
-`endif
   //--- Input/Output Subsystem (GPIO MUX) -----------------------------------------------------------------
 
   io_ss #(
@@ -538,11 +441,6 @@ logic [3:0] mux_qspi_sio_oe;
     .HSEL            (gpio_ctrl_HSEL),
 
     // Serial Interface Signals
-    .spi_s_ss_i      (mux_spi_s_ss_i),
-    .spi_s_sck_i     (mux_spi_s_sck_i),
-    .spi_s_mosi_i    (mux_spi_s_mosi_i),
-    .spi_s_miso_o    (mux_spi_s_miso_o),
-
     .spi_m_sck_o     (mux_spi_m_sck_o),
     .spi_m_mosi_o    (mux_spi_m_mosi_o),
     .spi_m_miso_i    (mux_spi_m_miso_i),
@@ -563,10 +461,7 @@ logic [3:0] mux_qspi_sio_oe;
     .gpio_ie         (gpio_ie),
     .gpio_pu         (gpio_pu),
     .gpio_pd         (gpio_pd),
-    .gpio_sync_en_n  (gpio_sync_en_n),
-
-    // Debug Unit lock-active indication (GRPR-GPIO-016's pad-3 gate).
-    .dbg_lock_active (dbg_lock_active)
+    .gpio_sync_en_n  (gpio_sync_en_n)
   );
 
   //--- External Peripheral -------------------------------------------------------------------------
@@ -596,8 +491,7 @@ logic [3:0] mux_qspi_sio_oe;
   assign ext_periph_HREADYOUT = ext_HREADY;
   assign ext_periph_HRESP     = ext_HRESP;
 `else
-  // GROUPER_LITE: no external window, no SPI slave, no QSPI, no debug-port
-  // master. Ports are kept so digital_ss/grouper_soc_top need no edits; the
+  // GROUPER_LITE: no external window and no QSPI. Ports are kept so digital_ss/grouper_soc_top need no edits; the
   // outputs are tied here and the unused inputs are waived.
   assign ext_HADDR     = '0;
   assign ext_HBURST    = '0;
@@ -608,16 +502,8 @@ logic [3:0] mux_qspi_sio_oe;
   assign ext_HWDATA    = '0;
   assign ext_HWRITE    = 1'b0;
 
-  assign dbg_req_valid = 1'b0;
-  assign dbg_req_cmd   = '0;
-  assign dbg_req_addr  = '0;
-  assign dbg_req_wdata = '0;
-  assign dbg_req_size  = '0;
-  assign dbg_rsp_ready = 1'b0;
-
-  // io_ss still has spi_s / qspi mux ports: drive them idle so those pads
+  // io_ss still has qspi mux ports: drive them idle so those pads
   // fall through to plain GPIO.
-  assign mux_spi_s_miso_o = 1'b0;
   assign mux_qspi_sck_o   = 1'b0;
   assign mux_qspi_ce_n_o  = 2'b11;
   assign mux_qspi_sio_o   = '0;
@@ -626,8 +512,6 @@ logic [3:0] mux_qspi_sio_oe;
   /* verilator lint_off UNUSEDSIGNAL */
   logic lite_unused;
   assign lite_unused = &{1'b0, ext_HRDATA, ext_HREADY, ext_HRESP,
-                         dbg_req_ready, dbg_rsp_valid, dbg_rsp_rdata, dbg_rsp_err,
-                         mux_spi_s_ss_i, mux_spi_s_sck_i, mux_spi_s_mosi_i,
                          mux_qspi_sio_i};
   /* verilator lint_on UNUSEDSIGNAL */
 `endif

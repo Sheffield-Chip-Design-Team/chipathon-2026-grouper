@@ -308,6 +308,91 @@ async def test_tx_overrun(dut):
 
 
 @spi_m_test()
+async def test_word_push_meets_full_fifo(dut):
+    """#45: a word store that meets a full TX FIFO leaves nothing behind.
+
+    The FIFO is filled, a transfer starts draining it, and a 32-bit DATA store
+    lands at every HCLK offset until the FIFO has drained completely: so it
+    meets the FIFO full, with 1, 2 and 3 slots free, empty, and at some offset
+    full on its first cycle with a slot freeing on the next. Then the bus is parked on an IDLE transfer with HSEL still
+    high, which is what cpu_ss presents between accesses. The old block got
+    this wrong in two ways:
+
+      * the store completed with OVERFLOW set, but its lanes stayed pending
+        and were pushed once the FIFO drained, so bytes the firmware was told
+        were lost still went out on the wire;
+      * pushing them re-asserted the stall, holding HREADYOUT low against the
+        IDLE transfer (AHB-Lite 3.2 requires a zero-wait OKAY).
+
+    At every offset the word's bytes on the wire must be a prefix of
+    AA BB CC DD: all four if OVERFLOW is clear, fewer if it is set. And the
+    IDLE transfer must never be stalled.
+    """
+    cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, unit="ns").start())
+    word = [0xAA, 0xBB, 0xCC, 0xDD]
+    fill = [0x11, 0x22, 0x33, 0x44]
+    outcomes = {}
+
+    # One byte on the wire is 8 SCK periods of 2 * (TEST_CLKDIV + 1) HCLKs.
+    byte_hclks = 8 * 2 * (TEST_CLKDIV + 1)
+    # The opcode, then the four queued bytes, then a byte of margin.
+    for offset in range(0, (1 + len(fill) + 1) * byte_hclks):
+        await reset_dut(dut)
+        await configure(dut)
+        monitor = SpiMonitor(dut).start()
+
+        await push_tx(dut, fill)
+        await ahb_write(dut, CMD, cmd_word(
+            opcode=OP_SPI_WRITE, cmd_en=1, data_en=1,
+            data_len=len(fill) + len(word),
+        ))
+        for _ in range(offset):
+            await RisingEdge(dut.HCLK)
+
+        value = word[0] | (word[1] << 8) | (word[2] << 16) | (word[3] << 24)
+        hresp = await ahb_write(dut, DATA, value, size=HSIZE_WORD)
+        assert hresp == 0, "offset %d: word DATA store errored" % offset
+
+        # Park on IDLE with HSEL high, as cpu_ss does, while the wire drains.
+        await RisingEdge(dut.HCLK)
+        dut.HADDR.value = STATUS
+        dut.HSEL.value = 1
+        dut.HTRANS.value = 0
+        dut.HWRITE.value = 0
+        idle_stalls = 0
+        for _ in range(12 * byte_hclks):
+            await FallingEdge(dut.HCLK)
+            if int(dut.HREADYOUT.value) == 0:
+                idle_stalls += 1
+        await RisingEdge(dut.HCLK)
+        dut.HSEL.value = 0
+
+        irq, _ = await ahb_read(dut, IRQ_STATUS)
+        monitor.stop()
+        overflow = bool(irq & IRQ_OVERFLOW)
+        sent = monitor.mosi_bytes[1 + len(fill):]
+        outcomes[(overflow, len(sent))] = outcomes.get((overflow, len(sent)), 0) + 1
+
+        assert idle_stalls == 0, \
+            "offset %d: an IDLE transfer was stalled for %d cycles" % (offset, idle_stalls)
+        expect_bytes(monitor.mosi_bytes[1:1 + len(fill)], fill,
+                     "offset %d: the bytes queued before the store" % offset)
+        expect_bytes(sent, word[:len(sent)],
+                     "offset %d: the word store's bytes on the wire" % offset)
+        if overflow:
+            assert len(sent) < len(word), \
+                "offset %d: OVERFLOW set, yet all %d bytes went out" % (offset, len(sent))
+        else:
+            assert len(sent) == len(word), \
+                "offset %d: OVERFLOW clear, but only %d of 4 bytes went out" % (offset, len(sent))
+
+    log.info("(overflow, word bytes sent) -> offsets: %s", outcomes)
+    # The sweep has to have reached both sides of the boundary to mean much.
+    assert any(o for o, _ in outcomes), "no offset met a full FIFO"
+    assert any(not o for o, _ in outcomes), "every offset met a full FIFO"
+
+
+@spi_m_test()
 async def test_illegal_mode_error_response(dut):
     """GRPR-SPIM-016 / SPIM-ISSUE-014: CPOL != CPHA gives a 2-cycle ERROR."""
     await init_test(dut)

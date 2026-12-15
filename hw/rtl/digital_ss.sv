@@ -2,14 +2,20 @@ module digital_ss #(
   parameter int                      ADDR_WIDTH = 32,
   parameter int                      DATA_WIDTH = 32,
   parameter int                      ROM_ADDR_WIDTH = 8,
-  parameter int                      RAM_ADDR_WIDTH = 10,
+  parameter int                      RAM_ADDR_WIDTH = 11,
   parameter int                      EXT_ADDR_WIDTH = 8,
   parameter int                      EXT_DATA_WIDTH = 8,
-  parameter int                      NUM_GPIO   = 16
+  parameter int                      NUM_GPIO   = 20
 )(
   // Clock and Reset
   input logic                        clk,                     // System clock
   input logic                        rst_n,                   // System reset (active low)
+
+  // JTAG
+  input  logic                       jtag_tck,
+  input  logic                       jtag_tms,
+  input  logic                       jtag_tdi,
+  output logic                       jtag_tdo,
 
   // UART Interface
   output logic                       uart_tx,                 // UART Transmit
@@ -77,44 +83,23 @@ module digital_ss #(
   logic                       cpu_trace_valid;
   logic [35:0]                cpu_trace_data;
 
-  // Debug Unit lock-active indication (GRPR-DBG-044), passed through to
-  // io_ss's pad-3 output-enable gate (GRPR-GPIO-016).
-  logic                       dbg_lock_active;
-
-  // Debug port between cpu_ss (slave) and the SPI Slave transport (master,
-  // inside periph_ss). GRPR-DBG-042.
-  logic                       dbg_req_valid;
-  logic                       dbg_req_ready;
-  logic [3:0]                 dbg_req_cmd;
-  logic [ADDR_WIDTH-1:0]      dbg_req_addr;
-  logic [DATA_WIDTH-1:0]      dbg_req_wdata;
-  logic [1:0]                 dbg_req_size;
-  logic                       dbg_rsp_valid;
-  logic                       dbg_rsp_ready;
-  logic [DATA_WIDTH-1:0]      dbg_rsp_rdata;
-  logic                       dbg_rsp_err;
-
   // --- CPU Subsystem ------------------------------------------------------------
-  // Picorv32 Subsytem with AHB-lite master interface and Direct Memory interface 
-  // with bank switch logic
-  
+  // Hazard3 with JTAG debug; serves ROM and RAM and masters the peripheral bus.
+
   cpu_ss #(
     .ADDR_WIDTH     (ADDR_WIDTH),
     .DATA_WIDTH     (DATA_WIDTH),
     .ROM_ADDR_WIDTH (ROM_ADDR_WIDTH),
     .RAM_ADDR_WIDTH (RAM_ADDR_WIDTH),
-    .ENABLE_TRACE   (1'b1),
     .NUM_IRQ        (2)
   ) u_cpu_ss (
     .HCLK       (clk),
     .HRESETn    (rst_n),
 
-    // ROM Interface
     .rom_addr   (rom_addr),
     .rom_read   (rom_read),
     .rom_rdata  (rom_rdata),
 
-    // RAM Interface
     .ram_addr   (ram_addr),
     .ram_read   (ram_read),
     .ram_write  (ram_write),
@@ -122,7 +107,6 @@ module digital_ss #(
     .ram_wstrb  (ram_wstrb),
     .ram_rdata  (ram_rdata),
 
-    // AHB Master Interface
     .HADDR      (cpu_ss_ahb_s_if_HADDR),
     .HBURST     (cpu_ss_ahb_s_if_HBURST),
     .HMASTLOCK  (cpu_ss_ahb_s_if_HMASTLOCK),
@@ -135,33 +119,17 @@ module digital_ss #(
     .HREADY     (cpu_ss_ahb_s_if_HREADY),
     .HRESP      (cpu_ss_ahb_s_if_HRESP),
 
-    // Debug port (GRPR-DBG-042), connected through to the SPI Slave
-    // transport inside periph_ss below. With no SS/SCK/MOSI activity on the
-    // wire and CTRL.LOCK_EN closed at reset (GRPR-SOC-029), dbg_req_valid
-    // stays low on its own and the mux inside cpu_ss remains a wire, so
-    // nothing here needs a separate tie-off any more.
-    .dbg_req_valid   (dbg_req_valid),
-    .dbg_req_ready   (dbg_req_ready),
-    .dbg_req_cmd     (dbg_req_cmd),
-    .dbg_req_addr    (dbg_req_addr),
-    .dbg_req_wdata   (dbg_req_wdata),
-    .dbg_req_size    (dbg_req_size),
-    .dbg_rsp_valid   (dbg_rsp_valid),
-    .dbg_rsp_ready   (dbg_rsp_ready),
-    .dbg_rsp_rdata   (dbg_rsp_rdata),
-    .dbg_rsp_err     (dbg_rsp_err),
+    .jtag_tck   (jtag_tck),
+    .jtag_tms   (jtag_tms),
+    .jtag_tdi   (jtag_tdi),
+    .jtag_tdo   (jtag_tdo),
 
-    .dbg_lock_active (dbg_lock_active),
-
-    .irq        ({
-      uart_rx_error_irq,
-      uart_rx_irq
-    }),
-
-    // Instruction trace (all zeroes unless ENABLE_TRACE)
-    .trace_valid (cpu_trace_valid),
-    .trace_data  (cpu_trace_data)
+    .irq        ({uart_rx_error_irq, uart_rx_irq})
   );
+
+  // The picorv32 instruction trace is gone; the trace peripheral is tied off.
+  assign cpu_trace_valid = 1'b0;
+  assign cpu_trace_data  = '0;
 
   // --- Memory Subsystems --------------------------------------------------------
   // RAM and ROM directly connected to the CPU subsytem - no AHB interconnect
@@ -188,7 +156,7 @@ module digital_ss #(
   );
 
   // --- Peripheral Subsystem --------------------------------------------------------
-  // Interconnect + AHBlite Peripheral blocks (UART, GPIO, SPI M/S, QSPI)
+  // Interconnect + AHBlite Peripheral blocks (UART, GPIO, SPI master, QSPI)
 
   periph_ss #(
     .ADDR_WIDTH          (ADDR_WIDTH),
@@ -230,21 +198,6 @@ module digital_ss #(
     // CPU instruction trace
     .trace_valid         (cpu_trace_valid),
     .trace_data          (cpu_trace_data),
-
-    // Debug Unit lock-active indication, passed through to io_ss.
-    .dbg_lock_active     (dbg_lock_active),
-
-    // Debug port, terminated at the SPI Slave transport inside periph_ss.
-    .dbg_req_valid       (dbg_req_valid),
-    .dbg_req_ready       (dbg_req_ready),
-    .dbg_req_cmd         (dbg_req_cmd),
-    .dbg_req_addr        (dbg_req_addr),
-    .dbg_req_wdata       (dbg_req_wdata),
-    .dbg_req_size        (dbg_req_size),
-    .dbg_rsp_valid       (dbg_rsp_valid),
-    .dbg_rsp_ready       (dbg_rsp_ready),
-    .dbg_rsp_rdata       (dbg_rsp_rdata),
-    .dbg_rsp_err         (dbg_rsp_err),
 
     // External AHB master interface
     .ext_HADDR           (ext_ahb_m_if_HADDR),

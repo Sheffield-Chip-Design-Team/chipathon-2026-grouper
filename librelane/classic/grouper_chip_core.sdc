@@ -25,6 +25,14 @@ set_max_fanout $::env(MAX_FANOUT_CONSTRAINT) [current_design]
 if { [info exists ::env(MAX_TRANSITION_CONSTRAINT)] } {
     set_max_transition $::env(MAX_TRANSITION_CONSTRAINT) [current_design]
 }
+# Max-cap policy (decided 2026-12-14): this design-wide limit (0.2 pF, the
+# flow default) holds for DATA nets only. Clock-tree nets are held to the cell
+# library's own output limit instead (gf180mcu ss: clkbuf_4 1.42 pF ...
+# clkbuf_16 5.65 pF); their slew stays under MAX_TRANSITION_CONSTRAINT here.
+# OpenSTA always applies the tighter of this and the library limit, so the
+# flow's max-cap checker still counts clock buffers over 0.2 pF (~86 in the
+# ACE hz8k build): those are waived. librelane/classic/eco/eco_common.tcl
+# (eco_cap_split) reports the data and clock counts separately.
 if { [info exists ::env(MAX_CAPACITANCE_CONSTRAINT)] } {
     set_max_capacitance $::env(MAX_CAPACITANCE_CONSTRAINT) [current_design]
 }
@@ -170,4 +178,17 @@ if { [llength $rst_root] == 0 } {
 } else {
     set_multicycle_path -setup 8 -through $rst_root
     set_multicycle_path -hold  7 -through $rst_root
+}
+
+# ---------------------------------------------------------------------------
+# JTAG: TCK is a second clock, asynchronous to the system clock. The crossing
+# is inside hazard3_apb_async_bridge.
+# ---------------------------------------------------------------------------
+if { [llength [get_ports -quiet jtag_tck]] > 0 } {
+    create_clock [get_ports jtag_tck] -name jtag_tck -period 100
+    set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) [get_clocks jtag_tck]
+    set_clock_groups -asynchronous -group [get_clocks $clock_port] -group [get_clocks jtag_tck]
+    set_input_delay  20 -clock jtag_tck [get_ports {jtag_tms jtag_tdi}]
+    set_output_delay 20 -clock jtag_tck [get_ports jtag_tdo_OUT]
+    set_false_path -to [get_ports {jtag_*_PU jtag_*_PD jtag_tdo_OE jtag_tdo_CS jtag_tdo_SL jtag_tdo_IE jtag_tdo_PDRV*}]
 }

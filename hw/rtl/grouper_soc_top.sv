@@ -1,9 +1,15 @@
 module grouper_soc_top #(
-  parameter int NUM_GPIO = 16
+  parameter int NUM_GPIO = 20
 )(
   // Clock and Reset Interfaces
   input logic                  clk,         // system clock (from board-level oscillator)
   input logic                  async_rst_n, // Active low asynchronous reset (from push button)
+
+  // JTAG
+  input  logic                 jtag_tck,
+  input  logic                 jtag_tms,
+  input  logic                 jtag_tdi,
+  output logic                 jtag_tdo,
 
   // UART Interface
   output logic                 uart_tx,     // UART Transmit  
@@ -38,8 +44,8 @@ module grouper_soc_top #(
   // single-cycle recovery/removal - the SDC carries a multicycle exception
   // through u_rst_buf instead.
   //
-  // No whole-chip reset request source exists yet; dbg_ctrl's cpu_rst_req
-  // only holds picorv32 and stays inside cpu_ss.
+  // No whole-chip reset request source exists yet; the debug module's reset
+  // requests only hold the CPU and stay inside cpu_ss.
 
   reset_controller #(
     .CTR_WIDTH   (3)
@@ -91,6 +97,11 @@ module grouper_soc_top #(
   ) u_grouper_soc_dig_ss (
     .clk                       (clk_soc),
     .rst_n                     (rst_n_soc),
+
+    .jtag_tck                  (jtag_tck),
+    .jtag_tms                  (jtag_tms),
+    .jtag_tdi                  (jtag_tdi),
+    .jtag_tdo                  (jtag_tdo),
 
     .uart_tx                   (uart_tx),
     .uart_rx                   (uart_rx),

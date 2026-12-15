@@ -15,9 +15,13 @@ project:
   title:       "Grouper SoC"        
   team:        "A12 Grouper - (SHaRC)"  
   discord:     "James AK"                   
-  description: "RV32EMC CPU SoC with SPI, QPSI UART and 4KiB SRAM." 
+  description: "RV32EMC (Hazard3) SoC with JTAG debug, SPI master, QSPI, UART, 20 GPIO and 8KiB SRAM." 
   lvs_config:  "librelane/classic/lvs_config.json"
-
+  gf_def_ready: true             # data ready for def generation with global foundries' pad frame
+  ws_def_ready: true             # data ready for def generation with wafer space pad frame
+  drc_ready:    false            # data ready for integration and DRC
+  lvs_ready:    true             # data ready for integrated LVS
+  export_control: "docs/Export_Control_GF_Rev8.2_Grouper.docx"   # Required export control document
 pins: 
   # ==== Power/Ground pins ================================
 
@@ -96,4 +100,30 @@ pins:
     io_type: bidirectional
 
   - name: gpio_15
+    io_type: bidirectional
+
+  - name: gpio_16
+    io_type: bidirectional
+
+  - name: gpio_17
+    io_type: bidirectional
+
+  - name: gpio_18
+    io_type: bidirectional
+
+  - name: gpio_19
+    io_type: bidirectional
+
+  # === JTAG pins ============================================
+
+  - name: jtag_tck
+    io_type: input_cmos
+
+  - name: jtag_tms
+    io_type: input_cmos
+
+  - name: jtag_tdi
+    io_type: input_cmos
+
+  - name: jtag_tdo
     io_type: bidirectional

@@ -1,6 +1,5 @@
 MAKEFILE_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
-RUN_TAG = $(shell ls librelane/runs/ | tail -n 1)
 TOP = chip_top
 
 PDK_ROOT ?= $(MAKEFILE_DIR)/gf180mcu
@@ -21,16 +20,19 @@ ifeq ($(filter $(SLOT),$(AVAILABLE_SLOTS)),)
     $(error $(SLOT) does not exist in AVAILABLE_SLOTS: $(AVAILABLE_SLOTS))
 endif
 
+# Padring (chip_top) flow configs
+CHIP_CONFIGS = librelane/chip/slots/slot_${SLOT}.yaml librelane/chip/config.yaml
+
 .DEFAULT_GOAL := help
 
 help: ## Show this help message
 	@echo 'Usage: make [target]'
 	@echo ''
 	@echo 'Available targets:'
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-20s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-20s %s\n", $$1, $$2}'
 .PHONY: help
 
-all: librelane ## Build the project (runs LibreLane)
+all: chip ## Build the project (runs the chip flow)
 .PHONY: all
 
 clone-pdk: ## Clone the GF180MCU PDK repository
@@ -38,32 +40,36 @@ clone-pdk: ## Clone the GF180MCU PDK repository
 	git clone https://github.com/wafer-space/gf180mcu.git $(MAKEFILE_DIR)/gf180mcu --depth 1 --branch ${PDK_TAG}
 .PHONY: clone-pdk
 
-librelane: ## Run LibreLane flow (synthesis, PnR, verification)
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --save-views-to $(MAKEFILE_DIR)/final --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk
+chip: ## Padring (chip_top) flow (SLOT=1x1|0p5x1|1x0p5|0p5x0p5)
+	./sw/scripts/build_bootloader.sh --no-disasm
+	librelane ${CHIP_CONFIGS} $(CHIP_ARGS) --save-views-to $(MAKEFILE_DIR)/final_chip --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk
+.PHONY: chip
+
+librelane: chip ## Same as chip
 .PHONY: librelane
 
 librelane-nodrc: ## Run LibreLane flow without DRC checks
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --save-views-to $(MAKEFILE_DIR)/final --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip KLayout.Antenna --skip KLayout.DRC --skip Magic.DRC
+	librelane ${CHIP_CONFIGS} --save-views-to $(MAKEFILE_DIR)/final_chip --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip KLayout.Antenna --skip KLayout.DRC --skip Magic.DRC
 .PHONY: librelane-nodrc
 
 librelane-klayoutdrc: ## Run LibreLane flow without magic DRC checks
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --save-views-to $(MAKEFILE_DIR)/final --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip Magic.DRC
+	librelane ${CHIP_CONFIGS} --save-views-to $(MAKEFILE_DIR)/final_chip --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip Magic.DRC
 .PHONY: librelane-klayoutdrc
 
 librelane-magicdrc: ## Run LibreLane flow without KLayout DRC checks
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --save-views-to $(MAKEFILE_DIR)/final --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip KLayout.DRC
+	librelane ${CHIP_CONFIGS} --save-views-to $(MAKEFILE_DIR)/final_chip --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --skip KLayout.DRC
 .PHONY: librelane-magicdrc
 
 librelane-openroad: ## Open the last run in OpenROAD
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --last-run --flow OpenInOpenROAD
+	librelane ${CHIP_CONFIGS} --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --last-run --flow OpenInOpenROAD
 .PHONY: librelane-openroad
 
 librelane-klayout: ## Open the last run in KLayout
-	librelane librelane/slots/slot_${SLOT}.yaml librelane/config.yaml --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --last-run --flow OpenInKLayout
+	librelane ${CHIP_CONFIGS} --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --last-run --flow OpenInKLayout
 .PHONY: librelane-klayout
 
 librelane-padring: ## Only create the padring
-	PDK_ROOT=${PDK_ROOT} PDK=${PDK} python3 scripts/padring.py librelane/slots/slot_${SLOT}.yaml librelane/config.yaml
+	PDK_ROOT=${PDK_ROOT} PDK=${PDK} python3 scripts/padring.py ${CHIP_CONFIGS}
 .PHONY: librelane-padring
 
 # Peripheral blocks that have real-but-uninstantiated RTL, sized against the
@@ -108,14 +114,80 @@ report-ge: ## Reprint the GE summary for the last measure-ge runs (no resynthesi
 .PHONY: report-ge
 
 # Defaults to the most recent classic run; override as
-# `make report-stub-ge CLASSIC_RUN_TAG=<tag>`. Deliberately not the top-level
-# RUN_TAG, which points at a librelane/runs/ directory that does not exist.
+# `make report-stub-ge CLASSIC_RUN_TAG=<tag>`.
 CLASSIC_RUN_TAG ?= $(shell ls -t librelane/classic/runs 2>/dev/null | head -n 1)
 
 report-stub-ge: ## Report achieved GE of the sized stubs in a classic run
 	python3 scripts/report_ge.py librelane/classic/runs/${CLASSIC_RUN_TAG} --match ahb_stub_slave
 .PHONY: report-stub-ge
 
+# --- LibreLane classic flow (grouper_soc_chip_core macro) -------------------
+# Run inside nix-shell. pnr_slim.sh does synthesis, the clock-gate fix-ups and
+# then place-and-route, so don't call librelane on these configs directly.
+CONFIG ?= config_slim.yaml
+# Run tag: config_slim.yaml -> slim, config_ace2.yaml -> ace2, config.yaml -> full
+TAG ?= $(if $(filter config.yaml,$(CONFIG)),full,$(CONFIG:config_%.yaml=%))
+CLASSIC_ENV = PDK_ROOT=$(PDK_ROOT)
+CLASSIC_OPEN = cd librelane/classic && librelane $(CONFIG) --pdk gf180mcuD --pdk-root $(PDK_ROOT) --manual-pdk --run-tag $(TAG)
+
+classic: ## Harden chip_core (CONFIG=<yaml in librelane/classic>, default config_slim.yaml)
+	$(CLASSIC_ENV) bash librelane/classic/pnr_slim.sh $(CONFIG) $(TAG)
+.PHONY: classic
+
+classic-synth: ## Classic flow, synthesis only
+	$(CLASSIC_ENV) SYNTH_ONLY=1 bash librelane/classic/pnr_slim.sh $(CONFIG) $(TAG)
+.PHONY: classic-synth
+
+classic-openroad: ## Open a classic run in OpenROAD (same CONFIG/TAG)
+	$(CLASSIC_OPEN) --flow OpenInOpenROAD
+.PHONY: classic-openroad
+
+classic-klayout: ## Open a classic run in KLayout (same CONFIG/TAG)
+	$(CLASSIC_OPEN) --flow OpenInKLayout
+.PHONY: classic-klayout
+
+# --- FuseSoC simulation targets ---------------------------------------------
+# Activate the .env virtualenv first. Top-level targets need a RISC-V GCC.
+FUSESOC ?= fusesoc
+FW_TEST ?=
+SIM_TARGET ?= default
+BLOCK ?= uart
+BLOCKS = uart uart_pyuvm gpio qspi spi_m spi_s
+
+core_uart       = sharc:comms_ip:ahb_uart_directed
+core_uart_pyuvm = sharc:comms_ip:ahb_uart_pyuvm
+core_gpio       = sharc:comms_ip:ahb_gpio_ctrl_directed
+core_qspi       = sharc:comms_ip:ahb_qspi_directed
+core_spi_m      = sharc:comms_ip:ahb_spi_m_directed
+core_spi_s      = sharc:comms_ip:ahb_spi_s_directed
+
+fusesoc-setup: ## Fetch submodules and register this repo with FuseSoC
+	git submodule update --init --recursive
+	$(FUSESOC) library add grouper_soc .
+.PHONY: fusesoc-setup
+
+lint: ## Lint the whole SoC
+	$(FUSESOC) run --no-export --target=lint --build sharc:soc_ip:grouper_soc
+.PHONY: lint
+
+tb-top: ## SystemVerilog top-level testbench (ends at "Bye!")
+	$(FUSESOC) run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
+.PHONY: tb-top
+
+sim-soc: ## cocotb top-level (FW_TEST=gpio_regs SIM_TARGET=default|lite|debug|trace)
+	FW_TEST=$(FW_TEST) $(FUSESOC) run --no-export --target=$(SIM_TARGET) sharc:soc_ip:grouper_soc_directed
+.PHONY: sim-soc
+
+test-block: ## One peripheral suite (BLOCK=uart|uart_pyuvm|gpio|qspi|spi_m|spi_s)
+	$(if $(core_$(BLOCK)),,$(error unknown BLOCK '$(BLOCK)', expected one of: $(BLOCKS)))
+	$(FUSESOC) run --no-export $(core_$(BLOCK))
+.PHONY: test-block
+
+test-blocks: ## Every peripheral suite
+	@for b in $(BLOCKS); do $(MAKE) test-block BLOCK=$$b || exit 1; done
+.PHONY: test-blocks
+
+# --- chip_top template simulation (not yet adapted to this design) ----------
 sim: ## Run RTL simulation with cocotb
 	cd cocotb; PDK_ROOT=${PDK_ROOT} PDK=${PDK} SLOT=${SLOT} python3 chip_top_tb.py
 .PHONY: sim
@@ -131,4 +203,4 @@ sim-view: ## View simulation waveforms in GTKWave
 render-image: ## Render an image from the final layout (after copy-final)
 	mkdir -p img/
 	PDK_ROOT=${PDK_ROOT} PDK=${PDK} python3 scripts/lay2img.py final/gds/${TOP}.gds img/${TOP}.png --width 2048 --oversampling 4
-.PHONY: copy-final
+.PHONY: render-image
