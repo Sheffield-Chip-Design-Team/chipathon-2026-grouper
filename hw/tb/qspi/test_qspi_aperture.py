@@ -29,7 +29,8 @@ async def reset_dut(dut):
     dut.HWDATA.value = 0
     dut.HWRITE.value = 0
 
-    for prefix in ("uart", "gpio_ctrl", "spi_m", "spi_s", "ext_periph"):
+    # The Hazard3 fabric has no SPI-slave port.
+    for prefix in ("uart", "gpio_ctrl", "spi_m", "ext_periph"):
         getattr(dut, f"{prefix}_HRDATA").value = 0
         getattr(dut, f"{prefix}_HREADYOUT").value = 1
         getattr(dut, f"{prefix}_HRESP").value = 0

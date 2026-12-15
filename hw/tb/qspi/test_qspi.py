@@ -2,7 +2,7 @@
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge, RisingEdge, Timer, ValueChange
+from cocotb.triggers import FallingEdge, First, RisingEdge, Timer, ValueChange
 from cocotb.utils import get_sim_time
 
 from hw.tb.tb_utils.ahb_utils import (
@@ -193,7 +193,20 @@ async def mapped_read(dut, address, size=HSIZE_WORD):
 
     return value, hresp, saw_wait
 
-async def mapped_read_pair(dut, first_address, second_address, size=HSIZE_WORD):
+async def drive_foreign_address_phase(dut):
+    """Put the next address phase on the bus the way a CPU does: a word
+    transfer to another slave, so HSEL/HMEMSEL are low but HSIZE and HMEMADDR
+    (the interconnect's HADDR - base) change under the current data phase."""
+    dut.HTRANS.value = HTRANS_NONSEQ
+    dut.HSIZE.value = HSIZE_WORD
+    dut.HWRITE.value = 0
+    dut.HADDR.value = 0x000
+    dut.HMEMADDR.value = 0x7FFFFC
+    dut.HSEL.value = 0
+    dut.HMEMSEL.value = 0
+
+
+async def mapped_read_pair(dut, first_address, second_address, size=HSIZE_WORD, cpu_like=False):
     await RisingEdge(dut.HCLK)
 
     dut.HADDR.value = first_address & 0xFFF
@@ -221,8 +234,11 @@ async def mapped_read_pair(dut, first_address, second_address, size=HSIZE_WORD):
 
     await RisingEdge(dut.HCLK)
 
-    dut.HTRANS.value = HTRANS_IDLE
-    dut.HMEMSEL.value = 0
+    if cpu_like:
+        drive_foreign_address_phase(dut)
+    else:
+        dut.HTRANS.value = HTRANS_IDLE
+        dut.HMEMSEL.value = 0
 
     await Timer(1, unit="ps")
 
@@ -237,7 +253,7 @@ async def mapped_read_pair(dut, first_address, second_address, size=HSIZE_WORD):
 
     return first_value, second_value
 
-async def mapped_write_pair(dut, first_address, first_value, second_address, second_value, size=HSIZE_WORD):
+async def mapped_write_pair(dut, first_address, first_value, second_address, second_value, size=HSIZE_WORD, cpu_like=False):
     await RisingEdge(dut.HCLK)
 
     dut.HADDR.value = first_address & 0xFFF
@@ -264,9 +280,13 @@ async def mapped_write_pair(dut, first_address, first_value, second_address, sec
 
     await RisingEdge(dut.HCLK)
 
+    if cpu_like:
+        drive_foreign_address_phase(dut)
+        dut.HWRITE.value = 1
+    else:
+        dut.HTRANS.value = HTRANS_IDLE
+        dut.HMEMSEL.value = 0
     dut.HWDATA.value = align_ahb_write(second_value, second_address, size)
-    dut.HTRANS.value = HTRANS_IDLE
-    dut.HMEMSEL.value = 0
 
     await Timer(1, unit="ps")
 
@@ -1193,3 +1213,151 @@ async def test_memory_mapped_sequential_halfword_writes_stream(dut):
     assert groups_to_int(groups[12:16], 4) == subword_to_wire(second_value, 2)
 
     await wait_ce(dut, 0b11)
+
+async def count_sck_while_selected(dut, ce_value):
+    """Count SCK rising edges in one CE# assertion."""
+    await wait_ce(dut, ce_value)
+    edges = 0
+    while int(dut.qspi_ce_n_o.value) == ce_value:
+        await First(RisingEdge(dut.qspi_sck_o), ValueChange(dut.qspi_ce_n_o))
+        await Timer(1, unit="ps")
+        if int(dut.qspi_ce_n_o.value) == ce_value and int(dut.qspi_sck_o.value):
+            edges += 1
+    return edges
+
+
+@cocotb.test()
+async def test_memory_mapped_stream_ignores_next_address_phase_byte_read(dut):
+    """QSPI-ISSUE: a streamed transfer's size comes from its own address phase,
+    not from the CPU's next one (a word access elsewhere) on the bus beside it."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+
+    first_address = 0x001300
+    responder = cocotb.start_soon(
+        respond_stream_read(dut, opcode_groups=2, address_groups=6, dummy_cycles=2,
+                            responses=[0x11, 0x22], quad=True, ce_value=0b10, size_bytes=1)
+    )
+    sck = cocotb.start_soon(count_sck_while_selected(dut, 0b10))
+
+    first_value, second_value = await mapped_read_pair(
+        dut, first_address, first_address + 1, size=HSIZE_BYTE, cpu_like=True)
+    await responder
+    dut.HTRANS.value = HTRANS_IDLE
+    edges = await sck
+
+    assert (first_value & 0xFF) == 0x11
+    assert ((second_value >> 8) & 0xFF) == 0x22
+    # opcode 2 + address 6 + dummy 2 + one byte 2 + one byte 2
+    assert edges == 14, f"stream clocked {edges} SCK edges, expected 14"
+
+
+@cocotb.test()
+async def test_memory_mapped_stream_ignores_next_address_phase_halfword_write(dut):
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CMD, make_cmd(0x00))
+
+    first_address = 0x001400
+    sck = cocotb.start_soon(count_sck_while_selected(dut, 0b10))
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 16, quad=True, ce_value=0b10))
+
+    await mapped_write_pair(dut, first_address, 0x1234, first_address + 2, 0xABCD,
+                            size=HSIZE_HALF, cpu_like=True)
+    dut.HTRANS.value = HTRANS_IDLE
+    groups = await monitor
+    edges = await sck
+
+    assert groups_to_int(groups[8:12], 4) == subword_to_wire(0x1234, 2)
+    assert groups_to_int(groups[12:16], 4) == subword_to_wire(0xABCD, 2)
+    # opcode 2 + address 6 + two halfwords of 4
+    assert edges == 16, f"stream clocked {edges} SCK edges, expected 16"
+
+
+async def record_transactions(dut, count):
+    """Quad groups on SIO at each SCK rising edge, one list per CE# assertion."""
+    transactions = []
+    for _ in range(count):
+        await wait_ce(dut, 0b10)
+        groups = []
+        while True:
+            await First(RisingEdge(dut.qspi_sck_o), ValueChange(dut.qspi_ce_n_o))
+            await Timer(1, unit="ps")
+            if int(dut.qspi_ce_n_o.value) != 0b10:
+                break
+            if int(dut.qspi_sck_o.value):
+                groups.append(int(dut.qspi_sio_o.value) & 0xF)
+        transactions.append(groups)
+    return transactions
+
+
+async def mapped_write_burst(dut, base, values):
+    """Back-to-back sequential word writes, pipelined as a CPU issues them."""
+    def address_phase(address):
+        dut.HADDR.value = address & 0xFFF
+        dut.HMEMADDR.value = address
+        dut.HSIZE.value = HSIZE_WORD
+        dut.HTRANS.value = HTRANS_NONSEQ
+        dut.HWRITE.value = 1
+        dut.HSEL.value = 0
+        dut.HMEMSEL.value = 1
+        dut.HREADYIN.value = 1
+
+    await RisingEdge(dut.HCLK)
+    address_phase(base)
+    await RisingEdge(dut.HCLK)
+
+    for index, value in enumerate(values):
+        dut.HWDATA.value = value
+        if index + 1 < len(values):
+            address_phase(base + 4 * (index + 1))
+        else:
+            dut.HTRANS.value = HTRANS_IDLE
+            dut.HMEMSEL.value = 0
+        await Timer(1, unit="ps")
+        while not int(dut.HREADYOUT.value):
+            await RisingEdge(dut.HCLK)
+            await Timer(1, unit="ps")
+        dut.HREADYIN.value = 1
+        await RisingEdge(dut.HCLK)
+
+
+@cocotb.test()
+async def test_memory_mapped_stream_respects_tcem(dut):
+    """A long sequential stream closes CE# once STREAM_MAX_CYCLES have passed
+    (the APS6404L's tCEM limit) and carries on in a new transaction at the
+    right address, with no data lost or repeated."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CMD, make_cmd(0x00))
+
+    base = 0x002000
+    values = [0x1000_0000 * (i + 1) + 0x0102_0304 * i for i in range(12)]
+    values = [v & 0xFFFFFFFF for v in values]
+
+    recorder = cocotb.start_soon(record_transactions(dut, 2))
+    await mapped_write_burst(dut, base, values)
+    await wait_ce(dut, 0b11)
+    transactions = await recorder
+
+    words = []
+    for groups in transactions:
+        assert len(groups) >= 16 and (len(groups) - 8) % 8 == 0, f"bad transaction length {len(groups)}"
+        assert groups_to_int(groups[:2], 4) == 0x02
+        assert groups_to_int(groups[2:8], 4) == base + 4 * len(words), "restart at the wrong address"
+        for offset in range(8, len(groups), 8):
+            words.append(groups_to_int(groups[offset:offset + 8], 4))
+
+    # The two recorded transactions are the first split; anything after them
+    # would mean the stream was cut more than once in ~12 words, also wrong
+    # at STREAM_MAX_CYCLES=255 and CLKDIV 1 (32 cycles a word).
+    assert int(dut.qspi_ce_n_o.value) == 0b11
+    assert len(words) == len(values), f"{len(words)} of {len(values)} words in two transactions"
+    assert words == [ahb_word_to_wire(v) for v in values]

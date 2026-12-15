@@ -20,9 +20,12 @@ targets:
       cocotb_module: hw.tb.qspi.test_qspi
       verilator_options:
         - -Wno-TIMESCALEMOD
+        # Block tests run at CLKDIV 1, so the tapeout cap (48 cycles, tCEM at
+        # 10 MHz) would split every stream; test_memory_mapped_stream_respects_tcem
+        # exercises the cap at this value instead.
+        - -GSTREAM_MAX_CYCLES=255
         - --sv
         - --trace
-        - --trace-fst
         - --coverage
       run_options:
         - --trace
@@ -38,7 +41,6 @@ targets:
         - -Wno-TIMESCALEMOD
         - --sv
         - --trace
-        - --trace-fst
       run_options:
         - --trace
     filesets: [rtl]
@@ -53,7 +55,6 @@ targets:
         - -Wno-TIMESCALEMOD
         - --sv
         - --trace
-        - --trace-fst
       run_options:
         - --trace
     filesets: [aperture_rtl]
