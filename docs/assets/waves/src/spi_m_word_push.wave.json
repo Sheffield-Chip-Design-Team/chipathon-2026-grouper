@@ -1,0 +1,59 @@
+{
+ "title": "SPI master: a 32-bit store to DATA pushes four bytes, one per cycle (job 10387)",
+ "window": "bank_switch_after.window.json",
+ "start": -1,
+ "stop": 7,
+ "rows": [
+  [
+   "HSEL",
+   "spi.HSEL",
+   "bit"
+  ],
+  [
+   "HTRANS",
+   "bus.HTRANS",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "HADDR",
+   "bus.HADDR",
+   "addr"
+  ],
+  [
+   "HWDATA",
+   "bus.HWDATA",
+   "bus"
+  ],
+  [
+   "HREADYOUT",
+   "spi.HREADYOUT",
+   "bit"
+  ],
+  [
+   "tx_push",
+   "spi.tx_push",
+   "bit"
+  ],
+  [
+   "tx_push_data",
+   "spi.tx_push_data",
+   "bus8"
+  ],
+  [
+   "tx_full",
+   "spi.tx_full",
+   "bit"
+  ]
+ ],
+ "marks": [
+  [
+   1,
+   "data phase: 3 wait states"
+  ]
+ ]
+}

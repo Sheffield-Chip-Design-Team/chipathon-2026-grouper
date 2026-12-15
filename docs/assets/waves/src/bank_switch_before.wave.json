@@ -1,0 +1,91 @@
+{
+ "title": "Bank switch with a SPI word store in flight, before the fix (job 10386)",
+ "window": "bank_switch_before.window.json",
+ "start": -3,
+ "stop": 10,
+ "rows": [
+  [
+   "CPU HTRANS",
+   "cpu.c_htrans",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "CPU HADDR",
+   "cpu.c_haddr",
+   "addr"
+  ],
+  [
+   "CPU HREADY",
+   "cpu.c_hready",
+   "bit"
+  ],
+  [
+   "block_r",
+   "cpu.block_r",
+   "bit"
+  ],
+  [
+   "rst_go_r",
+   "cpu.rst_go_r",
+   "bit"
+  ],
+  [
+   "CPU reset (rst_n_cpu)",
+   "cpu.rst_n_cpu",
+   "bit"
+  ],
+  [
+   "bus HTRANS",
+   "bus.HTRANS",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "bus HADDR",
+   "bus.HADDR",
+   "addr"
+  ],
+  [
+   "bus HWDATA",
+   "bus.HWDATA",
+   "bus"
+  ],
+  [
+   "bus HREADY",
+   "bus.HREADY",
+   "bit"
+  ],
+  [
+   "SPI tx_push",
+   "spi.tx_push",
+   "bit"
+  ],
+  [
+   "SPI tx_push_data",
+   "spi.tx_push_data",
+   "bus8"
+  ]
+ ],
+ "marks": [
+  [
+   0,
+   "bank-switch data phase / SPI store address phase"
+  ]
+ ],
+ "shade": [
+  [
+   1,
+   4,
+   "CPU in reset: HWDATA collapses to 0"
+  ]
+ ]
+}

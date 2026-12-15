@@ -1,0 +1,97 @@
+<svg viewBox="0 0 450 266" width="450" height="266" role="img" aria-label="SPI master: a 32-bit store to DATA pushes four bytes, one per cycle (job 10387)" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>SPI master: a 32-bit store to DATA pushes four bytes, one per cycle (job 10387)</title>
+<style>
+svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.bg { fill: #ffffff; }
+.grid { stroke: #e3e6ea; stroke-width: 1; }
+.cyc, .lab { fill: #3d4651; }
+.cyc { font-size: 10px; }
+.bit { fill: none; stroke: #1f5fa8; stroke-width: 1.6; }
+.bus { fill: #eef4fb; stroke: #1f5fa8; stroke-width: 1.2; }
+.bus0 { fill: #f7f8fa; stroke: #8a96a3; stroke-width: 1.2; }
+.busx, .xx { fill: #f1d9d9; stroke: #b04848; stroke-width: 1; }
+.bv { fill: #14233a; font-size: 11px; }
+.mark { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mark-t { fill: #c0392b; font-size: 11px; }
+.shade { fill: #fff1c9; }
+.shade-t { fill: #8a6d1a; font-size: 11px; }
+.na { fill: #8a96a3; font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #16191d; }
+  .grid { stroke: #2b3138; }
+  .cyc, .lab { fill: #c4ccd5; }
+  .bit { stroke: #6fa8e8; }
+  .bus { fill: #1b2a3c; stroke: #6fa8e8; }
+  .bus0 { fill: #1d2126; stroke: #6c7783; }
+  .busx, .xx { fill: #3d2222; stroke: #d36b6b; }
+  .bv { fill: #e3eaf2; }
+  .mark { stroke: #ef7b6c; } .mark-t { fill: #ef7b6c; }
+  .shade { fill: #3a3218; } .shade-t { fill: #e0c46c; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="450" height="266"/>
+<line class="grid" x1="168" y1="20" x2="168" y2="244"/>
+<line class="grid" x1="202" y1="20" x2="202" y2="244"/>
+<line class="grid" x1="236" y1="20" x2="236" y2="244"/>
+<line class="grid" x1="270" y1="20" x2="270" y2="244"/>
+<line class="grid" x1="304" y1="20" x2="304" y2="244"/>
+<line class="grid" x1="338" y1="20" x2="338" y2="244"/>
+<line class="grid" x1="372" y1="20" x2="372" y2="244"/>
+<line class="grid" x1="406" y1="20" x2="406" y2="244"/>
+<line class="grid" x1="440" y1="20" x2="440" y2="244"/>
+<text class="cyc" x="185.0" y="16" text-anchor="middle">-1</text>
+<text class="cyc" x="219.0" y="16" text-anchor="middle">0</text>
+<text class="cyc" x="253.0" y="16" text-anchor="middle">1</text>
+<text class="cyc" x="287.0" y="16" text-anchor="middle">2</text>
+<text class="cyc" x="321.0" y="16" text-anchor="middle">3</text>
+<text class="cyc" x="355.0" y="16" text-anchor="middle">4</text>
+<text class="cyc" x="389.0" y="16" text-anchor="middle">5</text>
+<text class="cyc" x="423.0" y="16" text-anchor="middle">6</text>
+<text class="cyc" x="160" y="16" text-anchor="end">cycle</text>
+<text class="lab" x="160" y="44.0" text-anchor="end">HSEL</text>
+<polyline class="bit" points="168,47 202,47 202,33 236,33 236,47 270,47 270,47 304,47 304,47 338,47 338,47 372,47 372,47 406,47 406,47 440,47"/>
+<text class="lab" x="160" y="70.0" text-anchor="end">HTRANS</text>
+<polygon class="bus" points="168,66.0 172,59 198,59 202,66.0 198,73 172,73"/>
+<polygon class="bus" points="202,66.0 206,59 232,59 236,66.0 232,73 206,73"/>
+<polygon class="bus" points="236,66.0 240,59 436,59 440,66.0 436,73 240,73"/>
+<text class="bv" x="338.0" y="70.0" text-anchor="middle">IDLE</text>
+<text class="lab" x="160" y="96.0" text-anchor="end">HADDR</text>
+<polygon class="bus" points="168,92.0 172,85 198,85 202,92.0 198,99 172,99"/>
+<polygon class="bus" points="202,92.0 206,85 232,85 236,92.0 232,99 206,99"/>
+<polygon class="bus" points="236,92.0 240,85 368,85 372,92.0 368,99 240,99"/>
+<text class="bv" x="304.0" y="96.0" text-anchor="middle">0000_00dc</text>
+<polygon class="bus" points="372,92.0 376,85 436,85 440,92.0 436,99 376,99"/>
+<text class="lab" x="160" y="122.0" text-anchor="end">HWDATA</text>
+<polygon class="bus0" points="168,118.0 172,111 198,111 202,118.0 198,125 172,125"/>
+<text class="bv" x="185.0" y="122.0" text-anchor="middle">0</text>
+<polygon class="bus" points="202,118.0 206,111 232,111 236,118.0 232,125 206,125"/>
+<text class="bv" x="219.0" y="122.0" text-anchor="middle">1</text>
+<polygon class="bus" points="236,118.0 240,111 368,111 372,118.0 368,125 240,125"/>
+<text class="bv" x="304.0" y="122.0" text-anchor="middle">DDCCBBAA</text>
+<polygon class="bus0" points="372,118.0 376,111 436,111 440,118.0 436,125 376,125"/>
+<text class="bv" x="406.0" y="122.0" text-anchor="middle">0</text>
+<text class="lab" x="160" y="148.0" text-anchor="end">HREADYOUT</text>
+<polyline class="bit" points="168,137 202,137 202,137 236,137 236,151 270,151 270,151 304,151 304,151 338,151 338,137 372,137 372,137 406,137 406,137 440,137"/>
+<text class="lab" x="160" y="174.0" text-anchor="end">tx_push</text>
+<polyline class="bit" points="168,177 202,177 202,177 236,177 236,163 270,163 270,163 304,163 304,163 338,163 338,163 372,163 372,177 406,177 406,177 440,177"/>
+<text class="lab" x="160" y="200.0" text-anchor="end">tx_push_data</text>
+<polygon class="bus0" points="168,196.0 172,189 198,189 202,196.0 198,203 172,203"/>
+<text class="bv" x="185.0" y="200.0" text-anchor="middle">00</text>
+<polygon class="bus" points="202,196.0 206,189 232,189 236,196.0 232,203 206,203"/>
+<text class="bv" x="219.0" y="200.0" text-anchor="middle">01</text>
+<polygon class="bus" points="236,196.0 240,189 266,189 270,196.0 266,203 240,203"/>
+<text class="bv" x="253.0" y="200.0" text-anchor="middle">AA</text>
+<polygon class="bus" points="270,196.0 274,189 300,189 304,196.0 300,203 274,203"/>
+<text class="bv" x="287.0" y="200.0" text-anchor="middle">BB</text>
+<polygon class="bus" points="304,196.0 308,189 334,189 338,196.0 334,203 308,203"/>
+<text class="bv" x="321.0" y="200.0" text-anchor="middle">CC</text>
+<polygon class="bus" points="338,196.0 342,189 368,189 372,196.0 368,203 342,203"/>
+<text class="bv" x="355.0" y="200.0" text-anchor="middle">DD</text>
+<polygon class="bus0" points="372,196.0 376,189 436,189 440,196.0 436,203 376,203"/>
+<text class="bv" x="406.0" y="200.0" text-anchor="middle">00</text>
+<text class="lab" x="160" y="226.0" text-anchor="end">tx_full</text>
+<polyline class="bit" points="168,229 202,229 202,229 236,229 236,229 270,229 270,229 304,229 304,229 338,229 338,229 372,229 372,215 406,215 406,215 440,215"/>
+<line class="mark" x1="236" y1="22" x2="236" y2="244"/>
+<text class="mark-t" x="239" y="32">1</text>
+<text class="mark-t" x="10" y="258">1  data phase: 3 wait states</text>
+</svg>
