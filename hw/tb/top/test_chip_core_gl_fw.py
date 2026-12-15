@@ -15,6 +15,8 @@ Top level is the gl_fw_top wrapper that run_chip_core_gl.py --fw generates.
 import os
 
 import cocotb
+import cocotb.simulator
+import cocotb.utils
 
 from hw.tb.tb_utils import bootloader
 from hw.tb.top import test_soc as soc
@@ -23,8 +25,25 @@ ROM_BAUD = 19200            # compiled into the netlist's ROM
 BOOT_TIMEOUT_MS = 20
 
 
-def set_baud(baud):
-    soc.TX_BIT_PS = soc.RX_BIT_PS = round(1e12 / baud)
+def bit_ps(baud):
+    # Round to a whole number of simulator steps, twice over so the monitor's
+    # half-bit wait is whole too: Icarus here runs at 1 ps, but Verilator (the
+    # RTL boot_gl target) at 100 ps, and 1/19200 s is not a multiple of that.
+    step_ps = round(10 ** (cocotb.simulator.get_precision() + 12)) * 2
+    return max(1, round(1e12 / baud / step_ps)) * step_ps
+
+
+def set_baud(baud, tx=True, rx=True):
+    """Retime the TB's UART: tx is the monitor on the DUT's uart_tx, rx the
+    driver on its uart_rx."""
+    period = bit_ps(baud)
+    if tx:
+        soc.TX_BIT_PS = period
+    if rx:
+        soc.RX_BIT_PS = period
+    soc.log.info("TB baud%s -> %d (bit period %d ps) @%.1f ns",
+                 "" if tx and rx else " (tx)" if tx else " (rx)", baud, period,
+                 cocotb.utils.get_sim_time("ns"))
 
 
 @cocotb.test()
@@ -38,11 +57,20 @@ async def test_firmware(dut):
     await uart.wait_for(bootloader.GREETING, timeout_ms=BOOT_TIMEOUT_MS)
 
     await soc.load_firmware(dut, uart, verify=verify)
-    await soc.bootloader_boot(dut)
-    set_baud(fast_baud)
+    # Diagnostics for the garbled first line after the switch: raw uart_tx
+    # edges (when the image really starts sending) and every byte the monitor
+    # decodes, with the bit periods it sampled at.
+    soc.trace_uart_tx_edges(dut, count=60)
+    uart.trace = True
+    # The monitor goes to the image's rate as soon as the DUT has sampled the
+    # 'B' stop bit, not after it: the image starts transmitting before the TB
+    # finishes sending that bit (job 10384), and a monitor still at 19200 read
+    # the first line as "5E\xf5%9 gpio_regs" with framing errors.
+    await soc.bootloader_boot(dut, on_sampled=lambda: set_baud(fast_baud, rx=False))
+    set_baud(fast_baud, tx=False)
 
-    # Wait for the test name, not "TEST_BEGIN": the first characters after the
-    # bank switch arrive with a framing error and come out garbled (job 10254:
-    # "5E\xf5%9 gpio_regs"), though the image runs and passes.
-    await uart.wait_for(name, timeout_ms=BOOT_TIMEOUT_MS)
+    await uart.wait_for("TEST_BEGIN", timeout_ms=BOOT_TIMEOUT_MS)
+    uart.trace = False
+    assert uart.framing_errors == 0, (
+        f"{uart.framing_errors} UART framing error(s) after the bank switch")
     await soc.score_firmware(dut, pads, uart)

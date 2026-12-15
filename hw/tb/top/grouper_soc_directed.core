@@ -53,6 +53,13 @@ scripts:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/hazard3/build.sh"']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
+  # For boot_gl: the ROM bootloader at the 19200 the netlist's ROM is built
+  # with, then uart_baud.txt put back to the image's rate (build_bootloader.sh
+  # overwrites it), which test_chip_core_gl_fw switches to after the bank switch.
+  build_bootloader_19200:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_bootloader.sh --baud 19200"']
+  restore_fw_baud:
+    cmd: [bash, -c, '"echo $${FW_BAUD:-625000} > uart_baud.txt"']
 
 parameters:
   DEBUG_PERIPH:
@@ -287,6 +294,26 @@ targets:
     toplevel: grouper_soc_top
     hooks:
       pre_build: [build_fw_ram, build_bootloader]
+
+  # RTL twin of the firmware GLS (run_chip_core_gl.py --fw): ROM bootloader at
+  # 19200, image at FW_BAUD, scored by hw/tb/top/test_chip_core_gl_fw.py, so
+  # the baud change after the bank switch happens exactly as it does at gate
+  # level. Needs FW_TEST. The load is 1.3 s of simulated time, so no waves.
+  boot_gl:
+    description: As boot, with the netlist's 19200 ROM bootloader and test_chip_core_gl_fw.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_chip_core_gl_fw
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+        - --coverage
+    toplevel: grouper_soc_top
+    hooks:
+      pre_build: [build_fw_ram, build_bootloader_19200, restore_fw_baud]
 
   # CPU_TRACE turns on picorv32's trace port via cpu_ss's ENABLE_TRACE, but
   # ahb_debug is what actually writes cpu.trace - hence DEBUG_PERIPH as well.
