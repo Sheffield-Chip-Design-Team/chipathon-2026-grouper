@@ -120,6 +120,10 @@ module ahb_spi_m #(
   logic [2:0]                 word_address_r;
   logic [(DATA_WIDTH/8)-1:0]  byte_select;
   logic [(DATA_WIDTH/8)-1:0]  byte_select_r;
+  /* verilator lint_off UNUSEDSIGNAL */
+  logic [31:0]                cmd_lane_mask;  // CMD bits covered by this write
+  logic [31:0]                cmd_merged;     // CMD fields after this write ([0], [31:28] unused)
+  /* verilator lint_on UNUSEDSIGNAL */
   logic                       invalid_access;
 
   // Core interface
@@ -269,17 +273,24 @@ module ahb_spi_m #(
       if (write_enable)
         unique case (word_address_r)
 
+          // CTRL and CMD load each field only from its own byte lane, so
+          // byte and halfword writes leave the other fields alone
+          // (SPIM-ISSUE-033, the UART L1 bug in this block).
           ADDR_CTRL: begin
-            if (byte_select_r[0]) begin
-              // Writing CTRL while busy is ignored and flags CFG_ERR, as is
-              // an illegal CPOL/CPHA pair -- GRPR-SPIM-016.
-              if (spi_busy || (HWDATA[0] != HWDATA[1])) begin
-                int_cfg_err <= 1'b1;
-              end else begin
+            // Writing CTRL while busy is ignored and flags CFG_ERR
+            // (GRPR-SPIM-022), whichever lanes it covers. So is a write to
+            // lane 0 with an illegal CPOL/CPHA pair (GRPR-SPIM-016); that one
+            // also gets the ERROR response, and none of its lanes land.
+            if (spi_busy || (byte_select_r[0] && (HWDATA[0] != HWDATA[1]))) begin
+              int_cfg_err <= 1'b1;
+            end else begin
+              if (byte_select_r[0]) begin
                 ctrl_cpha    <= HWDATA[0];
                 ctrl_cpol    <= HWDATA[1];
                 ctrl_enable  <= HWDATA[3];
-                ctrl_clk_div <= HWDATA[15:8];
+              end
+              if (byte_select_r[1]) ctrl_clk_div <= HWDATA[15:8];
+              if (byte_select_r[2]) begin
                 ctrl_ie_done <= HWDATA[16];
                 ctrl_ie_err  <= HWDATA[17];
               end
@@ -287,24 +298,16 @@ module ahb_spi_m #(
           end
 
           ADDR_CMD: begin
-            if (byte_select_r[0]) begin
-              // START while BUSY, or while the block is disabled, is a
-              // configuration error.
-              if (spi_busy || (HWDATA[0] && !ctrl_enable)) begin
-                int_cfg_err <= 1'b1;
-              end else begin
-                spi_start      <= HWDATA[0];
-                cmd_opcode     <= HWDATA[8:1];
-                cmd_en         <= HWDATA[9];
-                cmd_addr_en    <= HWDATA[10];
-                cmd_addr_bytes <= HWDATA[12:11];
-                cmd_data_en    <= HWDATA[13];
-                cmd_dir        <= HWDATA[14];
-                cmd_dummy      <= HWDATA[19:15];
-                cmd_len        <= HWDATA[27:20];
-                flush_rx       <= HWDATA[28];
-                flush_tx       <= HWDATA[29];
-              end
+            // A CMD write while BUSY, or START while the block is disabled,
+            // is a configuration error and changes nothing.
+            if (spi_busy || (byte_select_r[0] && HWDATA[0] && !ctrl_enable)) begin
+              int_cfg_err <= 1'b1;
+            end else begin
+              {cmd_len, cmd_dummy, cmd_dir, cmd_data_en, cmd_addr_bytes,
+               cmd_addr_en, cmd_en, cmd_opcode} <= cmd_merged[27:1];
+              spi_start <= byte_select_r[0] && HWDATA[0];
+              flush_rx  <= byte_select_r[3] && HWDATA[28];
+              flush_tx  <= byte_select_r[3] && HWDATA[29];
             end
           end
 
@@ -398,6 +401,15 @@ module ahb_spi_m #(
   // The lanes this store wants to push, from the byte strobes.
   logic [3:0] write_lanes;
   assign write_lanes = byte_select_r;
+
+  // CMD descriptor fields after a write: bits from the written lanes, the
+  // rest kept. Fields that straddle a lane boundary (OPCODE, DUMMY,
+  // DATA_LEN) take each bit from its own lane.
+  assign cmd_lane_mask = {{8{byte_select_r[3]}}, {8{byte_select_r[2]}},
+                          {8{byte_select_r[1]}}, {8{byte_select_r[0]}}};
+  assign cmd_merged = ({4'b0, cmd_len, cmd_dummy, cmd_dir, cmd_data_en, cmd_addr_bytes,
+                        cmd_addr_en, cmd_en, cmd_opcode, 1'b0} & ~cmd_lane_mask)
+                    | (HWDATA & cmd_lane_mask);
 
   // Only a DATA store in its data phase has lanes to push. pushed_r is
   // non-zero only while that store is stalled, so an IDLE transfer, or any
