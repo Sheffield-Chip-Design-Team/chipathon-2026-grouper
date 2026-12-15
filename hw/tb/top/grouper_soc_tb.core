@@ -59,7 +59,6 @@ targets:
         - -Wno-fatal
         - --sv
         - --trace
-        - --trace-fst
         - --binary
         - --coverage
     toplevel: grouper_soc_hello_tb
