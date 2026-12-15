@@ -143,6 +143,28 @@ targets:
     coverage_scope: full
     fw_test: ""
 
+  - name: ahb_qspi_stream
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: stream
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  - name: ahb_qspi_aperture
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: aperture
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
   - name: ahb_spi_m_directed
     group: directed_tb
     core: sharc:comms_ip:ahb_spi_m_directed
