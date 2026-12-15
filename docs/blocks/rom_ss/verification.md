@@ -20,7 +20,7 @@ title: "rom_ss verification plan"
 - The bootloader runs at the top of every boot in `hazard3_jtag`.
 - The mask-ROM form (`ROM_INIT_CONST`) runs in GLS `test_boot_greeting`.
 - The formal `cpu_ss` harness uses a behavioural ROM model that matches [`GRPR-ROM-002`](spec.md#GRPR-ROM-002).
-- Nothing tests the out-of-range read added for #53.
+- `sw_rom_oob` checks the out-of-range read and ROM writes added for #53 (job 10393).
 
 **Coverage gap:**
 - Only the bootloader's own code paths are fetched.
@@ -34,14 +34,14 @@ title: "rom_ss verification plan"
 | []{#V-ROM-CHK-001}`V-ROM-CHK-001` | Sim | The ROM built from `boot.vmem` (`ROM_INIT_CONST`) runs the bootloader in the gate-level netlist | [`GRPR-ROM-001`](spec.md#GRPR-ROM-001) | GLS `test_boot_greeting` | ✅ done (report, netlist predates `052a550`) |
 | []{#V-ROM-CHK-002}`V-ROM-CHK-002` | Check | `boot.hex`, `boot.vmem` and `boot.meta.vh` are regenerated from `bootloader.c` and match what is committed | [`GRPR-ROM-001`](spec.md#GRPR-ROM-001) | new CI step running `build_bootloader.sh` and `git diff --exit-code` | ⬜ planned (#50) |
 | []{#V-ROM-CHK-003}`V-ROM-CHK-003` | Formal | `rom_rdata` updates only on `rom_read` and holds otherwise | [`GRPR-ROM-002`](spec.md#GRPR-ROM-002) | `cpu_ss.sby` ROM model (assumed there, not proven of `rom_ss`) | 🟨 partial: add a `rom_ss` property |
-| []{#V-ROM-CHK-004}`V-ROM-CHK-004` | Sim | Fetching or loading from a ROM address past `MEM_WORDS` returns 0, and a jump there traps as illegal | [`GRPR-ROM-003`](spec.md#GRPR-ROM-003) | new firmware test | ⬜ planned |
+| []{#V-ROM-CHK-004}`V-ROM-CHK-004` | Sim | Fetching or loading from a ROM address past `MEM_WORDS` returns 0, and a jump there traps as illegal | [`GRPR-ROM-003`](spec.md#GRPR-ROM-003) | `sw_rom_oob`: CRC of the whole window after attempted writes | 🟨 partial: reads and writes pass (job 10393); the trap on a jump past the image is not tested |
 | []{#V-ROM-CHK-005}`V-ROM-CHK-005` | Sim | `hi\n` appears; `W` then `R` round-trips; `B` starts the loaded program | [`GRPR-ROM-004`](spec.md#GRPR-ROM-004) | `hazard3_jtag` | ✅ done (job 10387) |
 
 ### 2a. Directed closure order
 
 1. [`V-ROM-CHK-002`](#V-ROM-CHK-002): rebuild the image in CI, so every other row runs the real bootloader.
-2. [`V-ROM-CHK-004`](#V-ROM-CHK-004): firmware that loads from `0x0000_0000 + 4*MEM_WORDS` and `0x0000_03fc` before the bank switch
-   (from a RAM-resident test, read `0x4000_0000 + …` after it).
+2. [`V-ROM-CHK-004`](#V-ROM-CHK-004): the reads are covered by `sw_rom_oob`; what is left is a jump past the image,
+   which should trap as an illegal instruction.
 
 ## 3. Regression commands
 

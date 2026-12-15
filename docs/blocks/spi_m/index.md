@@ -42,7 +42,7 @@ more. `STATUS.BUSY` and `IRQ_STATUS.TXN_COMPLETE` report completion.
 
 A `DATA` store pushes one byte per byte lane, low lane first, so `sw 0xDDCCBBAA` sends `AA BB CC DD`. The FIFO takes
 one byte per cycle, so the store's data phase pushes one lane per cycle and holds `HREADYOUT` low until the last one.
-A word store costs 3 wait states. This trace is from the `sw_reset_inflight` run (job 10387):
+A word store costs 3 wait states. This trace is from the `sw_reset_inflight` run (job 10393):
 
 ![A word store pushes four bytes in its own data phase](../../assets/waves/spi_m_word_push.svg)
 

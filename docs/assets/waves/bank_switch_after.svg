@@ -1,5 +1,5 @@
-<svg viewBox="0 0 756 400" width="756" height="400" role="img" aria-label="Bank switch with a SPI word store in flight, after the fix (job 10387)" xmlns="http://www.w3.org/2000/svg" class="wave">
-<title>Bank switch with a SPI word store in flight, after the fix (job 10387)</title>
+<svg viewBox="0 0 756 400" width="756" height="400" role="img" aria-label="Bank switch with a SPI word store in flight, after the fix (job 10393, 62d516d)" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>Bank switch with a SPI word store in flight, after the fix (job 10393, 62d516d)</title>
 <style>
 svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .bg { fill: #ffffff; }
@@ -30,8 +30,8 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 }
 </style>
 <rect class="bg" x="0" y="0" width="756" height="400"/>
-<rect class="shade" x="474" y="22" width="136" height="340"/>
-<text class="shade-t" x="478" y="358">CPU in reset</text>
+<rect class="shade" x="440" y="22" width="170" height="340"/>
+<text class="shade-t" x="444" y="358">CPU in reset</text>
 <line class="grid" x1="168" y1="20" x2="168" y2="362"/>
 <line class="grid" x1="202" y1="20" x2="202" y2="362"/>
 <line class="grid" x1="236" y1="20" x2="236" y2="362"/>
@@ -69,10 +69,10 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <text class="cyc" x="729.0" y="16" text-anchor="middle">13</text>
 <text class="cyc" x="160" y="16" text-anchor="end">cycle</text>
 <text class="lab" x="160" y="44.0" text-anchor="end">CPU HTRANS</text>
-<polygon class="bus" points="168,40.0 172,33 470,33 474,40.0 470,47 172,47"/>
-<text class="bv" x="321.0" y="44.0" text-anchor="middle">NONSEQ</text>
-<polygon class="bus" points="474,40.0 478,33 640,33 644,40.0 640,47 478,47"/>
-<text class="bv" x="559.0" y="44.0" text-anchor="middle">IDLE</text>
+<polygon class="bus" points="168,40.0 172,33 436,33 440,40.0 436,47 172,47"/>
+<text class="bv" x="304.0" y="44.0" text-anchor="middle">NONSEQ</text>
+<polygon class="bus" points="440,40.0 444,33 640,33 644,40.0 640,47 444,47"/>
+<text class="bv" x="542.0" y="44.0" text-anchor="middle">IDLE</text>
 <polygon class="bus" points="644,40.0 648,33 742,33 746,40.0 742,47 648,47"/>
 <text class="bv" x="695.0" y="44.0" text-anchor="middle">NONSEQ</text>
 <text class="lab" x="160" y="70.0" text-anchor="end">CPU HADDR</text>
@@ -80,20 +80,20 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <polygon class="bus" points="202,66.0 206,59 232,59 236,66.0 232,73 206,73"/>
 <polygon class="bus" points="236,66.0 240,59 266,59 270,66.0 266,73 240,73"/>
 <polygon class="bus" points="270,66.0 274,59 300,59 304,66.0 300,73 274,73"/>
-<polygon class="bus" points="304,66.0 308,59 470,59 474,66.0 470,73 308,73"/>
-<text class="bv" x="389.0" y="70.0" text-anchor="middle">0000_00dc</text>
-<polygon class="bus" points="474,66.0 478,59 674,59 678,66.0 674,73 478,73"/>
-<text class="bv" x="576.0" y="70.0" text-anchor="middle">0000_0000</text>
+<polygon class="bus" points="304,66.0 308,59 436,59 440,66.0 436,73 308,73"/>
+<text class="bv" x="372.0" y="70.0" text-anchor="middle">0000_00dc</text>
+<polygon class="bus" points="440,66.0 444,59 674,59 678,66.0 674,73 444,73"/>
+<text class="bv" x="559.0" y="70.0" text-anchor="middle">0000_0000</text>
 <polygon class="bus" points="678,66.0 682,59 708,59 712,66.0 708,73 682,73"/>
 <polygon class="bus" points="712,66.0 716,59 742,59 746,66.0 742,73 716,73"/>
 <text class="lab" x="160" y="96.0" text-anchor="end">CPU HREADY</text>
-<polyline class="bit" points="168,85 202,85 202,85 236,85 236,85 270,85 270,85 304,85 304,99 338,99 338,99 372,99 372,99 406,99 406,99 440,99 440,99 474,99 474,99 508,99 508,99 542,99 542,85 576,85 576,85 610,85 610,85 644,85 644,85 678,85 678,85 712,85 712,85 746,85"/>
+<polyline class="bit" points="168,85 202,85 202,85 236,85 236,85 270,85 270,85 304,85 304,99 338,99 338,99 372,99 372,99 406,99 406,85 440,85 440,85 474,85 474,85 508,85 508,85 542,85 542,85 576,85 576,85 610,85 610,85 644,85 644,85 678,85 678,85 712,85 712,85 746,85"/>
 <text class="lab" x="160" y="122.0" text-anchor="end">block_r</text>
-<polyline class="bit" points="168,125 202,125 202,125 236,125 236,125 270,125 270,125 304,125 304,111 338,111 338,111 372,111 372,111 406,111 406,111 440,111 440,111 474,111 474,111 508,111 508,111 542,111 542,125 576,125 576,125 610,125 610,125 644,125 644,125 678,125 678,125 712,125 712,125 746,125"/>
+<polyline class="bit" points="168,125 202,125 202,125 236,125 236,125 270,125 270,125 304,125 304,111 338,111 338,111 372,111 372,111 406,111 406,111 440,111 440,111 474,111 474,111 508,111 508,125 542,125 542,125 576,125 576,125 610,125 610,125 644,125 644,125 678,125 678,125 712,125 712,125 746,125"/>
 <text class="lab" x="160" y="148.0" text-anchor="end">rst_go_r</text>
-<polyline class="bit" points="168,151 202,151 202,151 236,151 236,151 270,151 270,151 304,151 304,151 338,151 338,151 372,151 372,151 406,151 406,151 440,151 440,151 474,151 474,137 508,137 508,137 542,137 542,151 576,151 576,151 610,151 610,151 644,151 644,151 678,151 678,151 712,151 712,151 746,151"/>
+<polyline class="bit" points="168,151 202,151 202,151 236,151 236,151 270,151 270,151 304,151 304,151 338,151 338,151 372,151 372,151 406,151 406,151 440,151 440,137 474,137 474,137 508,137 508,137 542,137 542,151 576,151 576,151 610,151 610,151 644,151 644,151 678,151 678,151 712,151 712,151 746,151"/>
 <text class="lab" x="160" y="174.0" text-anchor="end">CPU reset (rst_n_cpu)</text>
-<polyline class="bit" points="168,163 202,163 202,163 236,163 236,163 270,163 270,163 304,163 304,163 338,163 338,163 372,163 372,163 406,163 406,163 440,163 440,163 474,163 474,177 508,177 508,177 542,177 542,177 576,177 576,177 610,177 610,163 644,163 644,163 678,163 678,163 712,163 712,163 746,163"/>
+<polyline class="bit" points="168,163 202,163 202,163 236,163 236,163 270,163 270,163 304,163 304,163 338,163 338,163 372,163 372,163 406,163 406,163 440,163 440,177 474,177 474,177 508,177 508,177 542,177 542,177 576,177 576,177 610,177 610,163 644,163 644,163 678,163 678,163 712,163 712,163 746,163"/>
 <text class="lab" x="160" y="200.0" text-anchor="end">bus HTRANS</text>
 <polygon class="bus" points="168,196.0 172,189 266,189 270,196.0 266,203 172,203"/>
 <text class="bv" x="219.0" y="200.0" text-anchor="middle">IDLE</text>
@@ -105,10 +105,10 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <polygon class="bus" points="202,222.0 206,215 232,215 236,222.0 232,229 206,229"/>
 <polygon class="bus" points="236,222.0 240,215 266,215 270,222.0 266,229 240,229"/>
 <polygon class="bus" points="270,222.0 274,215 300,215 304,222.0 300,229 274,229"/>
-<polygon class="bus" points="304,222.0 308,215 470,215 474,222.0 470,229 308,229"/>
-<text class="bv" x="389.0" y="226.0" text-anchor="middle">0000_00dc</text>
-<polygon class="bus" points="474,222.0 478,215 674,215 678,222.0 674,229 478,229"/>
-<text class="bv" x="576.0" y="226.0" text-anchor="middle">0000_0000</text>
+<polygon class="bus" points="304,222.0 308,215 436,215 440,222.0 436,229 308,229"/>
+<text class="bv" x="372.0" y="226.0" text-anchor="middle">0000_00dc</text>
+<polygon class="bus" points="440,222.0 444,215 674,215 678,222.0 674,229 444,229"/>
+<text class="bv" x="559.0" y="226.0" text-anchor="middle">0000_0000</text>
 <polygon class="bus" points="678,222.0 682,215 708,215 712,222.0 708,229 682,229"/>
 <polygon class="bus" points="712,222.0 716,215 742,215 746,222.0 742,229 716,229"/>
 <text class="lab" x="160" y="252.0" text-anchor="end">bus HWDATA</text>
@@ -118,10 +118,10 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <text class="bv" x="253.0" y="252.0" text-anchor="middle">0</text>
 <polygon class="bus" points="270,248.0 274,241 300,241 304,248.0 300,255 274,255"/>
 <text class="bv" x="287.0" y="252.0" text-anchor="middle">1</text>
-<polygon class="bus" points="304,248.0 308,241 470,241 474,248.0 470,255 308,255"/>
-<text class="bv" x="389.0" y="252.0" text-anchor="middle">DDCCBBAA</text>
-<polygon class="bus0" points="474,248.0 478,241 674,241 678,248.0 674,255 478,255"/>
-<text class="bv" x="576.0" y="252.0" text-anchor="middle">0</text>
+<polygon class="bus" points="304,248.0 308,241 436,241 440,248.0 436,255 308,255"/>
+<text class="bv" x="372.0" y="252.0" text-anchor="middle">DDCCBBAA</text>
+<polygon class="bus0" points="440,248.0 444,241 674,241 678,248.0 674,255 444,255"/>
+<text class="bv" x="559.0" y="252.0" text-anchor="middle">0</text>
 <polygon class="bus" points="678,248.0 682,241 742,241 746,248.0 742,255 682,255"/>
 <text class="bv" x="712.0" y="252.0" text-anchor="middle">1FF0</text>
 <text class="lab" x="160" y="278.0" text-anchor="end">bus HREADY</text>
@@ -145,16 +145,14 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <text class="bv" x="389.0" y="330.0" text-anchor="middle">CC</text>
 <polygon class="bus" points="406,326.0 410,319 436,319 440,326.0 436,333 410,333"/>
 <text class="bv" x="423.0" y="330.0" text-anchor="middle">DD</text>
-<polygon class="bus" points="440,326.0 444,319 470,319 474,326.0 470,333 444,333"/>
-<text class="bv" x="457.0" y="330.0" text-anchor="middle">AA</text>
-<polygon class="bus0" points="474,326.0 478,319 674,319 678,326.0 674,333 478,333"/>
-<text class="bv" x="576.0" y="330.0" text-anchor="middle">00</text>
+<polygon class="bus0" points="440,326.0 444,319 674,319 678,326.0 674,333 444,333"/>
+<text class="bv" x="559.0" y="330.0" text-anchor="middle">00</text>
 <polygon class="bus" points="678,326.0 682,319 742,319 746,326.0 742,333 682,333"/>
 <text class="bv" x="712.0" y="330.0" text-anchor="middle">F0</text>
 <line class="mark" x1="270" y1="22" x2="270" y2="362"/>
 <text class="mark-t" x="273" y="32">1</text>
 <text class="mark-t" x="10" y="376">1  bank-switch data phase / SPI store address phase</text>
-<line class="mark" x1="474" y1="22" x2="474" y2="362"/>
-<text class="mark-t" x="477" y="32">2</text>
-<text class="mark-t" x="10" y="392">2  bus idle: rst_go_r</text>
+<line class="mark" x1="440" y1="22" x2="440" y2="362"/>
+<text class="mark-t" x="443" y="32">2</text>
+<text class="mark-t" x="10" y="392">2  SPI store done: rst_go_r</text>
 </svg>

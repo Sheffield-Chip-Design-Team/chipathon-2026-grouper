@@ -30,7 +30,7 @@ Pad routing is in the [GPIO plan](../gpio/verification.md).
 - **Firmware** `sw_spi_m` does real APS6404L reads and writes through the pads. `sw_reset_inflight` checks that a word
   store survives a bank-switch reset next to it.
 - **Formal** puts the whole SPI master behind the fabric (`periph_ss … soc`). That task found #45 (an IDLE stalled
-  behind a store to a full FIFO). It still needs a rerun on the fixed RTL.
+  behind a store to a full FIFO). It passes on the fixed RTL (job 10391).
 
 **Coverage gaps:**
 - There is no functional coverage.
@@ -73,15 +73,14 @@ Pad routing is in the [GPIO plan](../gpio/verification.md).
 | []{#V-SPIM-CHK-011}`V-SPIM-CHK-011` | Sim | Lanes reach the wire low lane first, none dropped or repeated | [`GRPR-SPIM-024`](spec.md#GRPR-SPIM-024) | `test_word_push_wait_states` (MOSI stream) | ✅ done (job 10387) |
 | []{#V-SPIM-CHK-012}`V-SPIM-CHK-012` | Sim | A word store at every point of the FIFO draining: the bytes sent are a prefix of the word; OVERFLOW is set exactly when fewer than four went; an IDLE after the store never stalls | [`GRPR-SPIM-024`](spec.md#GRPR-SPIM-024), [`GRPR-SPIM-025`](spec.md#GRPR-SPIM-025) | `test_word_push_meets_full_fifo` (fails on the old RTL, job 10386), `test_tx_overrun` (byte store to a full FIFO) | ✅ done (job 10387) |
 | []{#V-SPIM-CHK-016}`V-SPIM-CHK-016` | Sim | A word store whose data phase is followed at once by a CPU reset reaches the device intact | [`GRPR-SPIM-025`](spec.md#GRPR-SPIM-025) | `sw_reset_inflight` | ✅ done (job 10387) |
-| []{#V-SPIM-CHK-017}`V-SPIM-CHK-017` | Formal | The SPI master answers every legal manager within AHB-Lite inside `periph_ss`, with no unbounded stall | [`GRPR-SPIM-001`](spec.md#GRPR-SPIM-001), [`GRPR-SPIM-025`](spec.md#GRPR-SPIM-025) | `periph_ss.sby` `soc`, `bmc` | 🟨 partial: failed on #45; rerun on `052a550` |
+| []{#V-SPIM-CHK-017}`V-SPIM-CHK-017` | Formal | The SPI master answers every legal manager within AHB-Lite inside `periph_ss`, with no unbounded stall | [`GRPR-SPIM-001`](spec.md#GRPR-SPIM-001), [`GRPR-SPIM-025`](spec.md#GRPR-SPIM-025) | `periph_ss.sby` `soc`, `bmc` | ✅ done (bounded, job 10391) |
 | []{#V-SPIM-CHK-013}`V-SPIM-CHK-013` | Sim | A push stall followed by an ERROR response: the ERROR's second cycle has `HREADYOUT` high | [`GRPR-SPIM-024`](spec.md#GRPR-SPIM-024), [`GRPR-SPIM-016`](spec.md#GRPR-SPIM-016) | new directed test | ⬜ planned |
 | []{#V-SPIM-COV-005}`V-SPIM-COV-005` | Coverage | `HSIZE` × `HADDR[1:0]` × TX occupancy on `DATA` stores | [`GRPR-SPIM-024`](spec.md#GRPR-SPIM-024) | coverage collector | ⬜ planned |
 
 ### 2a. Directed closure order
 
-1. Rerun `periph_ss.sby soc` on `052a550` ([`V-SPIM-CHK-017`](#V-SPIM-CHK-017)).
-2. [`V-SPIM-CHK-013`](#V-SPIM-CHK-013) and [`V-SPIM-CHK-008`](#V-SPIM-CHK-008), both small additions to the directed suite.
-3. The `FIFO_DEPTH` sweep ([`V-SPIM-COV-002`](#V-SPIM-COV-002)).
+1. [`V-SPIM-CHK-013`](#V-SPIM-CHK-013) and [`V-SPIM-CHK-008`](#V-SPIM-CHK-008), both small additions to the directed suite.
+2. The `FIFO_DEPTH` sweep ([`V-SPIM-COV-002`](#V-SPIM-COV-002)).
 4. Define RP2040 compatibility criteria, or drop [`GRPR-SPIM-INFO-001`](spec.md#GRPR-SPIM-INFO-001).
 
 ## 3. Regression commands

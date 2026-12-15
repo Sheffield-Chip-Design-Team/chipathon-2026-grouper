@@ -58,18 +58,18 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <text class="lab" x="160" y="96.0" text-anchor="end">HADDR</text>
 <polygon class="bus" points="168,92.0 172,85 198,85 202,92.0 198,99 172,99"/>
 <polygon class="bus" points="202,92.0 206,85 232,85 236,92.0 232,99 206,99"/>
-<polygon class="bus" points="236,92.0 240,85 402,85 406,92.0 402,99 240,99"/>
-<text class="bv" x="321.0" y="96.0" text-anchor="middle">0000_00dc</text>
-<polygon class="bus" points="406,92.0 410,85 436,85 440,92.0 436,99 410,99"/>
+<polygon class="bus" points="236,92.0 240,85 368,85 372,92.0 368,99 240,99"/>
+<text class="bv" x="304.0" y="96.0" text-anchor="middle">0000_00dc</text>
+<polygon class="bus" points="372,92.0 376,85 436,85 440,92.0 436,99 376,99"/>
 <text class="lab" x="160" y="122.0" text-anchor="end">HWDATA</text>
 <polygon class="bus0" points="168,118.0 172,111 198,111 202,118.0 198,125 172,125"/>
 <text class="bv" x="185.0" y="122.0" text-anchor="middle">0</text>
 <polygon class="bus" points="202,118.0 206,111 232,111 236,118.0 232,125 206,125"/>
 <text class="bv" x="219.0" y="122.0" text-anchor="middle">1</text>
-<polygon class="bus" points="236,118.0 240,111 402,111 406,118.0 402,125 240,125"/>
-<text class="bv" x="321.0" y="122.0" text-anchor="middle">DDCCBBAA</text>
-<polygon class="bus0" points="406,118.0 410,111 436,111 440,118.0 436,125 410,125"/>
-<text class="bv" x="423.0" y="122.0" text-anchor="middle">0</text>
+<polygon class="bus" points="236,118.0 240,111 368,111 372,118.0 368,125 240,125"/>
+<text class="bv" x="304.0" y="122.0" text-anchor="middle">DDCCBBAA</text>
+<polygon class="bus0" points="372,118.0 376,111 436,111 440,118.0 436,125 376,125"/>
+<text class="bv" x="406.0" y="122.0" text-anchor="middle">0</text>
 <text class="lab" x="160" y="148.0" text-anchor="end">HREADYOUT</text>
 <polyline class="bit" points="168,137 202,137 202,137 236,137 236,151 270,151 270,151 304,151 304,151 338,151 338,137 372,137 372,137 406,137 406,137 440,137"/>
 <text class="lab" x="160" y="174.0" text-anchor="end">tx_push</text>
@@ -87,10 +87,8 @@ svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 <text class="bv" x="321.0" y="200.0" text-anchor="middle">CC</text>
 <polygon class="bus" points="338,196.0 342,189 368,189 372,196.0 368,203 342,203"/>
 <text class="bv" x="355.0" y="200.0" text-anchor="middle">DD</text>
-<polygon class="bus" points="372,196.0 376,189 402,189 406,196.0 402,203 376,203"/>
-<text class="bv" x="389.0" y="200.0" text-anchor="middle">AA</text>
-<polygon class="bus0" points="406,196.0 410,189 436,189 440,196.0 436,203 410,203"/>
-<text class="bv" x="423.0" y="200.0" text-anchor="middle">00</text>
+<polygon class="bus0" points="372,196.0 376,189 436,189 440,196.0 436,203 376,203"/>
+<text class="bv" x="406.0" y="200.0" text-anchor="middle">00</text>
 <text class="lab" x="160" y="226.0" text-anchor="end">tx_full</text>
 <polyline class="bit" points="168,229 202,229 202,229 236,229 236,229 270,229 270,229 304,229 304,229 338,229 338,229 372,229 372,215 406,215 406,215 440,215"/>
 <line class="mark" x1="236" y1="22" x2="236" y2="244"/>

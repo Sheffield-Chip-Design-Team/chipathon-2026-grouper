@@ -48,4 +48,4 @@ The 2026-12-15 report signs off the macro, run `ace_hz_eco_final` on `033a309`:
 Still open:
 - the slew and cap limits, counted against LibreLane's defaults rather than the library's (#49);
 - the pin template, which is a placeholder until the organisers' 30-pad DEF arrives (#48);
-- the RTL fixes in `052a550`, which are not yet in a signed-off netlist.
+- the RTL fixes in `052a550` and `62d516d`, which are not yet in a signed-off netlist.

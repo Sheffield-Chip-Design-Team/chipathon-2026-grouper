@@ -39,12 +39,13 @@ subset, `LEGS=…`) as one job.
 | --- | --- |
 | lint | `grouper_soc_lint`, `ahb_uart_lint`, `ahb_gpio_ctrl_lint`, `ahb_qspi_lint`, `ahb_spi_m_lint`, `ahb_spi_s_lint` |
 | block | `ahb_uart_directed`, `ahb_gpio_ctrl_directed`, `ahb_qspi_directed`, `ahb_spi_m_directed`; `ahb_uart_mdv` (fail_ok) |
-| SoC | `grouper_soc_tb_top`, `hazard3_jtag`, and the firmware legs `sw_fibonnaci`, `sw_uart_echo`, `sw_uart_irq`, `sw_gpio_regs`, `sw_gpio_echo`, `sw_spi_m`, `sw_qspi`, `sw_reset_inflight`, `sw_stdlib_*` |
+| SoC | `grouper_soc_tb_top`, `hazard3_jtag`, and the firmware legs `sw_fibonnaci`, `sw_uart_echo`, `sw_uart_irq`, `sw_gpio_regs`, `sw_gpio_echo`, `sw_spi_m`, `sw_qspi`, `sw_reset_inflight`, `sw_rom_oob`, `sw_stdlib_*` |
 | lite | `lite_sw_uart_echo`, `lite_sw_gpio_regs`, `lite_sw_gpio_echo`, `lite_sw_spi_m` (the `GROUPER_LITE` build) |
 | archive | `ahb_spi_s_directed` (fail_ok), `ahb_spi_s_debug_port`: the SPI slave, not in the Hazard3 SoC |
 
-The last full run is job 10387 on `052a550`: 30 of 32 legs passed, and the two that failed to build for lack of
-`lz4.h` passed with VCD tracing in job 10388.
+The last full run is job 10393 on `2b1fee7`: 31 of 33 legs passed. The other two, `ahb_qspi_directed` and
+`grouper_soc_tb_top`, did not build for lack of `lz4.h` on the cluster, as in job 10387; both passed with VCD tracing
+in job 10388. The formal tasks were last run in job 10391 on `work/hz-formal` (`28dc2f7`), and all 15 passed.
 
 ## Plans
 

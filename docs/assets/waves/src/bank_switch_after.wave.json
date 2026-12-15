@@ -1,5 +1,5 @@
 {
- "title": "Bank switch with a SPI word store in flight, after the fix (job 10387)",
+ "title": "Bank switch with a SPI word store in flight, after the fix (job 10393, 62d516d)",
  "window": "bank_switch_after.window.json",
  "start": -3,
  "stop": 14,
@@ -81,13 +81,13 @@
    "bank-switch data phase / SPI store address phase"
   ],
   [
-   6,
-   "bus idle: rst_go_r"
+   5,
+   "SPI store done: rst_go_r"
   ]
  ],
  "shade": [
   [
-   6,
+   5,
    10,
    "CPU in reset"
   ]

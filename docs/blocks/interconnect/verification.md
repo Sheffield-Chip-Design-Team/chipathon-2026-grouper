@@ -23,8 +23,8 @@ own plan.
 - `soc … soc_waived` puts the real peripherals behind the fabric (BMC 80).
 - Every firmware leg uses the fabric.
 
-**Coverage gap:** the full `soc … soc` task failed on the SPI master's issue #45. The fix is in `052a550`, but the task
-has not been rerun.
+The full `soc … soc` and `soc … bmc` tasks, which failed on the SPI master's issue #45, pass on the fixed RTL
+(job 10391).
 
 ## 2. Verification items
 
@@ -34,7 +34,7 @@ has not been rerun.
 | []{#V-IC-CHK-002}`V-IC-CHK-002` | Formal | Each slot carries the manager's address phase and write data unchanged | [`GRPR-IC-002`](spec.md#GRPR-IC-002) | `interconnect … ship` (`XBAR_FANOUT`) | ✅ done (unbounded) |
 | []{#V-IC-CHK-003}`V-IC-CHK-003` | Formal | The owning slot's `HREADYOUT`, `HRESP` and `HRDATA` reach the manager for its whole data phase | [`GRPR-IC-003`](spec.md#GRPR-IC-003) | `interconnect … ship` (`XBAR_ROUTE_READY`, `_RESP`, `_RDATA`) | ✅ done (unbounded) |
 | []{#V-IC-CHK-004}`V-IC-CHK-004` | Formal | NONSEQ to an unmapped address gets a two-cycle ERROR; IDLE/BUSY get a zero-wait OKAY | [`GRPR-IC-004`](spec.md#GRPR-IC-004) | `interconnect … ship` (ERRS rules; #32 fix confirmed) | ✅ done (unbounded) |
-| []{#V-IC-CHK-005}`V-IC-CHK-005` | Formal | The fabric with the real peripherals behind it answers every legal manager within AHB-Lite | [`GRPR-IC-003`](spec.md#GRPR-IC-003), [`GRPR-IC-004`](spec.md#GRPR-IC-004) | `soc … soc`, `soc … bmc` | 🟨 partial: `soc_waived` passes; `soc` failed on #45, rerun on `052a550` |
+| []{#V-IC-CHK-005}`V-IC-CHK-005` | Formal | The fabric with the real peripherals behind it answers every legal manager within AHB-Lite | [`GRPR-IC-003`](spec.md#GRPR-IC-003), [`GRPR-IC-004`](spec.md#GRPR-IC-004) | `soc … soc`, `soc … bmc` | ✅ done (bounded, job 10391) |
 | []{#V-IC-CHK-006}`V-IC-CHK-006` | Sim | A read of the old SPI slave window `0x8000_7000` returns a bus fault to firmware and `HRDATA` = `0xBAADBEEF` | [`GRPR-IC-004`](spec.md#GRPR-IC-004), [`GRPR-IC-005`](spec.md#GRPR-IC-005) | new firmware test | ⬜ planned |
 
 ## 3. Regression commands

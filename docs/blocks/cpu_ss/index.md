@@ -61,12 +61,17 @@ loaded program. The register survives that reset; only the chip reset clears it.
 
 Three sources reset the CPU without resetting anything else: the bank-switch store, the debug module's `ndmreset`, and
 a debug hart reset. Peripherals keep running across that reset, so it must not land in the middle of a transfer
-(issue #44). The request is therefore held off until the bus is idle:
+(issue #44). The request is therefore held off until the data phase in flight has completed:
 
-1. At the next transfer boundary, `block_r` stalls the CPU (its `HREADY` goes low) and forces the peripheral `HTRANS`
-   to IDLE, so no new address phase starts.
-2. The data phase already in flight runs to completion on the bus, with the CPU still holding `HWDATA`.
-3. Once no data phase is outstanding, `rst_go_r` pulses into the CPU reset synchroniser.
+1. At the next transfer boundary `block_r` sets. From then on no address phase is taken: the peripheral `HTRANS` is
+   forced to IDLE, and nothing is sent to the ROM, the RAM or the bank register.
+2. The data phase already in flight runs to completion as normal, and the CPU sees its result.
+3. On the edge where it completes, `rst_go_r` asserts into the CPU reset synchroniser. The address phase the CPU
+   presented in that cycle looks accepted to the CPU, but it is swallowed: the CPU is in reset before its data phase.
+
+`block_r` never holds the CPU's `HREADY` low. The first version of the fix (`052a550`) did, and formal (job 10389)
+showed that breaks AHB-Lite on the CPU port: an IDLE data phase got a wait state, and `HREADY` stayed low while the
+CPU was in reset. `62d516d` replaced it with the scheme above, and the formal tasks pass on it (job 10391).
 
 A NONSEQ the CPU has already driven during a wait state must stay until it is accepted (AHB-Lite §3.6.2). So a
 request that arrives mid-wait lets that one transfer through and blocks the next.
@@ -81,14 +86,15 @@ instead of `AA BB CC DD`:
 
 ![Before: the CPU reset cuts the SPI store's data phase](../../assets/waves/bank_switch_before.svg)
 
-**After the fix** (job 10387). `block_r` rises with the request. The CPU's next fetch (`0x…dc`) is held off the bus,
-and the SPI store completes with its real data: `AA`, `BB`, `CC`, `DD` are pushed while `HREADY` is low for three
-cycles. The data phase ends in cycle 4, `rst_go_r` fires in cycle 6, and the CPU fetches from `0x0` again in cycle 11:
+**After the fix** (job 10393, `62d516d`). `block_r` rises with the request. The CPU's next fetch (`0x…dc`) never
+reaches the bus, and the SPI store completes with its real data: `AA`, `BB`, `CC`, `DD` are pushed while the SPI
+master holds `HREADY` low for three cycles (its own wait states, passed through to the CPU). The data phase ends in
+cycle 4, `rst_go_r` and the CPU reset follow in cycle 5, and the CPU fetches from `0x0` again in cycle 11:
 
 ![After: the store completes, then the CPU is reset](../../assets/waves/bank_switch_after.svg)
 
-The cost is the length of the transfer in flight plus two cycles: here the reset lands 5 cycles later than before. The restarted CPU never
-sees the held transfer complete; whatever it returned is discarded with the old CPU state.
+The cost is the rest of the transfer in flight: here the reset lands 4 cycles later than before the fix. The
+swallowed fetch is simply lost with the old CPU state; the restarted CPU fetches from `0x0`.
 
 ## Interrupts
 
