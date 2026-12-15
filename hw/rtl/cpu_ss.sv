@@ -80,12 +80,44 @@ module cpu_ss
   logic        sbus_write, sbus_vld, sbus_rdy, sbus_err;
 
   // --- Resets ------------------------------------------------------------------
+  // Three things reset the CPU without resetting the peripheral bus: the debug
+  // module's ndmreset (sys_reset_req) and hart reset, and the bank switch. The
+  // bus can be in the middle of a peripheral transfer when one arrives (#44).
+  //
+  // - The request is applied one cycle later (cpu_rst_fire), and only at an
+  //   edge where the bus shows IDLE (not NONSEQ, SEQ or BUSY). So no transfer is
+  //   accepted at the edge the CPU goes into reset, no held NONSEQ is withdrawn
+  //   (AHB-Lite 3.6.1), and a peripheral write always has at least one
+  //   data-phase cycle with the CPU still running to drive HWDATA.
+  // - While a request is pending, a ROM/RAM read is held in a wait
+  //   state and starts no peripheral address phase, so the CPU cannot keep
+  //   the bus busy and postpone the reset.
+  // - A peripheral data phase still on the bus when the reset lands is
+  //   finished by cpu_ss with HWDATA held from ext_wdata_q, and the CPU is
+  //   kept in reset until it has. The CPU never sees its response.
   logic bank_reset_r;   // one-cycle pulse after a bank switch write
+  logic bank_pend;      // bank-switch reset requested, not yet fired
+  logic cpu_rst_req, cpu_rst_fire, cpu_rst_hold;
+  logic dph_ext;        // a peripheral data phase is on the bus
   logic rst_n_cpu;
+
+  assign cpu_rst_req = sys_reset_req || hart_reset_req || bank_reset_r || bank_pend;
+
+  always_ff @(posedge HCLK, negedge HRESETn) begin
+    if (!HRESETn) begin
+      cpu_rst_fire <= 1'b0;
+      bank_pend    <= 1'b0;
+    end else begin
+      cpu_rst_fire <= (cpu_rst_req && HTRANS == 2'b00)
+                   || (cpu_rst_fire && dph_ext && !HREADY);
+      if (cpu_rst_fire)      bank_pend <= 1'b0;
+      else if (bank_reset_r) bank_pend <= 1'b1;
+    end
+  end
 
   hazard3_reset_sync u_cpu_rst_sync (
     .clk       (HCLK),
-    .rst_n_in  (HRESETn && !(sys_reset_req || hart_reset_req || bank_reset_r)),
+    .rst_n_in  (HRESETn && !cpu_rst_fire),
     .rst_n_out (rst_n_cpu)
   );
 
@@ -244,7 +276,7 @@ module cpu_ss
   assign sel_ram = sel_low && (c_haddr[30] != bank_switch);
 
   // Data phase state
-  logic        dph_ext, dph_rom, dph_ram, dph_bs, dph_write;
+  logic        dph_rom, dph_ram, dph_bs, dph_write;
   logic        read_wait;       // first cycle of a RAM read that collided with a write
   logic [31:0] dph_addr;
   logic [3:0]  dph_wstrb;
@@ -252,14 +284,39 @@ module cpu_ss
   logic accept;                 // this cycle's address phase is taken
   logic collide;
 
-  assign c_hready = dph_ext ? HREADY : !read_wait;
-  assign c_hresp  = dph_ext && HRESP;
+  // ext_orphan: the peripheral data phase on the bus outlived the CPU that
+  // started it (#44); cpu_ss finishes it while the CPU is in reset.
+  logic        ext_orphan;
+  logic [31:0] ext_wdata_q;     // HWDATA of the data phase, for an orphaned write
+  assign ext_orphan = dph_ext && !rst_n_cpu;
+
+  // Reset pending: wait-state a ROM or RAM read. Not a write, which RAM and
+  // the bank switch perform in its first data-phase cycle: stalling it and
+  // then resetting would leave a store done that the CPU never saw complete.
+  assign cpu_rst_hold = cpu_rst_req && (dph_rom || dph_ram) && !dph_write;
+
+  assign c_hready = !rst_n_cpu    ? 1'b1
+                  : cpu_rst_hold  ? 1'b0
+                  : dph_ext       ? HREADY
+                  :                 !read_wait;
+  assign c_hresp  = rst_n_cpu && dph_ext && HRESP;
   assign accept   = c_hready && c_htrans[1];
   assign collide  = accept && sel_ram && !c_hwrite && dph_ram && dph_write;
 
+  // The peripheral data phase follows the bus, on the system reset, so a CPU
+  // reset cannot lose track of a transfer still in flight.
+  always_ff @(posedge HCLK, negedge HRESETn) begin
+    if (!HRESETn) begin
+      dph_ext     <= 1'b0;
+      ext_wdata_q <= '0;
+    end else begin
+      if (HREADY)    dph_ext     <= HTRANS[1];
+      if (rst_n_cpu) ext_wdata_q <= c_hwdata;
+    end
+  end
+
   always_ff @(posedge HCLK, negedge rst_n_cpu) begin
     if (!rst_n_cpu) begin
-      dph_ext   <= 1'b0;
       dph_rom   <= 1'b0;
       dph_ram   <= 1'b0;
       dph_bs    <= 1'b0;
@@ -270,7 +327,6 @@ module cpu_ss
     end else begin
       read_wait <= collide;
       if (c_hready) begin
-        dph_ext   <= accept && sel_ext;
         dph_rom   <= accept && sel_rom;
         dph_ram   <= accept && sel_ram;
         dph_bs    <= accept && sel_bs;
@@ -316,15 +372,16 @@ module cpu_ss
                   : dph_bs  ? {31'b0, bank_switch}
                   : 32'h0;
 
-  // Peripheral bus. Held IDLE while a local read is stalling, so the
-  // interconnect never accepts an address phase the CPU has not completed.
+  // Peripheral bus. Held IDLE while a local data phase is stalling, so the
+  // interconnect never accepts an address phase the CPU has not completed,
+  // and while the CPU is in reset.
   assign HADDR     = c_haddr;
   assign HBURST    = c_hburst;
   assign HMASTLOCK = c_hmastlock;
   assign HPROT     = c_hprot;
   assign HSIZE     = c_hsize;
-  assign HTRANS    = (sel_ext && !read_wait) ? c_htrans : 2'b00;
-  assign HWDATA    = c_hwdata;
+  assign HTRANS    = (sel_ext && !read_wait && !cpu_rst_hold && rst_n_cpu) ? c_htrans : 2'b00;
+  assign HWDATA    = ext_orphan ? ext_wdata_q : c_hwdata;
   assign HWRITE    = c_hwrite;
 
 endmodule
