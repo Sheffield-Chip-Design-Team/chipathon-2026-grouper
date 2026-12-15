@@ -197,10 +197,11 @@ which names the test or check and its status.
 | [`GRPR-SPIM-019`](../blocks/spi_m/spec.md#GRPR-SPIM-019) | covered | [`V-SPIM-CHK-009`](../blocks/spi_m/verification.md#V-SPIM-CHK-009) |
 | [`GRPR-SPIM-020`](../blocks/spi_m/spec.md#GRPR-SPIM-020) | covered | [`V-SPIM-CHK-006`](../blocks/spi_m/verification.md#V-SPIM-CHK-006) |
 | [`GRPR-SPIM-021`](../blocks/spi_m/spec.md#GRPR-SPIM-021) | covered | [`V-SPIM-CHK-014`](../blocks/spi_m/verification.md#V-SPIM-CHK-014) |
-| [`GRPR-SPIM-022`](../blocks/spi_m/spec.md#GRPR-SPIM-022) | covered | [`V-SPIM-CHK-015`](../blocks/spi_m/verification.md#V-SPIM-CHK-015) |
+| [`GRPR-SPIM-022`](../blocks/spi_m/spec.md#GRPR-SPIM-022) | covered | [`V-SPIM-CHK-015`](../blocks/spi_m/verification.md#V-SPIM-CHK-015), [`V-SPIM-CHK-018`](../blocks/spi_m/verification.md#V-SPIM-CHK-018) |
 | [`GRPR-SPIM-023`](../blocks/spi_m/spec.md#GRPR-SPIM-023) | covered | [`V-SPIM-COV-002`](../blocks/spi_m/verification.md#V-SPIM-COV-002), [`V-SPIM-STM-008`](../blocks/spi_m/verification.md#V-SPIM-STM-008) |
 | [`GRPR-SPIM-024`](../blocks/spi_m/spec.md#GRPR-SPIM-024) | covered | [`V-SPIM-CHK-010`](../blocks/spi_m/verification.md#V-SPIM-CHK-010), [`V-SPIM-CHK-011`](../blocks/spi_m/verification.md#V-SPIM-CHK-011), [`V-SPIM-CHK-012`](../blocks/spi_m/verification.md#V-SPIM-CHK-012), [`V-SPIM-CHK-013`](../blocks/spi_m/verification.md#V-SPIM-CHK-013), [`V-SPIM-COV-005`](../blocks/spi_m/verification.md#V-SPIM-COV-005), [`V-SPIM-STM-010`](../blocks/spi_m/verification.md#V-SPIM-STM-010) |
 | [`GRPR-SPIM-025`](../blocks/spi_m/spec.md#GRPR-SPIM-025) | covered | [`V-SPIM-CHK-012`](../blocks/spi_m/verification.md#V-SPIM-CHK-012), [`V-SPIM-CHK-016`](../blocks/spi_m/verification.md#V-SPIM-CHK-016), [`V-SPIM-CHK-017`](../blocks/spi_m/verification.md#V-SPIM-CHK-017) |
+| [`GRPR-SPIM-026`](../blocks/spi_m/spec.md#GRPR-SPIM-026) | covered | [`V-SPIM-CHK-018`](../blocks/spi_m/verification.md#V-SPIM-CHK-018) |
 | [`GRPR-SPIM-INFO-001`](../blocks/spi_m/spec.md#GRPR-SPIM-INFO-001) | covered | [`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003) |
 
 ## uart
