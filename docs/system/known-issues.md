@@ -47,20 +47,21 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 | — | spi_m | Byte and halfword `CTRL`/`CMD` writes loaded every field (SPIM-ISSUE-033). | `e118fa2` ([`GRPR-SPIM-026`](../blocks/spi_m/spec.md#GRPR-SPIM-026)). |
 | #53 | rom_ss | With `MEM_WORDS` not a power of two, a ROM read past the image indexed beyond the array. | An index ≥ `MEM_WORDS` returns 0 ([`GRPR-ROM-003`](../blocks/rom_ss/spec.md#GRPR-ROM-003)). |
 | #38 | gpio | `GPIO_IE` reset to `0x0007` against a spec of 0. | Every GPIO register resets to 0 ([`GRPR-GPIO-018`](../blocks/gpio/spec.md#GRPR-GPIO-018)). |
-| #50 | software | The committed boot ROM image did not match the layout's. | `sw/boot/` holds the image in `final/` (md5 `5c4d4f24…`, built for 8 KiB). `pnr_slim.sh` still rebuilds the ROM with the machine's compiler, so check it after any new PnR run. |
+| #50 | software | The committed boot ROM image did not match the layout's. | `sw/boot/` holds the image in `final/` (md5 `5c4d4f24…`, built for 8 KiB). `pnr_slim.sh` and `pnr_icg.sh` now harden the committed image instead of recompiling it (`REBUILD_ROM=1` to rebuild). |
 | #52 | software | `sw/src/config.h` defined `AHB_SPI_S_BASE` for an unmapped window. | Removed. |
 | #47 | PnR | `signoff_eco.sh` copied antenna and route-DRC metrics forward instead of re-measuring them. | `fb66c0c`: it resumes at `OpenROAD.CheckAntennas-1`, strips the routing obstructions, and takes route DRC from the last ECO. |
 | #46 | PnR | `ROUTING_OBSTRUCTIONS` missed the VSS Metal2 strap at x 651.56–656.60 µm. | Added to `config_ace_hz.yaml`. |
 | #51 | PnR | `LIB` paths hard-coded `/foss/pdks`. | `pdk_dir::` in `config_ace_hz.yaml`. |
+| #49 | sign-off | Slew and cap counted against the SDC's 3 ns / 0.2 pF limits: 23 slew and 109 cap violators at max_ss. | **Waived.** Every pin meets the cell libraries' own limits at all three corners (job 10464) and timing is met; see [`WAIVER_49_slew_cap.md`](../../reports/ace_hz_hzfix_15_12_2026/WAIVER_49_slew_cap.md). |
+| — | submission | The SRAM spice named in `lvs_config.json` sat in a git submodule, which the organisers' downloader cannot fetch (GitHub raw returns 404). | Copied to `hw/pd/lvs/`; `lvs_config.json` points there. |
 
 ## Open
 
-| Issue | Area | Summary | Needed |
-| --- | --- | --- | --- |
-| #49 | sign-off | Max slew and max cap are counted against LibreLane's 3 ns and 0.2 pF defaults: 23 slew and 109 cap violations at max_ss on the current layout. Timing is met. | Agree the limits to sign off against, and record the waiver. |
-
-The pin template was confirmed against the organisers' padframe flow: their `project-def-A12/ACE` DEF is identical to
-`A12_ACE_hz_placeholder.def` (`reports/tapeout_readiness_15_12_2026.md`, B2).
+No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
+`agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
+`project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to `A12_ACE_hz_placeholder.def`;
+`chipathon-audit --strict` and `validate-info` report no errors
+(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`).
 
 ## Verification owed
 
