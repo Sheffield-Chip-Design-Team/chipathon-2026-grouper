@@ -88,13 +88,20 @@ module cpu_ss
   // phase into the old transfer's wait states.
   //
   // So a request is held off until the bus is idle:
-  //   1. at the next transfer boundary, block_r stalls the CPU (c_hready low)
-  //      and holds HTRANS IDLE, so no new address phase is accepted;
-  //   2. the data phase already in flight runs to completion on the bus,
-  //      with the CPU still holding HWDATA for it;
-  //   3. once no data phase is outstanding, rst_go_r asserts the reset.
-  // The CPU never sees that last completion: it is held, then reset, and the
-  // result (read data or HRESP) is discarded.
+  //   1. at the next transfer boundary block_r sets. From then on no address
+  //      phase is taken: HTRANS to the peripherals is held IDLE and nothing
+  //      is recorded as a data phase or sent to the ROM or RAM;
+  //   2. the data phase already in flight runs to completion as normal, and
+  //      the CPU sees its result;
+  //   3. on the edge where it completes, rst_go_r asserts the reset.
+  // The address phase the CPU presents in that last cycle looks accepted to
+  // the CPU (HREADY is high), but it goes nowhere: the CPU is in reset before
+  // its data phase. Once block_r is set the reset always follows, even if the
+  // request goes away first, because that address phase has been swallowed.
+  //
+  // c_hready is never held low for this. A pending reset must not stall an
+  // IDLE data phase or hold HREADY low while the CPU is in reset (AHB-Lite
+  // 3.2, 7.1.2); the first fix of #44 did both.
   //
   // block_r only changes on a cycle whose data phase completes. A NONSEQ that
   // the CPU has already put on the bus during a wait state must stay there
@@ -104,7 +111,7 @@ module cpu_ss
   logic bank_reset_req; // bank switch written, CPU reset not yet applied
   logic rst_req;        // some source wants the CPU in reset
   logic block_r;        // no new transfers: a reset is waiting for the bus
-  logic bus_idle;       // no data phase outstanding on any port
+  logic dph_done;       // the current data phase completes this cycle
   logic rst_go_r;       // reset applied
   logic rst_n_cpu;
 
@@ -114,7 +121,7 @@ module cpu_ss
 
   always_ff @(posedge HCLK, negedge HRESETn) begin
     if (!HRESETn) rst_go_r <= 1'b0;
-    else          rst_go_r <= rst_req && block_r && bus_idle;
+    else          rst_go_r <= block_r && dph_done;
   end
 
   hazard3_reset_sync u_cpu_rst_sync (
@@ -285,24 +292,17 @@ module cpu_ss
 
   logic accept;                 // this cycle's address phase is taken
   logic collide;
-  logic dph_done;               // the current data phase completes this cycle
 
-  // dph_done is the bus's own view; c_hready is the CPU's, which a pending
-  // reset holds low so the CPU starts nothing new.
   assign dph_done = dph_ext ? HREADY : !read_wait;
-  assign c_hready = dph_done && !block_r;
-  assign c_hresp  = dph_ext && HRESP && !block_r;
+  assign c_hready = dph_done;
+  assign c_hresp  = dph_ext && HRESP;
 
   always_ff @(posedge HCLK, negedge HRESETn) begin
     if (!HRESETn)      block_r <= 1'b0;
     else if (dph_done) block_r <= rst_req;
   end
-  assign accept   = c_hready && c_htrans[1];
+  assign accept   = c_hready && c_htrans[1] && !block_r;
   assign collide  = accept && sel_ram && !c_hwrite && dph_ram && dph_write;
-
-  // A data phase is outstanding until it completes; the local memories' data
-  // phases are single-cycle apart from the replayed read.
-  assign bus_idle = !(dph_ext || dph_rom || dph_ram || dph_bs || read_wait);
 
   always_ff @(posedge HCLK, negedge rst_n_cpu) begin
     if (!rst_n_cpu) begin
@@ -316,8 +316,6 @@ module cpu_ss
       dph_wstrb <= '0;
     end else begin
       read_wait <= collide;
-      // On dph_done, not c_hready: a data phase that completes while the
-      // CPU is blocked still has to retire, or the bus never goes idle.
       if (dph_done) begin
         dph_ext   <= accept && sel_ext;
         dph_rom   <= accept && sel_rom;
