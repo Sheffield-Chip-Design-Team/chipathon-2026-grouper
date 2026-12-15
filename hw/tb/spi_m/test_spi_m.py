@@ -25,6 +25,7 @@ from cocotb.triggers import (
 
 from hw.tb.tb_utils.ahb_utils import (
     HSIZE_BYTE,
+    HSIZE_HALF,
     HSIZE_WORD,
     ahb_read,
     ahb_write,
@@ -353,6 +354,75 @@ async def test_cfg_err_start_while_busy(dut):
     # The original descriptor must have survived.
     expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0xA5],
                  "MOSI after a rejected second START")
+
+
+@spi_m_test()
+async def test_ctrl_cmd_byte_lane_isolation(dut):
+    """SPIM-ISSUE-033: byte and halfword writes to CTRL and CMD touch only
+    the fields in their own lanes (the UART L1 bug, in this block).
+
+    Every sub-word write puts junk on the lanes it does not select. Before
+    the fix, CTRL and CMD were gated on lane 0 only and loaded every field
+    from HWDATA, so a byte write to CTRL+0 took CLKDIV and the interrupt
+    enables from the junk, and a write that missed lane 0 did nothing.
+    """
+    await init_test(dut)
+
+    def lanes(value, offset, size):
+        n = {HSIZE_BYTE: 1, HSIZE_HALF: 2}[size]
+        mask = ((1 << (8 * n)) - 1) << (8 * offset)
+        return mask, (value & mask) | (0xA5A5_A5A5 & ~mask & 0xFFFF_FFFF)
+
+    async def check(reg, offset, size, value, expect, what):
+        _, data = lanes(value, offset, size)
+        assert await ahb_write(dut, reg + offset, data, size=size) == 0, \
+            "%s errored" % what
+        got, _ = await ahb_read(dut, reg)
+        assert got == expect, "%s: 0x%08x, expected 0x%08x" % (what, got, expect)
+
+    # CTRL: mode 0, enabled, CLKDIV 0x12, IE_COMPLETE.
+    base = ctrl_word(clk_div=0x12, enable=1, ie_complete=1)
+    await ahb_write(dut, CTRL, base)
+    # Lane 1 only: CLKDIV changes, nothing else.
+    exp = (base & ~0xFF00) | 0x3400
+    await check(CTRL, 1, HSIZE_BYTE, 0x3400, exp, "CTRL+1 byte (CLKDIV)")
+    # Halfword to +2: the interrupt enables only.
+    exp = (exp & ~0x3_0000) | (1 << 17)
+    await check(CTRL, 2, HSIZE_HALF, (1 << 17), exp, "CTRL+2 halfword (IE)")
+    # Lane 0 only, mode 3 (lane-0 junk must not form an illegal pair, so
+    # drive the whole lane): CLKDIV and the enables keep their values.
+    exp = (exp & ~0xFF) | 0x0B
+    await check(CTRL, 0, HSIZE_BYTE, 0x0B, exp, "CTRL+0 byte (mode, ENABLE)")
+
+    # CMD: a descriptor without START, then patch one lane at a time.
+    desc = cmd_word(opcode=0x9A, cmd_en=1, addr_en=1, addr_bytes=2,
+                    data_en=1, dir_read=1, dummy=8, data_len=4, start=0)
+    await ahb_write(dut, CMD, desc)
+    # Lane 3 holds DATA_LEN[7:4] and the flush bits; write no flush.
+    exp = (desc & ~0x0F00_0000) | 0x0700_0000
+    await check(CMD, 3, HSIZE_BYTE, 0x0700_0000, exp, "CMD+3 byte (DATA_LEN high)")
+    # Lane 1 holds OPCODE[7] and ADDR_EN..DUMMY[0]; START (lane 0) untouched.
+    exp = (exp & ~0xFF00) | 0x5500
+    await check(CMD, 1, HSIZE_BYTE, 0x5500, exp, "CMD+1 byte")
+    # Halfword to +2: DUMMY[4:1] and DATA_LEN.
+    exp = (exp & ~0xFFFF_0000 & 0x0FFF_FFFF) | 0x0012_0000
+    await check(CMD, 2, HSIZE_HALF, 0x0012_0000, exp, "CMD+2 halfword")
+    # Nothing above launched a transfer.
+    status, _ = await ahb_read(dut, STATUS)
+    assert not status & ST_BUSY, "a CMD write without START launched a transfer"
+
+    # A CTRL write that misses lane 0 while BUSY is still refused.
+    await ahb_write(dut, CTRL, ctrl_word(clk_div=TEST_CLKDIV, enable=1))
+    await push_tx(dut, [0xA5])
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
+                                       data_en=1, data_len=1))
+    before, _ = await ahb_read(dut, CTRL)
+    await ahb_write(dut, CTRL + 1, 0x7700, size=HSIZE_BYTE)
+    after, _ = await ahb_read(dut, CTRL)
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert after == before, "CTRL+1 write landed while BUSY"
+    assert irq & IRQ_CFG_ERR, "CTRL+1 write while BUSY did not set CFG_ERR"
+    await wait_not_busy(dut, ahb_read)
 
 
 # ---------------------------------------------------------------------------
