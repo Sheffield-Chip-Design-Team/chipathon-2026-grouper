@@ -25,6 +25,7 @@ from .uart_reg_consts import (
     STATUS_RX_EMPTY_LSB,
     STATUS_RX_FRAME_ERROR_LSB,
     STATUS_RX_FULL_LSB,
+    STATUS_RX_OVERRUN_LSB,
     STATUS_TX_ACTIVE_LSB,
     STATUS_TX_EMPTY_LSB,
     STATUS_TX_FULL_LSB,
@@ -131,6 +132,9 @@ class StatusReg(uvm_reg):
         self.rx_break = uvm_reg_field("rx_break")
         self.rx_break.configure(self, size=1, lsb_pos=STATUS_RX_BREAK_LSB, access="RO",
                                 is_volatile=True, reset=0)
+        self.rx_overrun = uvm_reg_field("rx_overrun")
+        self.rx_overrun.configure(self, size=1, lsb_pos=STATUS_RX_OVERRUN_LSB, access="RC",
+                                  is_volatile=True, reset=0)
 
         # Every STATUS bit is driven by the DUT's own FIFOs/FSMs, so none of
         # them can be predicted from bus traffic alone - nothing here is

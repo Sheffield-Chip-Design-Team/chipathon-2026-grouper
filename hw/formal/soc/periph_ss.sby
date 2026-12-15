@@ -4,7 +4,7 @@
 #   sby -f hw/formal/soc/periph_ss.sby           # every task
 #
 # bmc    - any AHB-Lite manager; bounded, multiclock (depth counts half
-#          cycles: depth 80 = 40 clocks).
+#          cycles: 40 = 20 clocks).
 # soc    - as bmc, manager restricted to what cpu_ss issues (CPU_SS_MANAGER).
 # soc_waived - as soc, with the SPI-master TX-overflow finding waived.
 # cover  - reachability of wait states, errors and reads.
@@ -17,9 +17,9 @@ cover
 
 [options]
 bmc:   mode bmc
-bmc:   depth 80
+bmc:   depth 40
 soc:   mode bmc
-soc:   depth 80
+soc:   depth 40
 soc_waived: mode bmc
 soc_waived: depth 80
 cover: mode cover

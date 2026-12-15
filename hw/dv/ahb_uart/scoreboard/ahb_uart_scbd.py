@@ -111,13 +111,12 @@ class UartAhbScoreboard(uvm_component):
     def _handle_uart_rx(self, item):
         self.exp_rx.append(item.data)
         if len(self.exp_rx) > FIFO_DEPTH:
-            # Not modelled, deliberately. small_sync_fifo executes
-            # `memory[wptr] <= wdata` even when full, and when full
-            # wptr == rptr - so an overflowing byte overwrites the *oldest
-            # unread* entry instead of being dropped. Modelling that needs
-            # a trustworthy occupancy count, which the ordering hazard in
-            # the module docstring denies us. No test in the suite
-            # overflows the RX FIFO today; whoever writes one starts here.
+            # Not modelled, deliberately. Since the L3 fix the DUT drops the
+            # *newest* byte when the RX FIFO is full and sets
+            # STATUS.RX_OVERRUN (GRPR-UART-031), so the model would discard
+            # the last append here. Doing that needs a trustworthy occupancy
+            # count, which the ordering hazard in the module docstring denies
+            # us. test_uart.py::test_rx_overrun covers the behaviour directly.
             self.stats["rx_overflow"] += 1
             self.logger.warning(
                 f"{len(self.exp_rx)} unmatched RX bytes exceeds FIFO_DEPTH={FIFO_DEPTH} "

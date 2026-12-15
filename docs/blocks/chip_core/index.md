@@ -41,6 +41,19 @@ How the mux works is in [GPIO](../gpio/index.md).
 
 ## Physical status
 
+### On `dev`: the next update
+
+`final/` on `dev` is run `ace_hz_hzfix_signoff`: the RTL these pages describe, through the same ECO chain and the
+same checks as the taped-out macro (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`):
+- setup and hold are met in all three corners: max_ss setup +0.155 ns, hold +1.30 ns; min_ff hold +0.189 ns;
+- route DRC, Magic DRC, KLayout DRC, LVS and antenna are clean in the LibreLane sign-off;
+- the full KLayout deck on the bridged GDS finds only M4.4, M5.4 and MT.3, and LVS extracted from the bridged GDS
+  matches the netlist (31,324 devices);
+- max slew / max cap at max_ss: 23 / 109 against LibreLane's defaults (#49);
+- its boot ROM is the image in `sw/boot/` on `dev` (`boot.vmem` md5 `5c4d4f24…`, built with GCC 16.1.0).
+
+### On `main`: taped out
+
 The taped-out macro is in `final/` on `main`: run `ace_hz_int_signoff`, built from the RTL of `work/tapeout-int`, in the
 1620 × 1620 µm ACE slot at 10 MHz. `final/gds/grouper_soc_chip_core.gds` is the flow streamout plus the west-edge PDN
 bridges (`librelane/classic/scripts/build_ace_pdn_bridges.py`); without them the core ring has no supply. Checks on
@@ -56,5 +69,5 @@ Still open:
   violations at max_ss;
 - `drc_ready` in `info.yaml`.
 
-The pin template matches the organisers' ACE DEF exactly. The `hz/ace-8k` RTL these pages describe is not yet in a
-signed-off layout; see [Known issues](../../system/known-issues.md#which-chip-these-pages-describe).
+The pin template matches the organisers' ACE DEF exactly. How the taped-out RTL differs from these pages:
+[Known issues](../../system/known-issues.md#which-chip-these-pages-describe).

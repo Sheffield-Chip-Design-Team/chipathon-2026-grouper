@@ -10,10 +10,11 @@ There are two versions of the RTL, and they differ in five commits:
 
 |  | Branch | Layout |
 | --- | --- | --- |
-| **Taped out** | `main` (`0653bb4`), the RTL of `work/tapeout-int` | `final/`, run `ace_hz_int_signoff`: signed off, see [Physical status](../blocks/chip_core/index.md#physical-status) |
-| **Next update** | `hz/ace-8k` (the "incremental update") | not yet signed off |
+| **Taped out** | `main`, the RTL of `work/tapeout-int` | `final/` on `main`: run `ace_hz_int_signoff`, signed off |
+| **Next update** | `dev` (RTL identical to `hz/ace-8k`) | `final/` on `dev`: run `ace_hz_hzfix_signoff`, signed off (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`) |
 
-Most pages describe `hz/ace-8k`. Where the taped-out chip behaves differently, the page says so in a
+See [Physical status](../blocks/chip_core/index.md#physical-status) for both. These pages describe `dev` and
+`hz/ace-8k`. Where the taped-out chip behaves differently, the page says so in a
 **Taped-out chip** note, and the table below lists every difference. The RTL is still the reference: where a page and
 `hw/rtl/` on a branch disagree, the page is wrong.
 
@@ -65,6 +66,8 @@ The pin template was confirmed against the organisers' padframe flow: their `pro
 
 - **GLS on the taped-out netlist.** The zero-delay boot tests pass with flops powered up at 0 and at 1 (4/4 each).
   The run with random power-up was not run.
+- **GLS on the `dev` netlist.** The zero-delay boot tests with random power-up (job 10451) were running when `dev`
+  was updated; the 0 and 1 power-up runs were not done, by decision.
 - **[`GRPR-SPIM-011`](../blocks/spi_m/spec.md#GRPR-SPIM-011).** The spec asked for a configurable shift width; the RTL fixes it at 8 bits. Retired pending
   confirmation from the block owner.
 - **[`GRPR-QSPI-023`](../blocks/qspi/spec.md#GRPR-QSPI-023).** A reduced start-up SCK was asked for; `CLKDIV` resets to 5 MHz. Retired pending confirmation.

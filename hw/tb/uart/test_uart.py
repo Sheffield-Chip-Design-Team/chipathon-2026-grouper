@@ -43,6 +43,7 @@ STATUS_RX_FULL = 1 << 3
 STATUS_TX_ACTIVE = 1 << 4
 STATUS_RX_FRAME_ERROR = 1 << 5
 STATUS_RX_BREAK = 1 << 6
+STATUS_RX_OVERRUN = 1 << 7
 
 CLK_PERIOD_NS = 10
 BAUD_RATE = 1_250_000
@@ -99,6 +100,7 @@ def describe_status(status):
         (STATUS_TX_ACTIVE, "tx_active"),
         (STATUS_RX_FRAME_ERROR, "rx_frame_error"),
         (STATUS_RX_BREAK, "rx_break"),
+        (STATUS_RX_OVERRUN, "rx_overrun"),
     ]
     return ",".join(n for b, n in names if status & b) or "(none)"
 
@@ -447,37 +449,80 @@ async def test_access_widths(dut):
     assert await capture == 0x7E, "byte write to TXDATA did not transmit"
 
 
-@cocotb.test(expect_fail=True)
+@cocotb.test()
 async def test_ctrl_byte_write_lane_isolation(dut):
-    """V-UART-DIR-002a: a byte write to CTRL should touch only byte 0.
+    """V-UART-DIR-002a: byte and halfword writes to CTRL touch only their lanes.
 
-    EXPECTED TO FAIL - known RTL limitation, kept as executable documentation.
-
-    GRPR-UART-001 promises byte/halfword/word access "via HSIZE + byte-select",
-    but ahb_uart.sv gates the whole CTRL write on byte_select_r[0] and then
-    assigns *every* field from HWDATA, including CLK_DIV[25:16]. So a byte
-    write to CTRL+0 silently clobbers the baud divider with whatever the
-    master happened to drive on the upper lanes.
-
-    Latent today because firmware always writes CTRL as a word
-    (sw/src/uart/uart.c). If the RTL is fixed to mask per lane, this test
-    starts passing and cocotb will flag it as an unexpected pass.
+    GRPR-UART-001 promises byte/halfword/word access. The control bits live in
+    byte 0 and CLK_DIV[9:0] in bits 25:16 (bytes 2 and 3); a write must update
+    exactly the bits in the lanes HSIZE/HADDR select. Before the fix (limitation
+    L1) any write with byte 0 selected loaded every field from HWDATA, so a
+    byte write to CTRL+0 cleared CLK_DIV, and a write without byte 0 did nothing.
     """
     cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, "ns").start())
     await reset_dut(dut)
 
     clk_div = clk_div_for_baud(BAUD_RATE, CLK_PERIOD_NS)
     await set_ctrl(dut, clk_div)
+    expected = ctrl_word(clk_div)
+    lo_mask = CTRL_ENABLE | CTRL_TX_EN | CTRL_RX_EN | CTRL_RX_RESYNC_EN | CTRL_TX_BREAK
 
-    # Byte write to lane 0 only, with the upper lanes zero.
-    hresp = await ahb_write(dut, ADDR_CTRL, CTRL_ENABLE, size=HSIZE_BYTE)
-    assert hresp == 0
+    async def write_and_check(addr, size, data, new_expected, what):
+        hresp = await ahb_write(dut, addr, data, size=size)
+        assert hresp == 0, f"{what} errored"
+        got, _ = await ahb_read(dut, ADDR_CTRL)
+        assert got == new_expected, (
+            f"{what}: CTRL 0x{got:08x}, expected 0x{new_expected:08x} "
+            f"(CLK_DIV {(got >> CTRL_CLK_DIV_SHIFT) & CTRL_CLK_DIV_MASK})"
+        )
+        return new_expected
 
-    ctrl, _ = await ahb_read(dut, ADDR_CTRL)
-    got_div = (ctrl >> CTRL_CLK_DIV_SHIFT) & CTRL_CLK_DIV_MASK
-    assert got_div == clk_div, (
-        f"a byte write to CTRL byte 0 clobbered CLK_DIV: {clk_div} -> {got_div}"
-    )
+    # Garbage on every lane not selected, so a write that leaks is caught.
+    junk = 0xFFFF_FFFF
+
+    # Byte 0: the control bits change, CLK_DIV keeps its value.
+    expected = await write_and_check(
+        ADDR_CTRL, HSIZE_BYTE, (junk & ~0xFF) | CTRL_ENABLE,
+        (expected & ~lo_mask) | CTRL_ENABLE, "byte write to CTRL+0")
+
+    # Byte 1 holds no fields: nothing changes.
+    expected = await write_and_check(
+        ADDR_CTRL + 1, HSIZE_BYTE, junk, expected, "byte write to CTRL+1")
+
+    # Halfword at CTRL+2: all of CLK_DIV, control bits untouched.
+    new_div = 0x2A5
+    expected = await write_and_check(
+        ADDR_CTRL + 2, HSIZE_HALF, (new_div << CTRL_CLK_DIV_SHIFT) | 0xFF,
+        (expected & ~(CTRL_CLK_DIV_MASK << CTRL_CLK_DIV_SHIFT)) | (new_div << CTRL_CLK_DIV_SHIFT),
+        "halfword write to CTRL+2")
+
+    # Byte 2: CLK_DIV[7:0] only.
+    div = (new_div & ~0xFF) | 0x3C
+    expected = await write_and_check(
+        ADDR_CTRL + 2, HSIZE_BYTE, (junk & ~(0xFF << 16)) | (0x3C << 16),
+        (expected & ~(CTRL_CLK_DIV_MASK << CTRL_CLK_DIV_SHIFT)) | (div << CTRL_CLK_DIV_SHIFT),
+        "byte write to CTRL+2")
+
+    # Byte 3: CLK_DIV[9:8] only; the reserved bits above them stay 0.
+    div = (div & 0xFF) | (0x1 << 8)
+    expected = await write_and_check(
+        ADDR_CTRL + 3, HSIZE_BYTE, (junk & ~(0xFF << 24)) | (0xFD << 24),
+        (expected & ~(CTRL_CLK_DIV_MASK << CTRL_CLK_DIV_SHIFT)) | (div << CTRL_CLK_DIV_SHIFT),
+        "byte write to CTRL+3")
+
+    # Halfword at CTRL+0: control bits only.
+    expected = await write_and_check(
+        ADDR_CTRL, HSIZE_HALF, (junk & ~0xFFFF) | CTRL_TX_EN | CTRL_RX_EN,
+        (expected & ~lo_mask) | CTRL_TX_EN | CTRL_RX_EN, "halfword write to CTRL+0")
+
+    # And the UART runs at a divider set by a halfword write.
+    await ahb_write(dut, ADDR_CTRL + 2, clk_div << CTRL_CLK_DIV_SHIFT, size=HSIZE_HALF)
+    await ahb_write(dut, ADDR_CTRL, ctrl_word(clk_div) & 0xFF, size=HSIZE_BYTE)
+    got, _ = await ahb_read(dut, ADDR_CTRL)
+    assert got == ctrl_word(clk_div), f"CTRL 0x{got:08x} after sub-word set-up"
+    capture = cocotb.start_soon(capture_tx_byte(dut, bit_period_ns(clk_div)))
+    await ahb_write(dut, ADDR_TXDATA, 0xA5, size=HSIZE_BYTE)
+    assert await capture == 0xA5, "UART set up with sub-word writes did not transmit"
 
 
 @cocotb.test()
@@ -501,9 +546,9 @@ async def test_reserved_bits_read_zero(dut):
     )
 
     status = await read_status(dut)
-    status_implemented = 0x7F
+    status_implemented = 0xFF
     assert status & ~status_implemented == 0, (
-        f"STATUS bits above 6 set: 0x{status & ~status_implemented:08x}"
+        f"STATUS bits above 7 set: 0x{status & ~status_implemented:08x}"
     )
 
 
@@ -733,6 +778,68 @@ async def test_status_sticky_read_clear(dut):
         "rx_break did not clear on a STATUS read - the design doc's open item "
         "claimed this; the RTL does clear it"
     )
+
+
+@cocotb.test()
+async def test_rx_overrun(dut):
+    """V-UART-DIR-042: a byte arriving at a full RX FIFO is dropped and flagged.
+
+    GRPR-UART-031 (limitation L3): the four queued bytes survive in order, the
+    fifth is discarded rather than overwriting the oldest, STATUS.RX_OVERRUN
+    is sticky until a STATUS read, and error_pending follows it. A good byte
+    after the drop is received normally and does not set it again.
+    """
+    cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, "ns").start())
+    await reset_dut(dut)
+
+    clk_div = clk_div_for_baud(BAUD_RATE, CLK_PERIOD_NS)
+    bp = bit_period_ns(clk_div)
+    await set_ctrl(dut, clk_div)
+
+    for n in range(FIFO_DEPTH):
+        await drive_rx_frame(dut, 0xC0 | n, bp)
+    status = await read_status(dut)
+    assert status & STATUS_RX_FULL, f"RX FIFO not full ({describe_status(status)})"
+    assert not (status & STATUS_RX_OVERRUN), "rx_overrun set before any overrun"
+    assert int(dut.error_pending.value) == 0, "error_pending set before any overrun"
+
+    # The fifth byte has nowhere to go.
+    err_watch = cocotb.start_soon(watch_pulse(dut, dut.rx_error_irq, bp * 14))
+    rx_watch = cocotb.start_soon(watch_pulse(dut, dut.rx_irq, bp * 14))
+    await drive_rx_frame(dut, 0x5A, bp)
+    await Timer(bp * 2, "ns")
+    assert await err_watch, "rx_error_irq did not pulse on an overrun"
+    assert not await rx_watch, "rx_irq pulsed for a byte that was dropped"
+    assert int(dut.error_pending.value) == 1, "error_pending not set by an overrun"
+
+    status = await read_status(dut)
+    assert status & STATUS_RX_OVERRUN, f"rx_overrun not set ({describe_status(status)})"
+    assert not (status & STATUS_RX_FRAME_ERROR), "an overrun also set rx_frame_error"
+    # The read-clear registers on the edge after the data phase; sample
+    # clear of it (a value read at that RisingEdge is still the old one).
+    await ClockCycles(dut.HCLK, 2)
+    assert int(dut.error_pending.value) == 0, "error_pending did not clear on a STATUS read"
+    status = await read_status(dut)
+    assert not (status & STATUS_RX_OVERRUN), "rx_overrun did not clear on a STATUS read"
+
+    # The oldest entries are intact and in order; the dropped byte is absent.
+    for n in range(FIFO_DEPTH):
+        data, hresp = await ahb_read(dut, ADDR_RXDATA)
+        assert hresp == 0, f"RXDATA read {n} errored"
+        assert data == (0xC0 | n), (
+            f"RX entry {n} is 0x{data:02x}, expected 0x{0xC0 | n:02x}: the "
+            f"overrun byte overwrote an unread entry"
+        )
+    status = await read_status(dut)
+    assert status & STATUS_RX_EMPTY, "dropped byte was stored after all"
+
+    # Normal reception resumes and does not re-flag the overrun.
+    await drive_rx_frame(dut, 0x3C, bp)
+    await Timer(bp, "ns")
+    status = await read_status(dut)
+    assert not (status & STATUS_RX_OVERRUN), "rx_overrun set by a byte that fit"
+    data, hresp = await ahb_read(dut, ADDR_RXDATA)
+    assert hresp == 0 and data == 0x3C, f"post-overrun byte read 0x{data:02x}"
 
 
 # ==========================================================================
