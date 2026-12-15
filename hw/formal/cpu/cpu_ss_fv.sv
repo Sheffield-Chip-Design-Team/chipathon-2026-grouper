@@ -234,11 +234,22 @@ module cpu_ss_fv (
         end
   end
 
+  logic orphan_seen = 1'b0;   // for covers: a cut-off transfer was finished
+  always @(posedge HCLK) if (dut.ext_orphan && HREADY) orphan_seen <= 1'b1;
+
   // Peripheral bus data phase, as the bus sees it.
   logic p_valid;
+  logic p_first;     // first cycle of a peripheral data phase
+  logic p_write;
   always @(posedge HCLK)
     if (!HRESETn)    p_valid <= 1'b0;
     else if (HREADY) p_valid <= HTRANS[1];
+  always @(posedge HCLK)
+    if (!HRESETn)    begin p_first <= 1'b0; p_write <= 1'b0; end
+    else begin
+      p_first <= HREADY && HTRANS[1];
+      if (HREADY) p_write <= HWRITE;
+    end
 
   // ---- Properties ------------------------------------------------------------
 
@@ -268,10 +279,25 @@ module cpu_ss_fv (
       LOCAL_OKAY: assert (!c_hresp);
     end
 
-    // A peripheral data phase is in flight only while the CPU is waiting on
-    // it: nothing on the peripheral bus is abandoned or answered to no one.
-    if (p_valid)
-      EXT_OWNED: assert (rst_n_cpu && r_valid && r_kind == K_EXT);
+    // A CPU reset can land while a peripheral data phase is on the bus
+    // (#44). cpu_ss then finishes that transfer itself. What must hold:
+    //
+    // The CPU's own peripheral data phase is the one on the bus.
+    if (rst_n_cpu && r_valid && r_kind == K_EXT)
+      EXT_TRACKED: assert (p_valid);
+    // An address phase the CPU sees accepted is accepted on the bus too, so
+    // none is lost into an earlier transfer's wait state.
+    if (rst_n_cpu && c_hready && c_htrans[1] && c_haddr[31])
+      EXT_NO_LOST_ADDR: assert (HREADY && HTRANS[1]);
+    // The CPU only ever sees ERROR for its own transfer, never for one an
+    // earlier (reset) CPU started.
+    if (rst_n_cpu && c_hresp)
+      EXT_NO_FOREIGN_RESP: assert (r_valid && r_kind == K_EXT);
+    // A peripheral write never starts its data phase with the CPU already in
+    // reset: the CPU drives HWDATA in at least the first data-phase cycle,
+    // and ERRM_HWDATA_WAIT on the peripheral port checks it is held after.
+    if (p_first && p_write)
+      EXT_WDATA_DRIVEN: assert (rst_n_cpu);
 
     // Only peripheral addresses reach the peripheral bus.
     if (HTRANS[1])
@@ -288,6 +314,10 @@ module cpu_ss_fv (
     COVER_EXT_WAIT:     cover (rst_n_cpu && r_valid && r_kind == K_EXT && !HREADY);
     COVER_EXT_ERROR:    cover (done && r_kind == K_EXT && c_hresp);
     COVER_BS_READ:      cover (done && !r_write && r_kind == K_BS && ref_bank);
+    // #44: a CPU reset cuts off a peripheral write in a wait state; cpu_ss
+    // finishes it, and the restarted CPU then completes a peripheral access.
+    COVER_ORPHAN_WRITE: cover (dut.ext_orphan && p_write && HREADY);
+    COVER_ORPHAN_THEN_EXT: cover (done && r_kind == K_EXT && orphan_seen);
   end
 
   // Per byte of the tracked RAM word.

@@ -198,13 +198,14 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     interconnect/interconnect_ss.sby:debug_mapped \
                     interconnect/interconnect_ss.sby:ports_bmc \
                     cpu/cpu_ss.sby:no_reset \
+                    cpu/cpu_ss.sby:no_dm_reset \
+                    cpu/cpu_ss.sby:full \
                     cpu/cpu_ss.sby:cover \
                     soc/periph_ss.sby:soc_waived \
-                    soc/periph_ss.sby:cover
-FORMAL_KNOWN_FAIL = cpu/cpu_ss.sby:full \
-                    cpu/cpu_ss.sby:no_dm_reset \
                     soc/periph_ss.sby:soc \
-                    soc/periph_ss.sby:bmc
+                    soc/periph_ss.sby:bmc \
+                    soc/periph_ss.sby:cover
+FORMAL_KNOWN_FAIL =
 
 # sby resolves [files] against its working directory, so each task runs from
 # its .sby's own directory.
