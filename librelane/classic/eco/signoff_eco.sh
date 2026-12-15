@@ -13,7 +13,8 @@
 # without "-1" is the post-GRT check, and would re-run RepairDesignPostGRT.
 #
 #   ECO_SIGN_ODB=<eco odb> ECO_SIGN_BASE=<dir> ECO_SIGN_CFG=<config yaml> \
-#   ECO_SIGN_TAG=<run tag> SRC=/foss/designs/grouper bash eco/signoff_eco.sh
+#   ECO_SIGN_TAG=<run tag> ECO_SIGN_DRC=<eco .drc report> \
+#   SRC=/foss/designs/grouper bash eco/signoff_eco.sh
 #
 # ECO_SIGN_BASE holds the reference run's state_out.json from
 # NN-odb-removeroutingobstructions (the step before OpenROAD.CheckAntennas-1)
@@ -23,6 +24,7 @@
 # Results land in librelane/classic/runs/$ECO_SIGN_TAG of a copy of $SRC.
 set -uo pipefail
 : "${ECO_SIGN_ODB:?}" "${ECO_SIGN_BASE:?}" "${ECO_SIGN_CFG:?}" "${ECO_SIGN_TAG:?}" "${SRC:?}"
+: "${ECO_SIGN_DRC:?route DRC report of the last ECO detailed_route}"
 export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
 LL=${LL:-librelane}
 FROM=${ECO_SIGN_FROM:-OpenROAD.CheckAntennas-1}
@@ -56,6 +58,11 @@ SRAM=$WORK/grouper/ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x
   echo 'add_global_connection -net VDD -inst_pattern {.*} -pin_pattern {^VNW$} -power'
   echo 'add_global_connection -net VSS -inst_pattern {.*} -pin_pattern {^VSS$} -ground'
   echo 'add_global_connection -net VSS -inst_pattern {.*} -pin_pattern {^VPW$} -ground'
+  # An ECO that started from the DetailedRouting odb still carries the
+  # config's ROUTING_OBSTRUCTIONS over the PDN stripes. The flow strips them
+  # in Odb.RemoveRoutingObstructions; left in, IR drop reports every stripe
+  # shorted to an obstruction and fails PSM-0069 on VDD.
+  echo 'foreach o [[ord::get_db_block] getObstructions] { odb::dbObstruction_destroy $o }'
   echo 'global_connect'
   echo "write_db $V/$d.odb"
   echo "write_verilog $V/$d.nl.v"
@@ -65,10 +72,15 @@ SRAM=$WORK/grouper/ip/gf180mcu_ocd_ip_sram/cells/gf180mcu_ocd_ip_sram__sram1024x
 $OR_LL -exit -no_splash $V/views.tcl > $V/views.log 2>&1 || { tail -20 $V/views.log; exit 1; }
 grep -E "ERROR|Error" $V/views.log && exit 1
 
-python3 - "$ECO_SIGN_BASE" $V $d <<'EOF' || exit 1
+python3 - "$ECO_SIGN_BASE" $V $d "$ECO_SIGN_DRC" <<'EOF' || exit 1
 import json, sys, os
-base, v, d = sys.argv[1:]
+base, v, d, drc = sys.argv[1:]
 s = json.load(open(os.path.join(base, "state_out.json")))
+# route__drc_errors comes from DetailedRouting, before the resume point, so
+# the state would carry the base run's count into Checker.TrDRC. Take it from
+# the ECO's last detailed_route report instead.
+s["metrics"]["route__drc_errors"] = open(drc).read().count("violation type")
+print("route__drc_errors", s["metrics"]["route__drc_errors"], "from", drc)
 mine = {"odb": f"{v}/{d}.odb", "def": f"{v}/{d}.def", "nl": f"{v}/{d}.nl.v",
         "pnl": f"{v}/{d}.pnl.v", "sdc": f"{base}/{d}.sdc",
         "vh": f"{base}/{d}.vh", "json_h": f"{base}/{d}.h.json"}
