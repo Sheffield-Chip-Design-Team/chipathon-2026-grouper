@@ -756,55 +756,6 @@ TBD (per source).
 
 ## Verification Cross-Reference
 
-| Req ID          | Verification Item(s)                                                                 |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `GRPR-SPIS-001` | `V-SPIS-STM-001`, `V-SPIS-CHK-001`                                                   |
-| `GRPR-SPIS-002` | `V-SPIS-STM-002`, `V-SPIS-COV-001`                                                   |
-| `GRPR-SPIS-003` | `V-SPIS-STM-003`, `V-SPIS-CHK-002`                                                   |
-| `GRPR-SPIS-004` | `V-SPIS-STM-004`, `V-SPIS-CHK-003`                                                   |
-| `GRPR-SPIS-005` | `V-SPIS-STM-005`, `V-SPIS-COV-002`                                                   |
-| `GRPR-SPIS-006` | `V-SPIS-CHK-004`                                                                     |
-| `GRPR-SPIS-007` | `V-SPIS-STM-006`                                                                     |
-| `GRPR-SPIS-008` | `V-SPIS-STM-007`, `V-SPIS-CHK-005`                                                   |
-| `GRPR-SPIS-009` | `V-SPIS-CHK-006` (blocked on the open clocking question)                             |
-| `GRPR-SPIS-010` | `V-SPIS-STM-008`, `V-SPIS-CHK-007`                                                   |
-| `GRPR-SPIS-011` | `V-SPIS-CHK-008`                                                                     |
-| `GRPR-SPIS-012` | `V-SPIS-CHK-009`                                                                     |
-| `GRPR-SPIS-013` | `V-SPIS-CHK-010`                                                                     |
-| `GRPR-SPIS-014` | `V-SPIS-STM-009`, `V-SPIS-CHK-011`                                                   |
-| `GRPR-SPIS-015` | `V-SPIS-STM-010`, `V-SPIS-COV-003`                                                   |
-| `GRPR-SPIS-016` | `V-SPIS-STM-011`, `V-SPIS-CHK-012`                                                   |
-| `GRPR-SPIS-017` | `V-SPIS-CHK-013`                                                                     |
-| `GRPR-SPIS-018` | `V-SPIS-STM-012`, `V-SPIS-CHK-014`                                                   |
-| `GRPR-SPIS-019` | `V-SPIS-CHK-015`                                                                     |
-| `GRPR-SPIS-020` | `V-SPIS-CHK-016` (elaboration check: `DEBUG_PORT_EN` = 0 leaves the block unchanged) |
-| `GRPR-SPIS-021` | `V-SPIS-CHK-006`                                                                     |
-| `GRPR-SPIS-022` | `V-SPIS-STM-013`, `V-SPIS-CHK-017`                                                   |
-| `GRPR-SPIS-023` | `V-SPIS-DIR-031`, `V-SPIS-CHK-018`                                                   |
-| `GRPR-SPIS-024` | `V-SPIS-DIR-032`, `V-SPIS-CHK-019`                                                   |
-| `GRPR-SPIS-025` | `V-SPIS-DIR-033`, `V-SPIS-DIR-034`, `V-SPIS-CHK-020`                                 |
-| `GRPR-SPIS-026` | `V-SPIS-DIR-035`, `V-SPIS-CHK-021`                                                   |
-| `GRPR-SPIS-027` | `V-SPIS-DIR-036`, `V-SPIS-DIR-037`, `V-SPIS-STM-014`, `V-SPIS-CHK-022`               |
-| `GRPR-SPIS-028` | `V-SPIS-DIR-038`, `V-SPIS-DIR-039`, `V-SPIS-CHK-023`                                 |
-| `GRPR-SPIS-029` | `V-SPIS-DIR-040`, `V-SPIS-CHK-024`                                                   |
-| `GRPR-SPIS-030` | `V-SPIS-DIR-045`, `V-SPIS-DIR-052`                                                   |
-| `GRPR-SPIS-031` | `V-SPIS-DIR-046`                                                                     |
-| `GRPR-SPIS-032` | `V-SPIS-DIR-049`                                                                     |
-| `GRPR-SPIS-033` | `V-SPIS-DIR-050`                                                                     |
-| `GRPR-SPIS-034` | `V-SPIS-DIR-048`                                                                     |
-| `GRPR-SPIS-035` | `V-SPIS-DIR-051`                                                                     |
-| `GRPR-SPIS-036` | `V-SPIS-DIR-053`, `V-SPIS-DIR-054`                                                   |
-| `GRPR-SPIS-037` | `V-SPIS-DIR-053`, `V-SPIS-CHK-025`                                                   |
-| `GRPR-SPIS-038` | `V-SPIS-DIR-055`, `V-SPIS-DIR-056`                                                   |
-| `GRPR-SPIS-039` | `V-SPIS-DIR-057`                                                                     |
-| `GRPR-SPIS-040` | `V-SPIS-DIR-058`                                                                     |
-| `GRPR-SPIS-041` | `V-SPIS-DIR-059` (`DBG_ENABLE` decoded regardless of `CTRL.ENABLE`) |
-| `GRPR-SPIS-042` | `V-SPIS-DIR-060` (Debug Unit `CTRL.LOCK_EN`/`DBG_EN` set end-to-end) |
-| `GRPR-SPIS-043` | `V-SPIS-CHK-026` (no distinguishable `MISO` response to `DBG_ENABLE`), `V-SPIS-DIR-061` (`BUS_LOCK` response confirms success) |
-| `GRPR-SPIS-044` | `V-SPIS-DIR-062` (each dedicated opcode decoded unconditionally, one debug-port command per opcode) |
-| `GRPR-SPIS-045` | `V-SPIS-DIR-063` (`BUS_WRITE`/`BUS_READ` 32-bit address reaches the AHB peripheral aperture) |
-| `GRPR-SPIS-046` | `V-SPIS-DIR-064` (one dummy byte before the first response byte on `BUS_READ`/`DBG_READ`) |
-| `GRPR-SPIS-047` | `V-SPIS-DIR-065` (`BUS_LOCK`'s flags byte maps to `LOCK`'s `wdata[0]`/`wdata[8]`) |
-| `GRPR-SPIS-048` | `V-SPIS-DIR-066` (opcode `0x56` produces no request and no response) |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [SPI Slave Verification Plan](../../verification/blocks/SPI%20Slave%20Verification%20Plan.md) for the full item definitions and test list.

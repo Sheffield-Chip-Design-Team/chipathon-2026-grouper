@@ -891,51 +891,7 @@ run is warranted before this specification is frozen — see `DBG-SPEC-004`.
   or resumed, which is why the distinction went unnoticed.
 ## Verification Cross-Reference
 
-| Req ID | Verification Item(s) |
-|---|---|
-| `GRPR-DBG-001` | `V-DBG-CHK-001` (negative check: no port of this block reaches the `cpu_ss` boundary except the debug port) |
-| `GRPR-DBG-002` | `V-DBG-CHK-002` (negative check: no AHB port of either kind, no fabric slot) |
-| `GRPR-DBG-042` | `V-DBG-CHK-031` (debug port present and connected at the `cpu_ss` boundary) |
-| `GRPR-DBG-003` | `V-DBG-CHK-003` (exactly one port present) |
-| `GRPR-DBG-004` | `V-DBG-CHK-029` (negative check: no selection or priority logic exists) |
-| `GRPR-DBG-005` | `V-DBG-CHK-004` |
-| `GRPR-DBG-006` | `V-DBG-CHK-005` (assertion: never two non-IDLE sources), `V-DBG-DIR-011` |
-| `GRPR-DBG-007` | `V-DBG-STM-004`, `V-DBG-CHK-006`, `V-DBG-DIR-009` |
-| `GRPR-DBG-008` | `V-DBG-CHK-007`, `V-DBG-DIR-011` (mux verified at `cpu_ss` level, the block having no port group of its own) |
-| `GRPR-DBG-043` | `V-DBG-CHK-033` (`cpu_mem_ready` low whenever a debug transfer is in flight — `dbg_own && dbg_req`, not `dbg_own` alone; see `DBG-SPEC-012`), `V-DBG-DIR-035` |
-| `GRPR-DBG-044` | `V-DBG-CHK-034` (`dbg_lock_active` asserts the same cycle `STATUS.LOCK_ACTIVE` does, brought out to the `cpu_ss` boundary), `V-DBG-DIR-036` (`DBG_ENABLE` sets `LOCK_EN`+`DBG_EN`; refused-encoding check on the remaining vacant slots) |
-| `GRPR-DBG-009` | `V-DBG-STM-005`, `V-DBG-CHK-008`, `V-DBG-DIR-010` |
-| `GRPR-DBG-010` | `V-DBG-STM-006`, `V-DBG-CHK-009`, `V-DBG-DIR-014` |
-| `GRPR-DBG-011` | `V-DBG-STM-007`, `V-DBG-COV-001`, `V-DBG-DIR-015` (ROM, RAM, bank switch and the peripheral aperture all reachable — see `DBG-SPEC-008`) |
-| `GRPR-DBG-012` | `V-DBG-STM-008`, `V-DBG-DIR-016` |
-| `GRPR-DBG-013` | `V-DBG-CHK-010`, `V-DBG-DIR-008`, `-012`, `-013` |
-| `GRPR-DBG-014` | `V-DBG-STM-009`, `V-DBG-DIR-018` |
-| `GRPR-DBG-015` | `V-DBG-STM-010`, `V-DBG-CHK-011`, `V-DBG-DIR-019` |
-| `GRPR-DBG-016` | *(withdrawn — no verification items)* |
-| `GRPR-DBG-017` | `V-DBG-STM-012`, `V-DBG-CHK-013`, `V-DBG-DIR-017` |
-| `GRPR-DBG-018` | `V-DBG-CHK-014` |
-| `GRPR-DBG-019` | `V-DBG-STM-013`, `V-DBG-COV-002`, `V-DBG-DIR-022`…`-024` |
-| `GRPR-DBG-020` | `V-DBG-CHK-015`, `V-DBG-DIR-022`, `-023` |
-| `GRPR-DBG-021` | `V-DBG-STM-014`, `V-DBG-CHK-016`, `V-DBG-DIR-025` |
-| `GRPR-DBG-022` | `V-DBG-STM-015`, `V-DBG-CHK-017`, `V-DBG-DIR-026` |
-| `GRPR-DBG-023` | `V-DBG-STM-016`, `V-DBG-CHK-018`, `V-DBG-DIR-027`, `-028` |
-| `GRPR-DBG-024` | `V-DBG-CHK-019`, `V-DBG-DIR-029` |
-| `GRPR-DBG-025` | `V-DBG-STM-017`, `V-DBG-CHK-020`, `V-DBG-DIR-030` |
-| `GRPR-DBG-026` | `V-DBG-CHK-021` (negative check: no redirect operation is accepted), `V-DBG-DIR-031` |
-| `GRPR-DBG-027` | `V-DBG-CHK-022`, `V-DBG-DIR-032` |
-| `GRPR-DBG-028` | `V-DBG-STM-019`, `V-DBG-DIR-001`, `-006` (every offset readable by `REG_READ`) |
-| `GRPR-DBG-039` | `V-DBG-DIR-033` (`REG_READ`/`REG_WRITE` round trip), `V-DBG-CHK-032` (no other path to the registers) |
-| `GRPR-DBG-040` | `V-DBG-DIR-034` (answered with a lock active, the CPU halted, and both consent gates clear) |
-| `GRPR-DBG-037` | `V-DBG-STM-021`, `V-DBG-CHK-030`, `V-DBG-DIR-004`, `-006` |
-| `GRPR-DBG-038` | *(withdrawn — see `GRPR-DBG-040`)* |
-| `GRPR-DBG-029` | `V-DBG-CHK-023`, `V-DBG-DIR-027` |
-| `GRPR-DBG-030` | `V-DBG-CHK-024` (no port-count parameter exists) |
-| `GRPR-DBG-031` | *(parameter range — elaboration-checked)* |
-| `GRPR-DBG-032` | `V-DBG-CHK-025` |
-| `GRPR-DBG-033` | `V-DBG-STM-010`, `V-DBG-CHK-011`, `V-DBG-DIR-019` |
-| `GRPR-DBG-034` | `V-DBG-CHK-026` (register access completes within 2 `clk`) |
-| `GRPR-DBG-035` | `V-DBG-CHK-027` |
-| `GRPR-DBG-036` | `V-DBG-CHK-028` |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [Debug Unit Verification Plan](../../verification/blocks/Debug%20Unit%20Verification%20Plan.md)
 for the full item definitions and test list.

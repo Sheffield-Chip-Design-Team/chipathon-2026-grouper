@@ -322,28 +322,6 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
 
 ## Verification Cross-Reference
 
-| Req ID | Verification Item(s) |
-|---|---|
-| `GRPR-SPIM-001` | `V-SPIM-STM-001`, `V-SPIM-CHK-001` |
-| `GRPR-SPIM-002` | `V-SPIM-STM-002`, `V-SPIM-COV-001` |
-| `GRPR-SPIM-003` | `V-SPIM-STM-003`, `V-SPIM-CHK-002` |
-| `GRPR-SPIM-004` | `V-SPIM-CHK-003` (blocked on open compatibility criteria) |
-| `GRPR-SPIM-005` | `V-SPIM-STM-004`, `V-SPIM-CHK-004` |
-| `GRPR-SPIM-006` | `V-SPIM-STM-005`, `V-SPIM-COV-002` |
-| `GRPR-SPIM-007` | `V-SPIM-STM-006`, `V-SPIM-CHK-005` |
-| `GRPR-SPIM-008` | `V-SPIM-CHK-006` |
-| `GRPR-SPIM-009` | `V-SPIM-STM-007`, `V-SPIM-COV-003` |
-| `GRPR-SPIM-010` | `V-SPIM-CHK-007` (blocked on open clock-plan question) |
-| `GRPR-SPIM-011` | `V-SPIM-STM-008` |
-| `GRPR-SPIM-012` | `V-SPIM-STM-009`, `V-SPIM-COV-004` |
-| `GRPR-SPIM-013` | `V-SPIM-CHK-008` |
-| `GRPR-SPIM-018` | `test_spi_write`, `test_spi_read` (phase ends on the final sampling edge) |
-| `GRPR-SPIM-019` | `test_spi_write`, `test_fast_read` (SCK cycle count per byte) |
-| `GRPR-SPIM-020` | `test_start_self_clears` (exactly one CS_N window per transaction) |
-| `GRPR-SPIM-021` | `test_reset_mid_transfer_drops` |
-| `GRPR-SPIM-022` | `test_disable_mid_transfer_completes` |
-| `GRPR-SPIM-023` | *(parameter range — `FIFO_DEPTH` is elaboration-checked in `ahb_spi_m.sv`)* |
-| `GRPR-SPIM-024` | `test_word_push_wait_states`, `test_byte_push_is_zero_wait` |
-| `GRPR-SPIM-015` | *(not verified by simulation — synthesis metric, tracked outside the functional verification plan)* |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [SPI Master Verification Plan](../../verification/blocks/SPI%20Master%20Verification%20Plan.md) for the full item definitions and test list.

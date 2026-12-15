@@ -228,23 +228,6 @@ TBD. Dominated by 11 × 16 = 176 register flops plus 16 2:1 output muxes; the pa
 
 ## Verification Cross-Reference
 
-| Req ID | Verification Item(s) |
-|---|---|
-| `GRPR-GPIO-001` | `V-GPIO-CHK-001`, `V-GPIO-STM-001` (SoC level blocked — see Open Items) |
-| `GRPR-GPIO-002` | `V-GPIO-STM-002`, `V-GPIO-CHK-002` |
-| `GRPR-GPIO-003` | `V-GPIO-STM-003`, `V-GPIO-COV-001` (now unblocked by the Pin Assignment table) |
-| `GRPR-GPIO-004` | `V-GPIO-CHK-003` — read `GPIO_IN` with `ALTSEL` set and with `OE` clear |
-| `GRPR-GPIO-005` | `V-GPIO-CHK-004` |
-| `GRPR-GPIO-006` | `V-GPIO-CHK-005` |
-| `GRPR-GPIO-007` | `V-GPIO-CHK-006` — both the changing (ERROR) and non-changing (OK) write to a locked pad |
-| `GRPR-GPIO-008` | `V-GPIO-CHK-007` |
-| `GRPR-GPIO-009` | `V-GPIO-STM-004` — byte and halfword writes touch only their lanes |
-| `GRPR-GPIO-010` | `V-GPIO-CHK-008` — cycle-accurate `HREADYOUT`/`HRESP`, plus a normal access immediately after an errored one |
-| `GRPR-GPIO-011` | `V-GPIO-CHK-009` |
-| `GRPR-GPIO-012` | `V-GPIO-CHK-010` — reset values match the register map |
-| `GRPR-GPIO-013` | `V-GPIO-CHK-011` |
-| `GRPR-GPIO-014` | `V-GPIO-CHK-008` (same waveform check) |
-| `GRPR-GPIO-015` | `V-GPIO-CHK-012` |
-| `GRPR-GPIO-016` | `V-GPIO-CHK-013` (pad 3 does not drive at reset despite `ALTSEL[3]`=1; drives exactly when `dbg_lock_active` asserts), `V-GPIO-DIR-001` (negative check: no new register bit exists for this gate) |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [GPIO Mux Verification Plan](../../verification/blocks/GPIO%20Mux%20Verification%20Plan.md) for the full item definitions and test list.

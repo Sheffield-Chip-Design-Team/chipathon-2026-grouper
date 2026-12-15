@@ -371,35 +371,7 @@ Each integration requirement above depends on requirements defined in the block-
 
 ## Verification Cross-Reference
 
-| Req ID | Verification Item(s) |
-|---|---|
-| `GRPR-SOC-001` | `V-SOC-STM-001`, `V-SOC-CHK-001` |
-| `GRPR-SOC-002` | `V-SOC-STM-002`, `V-SOC-CHK-002` |
-| `GRPR-SOC-003` | `V-SOC-STM-003`, `V-SOC-CHK-003` |
-| `GRPR-SOC-004` | `V-SOC-CHK-004` |
-| `GRPR-SOC-005` | `V-SOC-STM-004`, `V-SOC-CHK-005` |
-| `GRPR-SOC-006` | `V-SOC-STM-005`, `V-SOC-COV-001` |
-| `GRPR-SOC-007` | `V-SOC-CHK-006` |
-| `GRPR-SOC-008` | `V-SOC-CHK-007` (blocked — L1 fabric not yet implemented) |
-| `GRPR-SOC-009` | `V-SOC-STM-006`, `V-SOC-CHK-008` |
-| `GRPR-SOC-010` | `V-SOC-CHK-009` |
-| `GRPR-SOC-011` | `V-SOC-CHK-010` (blocked on open clock-plan question) |
-| `GRPR-SOC-017` | `V-SOC-CHK-017` (debug unit is in series on both CPU paths) |
-| `GRPR-SOC-018` | `V-SOC-CHK-018` (decode window reachable from firmware) |
-| `GRPR-SOC-019` | `V-SOC-CHK-019` (CPU hooks present and connected) |
-| `GRPR-SOC-020` | `V-SOC-STM-017`, `V-SOC-CHK-020` (freeze stops a CPU running from ROM/RAM, which `HREADY` alone would not) |
-| `GRPR-SOC-021` | `V-SOC-STM-018`, `V-SOC-CHK-021` (exact instruction counts, against the real CPU) |
-| `GRPR-SOC-022` | `V-SOC-STM-019`, `V-SOC-CHK-022` — the alternate-boot acceptance test: load an image over a debug transport, bank switch, release, confirm it executes |
-| `GRPR-SOC-023` | `V-SOC-CHK-023` (gates armed by the ROM; bootloader stack usage still 0) |
-| `GRPR-SOC-024` | *(withdrawn — no verification items)* |
-| `GRPR-SOC-025` | *(withdrawn — no verification items)* |
-| `GRPR-SOC-026` | `V-SOC-CHK-026` (firmware can clear a gate regardless of whether the boot ROM or `DBG_ENABLE` set it) |
-| `GRPR-SOC-027` | `V-SOC-CHK-027` (pads 0–2 read `GPIO_ALTSEL`=1 at reset, with no strap or firmware write) |
-| `GRPR-SOC-028` | `V-SOC-STM-020`, `V-SOC-CHK-028` (pad 3 selected but not driving at reset; drives exactly when `dbg_lock_active` asserts) |
-| `GRPR-SOC-029` | `V-SOC-CHK-029` (all three consent gates read 0 at reset, unconditionally, across every reset scenario tested) |
-| `GRPR-SOC-030` | `V-SOC-CHK-030` — the cold-silicon acceptance test this requirement exists for: `DBG_ENABLE` then `LOCK`, **with the boot ROM held or absent**, succeeds |
-| `GRPR-SOC-012` | `V-SOC-STM-007`, `V-SOC-CHK-011` |
-| `GRPR-SOC-013`–`GRPR-SOC-016` | *(physical design — not covered by functional verification; tracked as synthesis/PD signoff items, not simulation checks)* |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../verification/traceability.md).
 
 See [Grouper SoC Verification Plan](../verification/Grouper%20SoC%20Verification%20Plan.md) for the full item definitions and test list.
 

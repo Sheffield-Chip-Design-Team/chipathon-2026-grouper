@@ -94,24 +94,24 @@ the design.
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-001` | `test_register_decode` | Each of the ten registers is distinct and at its specified offset | `-002`, `-028` |
-| `V-DBG-DIR-002` | `test_reset_values` | Every register reads its specified reset value, with the debug strap low | `-002` |
-| `V-DBG-DIR-003` | `test_ctrl_bit_readback` | Each `CTRL` field written and read back independently | `-002` |
-| `V-DBG-DIR-004` | `test_status_w1c` | The three sticky bits set, survive a read, and clear only on write-1 | `-002`, `-037` |
-| `V-DBG-DIR-005` | `test_readonly_writes_rejected` | Writes to `STATUS`'s RO bits and to the capture registers are rejected with a two-cycle error response | `-002` |
-| `V-DBG-DIR-006` | `test_post_mortem_readback` | Run a session that sets each sticky bit and populates the captures, release, then reconstruct it from registers alone — by `REG_READ` from a host, and through the transport's register window from firmware. Firmware's view is after the fact, the CPU being halted during a session | `-037` |
-| `V-DBG-DIR-034` | `test_regs_readable_with_lock_active` | `REG_READ` is answered with a lock active, with the CPU halted, and with both consent gates clear — register access is never gated on `DBG_EN`/`LOCK_EN` | `-040` |
+| `V-DBG-DIR-001` | `test_register_decode` | Each of the ten registers is distinct and at its specified offset | `GRPR-DBG-002`, `GRPR-DBG-028` |
+| `V-DBG-DIR-002` | `test_reset_values` | Every register reads its specified reset value, with the debug strap low | `GRPR-DBG-002` |
+| `V-DBG-DIR-003` | `test_ctrl_bit_readback` | Each `CTRL` field written and read back independently | `GRPR-DBG-002` |
+| `V-DBG-DIR-004` | `test_status_w1c` | The three sticky bits set, survive a read, and clear only on write-1 | `GRPR-DBG-002`, `GRPR-DBG-037` |
+| `V-DBG-DIR-005` | `test_readonly_writes_rejected` | Writes to `STATUS`'s RO bits and to the capture registers are rejected with a two-cycle error response | `GRPR-DBG-002` |
+| `V-DBG-DIR-006` | `test_post_mortem_readback` | Run a session that sets each sticky bit and populates the captures, release, then reconstruct it from registers alone — by `REG_READ` from a host, and through the transport's register window from firmware. Firmware's view is after the fact, the CPU being halted during a session | `GRPR-DBG-037` |
+| `V-DBG-DIR-034` | `test_regs_readable_with_lock_active` | `REG_READ` is answered with a lock active, with the CPU halted, and with both consent gates clear — register access is never gated on `DBG_EN`/`LOCK_EN` | `GRPR-DBG-040` |
 
 ### `GRPR-DBG-006` … `-009` — ownership and handover
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-008` | `test_lock_and_release` | A lock is taken and released with no other traffic; ownership and status bits track | `-007`, `-013` |
-| `V-DBG-DIR-009` | `test_lock_refused_when_disabled` | A lock with `LOCK_EN` = 0, and a second lock while one is active, are both refused with `STATUS.REJECTED` and leave ownership undisturbed | `-007` |
-| `V-DBG-DIR-010` | `test_handover_atomicity_sweep` | **The highest-value test in this plan.** Request a lock at every cycle offset relative to an in-flight CPU transfer on the owned RAM/ROM port. The CPU transfer must complete with correct data and no retry | `-009` |
-| `V-DBG-DIR-011` | `test_ownership_exclusive` | Always-on assertion: the CPU and debug sources never both drive a non-IDLE `HTRANS` or an active RAM strobe in the same cycle | `-006`, `-008` |
-| `V-DBG-DIR-012` | `test_release_waits_for_transfer` | A release during an outstanding debug transfer completes that transfer first | `-013` |
-| `V-DBG-DIR-013` | `test_release_needs_no_cpu` | A release is accepted and completes with the CPU halted throughout, proving it does not depend on any CPU or AHB access | `-013` |
+| `V-DBG-DIR-008` | `test_lock_and_release` | A lock is taken and released with no other traffic; ownership and status bits track | `GRPR-DBG-007`, `GRPR-DBG-013` |
+| `V-DBG-DIR-009` | `test_lock_refused_when_disabled` | A lock with `LOCK_EN` = 0, and a second lock while one is active, are both refused with `STATUS.REJECTED` and leave ownership undisturbed | `GRPR-DBG-007` |
+| `V-DBG-DIR-010` | `test_handover_atomicity_sweep` | **The highest-value test in this plan.** Request a lock at every cycle offset relative to an in-flight CPU transfer on the owned RAM/ROM port. The CPU transfer must complete with correct data and no retry | `GRPR-DBG-009` |
+| `V-DBG-DIR-011` | `test_ownership_exclusive` | Always-on assertion: the CPU and debug sources never both drive a non-IDLE `HTRANS` or an active RAM strobe in the same cycle | `GRPR-DBG-006`, `GRPR-DBG-008` |
+| `V-DBG-DIR-012` | `test_release_waits_for_transfer` | A release during an outstanding debug transfer completes that transfer first | `GRPR-DBG-013` |
+| `V-DBG-DIR-013` | `test_release_needs_no_cpu` | A release is accepted and completes with the CPU halted throughout, proving it does not depend on any CPU or AHB access | `GRPR-DBG-013` |
 
 > `V-DBG-DIR-011` is cheap and belongs in *every* test, not just its own. It
 > catches the class of bug directed stimulus misses, and it is the one property
@@ -121,39 +121,39 @@ the design.
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-014` | `test_address_map_equivalence` | The same address from the debug port and from the CPU stub reaches the same target, under both bank-switch settings | `-010` |
-| `V-DBG-DIR-015` | `test_reach_all_targets` | Sweep ROM, RAM, the bank-switch register, and every AHB peripheral window — the requirement that any peripheral can be driven arbitrarily. Check each reaches the same target as the equivalent CPU-sourced access | `-011` |
-| `V-DBG-DIR-016` | `test_multibeat_ascending` | Multi-beat transfers of 2, 4 and N beats access consecutive ascending addresses, including one crossing a decode boundary | `-012` |
-| `V-DBG-DIR-017` | `test_bus_error_capture` | An error response and an unmapped address each set `STATUS.BUS_ERR`, capture address and cause, return `dbg_rsp_err`, and **retain the lock** | `-017` |
+| `V-DBG-DIR-014` | `test_address_map_equivalence` | The same address from the debug port and from the CPU stub reaches the same target, under both bank-switch settings | `GRPR-DBG-010` |
+| `V-DBG-DIR-015` | `test_reach_all_targets` | Sweep ROM, RAM, the bank-switch register, and every AHB peripheral window — the requirement that any peripheral can be driven arbitrarily. Check each reaches the same target as the equivalent CPU-sourced access | `GRPR-DBG-011` |
+| `V-DBG-DIR-016` | `test_multibeat_ascending` | Multi-beat transfers of 2, 4 and N beats access consecutive ascending addresses, including one crossing a decode boundary | `GRPR-DBG-012` |
+| `V-DBG-DIR-017` | `test_bus_error_capture` | An error response and an unmapped address each set `STATUS.BUS_ERR`, capture address and cause, return `dbg_rsp_err`, and **retain the lock** | `GRPR-DBG-017` |
 
 ### `GRPR-DBG-014` … `-015` — persistence and reset
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-018` | `test_lock_survives_transport_events` | A lock persists across the transport's chip-select deassertion and unrelated traffic | `-014` |
-| `V-DBG-DIR-019` | `test_reset_sweep` | Reset at idle, mid-lock, mid-transfer and mid-step releases the lock, clears debug state, and — critically — leaves the CPU's freeze and reset inputs deasserted so the CPU is never stranded | `-015`, `-033` |
+| `V-DBG-DIR-018` | `test_lock_survives_transport_events` | A lock persists across the transport's chip-select deassertion and unrelated traffic | `GRPR-DBG-014` |
+| `V-DBG-DIR-019` | `test_reset_sweep` | Reset at idle, mid-lock, mid-transfer and mid-step releases the lock, clears debug state, and — critically — leaves the CPU's freeze and reset inputs deasserted so the CPU is never stranded | `GRPR-DBG-015`, `GRPR-DBG-033` |
 
 ### `GRPR-DBG-019` … `-021` — lockout flavours
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-022` | `test_freeze_preserves_state` | PC and register file identical before and after a freeze-style lock; execution resumes at the stalled instruction | `-019`, `-020` |
-| `V-DBG-DIR-023` | `test_reset_flavour_restarts` | A reset-style lock restarts the CPU at its reset vector on release | `-019`, `-020` |
-| `V-DBG-DIR-024` | `test_lock_mode_latched` | `CTRL.LOCK_MODE` is sampled at entry; changing it mid-lock has no effect, and `STATUS.LOCK_MODE_ACT` reports the latched value | `-019` |
-| `V-DBG-DIR-025` | `test_bank_switch_refused_in_freeze` | A bank-switch write during a freeze is refused with `STATUS.BUS_ERR` and does not reset the CPU | `-021` |
+| `V-DBG-DIR-022` | `test_freeze_preserves_state` | PC and register file identical before and after a freeze-style lock; execution resumes at the stalled instruction | `GRPR-DBG-019`, `GRPR-DBG-020` |
+| `V-DBG-DIR-023` | `test_reset_flavour_restarts` | A reset-style lock restarts the CPU at its reset vector on release | `GRPR-DBG-019`, `GRPR-DBG-020` |
+| `V-DBG-DIR-024` | `test_lock_mode_latched` | `CTRL.LOCK_MODE` is sampled at entry; changing it mid-lock has no effect, and `STATUS.LOCK_MODE_ACT` reports the latched value | `GRPR-DBG-019` |
+| `V-DBG-DIR-025` | `test_bank_switch_refused_in_freeze` | A bank-switch write during a freeze is refused with `STATUS.BUS_ERR` and does not reset the CPU | `GRPR-DBG-021` |
 
 ### `GRPR-DBG-022` … `-027` — CPU debug access
 
 | Item | Test | What it does | Req |
 |---|---|---|---|
-| `V-DBG-DIR-026` | `test_debug_ops_gated` | Every debug operation is refused with `DBG_EN` = 0, and refused while the CPU is running | `-022` |
-| `V-DBG-DIR-027` | `test_state_read_pc_and_regs` | PC and each GPR read back correctly, stable across repeated reads, unaffected by the read itself. **Stub-only — cannot pass against a real CPU; `SEL_PC`/`SEL_REG_*` are refused in RTL. See `DBG-SPEC-011`.** | `-023`, `-029` |
-| `V-DBG-DIR-028` | `test_state_read_bad_selector` | A selector outside the table is refused with `dbg_rsp_err`; `0x10`–`0x1F` cover x0–x15 only on this RV32E core | `-023` |
-| `V-DBG-DIR-029` | `test_trace_record_capture` | The trace record and its valid bit track the most recent retirement; valid clears on resume | `-024` |
-| `V-DBG-DIR-030` | `test_step_counts` | Steps of 1, 2, 255 and 0 retire exactly the requested count (0 treated as 1), return to halted, and set `STATUS.STEP_DONE` | `-025` |
-| `V-DBG-DIR-031` | `test_no_redirect_operation` | Debug-port command `4'h9` and the vacated SPI opcode are refused, and CPU execution flow is unchanged | `-026` |
-| `V-DBG-DIR-032` | `test_resume_leaves_lock` | Resume clears `STATUS.CPU_HALTED` and leaves `STATUS.LOCK_ACTIVE` set — resuming and releasing are separate operations | `-027` |
-| `V-DBG-DIR-033` | `test_reg_read_write_roundtrip` | Every offset in the register map is returned by `REG_READ`; `REG_WRITE` updates `CTRL` and `DBGSEL`, services the `STATUS` W1C bits, and is refused on a read-only offset and on an offset outside the map | `-028`, `-039` |
+| `V-DBG-DIR-026` | `test_debug_ops_gated` | Every debug operation is refused with `DBG_EN` = 0, and refused while the CPU is running | `GRPR-DBG-022` |
+| `V-DBG-DIR-027` | `test_state_read_pc_and_regs` | PC and each GPR read back correctly, stable across repeated reads, unaffected by the read itself. **Stub-only — cannot pass against a real CPU; `SEL_PC`/`SEL_REG_*` are refused in RTL. See `DBG-SPEC-011`.** | `GRPR-DBG-023`, `GRPR-DBG-029` |
+| `V-DBG-DIR-028` | `test_state_read_bad_selector` | A selector outside the table is refused with `dbg_rsp_err`; `0x10`–`0x1F` cover x0–x15 only on this RV32E core | `GRPR-DBG-023` |
+| `V-DBG-DIR-029` | `test_trace_record_capture` | The trace record and its valid bit track the most recent retirement; valid clears on resume | `GRPR-DBG-024` |
+| `V-DBG-DIR-030` | `test_step_counts` | Steps of 1, 2, 255 and 0 retire exactly the requested count (0 treated as 1), return to halted, and set `STATUS.STEP_DONE` | `GRPR-DBG-025` |
+| `V-DBG-DIR-031` | `test_no_redirect_operation` | Debug-port command `4'h9` and the vacated SPI opcode are refused, and CPU execution flow is unchanged | `GRPR-DBG-026` |
+| `V-DBG-DIR-032` | `test_resume_leaves_lock` | Resume clears `STATUS.CPU_HALTED` and leaves `STATUS.LOCK_ACTIVE` set — resuming and releasing are separate operations | `GRPR-DBG-027` |
+| `V-DBG-DIR-033` | `test_reg_read_write_roundtrip` | Every offset in the register map is returned by `REG_READ`; `REG_WRITE` updates `CTRL` and `DBGSEL`, services the `STATUS` W1C bits, and is refused on a read-only offset and on an offset outside the map | `GRPR-DBG-028`, `GRPR-DBG-039` |
 
 ### The CPU stub
 
@@ -278,7 +278,7 @@ real CPU.
 | `V-DBG-CHK-020` | Check | Exactly the requested count retires (0 treated as 1), CPU returns to halted, `STATUS.STEP_DONE` set | `GRPR-DBG-025` | Scoreboard |
 | `V-DBG-CHK-021` | Check | No arbitrary-redirect operation exists: debug-port command `4'h8` and SPI opcode `0x56` are refused with `dbg_rsp_err`, and CPU execution flow is unchanged by them | `GRPR-DBG-026` | New directed test, negative |
 | `V-DBG-CHK-022` | Check | Resume clears `STATUS.CPU_HALTED` and leaves `STATUS.LOCK_ACTIVE` unchanged | `GRPR-DBG-027` | Scoreboard |
-| `V-DBG-STM-019` | Stimulus | Read every register in the map by `REG_READ`, and write every writable field by `REG_WRITE` | `GRPR-DBG-028`, `-039` | New directed test |
+| `V-DBG-STM-019` | Stimulus | Read every register in the map by `REG_READ`, and write every writable field by `REG_WRITE` | `GRPR-DBG-028`, `GRPR-DBG-039` | New directed test |
 | `V-DBG-STM-021` | Stimulus | Run a debug session that sets each sticky bit and populates the capture registers, release the lock, then read everything from firmware | `GRPR-DBG-037` | New directed test |
 | `V-DBG-CHK-030` | Check | Sticky `STATUS` bits, `LOCK_MODE_ACT`, and the `BUSADDR`/`BUSDATA`/`BUSERR` capture all survive the release with the values the session produced, and clear only on W1C or reset | `GRPR-DBG-037` | Scoreboard |
 | `V-DBG-CHK-032` | Check | No path other than `REG_READ`/`REG_WRITE` reaches the registers, and a `REG_WRITE` to a read-only offset or an offset outside the map is refused with `dbg_rsp_err` | `GRPR-DBG-039` | Scoreboard, debug-port monitor |

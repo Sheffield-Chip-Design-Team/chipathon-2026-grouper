@@ -229,28 +229,6 @@ TBD after RTL synthesis (per source).
 
 ## Verification Cross-Reference
 
-| Req ID | Verification Item(s) |
-|---|---|
-| `GRPR-QSPI-001` | [`V-QSPI-STM-001`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-001), [`V-QSPI-CHK-001`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-001) |
-| `GRPR-QSPI-002` | [`V-QSPI-STM-002`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-002), [`V-QSPI-CHK-002`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-002) |
-| `GRPR-QSPI-003` | [`V-QSPI-STM-003`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-003), [`V-QSPI-CHK-003`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-003) |
-| `GRPR-QSPI-004` | [`V-QSPI-STM-004`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-004), [`V-QSPI-COV-001`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-cov-001) |
-| `GRPR-QSPI-005` | [`V-QSPI-STM-005`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-005), [`V-QSPI-CHK-004`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-004) |
-| `GRPR-QSPI-006` | [`V-QSPI-STM-006`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-006), [`V-QSPI-CHK-005`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-005) |
-| `GRPR-QSPI-007` | [`V-QSPI-STM-007`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-007), [`V-QSPI-COV-002`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-cov-002) |
-| `GRPR-QSPI-008` | [`V-QSPI-STM-008`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-008), [`V-QSPI-CHK-006`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-006) |
-| `GRPR-QSPI-009` | [`V-QSPI-STM-009`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-009), [`V-QSPI-COV-003`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-cov-003) |
-| `GRPR-QSPI-010` | [`V-QSPI-STM-010`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-010) |
-| `GRPR-QSPI-011` | [`V-QSPI-STM-011`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-011) |
-| `GRPR-QSPI-012` | [`V-QSPI-STM-012`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-012), [`V-QSPI-CHK-007`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-007) |
-| `GRPR-QSPI-013` | [`V-QSPI-STM-013`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-013) |
-| `GRPR-QSPI-014` | [`V-QSPI-CHK-008`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-008) |
-| `GRPR-QSPI-015` | [`V-QSPI-CHK-009`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-009) (blocked on open status-bit definition) |
-| `GRPR-QSPI-016` | [`V-QSPI-CHK-010`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-010) (blocked on open clock-plan question) |
-| `GRPR-QSPI-017` | [`V-QSPI-STM-014`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-stm-014), [`V-QSPI-CHK-011`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-011) |
-| `GRPR-QSPI-018` | [`V-QSPI-CHK-012`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-012) |
-| `GRPR-QSPI-019` | [`V-QSPI-CHK-013`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-013) |
-| `GRPR-QSPI-020` | [`V-QSPI-CHK-014`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-014) |
-| `GRPR-QSPI-021` | [`V-QSPI-CHK-015`](../../verification/blocks/QSPI%20Verification%20Plan.md#v-qspi-chk-015) |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [QSPI Verification Plan](../../verification/blocks/QSPI%20Verification%20Plan.md) for the full item definitions and test list.

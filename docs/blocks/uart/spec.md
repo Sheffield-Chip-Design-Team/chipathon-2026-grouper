@@ -331,40 +331,6 @@ Not yet documented in the source deck or estimated from synthesis. **Open item.*
 
 `STM`/`CHK`/`COV` items belong to the pyuvm flow and are blocked on a scoreboard that does not exist yet. `DIR` items are the directed cocotb bench, which runs today.
 
-| Req ID | pyuvm items | Directed items |
-|---|---|---|
-| `GRPR-UART-001` | `V-UART-STM-001`, `V-UART-CHK-001` | `V-UART-DIR-001..003`, `002a` |
-| `GRPR-UART-002` | `V-UART-STM-002`, `V-UART-CHK-002`, `V-UART-COV-001` | `V-UART-DIR-004..007` |
-| `GRPR-UART-003` | `V-UART-CHK-003`, `V-UART-COV-002` | `V-UART-DIR-008..010` |
-| `GRPR-UART-004` | `V-UART-STM-003`, `V-UART-CHK-004` | `V-UART-DIR-011..013` |
-| `GRPR-UART-005` | `V-UART-STM-004`, `V-UART-CHK-005` | `V-UART-DIR-014..016` |
-| `GRPR-UART-006` | `V-UART-STM-005`, `V-UART-CHK-006` | `V-UART-DIR-017` |
-| `GRPR-UART-007` | `V-UART-STM-006`, `V-UART-CHK-007` | `V-UART-DIR-018..021` |
-| `GRPR-UART-008` | `V-UART-STM-007`, `V-UART-CHK-008` | `V-UART-DIR-022..023` |
-| `GRPR-UART-009` | `V-UART-CHK-009` | — structural, needs CDC lint |
-| `GRPR-UART-010` | `V-UART-STM-008`, `V-UART-COV-003` | `V-UART-DIR-024..025` |
-| `GRPR-UART-011` | `V-UART-STM-009`, `V-UART-CHK-010` | `V-UART-DIR-026..027` |
-| `GRPR-UART-012` | — | — structural, established by inspection |
-| `GRPR-UART-013` | — | — needs an SoC-wide reset-strategy review |
-| `GRPR-UART-014` | `V-UART-STM-010`, `V-UART-CHK-011` | `V-UART-DIR-030` |
-| `GRPR-UART-015` | `V-UART-STM-010`, `V-UART-CHK-011` | `V-UART-DIR-031..032` |
-| `GRPR-UART-016` | `V-UART-STM-010` | `V-UART-DIR-033` |
-| `GRPR-UART-017` | `V-UART-STM-011`, `V-UART-CHK-012`, `V-UART-COV-004` | `V-UART-DIR-034..035` |
-| `GRPR-UART-018` | `V-UART-STM-007`, `V-UART-CHK-008` | `V-UART-DIR-023`, `036` |
-| `GRPR-UART-019` | `V-UART-STM-002`, `V-UART-CHK-002` | `V-UART-DIR-006..007`, `037` |
-| `GRPR-UART-020` | `V-UART-STM-006`, `V-UART-CHK-007` | `V-UART-DIR-020`, `038` |
-| `GRPR-UART-021` | `V-UART-CHK-013` | `V-UART-DIR-010`, `039` |
-| `GRPR-UART-022` | `V-UART-CHK-014` | `V-UART-DIR-018..019` |
-| `GRPR-UART-023` | `V-UART-CHK-015` | `V-UART-DIR-021` |
-| `GRPR-UART-024` | `V-UART-STM-008`, `V-UART-COV-003` | `V-UART-DIR-018`, `024..025`, `040` |
-| `GRPR-UART-025` | `V-UART-CHK-001` | `V-UART-DIR-001` |
-| `GRPR-UART-026` | `V-UART-CHK-001` | `V-UART-DIR-001`, `003` |
-| `GRPR-UART-027` | `V-UART-STM-001` | `V-UART-DIR-002` |
-| `GRPR-UART-028` | `V-UART-CHK-016` | `V-UART-DIR-028..029` |
-| `GRPR-UART-029` | `V-UART-CHK-005` | `V-UART-DIR-014` |
-| `L1` (limitation) | — | `V-UART-DIR-002a` (`expect_fail`) |
-| `L2` (limitation) | — | `V-UART-DIR-041` |
-| `L3` (limitation) | `V-UART-COV-005` | `V-UART-DIR-042` |
-| `L6` (limitation) | `V-UART-CHK-011` | `V-UART-DIR-043` |
+Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
 See [UART Verification Plan](../../verification/blocks/UART%20Verification%20Plan.md) for the full item definitions and test list.
