@@ -1,3 +1,7 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](index.md).
+:::
+
 # Area reduction: RTL changes needing extra verification
 
 Branch `area-reduction-plan`, started 2026-11-03. Every item below is an RTL edit made to
@@ -5,7 +9,7 @@ shrink area. **None has been simulated yet**; they were written on a machine wit
 simulator. Each needs the listed checks before PnR results from them are trusted.
 
 | # | Change | File | Risk | Required verification |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 1 | `ENABLE_REGS_DUALPORT` 1 -> 0 | `hw/rtl/cpu_ss.sv` | Two-register instructions take an extra cycle. Any timing-sensitive firmware (UART baud loops, SPI bit-bang, busy-wait delays) shifts. IRQ latency changes. | `grouper_soc_directed` with `FW_TEST` = `uart_echo`, `gpio_regs`, `spi_m`, `qspi`, `stdlib_*`, `debug_heartbeat`. Check cycle-count-sensitive tests and the `sw_spi_m` CI leg against the APS6404L model. |
 | 2 | `small_sync_fifo`: `memory` has no reset; `rdata` loads only on `read && !empty` | `hw/rtl/common/small_sync_fifo.sv` | Behaviour change: `read` on an empty FIFO used to load `memory[rptr]` into `rdata`, now holds `rdata`. Used by 6 FIFOs (uart tx/rx, spi_s tx/rx, spi_m tx/rx). Uninitialised storage is X in Icarus/GL sim, so any read-before-write shows up there, not in Verilator. | `block-regression` uart, spi_s, spi_m. Add a directed case: read empty FIFO after reset and after `flush` (expect 0); write-then-flush-then-read. Run one GL/Icarus pass to catch X propagation. |
 | 3 | `spi_m_tx.addr_shift` reset-less, split into own `always_ff` | `hw/rtl/spi_m/spi_m_tx.sv` | Load/shift enables were hand-split from the reset block; a mismatch silently corrupts the address. Only read in `ST_ADDR`. | spi_m block TB with all four `addr_bytes` values; `sw_spi_m` leg. Baseline is 18/21 (`SPIM-ISSUE-027`): confirm the same 3 fail and no new ones. |

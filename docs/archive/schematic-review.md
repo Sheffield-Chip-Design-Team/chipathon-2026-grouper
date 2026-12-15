@@ -1,3 +1,7 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](index.md).
+:::
+
 
 ````markdown
 

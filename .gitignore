@@ -27,3 +27,7 @@ new/*
 !sw/boot/code.vmem
 sw/boot/legacy/bootloader/out/*
 final_chip/
+
+# Quarto output
+docs/_site/
+docs/.quarto/

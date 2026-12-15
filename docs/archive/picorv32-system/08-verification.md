@@ -1,7 +1,11 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](../index.md).
+:::
+
 # 8. Verification
 
 | Level | Where | Tool |
-|---|---|---|
+| --- | --- | --- |
 | Block | `hw/tb/<block>/` | cocotb |
 | UART, UVM style | `hw/dv/` | pyuvm |
 | Top level, directed | `hw/tb/top/test_soc.py` | cocotb |

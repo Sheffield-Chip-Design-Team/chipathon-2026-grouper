@@ -1,16 +1,17 @@
-# AHB UART
+---
+title: "UART specification"
+---
 
 **Owner:** Sam
 **Status:** RTL implemented (`hw/rtl/uart/`), integrated into `periph_ss` in the bring-up top level. Block-level DV started (`hw/dv/ahb_uart/`, `hw/dv/uvc/uart/`).
-**Source:** [Schematic Review](../../Schematic%20Review.md) 
 
-**Related:** [Grouper SoC Specification](../Grouper%20SoC%20Specification.md) — boot sequence (UART is the boot-load peripheral), memory map, interconnect | [UART Verification Plan](../../verification/blocks/UART%20Verification%20Plan.md)
+**Related:** [how it works](index.md) · [SoC specification](../../system/spec.md) · [verification plan](verification.md)
 
 ---
 
 ## Purpose
 
-AHB-Lite UART peripheral. Two roles: (1) the boot-load path — the boot ROM receives the program image over this UART before the bank-switch reset hands control to RAM (see [Grouper SoC Specification § Boot Sequence](../Grouper%20SoC%20Specification.md#boot-sequence)); (2) a general-purpose async serial port available to firmware after boot.
+AHB-Lite UART peripheral. Two roles: (1) the boot-load path — the boot ROM receives the program image over this UART before the bank-switch reset hands control to RAM (see [SoC specification § Boot](../../system/spec.md#boot)); (2) a general-purpose async serial port available to firmware after boot.
 
 ## Protocols / Standards Conformity
 
@@ -75,53 +76,54 @@ AHB-Lite UART peripheral. Two roles: (1) the boot-load path — the boot ROM rec
 
 #### Oversampling architecture (`OVERSAMPLE = 8`)
 
-The `uart` core runs both directions from one baud tick at 8× the bit rate. The transmitter updates `uart_tx` once every 8 ticks (`sample_ctr == 0`); the receiver samples at tick 4 of 8 — the bit centre — and uses ticks 7/0/1 as its resync window. The 8× factor is why `CLK_DIV` divides to 8× the bit rate rather than to the bit rate itself (see [`GRPR-UART-010`](#parameters-and-configurations)), and it sets the receiver's static timing margin at roughly ±½ sample ≈ ±6 % of a bit period before resynchronisation is needed.
+The `uart` core runs both directions from one baud tick at 8× the bit rate. The transmitter updates `uart_tx` once every 8 ticks (`sample_ctr == 0`); the receiver samples at tick 4 of 8 — the bit centre — and uses ticks 7/0/1 as its resync window. The 8× factor is why `CLK_DIV` divides to 8× the bit rate rather than to the bit rate itself (see [[`GRPR-UART-010`](#GRPR-UART-010)](#parameters-and-configurations)), and it sets the receiver's static timing margin at roughly ±½ sample ≈ ±6 % of a bit period before resynchronisation is needed.
 
 ### Register interface
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-001` | The block shall expose 4 word-aligned AHB-Lite registers: `CTRL` (0x0, R/W), `STATUS` (0x4, R), `TXDATA` (0x8, W), `RXDATA` (0xC, R). |
-| `GRPR-UART-002` | `CTRL` shall provide independent enables: `ENABLE`[0], `TX_EN`[1], `RX_EN`[2], `RX_RESYNC_EN`[3] (reset 1), `TX_BREAK`[4], `FLUSH_TX_FIFO`[5] (write-1-self-clearing), `FLUSH_RX_FIFO`[6] (write-1-self-clearing), and `CLK_DIV`[25:16] (10-bit baud divider, reset all-1s). |
-| `GRPR-UART-003` | `STATUS` shall report `TX_EMPTY`[0], `TX_FULL`[1], `RX_EMPTY`[2], `RX_FULL`[3], `TX_ACTIVE`[4], `RX_FRAME_ERROR`[5], `RX_BREAK`[6]. `TX_EMPTY`/`TX_FULL` reflect the TX FIFO only, not the shift register; `TX_ACTIVE` is `enable && tx_en && state != ST_IDLE` and therefore reads 0 whenever the transmit enable is clear, regardless of what is on the wire. |
-| `GRPR-UART-004` | Writing `TXDATA` shall push a byte into a 4-entry TX FIFO; the write shall be rejected with `HRESP` error if `TX_FULL`. |
-| `GRPR-UART-005` | Reading `RXDATA` shall pop a byte from a 4-entry RX FIFO; the read shall be rejected with `HRESP` error if `RX_EMPTY`. |
-| `GRPR-UART-006` | Writes to `STATUS` and reads/writes that target invalid combinations (write to `RXDATA`, write to `STATUS`) shall be rejected with `HRESP` error. |
-| `GRPR-UART-025` | Register decode shall use `HADDR[3:2]` only. The 4-register map therefore aliases every 16 bytes throughout whatever region the interconnect assigns to the block; `0x10` is `CTRL`, `0x14` is `STATUS`, and so on. |
-| `GRPR-UART-026` | Reads of write-only `TXDATA`, and reads of any unimplemented bit of `CTRL`/`STATUS`/`RXDATA`, shall return 0 and shall **not** raise an error response. `HRDATA` shall be 0 when no read is in its data phase. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-001}`GRPR-UART-001` | The block shall expose 4 word-aligned AHB-Lite registers: `CTRL` (0x0, R/W), `STATUS` (0x4, R), `TXDATA` (0x8, W), `RXDATA` (0xC, R). | [`V-UART-CHK-001`](verification.md#V-UART-CHK-001), [`V-UART-DIR-001`](verification.md#V-UART-DIR-001), [`V-UART-DIR-002`](verification.md#V-UART-DIR-002), [`V-UART-DIR-002a`](verification.md#V-UART-DIR-002a), [`V-UART-DIR-003`](verification.md#V-UART-DIR-003), [`V-UART-STM-001`](verification.md#V-UART-STM-001) |
+| []{#GRPR-UART-002}`GRPR-UART-002` | `CTRL` shall provide independent enables: `ENABLE`[0], `TX_EN`[1], `RX_EN`[2], `RX_RESYNC_EN`[3] (reset 1), `TX_BREAK`[4], `FLUSH_TX_FIFO`[5] (write-1-self-clearing), `FLUSH_RX_FIFO`[6] (write-1-self-clearing), and `CLK_DIV`[25:16] (10-bit baud divider, reset all-1s). | [`V-UART-CHK-002`](verification.md#V-UART-CHK-002), [`V-UART-COV-001`](verification.md#V-UART-COV-001), [`V-UART-DIR-004`](verification.md#V-UART-DIR-004), [`V-UART-DIR-005`](verification.md#V-UART-DIR-005), [`V-UART-DIR-006`](verification.md#V-UART-DIR-006), [`V-UART-DIR-007`](verification.md#V-UART-DIR-007), [`V-UART-STM-002`](verification.md#V-UART-STM-002) |
+| []{#GRPR-UART-003}`GRPR-UART-003` | `STATUS` shall report `TX_EMPTY`[0], `TX_FULL`[1], `RX_EMPTY`[2], `RX_FULL`[3], `TX_ACTIVE`[4], `RX_FRAME_ERROR`[5], `RX_BREAK`[6]. `TX_EMPTY`/`TX_FULL` reflect the TX FIFO only, not the shift register; `TX_ACTIVE` is `enable && tx_en && state != ST_IDLE` and therefore reads 0 whenever the transmit enable is clear, regardless of what is on the wire. | [`V-UART-CHK-003`](verification.md#V-UART-CHK-003), [`V-UART-COV-002`](verification.md#V-UART-COV-002), [`V-UART-DIR-008`](verification.md#V-UART-DIR-008), [`V-UART-DIR-009`](verification.md#V-UART-DIR-009), [`V-UART-DIR-010`](verification.md#V-UART-DIR-010) |
+| []{#GRPR-UART-004}`GRPR-UART-004` | Writing `TXDATA` shall push a byte into a 4-entry TX FIFO; the write shall be rejected with `HRESP` error if `TX_FULL`. | [`V-UART-CHK-004`](verification.md#V-UART-CHK-004), [`V-UART-DIR-011`](verification.md#V-UART-DIR-011), [`V-UART-DIR-012`](verification.md#V-UART-DIR-012), [`V-UART-DIR-013`](verification.md#V-UART-DIR-013), [`V-UART-DIR-041`](verification.md#V-UART-DIR-041), [`V-UART-STM-003`](verification.md#V-UART-STM-003) |
+| []{#GRPR-UART-005}`GRPR-UART-005` | Reading `RXDATA` shall pop a byte from a 4-entry RX FIFO; the read shall be rejected with `HRESP` error if `RX_EMPTY`. | [`V-UART-CHK-005`](verification.md#V-UART-CHK-005), [`V-UART-DIR-014`](verification.md#V-UART-DIR-014), [`V-UART-DIR-015`](verification.md#V-UART-DIR-015), [`V-UART-DIR-016`](verification.md#V-UART-DIR-016), [`V-UART-DIR-042`](verification.md#V-UART-DIR-042), [`V-UART-STM-004`](verification.md#V-UART-STM-004) |
+| []{#GRPR-UART-006}`GRPR-UART-006` | Writes to `STATUS` and reads/writes that target invalid combinations (write to `RXDATA`, write to `STATUS`) shall be rejected with `HRESP` error. | [`V-UART-CHK-006`](verification.md#V-UART-CHK-006), [`V-UART-DIR-017`](verification.md#V-UART-DIR-017), [`V-UART-STM-005`](verification.md#V-UART-STM-005) |
+| []{#GRPR-UART-025}`GRPR-UART-025` | Register decode shall use `HADDR[3:2]` only. The 4-register map therefore aliases every 16 bytes throughout whatever region the interconnect assigns to the block; `0x10` is `CTRL`, `0x14` is `STATUS`, and so on. | [`V-UART-CHK-001`](verification.md#V-UART-CHK-001), [`V-UART-DIR-001`](verification.md#V-UART-DIR-001) |
+| []{#GRPR-UART-026}`GRPR-UART-026` | Reads of write-only `TXDATA`, and reads of any unimplemented bit of `CTRL`/`STATUS`/`RXDATA`, shall return 0 and shall **not** raise an error response. `HRDATA` shall be 0 when no read is in its data phase. | [`V-UART-CHK-001`](verification.md#V-UART-CHK-001), [`V-UART-DIR-001`](verification.md#V-UART-DIR-001), [`V-UART-DIR-003`](verification.md#V-UART-DIR-003) |
 
 ### Enables and gating
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-014` | `CTRL.ENABLE=0` shall stop the baud-tick generator and with it both state machines: no state, sample-counter or `uart_tx` update occurs, and no frame is transmitted or received. It shall not clear the FIFOs, `CTRL`, or the sticky `STATUS` flags. Clearing `ENABLE` is a **freeze, not a reset** — see limitation `L6`. |
-| `GRPR-UART-015` | `TX_EN` and `RX_EN` shall gate only their own direction (`enable && tx_en`, `enable && rx_en`) and shall not affect FIFO contents or FIFO status flags. `TXDATA` writes shall still enqueue with `TX_EN=0`, and the RX FIFO shall remain readable with `RX_EN=0`. With `ENABLE=1`, clearing `TX_EN` shall park `uart_tx` at the idle mark within one baud tick. |
-| `GRPR-UART-016` | With `ENABLE` held set, asserting `TX_EN`/`RX_EN` shall force that direction's state machine and sample counter to their idle state (TX `ST_IDLE`, RX `ST_WAIT_START`) on the first baud tick, so enabling during line activity cannot begin mid-character. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-014}`GRPR-UART-014` | `CTRL.ENABLE=0` shall stop the baud-tick generator and with it both state machines: no state, sample-counter or `uart_tx` update occurs, and no frame is transmitted or received. It shall not clear the FIFOs, `CTRL`, or the sticky `STATUS` flags. Clearing `ENABLE` is a **freeze, not a reset** — see limitation `L6`. | [`V-UART-CHK-011`](verification.md#V-UART-CHK-011), [`V-UART-DIR-030`](verification.md#V-UART-DIR-030), [`V-UART-STM-010`](verification.md#V-UART-STM-010) |
+| []{#GRPR-UART-015}`GRPR-UART-015` | `TX_EN` and `RX_EN` shall gate only their own direction (`enable && tx_en`, `enable && rx_en`) and shall not affect FIFO contents or FIFO status flags. `TXDATA` writes shall still enqueue with `TX_EN=0`, and the RX FIFO shall remain readable with `RX_EN=0`. With `ENABLE=1`, clearing `TX_EN` shall park `uart_tx` at the idle mark within one baud tick. | [`V-UART-CHK-011`](verification.md#V-UART-CHK-011), [`V-UART-DIR-031`](verification.md#V-UART-DIR-031), [`V-UART-DIR-032`](verification.md#V-UART-DIR-032), [`V-UART-STM-010`](verification.md#V-UART-STM-010) |
+| []{#GRPR-UART-016}`GRPR-UART-016` | With `ENABLE` held set, asserting `TX_EN`/`RX_EN` shall force that direction's state machine and sample counter to their idle state (TX `ST_IDLE`, RX `ST_WAIT_START`) on the first baud tick, so enabling during line activity cannot begin mid-character. | [`V-UART-CHK-011`](verification.md#V-UART-CHK-011), [`V-UART-DIR-033`](verification.md#V-UART-DIR-033), [`V-UART-STM-010`](verification.md#V-UART-STM-010) |
 
 ### Serial transmit
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-008` | `TX_BREAK` shall force the TX line low continuously (break transmission), overriding normal FIFO-driven transmission. |
-| `GRPR-UART-018` | `TX_BREAK` shall be sampled only at frame boundaries (`ST_IDLE`, `ST_STOP_BIT`): a character already in progress shall complete before the break takes effect. Bytes queued during a break shall be retained and transmitted after it clears, and `uart_tx` shall be held at mark for at least one bit period between break de-assertion and the next start bit. |
-| `GRPR-UART-019` | `FLUSH_TX_FIFO`/`FLUSH_RX_FIFO` shall assert for exactly one `HCLK`, read back 0, and reset the addressed FIFO's pointers, `full`/`empty` flags and read-data register. A TX flush shall inhibit the launch of a new frame but shall not abort a character already in the shift register. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-008}`GRPR-UART-008` | `TX_BREAK` shall force the TX line low continuously (break transmission), overriding normal FIFO-driven transmission. | [`V-UART-CHK-008`](verification.md#V-UART-CHK-008), [`V-UART-DIR-022`](verification.md#V-UART-DIR-022), [`V-UART-DIR-023`](verification.md#V-UART-DIR-023), [`V-UART-STM-007`](verification.md#V-UART-STM-007) |
+| []{#GRPR-UART-018}`GRPR-UART-018` | `TX_BREAK` shall be sampled only at frame boundaries (`ST_IDLE`, `ST_STOP_BIT`): a character already in progress shall complete before the break takes effect. Bytes queued during a break shall be retained and transmitted after it clears, and `uart_tx` shall be held at mark for at least one bit period between break de-assertion and the next start bit. | [`V-UART-CHK-008`](verification.md#V-UART-CHK-008), [`V-UART-DIR-023`](verification.md#V-UART-DIR-023), [`V-UART-DIR-036`](verification.md#V-UART-DIR-036), [`V-UART-STM-007`](verification.md#V-UART-STM-007) |
+| []{#GRPR-UART-019}`GRPR-UART-019` | `FLUSH_TX_FIFO`/`FLUSH_RX_FIFO` shall assert for exactly one `HCLK`, read back 0, and reset the addressed FIFO's pointers, `full`/`empty` flags and read-data register. A TX flush shall inhibit the launch of a new frame but shall not abort a character already in the shift register. | [`V-UART-CHK-002`](verification.md#V-UART-CHK-002), [`V-UART-DIR-006`](verification.md#V-UART-DIR-006), [`V-UART-DIR-007`](verification.md#V-UART-DIR-007), [`V-UART-DIR-037`](verification.md#V-UART-DIR-037), [`V-UART-STM-002`](verification.md#V-UART-STM-002) |
 
 ### Serial receive
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-007` | The block shall detect and flag framing errors (bad start or stop bit) via `RX_FRAME_ERROR`, and shall detect a break condition (sustained line-low past a stop bit) via `RX_BREAK`. |
-| `GRPR-UART-017` | With `RX_RESYNC_EN=1`, during the data and stop bits the receiver shall restart its sample counter on a `uart_rx` transition falling inside the ±1-sample window around a bit boundary (`sample_ctr` ∈ {7, 0, 1}), at most once per bit. The start bit shall never be resynchronised. With `RX_RESYNC_EN=0`, bit phase shall be fixed for the whole frame by the start-bit edge. |
-| `GRPR-UART-020` | `RX_BREAK` shall assert only when `uart_rx` is low continuously from the start-bit edge through the stop-bit sample. The receiver shall then hold a break state until the line returns high. A break shall always also assert `RX_FRAME_ERROR` and pulse `rx_error_irq`. |
-| `GRPR-UART-021` | `RX_FRAME_ERROR` and `RX_BREAK` shall be sticky, and shall **both** clear on any `STATUS` read selecting byte lane 0. A new event coincident with that read shall leave the bit set. |
-| `GRPR-UART-022` | A frame failing the start-bit or stop-bit check shall be discarded: no byte shall be pushed to the RX FIFO and `rx_irq` shall not pulse. |
-| `GRPR-UART-024` | The receiver shall sample each bit at sample 4 of `OVERSAMPLE`=8 (the bit centre); the transmitter shall update `uart_tx` once per 8 baud ticks, at `sample_ctr == 0`. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-007}`GRPR-UART-007` | The block shall detect and flag framing errors (bad start or stop bit) via `RX_FRAME_ERROR`, and shall detect a break condition (sustained line-low past a stop bit) via `RX_BREAK`. | [`V-UART-CHK-007`](verification.md#V-UART-CHK-007), [`V-UART-DIR-018`](verification.md#V-UART-DIR-018), [`V-UART-DIR-019`](verification.md#V-UART-DIR-019), [`V-UART-DIR-020`](verification.md#V-UART-DIR-020), [`V-UART-DIR-021`](verification.md#V-UART-DIR-021), [`V-UART-STM-006`](verification.md#V-UART-STM-006) |
+| []{#GRPR-UART-017}`GRPR-UART-017` | With `RX_RESYNC_EN=1`, during the data and stop bits the receiver shall restart its sample counter on a `uart_rx` transition falling inside the ±1-sample window around a bit boundary (`sample_ctr` ∈ {7, 0, 1}), at most once per bit. The start bit shall never be resynchronised. With `RX_RESYNC_EN=0`, bit phase shall be fixed for the whole frame by the start-bit edge. | [`V-UART-CHK-012`](verification.md#V-UART-CHK-012), [`V-UART-COV-004`](verification.md#V-UART-COV-004), [`V-UART-DIR-034`](verification.md#V-UART-DIR-034), [`V-UART-DIR-035`](verification.md#V-UART-DIR-035), [`V-UART-STM-011`](verification.md#V-UART-STM-011) |
+| []{#GRPR-UART-020}`GRPR-UART-020` | `RX_BREAK` shall assert only when `uart_rx` is low continuously from the start-bit edge through the stop-bit sample. The receiver shall then hold a break state until the line returns high. A break shall always also assert `RX_FRAME_ERROR` and pulse `rx_error_irq`. | [`V-UART-CHK-007`](verification.md#V-UART-CHK-007), [`V-UART-DIR-020`](verification.md#V-UART-DIR-020), [`V-UART-DIR-038`](verification.md#V-UART-DIR-038), [`V-UART-STM-006`](verification.md#V-UART-STM-006) |
+| []{#GRPR-UART-021}`GRPR-UART-021` | `RX_FRAME_ERROR` and `RX_BREAK` shall be sticky, and shall **both** clear on any `STATUS` read selecting byte lane 0. A new event coincident with that read shall leave the bit set. | [`V-UART-CHK-013`](verification.md#V-UART-CHK-013), [`V-UART-DIR-010`](verification.md#V-UART-DIR-010), [`V-UART-DIR-039`](verification.md#V-UART-DIR-039) |
+| []{#GRPR-UART-022}`GRPR-UART-022` | A frame failing the start-bit or stop-bit check shall be discarded: no byte shall be pushed to the RX FIFO and `rx_irq` shall not pulse. | [`V-UART-CHK-014`](verification.md#V-UART-CHK-014), [`V-UART-DIR-018`](verification.md#V-UART-DIR-018), [`V-UART-DIR-019`](verification.md#V-UART-DIR-019) |
+| []{#GRPR-UART-024}`GRPR-UART-024` | The receiver shall sample each bit at sample 4 of `OVERSAMPLE`=8 (the bit centre); the transmitter shall update `uart_tx` once per 8 baud ticks, at `sample_ctr == 0`. | [`V-UART-COV-003`](verification.md#V-UART-COV-003), [`V-UART-DIR-018`](verification.md#V-UART-DIR-018), [`V-UART-DIR-024`](verification.md#V-UART-DIR-024), [`V-UART-DIR-040`](verification.md#V-UART-DIR-040), [`V-UART-STM-008`](verification.md#V-UART-STM-008) |
 
 ### Interrupts
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-023` | `rx_irq` shall pulse for one `HCLK` on each successfully received byte and `rx_error_irq` for one `HCLK` on each RX framing error (including a break). Both shall be level-0 otherwise. There is no interrupt enable, mask or status-clear register, and no TX-side interrupt — firmware must poll `STATUS.TX_EMPTY`/`TX_FULL`. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-023}`GRPR-UART-023` | `rx_irq` shall pulse for one `HCLK` on each successfully received byte and `rx_error_irq` for one `HCLK` on each RX framing error (including a break). Both shall be level-0 otherwise. There is no interrupt enable, mask or status-clear register, and no TX-side interrupt — firmware must poll `STATUS.TX_EMPTY`/`TX_FULL`. | [`V-UART-CHK-015`](verification.md#V-UART-CHK-015), [`V-UART-DIR-021`](verification.md#V-UART-DIR-021) |
+| []{#GRPR-UART-030}`GRPR-UART-030` | The block shall also provide level outputs for a CPU that does not latch pulses: `rx_pending` high while the RX FIFO holds data, and `error_pending` high from an RX framing error until `STATUS` is read. In this SoC these drive Hazard3 `irq[0]` and `irq[1]`; the pulse outputs are unconnected. | [`V-UART-CHK-019`](verification.md#V-UART-CHK-019), [`V-UART-CHK-020`](verification.md#V-UART-CHK-020) |
 
 
 ## Block Diagram
@@ -194,15 +196,15 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 
 ## Parameters and Configurations
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-010` | `CLK_DIV_BITS = 10` (RTL parameter): baud tick period = `(CTRL.CLK_DIV + 1)` `HCLK` cycles; one UART bit period = 8 baud ticks (`OVERSAMPLE = 8`). Effective baud rate = `HCLK / (8 × (CLK_DIV + 1))`. |
-| `GRPR-UART-011` | TX and RX FIFOs are each 4 entries deep (`FIFO_DEPTH = 4`, power-of-2 required by `small_sync_fifo`), 8 bits wide (`DATA_WIDTH = 8`). |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-010}`GRPR-UART-010` | `CLK_DIV_BITS = 10` (RTL parameter): baud tick period = `(CTRL.CLK_DIV + 1)` `HCLK` cycles; one UART bit period = 8 baud ticks (`OVERSAMPLE = 8`). Effective baud rate = `HCLK / (8 × (CLK_DIV + 1))`. | [`V-UART-COV-003`](verification.md#V-UART-COV-003), [`V-UART-DIR-024`](verification.md#V-UART-DIR-024), [`V-UART-DIR-025`](verification.md#V-UART-DIR-025), [`V-UART-STM-008`](verification.md#V-UART-STM-008) |
+| []{#GRPR-UART-011}`GRPR-UART-011` | TX and RX FIFOs are each 4 entries deep (`FIFO_DEPTH = 4`, power-of-2 required by `small_sync_fifo`), 8 bits wide (`DATA_WIDTH = 8`). | [`V-UART-CHK-010`](verification.md#V-UART-CHK-010), [`V-UART-DIR-026`](verification.md#V-UART-DIR-026), [`V-UART-DIR-027`](verification.md#V-UART-DIR-027), [`V-UART-STM-009`](verification.md#V-UART-STM-009) |
 
 ## IOs and External Interfaces
 
 | Port | Direction | Width | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `HADDR`/`HBURST`/`HMASTLOCK`/`HPROT`/`HSIZE`/`HTRANS`/`HWDATA`/`HWRITE` | in | — | AHB-Lite master-driven signals |
 | `HRDATA`/`HREADYOUT`/`HRESP` | out | — | AHB-Lite subordinate response |
 | `HREADYIN`/`HSEL` | in | — | AHB-Lite decoder signals |
@@ -213,25 +215,25 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 
 ## Clocking Strategy
 
-`GRPR-UART-012` THe IP shall operate on a single clock domain (`HCLK`).
+[]{#GRPR-UART-012}`GRPR-UART-012` THe IP shall operate on a single clock domain (`HCLK`).
 
 ## Reset Strategy
 
-`GRPR-UART-013` THe IP shall prove a single active-low reset (`HRESETn`), that is asynchronously asserted and synchronous de-asserted.
+[]{#GRPR-UART-013}`GRPR-UART-013` THe IP shall prove a single active-low reset (`HRESETn`), that is asynchronously asserted and synchronous de-asserted.
 
 ## CDC Strategy
 
-`GRPR-UART-009` `uart_rx` shall be passed through a 2-stage synchronizer before use. All other signals are synchronous to `HCLK`. No CDC is needed on the AHB-Lite side (single clock domain bus).
+[]{#GRPR-UART-009}`GRPR-UART-009` `uart_rx` shall be passed through a 2-stage synchronizer before use. All other signals are synchronous to `HCLK`. No CDC is needed on the AHB-Lite side (single clock domain bus).
 
 ## Performance Targets
 
-> The chip now runs at 10 MHz (`GRPR-SOC-011`): 9600 and 19200 are within 0.2%,
+> The chip now runs at 10 MHz ([`GRPR-SOC-011`](../../system/spec.md#GRPR-SOC-011)): 9600 and 19200 are within 0.2%,
 > 38400 to 115200 within 1.4%. The tables below are for 16 MHz.
 
 ### Standard baud rates at 16 MHz
 
-| HCLK | target baud rate| CLK_DIV+1 (ideal) | actual | error |
-|---|---|---|---|---|
+| HCLK | target baud rate | CLK_DIV+1 (ideal) | actual | error |
+| --- | --- | --- | --- | --- |
 | 16MHz | 2400 | 833.33 | 2400.96 (÷833) | +0.04% |
 | 16MHz | 4800 | 416.67 | 4796.16 (÷417) | −0.08% |
 | 16MHz | 9600 | 208.33 | 9615.38 (÷208) | +0.16% |
@@ -239,11 +241,11 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 | 16MHz | 38400 | 52.08 | 38461.5 (÷52) | +0.16% |
 | 16MHz | 57600 | 34.72 | 57142.9 (÷35) | −0.79% |
 | 16MHz | 76800 | 26.04 | 76923.1 (÷26) | +0.16% |
-| 16MHz | 115200 | 17.36 | 117647 (÷17) |  +2.12% |
+| 16MHz | 115200 | 17.36 | 117647 (÷17) | +2.12% |
 
 ### Exact (binary-divisible) rates at 16 MHz
 | HCLK | target | CLK_DIV+1 (ideal) | actual | error |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 16MHz | 2000000 | 1 | 2000000 (÷1) | 0.00% |
 | 16MHz | 1000000 | 2 | 1000000 (÷2) | 0.00% |
 | 16MHz | 500000 | 4 | 500000 (÷4) | 0.00% |
@@ -259,11 +261,11 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 - An invalid transfer is answered with the AMBA 3 AHB-Lite **two-cycle ERROR response**: `HRESP` high for two cycles, `HREADYOUT` low on the first and high on the second, giving the master a cycle to cancel the transfer already in its address phase. The address-phase capture is held while `HREADYOUT` is low, so the stalled transfer is sampled exactly once.
 - An access is taken when `HREADYIN && HSEL && HTRANS ∈ {NONSEQ, SEQ}`. `HBURST`, `HPROT` and `HMASTLOCK` are ignored; a burst is serviced as a sequence of independent single transfers.
 
-| ID | Requirement |
-|---|---|
-| `GRPR-UART-028` | An invalid access shall be answered with the two-cycle AHB-Lite ERROR response — `(HREADYOUT, HRESP)` = `(0,1)` then `(1,1)` — and the address-phase capture shall be held while `HREADYOUT` is low, so the stalled transfer is applied exactly once and the transfer following it is neither lost nor duplicated. |
-| `GRPR-UART-029` | The `RXDATA` pop and the empty-check that decides its error response shall both be taken in the **address** phase and registered into the data phase, so a read of the last byte in the RX FIFO completes normally even though `RX_EMPTY` is already high by its data phase. |
-| `GRPR-UART-027` | `HRDATA` shall return the full 32-bit register contents irrespective of `HSIZE`; the block does not narrow or lane-align read data, and the master is expected to extract its own byte lane. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-UART-028}`GRPR-UART-028` | An invalid access shall be answered with the two-cycle AHB-Lite ERROR response — `(HREADYOUT, HRESP)` = `(0,1)` then `(1,1)` — and the address-phase capture shall be held while `HREADYOUT` is low, so the stalled transfer is applied exactly once and the transfer following it is neither lost nor duplicated. | [`V-UART-CHK-016`](verification.md#V-UART-CHK-016), [`V-UART-DIR-028`](verification.md#V-UART-DIR-028), [`V-UART-DIR-029`](verification.md#V-UART-DIR-029) |
+| []{#GRPR-UART-029}`GRPR-UART-029` | The `RXDATA` pop and the empty-check that decides its error response shall both be taken in the **address** phase and registered into the data phase, so a read of the last byte in the RX FIFO completes normally even though `RX_EMPTY` is already high by its data phase. | [`V-UART-CHK-005`](verification.md#V-UART-CHK-005), [`V-UART-DIR-014`](verification.md#V-UART-DIR-014) |
+| []{#GRPR-UART-027}`GRPR-UART-027` | `HRDATA` shall return the full 32-bit register contents irrespective of `HSIZE`; the block does not narrow or lane-align read data, and the master is expected to extract its own byte lane. | [`V-UART-DIR-002`](verification.md#V-UART-DIR-002), [`V-UART-STM-001`](verification.md#V-UART-STM-001) |
 
 ## Register Map (base + offset)
 - `0x00` (`CTRL`,   RW)
@@ -307,8 +309,8 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 Behaviours found in the RTL that are *not* requirements — they are what the block currently does, and each is either a latent bug or a deliberate omission worth recording so nobody re-derives it from scratch.
 
 | # | Limitation | Consequence |
-|---|---|---|
-| `L1` | **A byte or halfword write to `CTRL` clobbers `CLK_DIV`.** `ahb_uart.sv` gates the whole `CTRL` write on `byte_select_r[0]` and then assigns *every* field from `HWDATA`, including `CLK_DIV[25:16]`. There is no per-lane masking. | Contradicts the byte/halfword access promise in `GRPR-UART-001`. Latent today only because `sw/src/uart/uart.c` always writes `CTRL` as a word. Pinned by the `expect_fail` test `V-UART-DIR-002a`, which starts passing if the RTL is fixed. |
+| --- | --- | --- |
+| `L1` | **A byte or halfword write to `CTRL` clobbers `CLK_DIV`.** `ahb_uart.sv` gates the whole `CTRL` write on `byte_select_r[0]` and then assigns *every* field from `HWDATA`, including `CLK_DIV[25:16]`. There is no per-lane masking. | Contradicts the byte/halfword access promise in [`GRPR-UART-001`](#GRPR-UART-001). Latent today only because `sw/src/uart/uart.c` always writes `CTRL` as a word. Pinned by the `expect_fail` test [`V-UART-DIR-002a`](verification.md#V-UART-DIR-002a), which starts passing if the RTL is fixed. |
 | `L2` | **A `TXDATA` write that does not cover byte lane 0 is silently dropped.** `tx_write` requires `byte_select_r[0]`, but the invalid-access check only tests `TX_FULL`. A byte write to `0x9`/`0xA`/`0xB` is answered OKAY and pushes nothing. | Silent data loss rather than an error response. Firmware writes lane 0 (`uart_tx()` casts to `volatile uint8_t*` at the base offset), so it is not hit today. |
 | `L3` | **No RX overrun detection.** A byte arriving while `RX_FULL` still asserts `fifo_write`; `small_sync_fifo` holds the write pointer but performs `memory[wptr] <= wdata` unconditionally, and `wptr == rptr` when full — so the *oldest unread* entry is overwritten. `rx_irq` still pulses and no status bit records it. | Overrun corrupts the FIFO's oldest entry instead of dropping the newest, and is undetectable from `STATUS`. Adding an `RX_OVERRUN` sticky bit would need a new `STATUS` bit and a `GRPR-UART-*` requirement. **Open item.** |
 | `L4` | **`HBURST`, `HPROT`, `HMASTLOCK` are unused inputs**, and `HTRANS_SEQ` is accepted identically to `HTRANS_NONSEQ`. | Correct for a 4-register slave with no burst semantics, but it means the block cannot distinguish a stray `SEQ` beat from a legitimate single. Recorded, not planned for change. |
@@ -333,4 +335,4 @@ Not yet documented in the source deck or estimated from synthesis. **Open item.*
 
 Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
-See [UART Verification Plan](../../verification/blocks/UART%20Verification%20Plan.md) for the full item definitions and test list.
+See the [UART verification plan](verification.md) for the full item definitions and test list.

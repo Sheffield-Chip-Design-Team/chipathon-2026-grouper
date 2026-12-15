@@ -204,3 +204,13 @@ render-image: ## Render an image from the final layout (after copy-final)
 	mkdir -p img/
 	PDK_ROOT=${PDK_ROOT} PDK=${PDK} python3 scripts/lay2img.py final/gds/${TOP}.gds img/${TOP}.png --width 2048 --oversampling 4
 .PHONY: render-image
+
+.PHONY: docs-check
+docs-check: ## Check docs traceability, links/anchors and generated waveforms
+	python3 docs/tools/trace.py --check
+	python3 docs/tools/check_links.py
+	python3 docs/tools/wave_svg.py build --check
+
+.PHONY: docs-trace
+docs-trace: ## Regenerate the Verified-by columns and docs/verification/traceability.md
+	python3 docs/tools/trace.py

@@ -1,3 +1,7 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](../index.md).
+:::
+
 # 3. Memory map
 
 There are two decoders. `cpu_ss` decodes `addr[31:29]`; only addresses from `0x8000_0000` reach the AHB bus, where `interconnect_ss` decodes them. `sw/src/config.h` mirrors both.
@@ -5,7 +9,7 @@ There are two decoders. `cpu_ss` decodes `addr[31:29]`; only addresses from `0x8
 ## CPU decode
 
 | Address | Bank 0 (reset) | Bank 1 |
-|---|---|---|
+| --- | --- | --- |
 | `0x0000_0000` – `0x3FFF_FFFF` | ROM | RAM |
 | `0x4000_0000` – `0x5FFF_FFFF` | RAM | ROM |
 | `0x6000_0000` – `0x7FFF_FFFF` | bank switch register | bank switch register |
@@ -18,7 +22,7 @@ Writing `0x7FFF_FFFC` sets the bank from bit 0 and resets the CPU. Reads return 
 ## AHB peripherals
 
 | Address | Size | Peripheral | Lite |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `0x8000_3000` | 4 KiB | UART | yes |
 | `0x8000_4000` | 4 KiB | GPIO | yes |
 | `0x8000_5000` | 4 KiB | QSPI | no |

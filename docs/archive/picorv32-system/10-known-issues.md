@@ -1,3 +1,7 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](../index.md).
+:::
+
 # 10. Known issues and inconsistencies
 
 GitHub issues as of 7 December 2026, each compared with the code on `dev`. "Still present" means the code the issue cites is unchanged; the formal checks and simulations were not re-run for this page.
@@ -5,7 +9,7 @@ GitHub issues as of 7 December 2026, each compared with the code on `dev`. "Stil
 ## Open bugs
 
 | Issue | Problem | Full | Lite |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [#32](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/32) | Unmapped addresses get a one-cycle AHB error; AHB-Lite requires two | still present | still present |
 | [#33](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/33) | GPIO and helper slaves execute `BUSY` transfers. Not reachable with this CPU | still present | still present |
 | [#34](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/34) | Debug AHB accesses complete in the address phase; reads return ROM data | still present | no debug |
@@ -22,7 +26,7 @@ GitHub issues as of 7 December 2026, each compared with the code on `dev`. "Stil
 ## Issues that look out of date
 
 | Issue | What the code shows |
-|---|---|
+| --- | --- |
 | [#21](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/21) SPI master accepts illegal modes | Fixed: the write is dropped, `CFG_ERR` is set and the bus returns an error |
 | [#22](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/22) SPI master "not yet functional" | It is integrated. `hw/rtl/spi_m/spi_m_bugs.md` lists most items as fixed |
 | [#17](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/17) CPU subsystem rework | Done: `rom_ss`, `ram_ss` and the bank switch are in place |
@@ -36,7 +40,7 @@ GitHub issues as of 7 December 2026, each compared with the code on `dev`. "Stil
 These have no GitHub issue.
 
 | Problem | Detail |
-|---|---|
+| --- | --- |
 | `DEBUG_PERIPH` builds do not compile | `interconnect_ss.sv` decodes `32'hf8000_2000`, which has nine hex digits. It should be `32'hf000_2000`, as in `sw/src/debug/debug.h`. Fix not yet committed |
 | Three peripheral interrupts unconnected | SPI master, SPI slave and QSPI `irq` outputs |
 | Lite pad registers do nothing | PU, PD, CS and SL can be written and read back, but the pads are tied to 0 |

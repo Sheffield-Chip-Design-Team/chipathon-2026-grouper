@@ -1,88 +1,83 @@
-# Grouper SoC Verification Plan
-
-**Design doc:** [Grouper SoC Specification](../design/Grouper%20SoC%20Specification.md)
-**Source:** [Schematic Review](../Schematic%20Review.md) §5 "Verification Summary" — top-level testbench architecture.
-**Scope:** Integration-level verification only — CPU, interconnect (L1/L2 fabric), ROM/RAM, boot sequence, memory map, clocking/reset. Peripheral-internal verification lives in the block plans under [`blocks/`](blocks/): [UART](blocks/UART%20Verification%20Plan.md), [GPIO Mux](blocks/GPIO%20Mux%20Verification%20Plan.md), [SPI Master](blocks/SPI%20Master%20Verification%20Plan.md), [SPI Slave](blocks/SPI%20Slave%20Verification%20Plan.md), [QSPI](blocks/QSPI%20Verification%20Plan.md).
-
+---
+title: "SoC verification plan"
 ---
 
-## Testbench Architecture
+This plan covers the [SoC specification](spec.md): boot, the memory map, the CPU-only reset, interrupts, debug, pads and
+sign-off. Block behaviour is verified by each block's own plan; the [verification overview](../verification/index.md)
+describes the four kinds of evidence and the CI matrix.
 
-Per the Schematic Review's top-level testbench diagram:
+**Status** says what has actually been run:
 
-```
-                    ┌─────────────────────────┐
-                    │  Clock + Reset Control   │
-                    │  Interrupt Checker /     │
-                    │  Interrupt Interface     │
-                    └───────────┬─────────────┘
-                                │
-┌──────────────┐    ┌──────────▼──────────┐    ┌──────────────────┐
-│  External    │    │      Core SoC        │    │  SPI S / SPI M /  │
-│  AHB-Lite    │◄──►│  SRAM, Bootloader ROM,│◄──►│  QSPI / UART      │
-│  Interface   │    │  PicoRV32 CPU,        │    │  each with own    │
-│  (AHB VIP,   │    │  Memory Bus / L1      │    │  block VIP,       │
-│   passive)   │    │  Fabric, AHB-Lite     │    │  routed through   │
-└──────────────┘    │  Decoder / L2 Fabric  │    │  GPIO IO MUX +    │
-                     └───────────────────────┘    │  MUX CTRL         │
-                                                    └──────────────────┘
-```
+- *Pass (CI)*: the named leg of `.github/sim-ci-targets.yaml` passed in regression job 10387 (2026-12-15, on the RTL
+  committed as `052a550`). The legs that failed to build there for lack of `lz4.h` passed in rerun job 10388.
+- *Pass (formal)* and *Pass (GLS)*: from the [Hazard3 verification report](#evidence) of 2026-12-15.
+- *Planned*: the item is defined but no test implements it yet.
+- *Rerun needed*: the test exists and last failed or ran on older RTL; it has not been run since the fix.
 
-The core SoC (SRAM + boot ROM + CPU + L1/L2 fabric) is **not** individually VIP-wrapped — it's verified as a unit via the top-level directed test plus the checks below, consistent with the block-scope decision documented in [Grouper SoC Specification](../design/Grouper%20SoC%20Specification.md). Each of the 5 peripherals reuses its own block-level VIP (see the block plans) rather than a separate top-level-only VIP.
+## Testbenches
 
-**Existing infrastructure:** `hw/tb/picorv32_hello_tb.sv` + the `tb_top` FuseSoC target (`grouper_soc.core`, run via `fusesoc run --target=tb_top grouper_soc`) is the current top-level directed testbench — a "hello world" test exercising UART, RAM, ROM, and CPU, and validating the software build flow. This plan extends that test rather than replacing it.
+| Bench | Where | What it drives |
+| --- | --- | --- |
+| Firmware tests | `hw/tb/top/test_soc.py`, `sw/tests/*.c` | The full SoC with self-checking firmware preloaded into RAM; Python models on the pads (UART, PSRAM, GPIO loopback). One CI leg per firmware test (`sw_*`). |
+| Boot and JTAG | `hw/tb/top/test_hazard3.py` | The real boot path: UART load with `W`, read back with `R`, `B`, then halt and inspect the CPU over JTAG. CI leg `hazard3_jtag`. |
+| SystemVerilog top | `hw/tb/top/grouper_soc_tb.sv` | Boots the default `main.c`, which prints `Bye!`. CI leg `grouper_soc_tb_top`. |
+| Gate level | `hw/tb/top/run_chip_core_gl.py` | The signed-off `chip_core` netlist, zero delay, with flops initialised to 0, 1 and random. |
+| Formal | `hw/formal/` on `work/hz-formal` | SymbiYosys: AHB-Lite protocol checker on every port, reference models for `cpu_ss`, `periph_ss`, the fabric and GPIO. |
 
-## Verification Components Needed
+## Verification items
 
-| Component | Status | Notes |
-|---|---|---|
-| Clock + Reset Control | **Exists**, informally — `hw/tb/picorv32_hello_tb.sv`'s `reset()` task and clock generator | Formalize into a reusable component if/when this testbench grows beyond one directed test. |
-| Interrupt Checker / Interrupt Interface | **Missing** | GrouperSoC's IRQ sources (`uart_rx_irq`, `uart_rx_error_irq` today, more as SPI/QSPI/GPIO land — see `hw/rtl/cpu/cpu_ss.sv`'s `NUM_IRQ` parameter) need a checker confirming each source reaches the CPU's `irq` input correctly and at the right priority/masking behavior. |
-| External AHB-Lite Interface (AHB VIP, passive) | **Exists** — `hw/dv/uvc/ahb3lite/` (`is_active=False` mode already supported per `ahb3lite_agent.py`) | Reuse in passive mode to observe/checkpoint internal bus traffic during the top-level test, per the Schematic Review's diagram. |
-| Per-peripheral VIPs | **Partial** — UART exists (`hw/dv/uvc/uart/`); SPI/QSPI/GPIO don't yet | Reuse the block-level VIPs being built per the block verification plans — do not duplicate them at the top level. |
-| GPIO IO MUX + MUX CTRL routing checker | **Missing**, blocked | Depends on the [GPIO Mux](../design/blocks/GPIO%20Mux%20Specification.md) pin-sharing scheme being defined first. |
-| Scoreboard(s) | **Missing** | Top-level scoreboard needs: boot-flow state tracking (ROM→RAM bank-switch), memory-map address-decode correctness, and IRQ aggregation correctness. |
+| Verification Item | Type | Description | Req ID | Test / Component | Status |
+| --- | --- | --- | --- | --- | --- |
+| []{#V-SOC-STM-001}`V-SOC-STM-001` | Stimulus | Release the chip reset and let the CPU run from the reset vector | [`GRPR-SOC-001`](spec.md#GRPR-SOC-001) | every top-level bench | Pass (CI) |
+| []{#V-SOC-CHK-001}`V-SOC-CHK-001` | Check | The first output is the boot ROM's `hi\n` banner, so the CPU started in ROM at `0x0` | [`GRPR-SOC-001`](spec.md#GRPR-SOC-001) | `hazard3_jtag`; GLS `test_boot_greeting` | Pass (CI), Pass (GLS) |
+| []{#V-SOC-STM-002}`V-SOC-STM-002` | Stimulus | Load a program image into RAM over the UART with the `W` command | [`GRPR-SOC-002`](spec.md#GRPR-SOC-002) | `hazard3_jtag` | Pass (CI) |
+| []{#V-SOC-CHK-002}`V-SOC-CHK-002` | Check | `R` reads the loaded words back unchanged | [`GRPR-SOC-002`](spec.md#GRPR-SOC-002) | `hazard3_jtag` ("RAM read-back differs") | Pass (CI) |
+| []{#V-SOC-STM-003}`V-SOC-STM-003` | Stimulus | Send `B`: the ROM stores 1 to `0x7fff_fffc` | [`GRPR-SOC-031`](spec.md#GRPR-SOC-031) | `hazard3_jtag` | Pass (CI) |
+| []{#V-SOC-CHK-003}`V-SOC-CHK-003` | Check | After `B` the loaded program runs from `0x0`, so ROM and RAM have swapped; the bank-switch decode is exactly `0x6000_0000`–`0x7fff_ffff` | [`GRPR-SOC-031`](spec.md#GRPR-SOC-031), [`GRPR-SOC-004`](spec.md#GRPR-SOC-004) | `hazard3_jtag`; formal `cpu … cover` and the "bank switch decoded too wide" mutant | Pass (CI), Pass (formal) |
+| []{#V-SOC-CHK-004}`V-SOC-CHK-004` | Check | The program loaded over UART completes its memory and trap checks and prints `OK` | [`GRPR-SOC-004`](spec.md#GRPR-SOC-004) | `hazard3_jtag` | Pass (CI) |
+| []{#V-SOC-STM-004}`V-SOC-STM-004` | Stimulus | Firmware reads and writes an APS6404L PSRAM through the SPI master and through the QSPI controller | [`GRPR-SOC-005`](spec.md#GRPR-SOC-005) | `sw_spi_m`, `sw_qspi` | Pass (CI) |
+| []{#V-SOC-CHK-005}`V-SOC-CHK-005` | Check | The data read back from the PSRAM model matches what firmware wrote | [`GRPR-SOC-005`](spec.md#GRPR-SOC-005) | `sw_spi_m`, `sw_qspi` | Pass (CI) |
+| []{#V-SOC-STM-005}`V-SOC-STM-005` | Stimulus | Access the low, middle and high address of every region in the map, and every gap | [`GRPR-SOC-006`](spec.md#GRPR-SOC-006) | planned firmware test | Planned |
+| []{#V-SOC-COV-001}`V-SOC-COV-001` | Coverage | Every region and every unmapped gap hit at least once | [`GRPR-SOC-006`](spec.md#GRPR-SOC-006) | planned | Planned |
+| []{#V-SOC-CHK-006}`V-SOC-CHK-006` | Check | `cpu_ss`'s bus port obeys AHB-Lite as a manager, and the debug module's system-bus reads go through it | [`GRPR-SOC-007`](spec.md#GRPR-SOC-007) | formal `cpu … no_reset` (BMC 20); `hazard3_jtag` system-bus read | Pass (formal, bounded), Pass (CI) |
+| []{#V-SOC-CHK-007}`V-SOC-CHK-007` | Check | ROM and RAM are served inside `cpu_ss`; a RAM read straight after a RAM write waits one cycle and returns the right data | [`GRPR-SOC-008`](spec.md#GRPR-SOC-008) | formal `cpu …` (the "RAM collide wait removed" mutant is caught); GLS `test_ram_roundtrip`, `test_ram_banks` | Pass (formal), Pass (GLS) |
+| []{#V-SOC-STM-006}`V-SOC-STM-006` | Stimulus | Back-to-back and interleaved transfers to every peripheral | [`GRPR-SOC-009`](spec.md#GRPR-SOC-009) | formal `soc … soc_waived` (whole `periph_ss`, free manager) | Pass (formal, bounded) |
+| []{#V-SOC-CHK-008}`V-SOC-CHK-008` | Check | The fabric routes each transfer to the right subordinate and returns its response, against a reference decoder | [`GRPR-SOC-009`](spec.md#GRPR-SOC-009) | formal `interconnect … ship`, `ship_mapped` (unbounded proofs) | Pass (formal) |
+| []{#V-SOC-CHK-016}`V-SOC-CHK-016` | Check | The whole `periph_ss` under a free AHB manager, with the SPI master included | [`GRPR-SOC-009`](spec.md#GRPR-SOC-009) | formal `soc … soc`, `soc … bmc` | Rerun needed: failed on issue #45, fixed in `052a550` |
+| []{#V-SOC-CHK-010}`V-SOC-CHK-010` | Check | The design meets setup and hold at 10 MHz in all three sign-off corners | [`GRPR-SOC-011`](spec.md#GRPR-SOC-011), [`GRPR-SOC-040`](spec.md#GRPR-SOC-040) | sign-off run `ace_hz_eco_final` | Pass |
+| []{#V-SOC-STM-007}`V-SOC-STM-007` | Stimulus | Assert the chip reset at several points of a running program (idle, mid-transfer, mid-boot) | [`GRPR-SOC-012`](spec.md#GRPR-SOC-012) | planned | Planned |
+| []{#V-SOC-CHK-011}`V-SOC-CHK-011` | Check | After reset the pads and registers take their reset values, with flops initialised to 0, 1 or random | [`GRPR-SOC-012`](spec.md#GRPR-SOC-012) | GLS `test_reset_pad_controls` in all three init modes | Pass (GLS) |
+| []{#V-SOC-CHK-012}`V-SOC-CHK-012` | Check | A SPI master word store issued straight after the bank-switch store reaches the PSRAM intact: the CPU reset waits for that data phase | [`GRPR-SOC-032`](spec.md#GRPR-SOC-032) | `sw_reset_inflight` (`test_reset_inflight.c`); see [the waveforms](../blocks/cpu_ss/index.md#reset-waits-for-the-bus) | Pass (CI); fails on the old RTL (job 10386) |
+| []{#V-SOC-CHK-013}`V-SOC-CHK-013` | Check | `cpu_ss` keeps AHB-Lite rules across debug and bank-switch resets | [`GRPR-SOC-032`](spec.md#GRPR-SOC-032) | formal `cpu … full`, `cpu … no_dm_reset` | Rerun needed: failed on issue #44, fixed in `052a550` |
+| []{#V-SOC-CHK-014}`V-SOC-CHK-014` | Check | A ROM read past the image returns 0, and a ROM write changes nothing | [`GRPR-SOC-033`](spec.md#GRPR-SOC-033) | planned | Planned |
+| []{#V-SOC-CHK-015}`V-SOC-CHK-015` | Check | An unmapped peripheral address gets the two-cycle ERROR response | [`GRPR-SOC-034`](spec.md#GRPR-SOC-034) | formal `interconnect … ship` (#32 fix confirmed) | Pass (formal) |
+| []{#V-SOC-CHK-017}`V-SOC-CHK-017` | Check | A pad input reaches `GPIO_IN` two clocks later when synchronised, and directly when bypassed | [`GRPR-SOC-035`](spec.md#GRPR-SOC-035) | planned | Planned |
+| []{#V-SOC-STM-008}`V-SOC-STM-008` | Stimulus | Receive UART bytes and a framing error with each `meiea` enable set and clear | [`GRPR-SOC-036`](spec.md#GRPR-SOC-036) | `sw_uart_irq` | Pass (CI) |
+| []{#V-SOC-CHK-018}`V-SOC-CHK-018` | Check | The handler runs once per pending source, and only for enabled sources | [`GRPR-SOC-036`](spec.md#GRPR-SOC-036) | `sw_uart_irq` | Pass (CI) |
+| []{#V-SOC-CHK-019}`V-SOC-CHK-019` | Check | Over JTAG: IDCODE reads `0x67`; halt; read `x13` with an abstract command; read RAM with system bus access; resume | [`GRPR-SOC-037`](spec.md#GRPR-SOC-037) | `hazard3_jtag` | Pass (CI) |
+| []{#V-SOC-CHK-020}`V-SOC-CHK-020` | Check | Over JTAG: hart reset, `ndmreset`, single step and both hardware triggers | [`GRPR-SOC-037`](spec.md#GRPR-SOC-037) | planned | Planned |
+| []{#V-SOC-CHK-021}`V-SOC-CHK-021` | Check | The 30 signal and power pads match the organisers' pad frame | [`GRPR-SOC-015`](spec.md#GRPR-SOC-015) | LVS against the organisers' DEF | Planned: blocked on the 30-pad DEF (#48) |
+| []{#V-SOC-CHK-022}`V-SOC-CHK-022` | Check | `GPIO_OUT`, `GPIO_OE`, `GPIO_ALTSEL`, `GPIO_IE` and `GPIO_RO_MASK` read 0 after reset, and the pads are not driven | [`GRPR-SOC-038`](spec.md#GRPR-SOC-038) | `sw_gpio_regs`; GLS `test_reset_pad_controls` | Pass (CI), Pass (GLS) |
+| []{#V-SOC-CHK-023}`V-SOC-CHK-023` | Check | The fixed pad controls of `uart_tx`, `jtag_*`, `clk`, `rst_n` and `uart_rx` after reset, and `uart_tx` idles high | [`GRPR-SOC-039`](spec.md#GRPR-SOC-039) | GLS `test_reset_pad_controls` | Pass (GLS) |
+| []{#V-SOC-CHK-024}`V-SOC-CHK-024` | Check | The layout is built with the GF180MCU PDK and passes its DRC, LVS and antenna decks | [`GRPR-SOC-013`](spec.md#GRPR-SOC-013), [`GRPR-SOC-040`](spec.md#GRPR-SOC-040) | sign-off run `ace_hz_eco_final` | Pass |
+| []{#V-SOC-CHK-025}`V-SOC-CHK-025` | Check | All eight macros hold distinct data: each bank and each byte lane written and read back | [`GRPR-SOC-014`](spec.md#GRPR-SOC-014) | GLS `test_ram_banks` | Pass (GLS) |
 
-## Traceability Matrix
+## Evidence
 
-| Verification Item | Type | Description | Req ID | Test / Component |
-|---|---|---|---|---|
-| `V-SOC-STM-001` | Stimulus | Assert power-on-reset, release, observe first fetch | `GRPR-SOC-001` | Extend `picorv32_hello_tb` |
-| `V-SOC-CHK-001` | Check | First instruction fetch address equals the resolved reset vector (`0x0000_1000`, pending the address-discrepancy open item) | `GRPR-SOC-001` | Scoreboard |
-| `V-SOC-STM-002` | Stimulus | Drive a known program image over UART into the boot ROM's load path | `GRPR-SOC-002` | Extend `picorv32_hello_tb`, reuse UART VIP |
-| `V-SOC-CHK-002` | Check | RAM contents match the transmitted image byte-for-byte after load completes | `GRPR-SOC-002` | Scoreboard |
-| `V-SOC-STM-003` | Stimulus | Execute the Bank Switch Reset PCPI instruction from a running program | `GRPR-SOC-003` | New directed test |
-| `V-SOC-CHK-003` | Check | ROM and RAM regions are swapped in the address map immediately after the instruction executes | `GRPR-SOC-003` | Scoreboard |
-| `V-SOC-CHK-004` | Check | CPU fetches and executes correctly from RAM post-swap (continuation of `V-SOC-STM-002`/`003`) | `GRPR-SOC-004` | Scoreboard |
-| `V-SOC-STM-004` | Stimulus | Exercise SPI Master/QSPI-based external storage access from a running program, both immediately post-boot and via NOR-flash boot-bypass | `GRPR-SOC-005` | Coordinate with [SPI Master](blocks/SPI%20Master%20Verification%20Plan.md) and [QSPI](blocks/QSPI%20Verification%20Plan.md) plans |
-| `V-SOC-CHK-005` | Check | Both storage-access paths behave per `GRPR-SOC-005` | `GRPR-SOC-005` | Scoreboard, coordinated with block-level scoreboards |
-| `V-SOC-STM-005` | Stimulus | Sweep every address in and around each memory-map region (ROM, RAM, UART, GPIO CTRL, QSPI, SPI M, external peripheral), including boundary and unmapped addresses | `GRPR-SOC-006` | New directed test — full address-decode sweep |
-| `V-SOC-COV-001` | Coverage | Every memory-map region hit at least once at its low, high, and mid address; every unmapped gap hit at least once to confirm defined (error) behavior | `GRPR-SOC-006` | Coverage collector |
-| `V-SOC-CHK-006` | Check | Interconnect behaves as a single-master, 2-level structure — no arbitration logic present/needed, confirmed by inspection + absence of contention scenarios in simulation | `GRPR-SOC-007` | Scoreboard / static check |
-| `V-SOC-CHK-007` | Check | L1 register-stage timing/behavior between CPU and RAM | `GRPR-SOC-008` | **Blocked** — L1 fabric not yet implemented in RTL; write this check once it exists |
-| `V-SOC-STM-006` | Stimulus | Drive back-to-back AHB transactions to multiple peripherals in sequence and interleaved | `GRPR-SOC-009` | New directed + randomized test |
-| `V-SOC-CHK-008` | Check | L2 decoder routes each transaction to the correct peripheral with no misrouting or lost transactions | `GRPR-SOC-009` | Scoreboard, passive AHB VIP |
-| `V-SOC-CHK-009` | Check | PicoRV32 is the sole bus master; no other master-capable signals ever assert `HTRANS`/drive the bus | `GRPR-SOC-010` | Passive AHB VIP monitor, static check |
-| `V-SOC-CHK-010` | Check | System clock frequency matches the resolved clock plan | `GRPR-SOC-011` | **Blocked** — depends on the unresolved clock-plan open item (see design doc) |
-| `V-SOC-STM-007` | Stimulus | Assert/deassert reset at multiple points during operation (idle, mid-transaction, mid-boot) | `GRPR-SOC-012` | New directed test |
-| `V-SOC-CHK-011` | Check | Reset behavior is async-assert/sync-deassert everywhere, and the system reaches a clean, repeatable post-reset state each time | `GRPR-SOC-012` | Scoreboard |
+- **CI regression:** job 10387 ran every leg of `.github/sim-ci-targets.yaml` plus `sw_reset_inflight`. All passed
+  except `ahb_uart_mdv` (marked `fail_ok`) and two legs that could not build for lack of `lz4.h` on the cluster:
+  `ahb_qspi_directed` and `grouper_soc_tb_top`. Job 10388 reran those two with VCD tracing, and both passed.
+- **Before and after:** job 10386 ran the two new tests on the RTL before `052a550`, and both failed as expected:
+  `sw_reset_inflight` read back `0` instead of `0xddccbbaa`, and `test_word_push_meets_full_fifo` saw OVERFLOW clear
+  with only 2 of 4 bytes sent.
+- **Formal, riscv-formal, sign-off and GLS:** `reports/hz_verification_15_12_2026.md` on branch `work/hz-formal`. That
+  report ran on `033a309`, before the #44, #45 and #53 fixes. Items marked *Rerun needed* depend on the fixes.
 
-`GRPR-SOC-013`–`GRPR-SOC-016` (physical design requirements) are not covered by functional/simulation verification — they're tracked as synthesis/place-and-route/DRC signoff items outside this plan's scope.
+## Open items
 
-## Suggested Tests
-
-- **Boot-over-UART end-to-end** (`V-SOC-STM-002`/`CHK-002`): extend the existing `picorv32_hello_tb` "hello world" flow into a directed test that loads a known image over UART and checks RAM contents directly, not just observed program behavior.
-- **Bank-switch reset correctness** (`V-SOC-STM-003`/`CHK-003`/`004`): directed test executing the PCPI bank-switch instruction and confirming the address-space swap plus continued correct execution from RAM.
-- **Full memory-map address-decode sweep** (`V-SOC-STM-005`/`COV-001`): systematically sweep every region boundary in the target memory map, including a directed check at the flagged `0x0001_0000` vs `0x0000_1000` reset-vector discrepancy address once it's resolved.
-- **Back-to-back multi-peripheral AHB traffic** (`V-SOC-STM-006`/`CHK-008`): randomized sequence of transactions across all present peripherals, checked by the passive AHB VIP + scoreboard for correct routing and no lost/misrouted transfers.
-- **Interrupt aggregation/priority** *(new, once more IRQ sources than UART exist)*: assert multiple IRQ sources simultaneously, confirm the CPU's `irq` vector reflects all of them correctly per `hw/rtl/cpu/cpu_ss.sv`'s bit mapping (timer / bus-error / external sources).
-- **GPIO mux routing correctness end-to-end** *(blocked)*: once the GPIO Mux pin-sharing scheme is defined, a top-level test exercising each peripheral's pins through the shared physical pads and confirming no cross-peripheral interference.
-- **Reset-at-arbitrary-point stress** (`V-SOC-STM-007`/`CHK-011`): reset injected at random points across a running test sequence (idle, mid-AHB-transaction, mid-boot-load), confirming clean recovery every time.
-
-## Open Items
-
-- `V-SOC-CHK-007` (L1 fabric) blocked — the L1 register stage doesn't exist in RTL yet.
-- `V-SOC-CHK-010` (clock frequency) blocked on the unresolved system clock plan.
-- GPIO mux routing verification blocked on the undefined pin-sharing scheme.
-- No top-level scoreboard exists yet — needed for boot-flow, address-decode, and IRQ-aggregation checks.
-- No committed cocotb runner/Makefile beyond the existing FuseSoC `tb_top` Verilator flow (see the top-level `CLAUDE.md`) — the pyuvm/cocotb block-level flows and this SystemVerilog-testbench top-level flow are not yet unified into one runner.
+- Rerun the formal tasks that failed on H-1 and H-2 (`cpu … full`, `cpu … no_dm_reset`, `soc … soc`, `soc … bmc`)
+  against `052a550`.
+- Rerun the gate-level suite on a netlist synthesised from `052a550`. The signed-off netlist predates the fixes.
+- No SDF-timed gate-level simulation has been run.
+- The planned items above have no test yet: the address sweep, ROM out-of-range read, chip reset under load, GPIO
+  synchroniser latency, and the remaining debug features.

@@ -1,61 +1,82 @@
-# GPIO Mux Verification Plan
-
-**Design doc:** [GPIO Mux](../../design/blocks/GPIO%20Mux%20Specification.md)
-**Source:** [Schematic Review](../../Schematic%20Review.md) §5 "Verification Summary" — block-level testbench architecture (GPIO VIP ↔ DUT ↔ AHB VIP ↔ Scoreboard).
-**DV status:** No RTL, no VIP, no tests exist yet — this block is pre-RTL per the Schematic Review's own TODO list (see [GPIO Mux § Status](../../design/blocks/GPIO%20Mux%20Specification.md)).
-
+---
+title: "GPIO verification plan"
 ---
 
-## Testbench Architecture
+**DUT:** `hw/rtl/gpio/ahb_gpio_ctrl.sv` (register block) and `hw/rtl/io_ss.sv` (pad mux), 20 pads.
 
-Per the Schematic Review's block-level testbench diagram: **GPIO VIP (active) ↔ GPIO CTRL (DUT) ↔ AHB VIP (active)**, feeding a **Scoreboard**.
+**Scope:** the register block, the pad mux and the input path. The input synchronisers live in `grouper_soc_top`; their
+timing is also covered by the [clocks and resets plan](../reset_clock/verification.md).
 
+**Inputs reviewed:**
+- the RTL at `052a550`;
+- [GPIO specification](spec.md);
+- `hw/tb/gpio/test_gpio.py` (20 tests, DUT `ahb_gpio_ctrl`);
+- `hw/formal/gpio/` on `work/hz-formal`;
+- `sw/tests/test_gpio_regs.c`, `test_gpio_echo.c`, `test_spi_m.c`, `test_qspi.c`;
+- `.github/sim-ci-targets.yaml`; job 10387; the 2026-12-15 report.
+
+## 1. Current methodology
+
+**Today:**
+- **Formal** (`ahb_gpio_ctrl.sby`, tasks `soc` and `generic`, unbounded) proves the AHB-Lite subordinate rules and an
+  independent register model every cycle, from reset values to read data. `generic` allows any legal manager, so
+  BUSY, bursts and locked transfers are covered. The IDLE and BUSY mutants are caught.
+- **Directed cocotb** (`ahb_gpio_ctrl_directed`, 20 tests) checks the same behaviour by example.
+- **Firmware** (`sw_gpio_regs`, `sw_gpio_echo`, and `sw_spi_m`/`sw_qspi` for the alternate functions) checks the
+  integrated block with the real `io_ss` mux and pads.
+
+**Coverage gaps:**
+- The block-level DUT does not include `io_ss`, so the mux is covered only by firmware tests on the pads they use.
+- Nothing checks that a pad in GPIO mode presents 0 to its peripheral.
+- Nothing checks the synchroniser bypass.
+
+### 1a. Coverage model
+
+- pad × (`ALTSEL` 0/1) × (`OE` 0/1) × (`IE` 0/1) at the pad boundary;
+- each alternate-function pad driving and, for inputs, receiving;
+- `RO_MASK` patterns × write byte lanes;
+- `SYNC_EN_N` 0/1 × input change phase.
+
+## 2. Verification items
+
+| Verification Item | Type | Description | Req ID | Test / Component | Status |
+| --- | --- | --- | --- | --- | --- |
+| []{#V-GPIO-STM-002}`V-GPIO-STM-002` | Formal | Every register's write, read-back and reset value match an independent model, for any legal manager | [`GRPR-GPIO-002`](spec.md#GRPR-GPIO-002), [`GRPR-GPIO-005`](spec.md#GRPR-GPIO-005), [`GRPR-GPIO-006`](spec.md#GRPR-GPIO-006), [`GRPR-GPIO-018`](spec.md#GRPR-GPIO-018) | `ahb_gpio_ctrl.sby` `soc`, `generic` | ✅ done (unbounded) |
+| []{#V-GPIO-CHK-002}`V-GPIO-CHK-002` | Formal | AHB-Lite subordinate rules on every response, including the two-cycle ERROR and zero-wait OKAY to IDLE/BUSY | [`GRPR-GPIO-010`](spec.md#GRPR-GPIO-010), [`GRPR-GPIO-013`](spec.md#GRPR-GPIO-013), [`GRPR-GPIO-017`](spec.md#GRPR-GPIO-017) | `ahb_gpio_ctrl.sby`; BUSY and IDLE mutants caught | ✅ done (unbounded; #33 fix confirmed) |
+| []{#V-GPIO-DIR-001}`V-GPIO-DIR-001` | Sim | Every register reads 0 after reset | [`GRPR-GPIO-018`](spec.md#GRPR-GPIO-018) | `test_reset_values` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-002}`V-GPIO-DIR-002` | Sim | Each RW register reads back what was written; bits 31:20 read 0 | [`GRPR-GPIO-002`](spec.md#GRPR-GPIO-002) | `test_register_readback`, `test_upper_bits_are_reserved` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-003}`V-GPIO-DIR-003` | Sim | Writing one register leaves the others unchanged | [`GRPR-GPIO-002`](spec.md#GRPR-GPIO-002) | `test_registers_are_independent` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-004}`V-GPIO-DIR-004` | Sim | `GPIO_IN` follows the pads, including pads in alternate-function mode and with `IE` clear; no read errors | [`GRPR-GPIO-004`](spec.md#GRPR-GPIO-004) | `test_gpio_in_tracks_pads`, `test_gpio_in_readable_when_muxed_away`, `test_gpio_in_ignores_ie`, `test_reads_never_error` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-005}`V-GPIO-DIR-005` | Sim | Byte and halfword writes change only their lanes | [`GRPR-GPIO-009`](spec.md#GRPR-GPIO-009) | `test_byte_write_touches_one_lane`, `test_halfword_write_touches_one_lane` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-006}`V-GPIO-DIR-006` | Sim | `RO_MASK` holds masked bits only, allows a write that changes no masked bit, respects byte lanes, and never blocks when 0 | [`GRPR-GPIO-007`](spec.md#GRPR-GPIO-007) | the four `test_ro_mask_*` tests | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-007}`V-GPIO-DIR-007` | Sim | Writes to `GPIO_IN` and to reserved offsets get the two-cycle ERROR and change nothing; the next access works | [`GRPR-GPIO-008`](spec.md#GRPR-GPIO-008), [`GRPR-GPIO-010`](spec.md#GRPR-GPIO-010), [`GRPR-GPIO-014`](spec.md#GRPR-GPIO-014) | `test_write_to_gpio_in_errors`, `test_write_to_reserved_errors`, `test_access_after_error` | ✅ done (job 10387) |
+| []{#V-GPIO-DIR-008}`V-GPIO-DIR-008` | Sim | Valid accesses complete with no wait state; IDLE and BUSY change nothing | [`GRPR-GPIO-013`](spec.md#GRPR-GPIO-013), [`GRPR-GPIO-017`](spec.md#GRPR-GPIO-017) | `test_valid_access_has_no_wait_states`, `test_idle_transfers_are_ignored`, `test_busy_transfers_are_ignored` | ✅ done (job 10387) |
+| []{#V-GPIO-STM-003}`V-GPIO-STM-003` | Sim | Firmware drives and reads GPIO pads through the real pads and `io_ss` | [`GRPR-GPIO-005`](spec.md#GRPR-GPIO-005), [`GRPR-GPIO-003`](spec.md#GRPR-GPIO-003) | `sw_gpio_regs`, `sw_gpio_echo` | ✅ done (job 10387) |
+| []{#V-GPIO-CHK-003}`V-GPIO-CHK-003` | Sim | With `ALTSEL` set, the SPI master and QSPI drive and read their pads (pads 4–14) and the transfers to the PSRAM model succeed | [`GRPR-GPIO-003`](spec.md#GRPR-GPIO-003), [`GRPR-GPIO-006`](spec.md#GRPR-GPIO-006) | `sw_spi_m`, `sw_qspi` | ✅ done (job 10387) |
+| []{#V-GPIO-COV-001}`V-GPIO-COV-001` | Coverage | Every pad × `ALTSEL` × `OE` combination at the pad boundary, including the GPIO-only pads 0–3 and 15–19 in alternate mode | [`GRPR-GPIO-003`](spec.md#GRPR-GPIO-003) | new `io_ss` block test | ⬜ planned |
+| []{#V-GPIO-CHK-004}`V-GPIO-CHK-004` | Sim | A peripheral input pad in GPIO mode presents 0 to the peripheral, whatever the pad does | [`GRPR-GPIO-019`](spec.md#GRPR-GPIO-019) | new `io_ss` block test | ⬜ planned |
+| []{#V-GPIO-STM-001}`V-GPIO-STM-001` | Sim | Change a pad input at a random phase relative to `HCLK` | [`GRPR-GPIO-001`](spec.md#GRPR-GPIO-001) | new SoC-level cocotb test | ⬜ planned |
+| []{#V-GPIO-CHK-001}`V-GPIO-CHK-001` | Sim | The change reaches `GPIO_IN` after two clocks when synchronised and immediately when bypassed | [`GRPR-GPIO-001`](spec.md#GRPR-GPIO-001) | new SoC-level cocotb test | ⬜ planned |
+| []{#V-GPIO-CHK-005}`V-GPIO-CHK-005` | Analysis | The mux has no sequential element between peripheral and pad | [`GRPR-GPIO-015`](spec.md#GRPR-GPIO-015) | inspection of `io_ss.sv` (two `assign`s) | ANALYSIS |
+| []{#V-GPIO-CHK-006}`V-GPIO-CHK-006` | Analysis | One clock (`HCLK`) and one asynchronous-assert reset (`HRESETn`) | [`GRPR-GPIO-011`](spec.md#GRPR-GPIO-011), [`GRPR-GPIO-012`](spec.md#GRPR-GPIO-012) | inspection; formal reset reasserted at any cycle | ANALYSIS |
+| []{#V-GPIO-CHK-007}`V-GPIO-CHK-007` | Analysis | `NUM_GPIO` outside 16..32 fails elaboration | [`GRPR-GPIO-020`](spec.md#GRPR-GPIO-020) | inspection of `io_ss.sv` `check_num_gpio` | ANALYSIS |
+
+### 2a. Directed closure order
+
+1. An `io_ss` cocotb test (new core) for [`V-GPIO-COV-001`](#V-GPIO-COV-001) and [`V-GPIO-CHK-004`](#V-GPIO-CHK-004). It closes the mux at block level.
+2. The synchroniser test ([`V-GPIO-STM-001`](#V-GPIO-STM-001)/`CHK-001`) at SoC level, where the synchronisers live.
+
+## 3. Regression commands
+
+```bash
+fusesoc run --no-export ahb_gpio_ctrl_directed           # sharc:comms_ip:ahb_gpio_ctrl_directed
+FW_TEST=gpio_regs fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
+FW_TEST=gpio_echo fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
+sby -f hw/formal/gpio/ahb_gpio_ctrl.sby                  # on work/hz-formal
 ```
-        ┌──────────────┐        ┌──────────────┐
-        │  GPIO Agent  │◄──────►│              │
-        │ (active VIP) │  DUT   │  GPIO CTRL   │
-        └──────────────┘  pins  │  + IO MUX    │
-        ┌──────────────┐        │              │
-        │  AHB3Lite    │◄──────►│              │
-        │  Agent       │  AHB   └──────────────┘
-        │ (active VIP) │  bus
-        └──────┬───────┘
-               │
-        ┌──────▼───────┐
-        │  Scoreboard   │  (does not exist yet — see gap below)
-        └───────────────┘
-```
 
-Note this block has two distinct DUT roles per [GPIO Mux § Purpose](../../design/blocks/GPIO%20Mux%20Specification.md#purpose): a firmware-facing GPIO register block, and a physical pin router shared with SPI Master/Slave/QSPI/UART. The testbench above covers the GPIO-register role directly; the pin-routing role can only be verified once the pin-sharing scheme (currently an open item) is defined — see below.
+## 4. Non-goals
 
-## Verification Components Needed
-
-| Component | Status | Notes |
-|---|---|---|
-| AHB3Lite Agent | **Exists** — `hw/dv/uvc/ahb3lite/` | Reuse as-is. |
-| GPIO Agent (driver/monitor/sequencer/item) | **Missing — new** | Build following the pattern established in `hw/dv/uvc/uart/` (agent + driver + monitor + sequencer + item). Needs to drive/monitor GPIO pin state and, once defined, the shared-pin mux control. |
-| Scoreboard / reference model | **Missing** | Needs to model 2-stage synchroniser latency on every input and, once the pin-sharing scheme exists, correct mux routing per peripheral ownership. |
-| Functional coverage collector | **Missing** | New — see `V-GPIO-COV-*` below. |
-
-## Traceability Matrix
-
-| Verification Item | Type | Description | Req ID | Test / Component |
-|---|---|---|---|---|
-| `V-GPIO-STM-001` | Stimulus | Drive each GPIO input pin with async transitions relative to `HCLK` | `GRPR-GPIO-001` | New GPIO agent driver |
-| `V-GPIO-CHK-001` | Check | Each input passes through exactly 2 synchronizing flops before being visible to internal logic; measure observed latency matches `DEPTH=2` | `GRPR-GPIO-001` | Scoreboard, cross-check against `hw/rtl/common/sync.sv` behavior (same component UART's RX path already relies on) |
-| `V-GPIO-STM-002` | Stimulus | Drive AHB register read/write traffic to the `GPIO CTRL` region | `GRPR-GPIO-002` | New directed test, AHB3Lite agent |
-| `V-GPIO-CHK-002` | Check | Register decode matches the `GPIO CTRL` memory-map region exactly (see [Grouper SoC Specification § Memory Map](../../design/Grouper%20SoC%20Specification.md#memory-map)) | `GRPR-GPIO-002` | Scoreboard |
-| `V-GPIO-STM-003` | Stimulus | Exercise mux routing across all peripherals sharing physical pins (SPI M/S, QSPI, UART) | `GRPR-GPIO-003` | **Blocked** — cannot be written concretely until the pin-sharing scheme in [GPIO Mux § Open Items](../../design/blocks/GPIO%20Mux%20Specification.md#open-items) is defined |
-| `V-GPIO-COV-001` | Coverage | Every peripheral-to-pin routing combination exercised at least once | `GRPR-GPIO-003` | **Blocked** — same dependency as `V-GPIO-STM-003` |
-
-## Suggested Tests
-
-- **Synchroniser latency test**: drive a GPIO input with a transition on a random phase relative to `HCLK`, confirm 2-cycle latency to internal visibility, no glitches propagate (`V-GPIO-STM-001`/`CHK-001`).
-- **GPIO register sanity**: basic AHB read/write walk of the `GPIO CTRL` register region, modeled on `UartSanityTest`'s structure (`V-GPIO-STM-002`/`CHK-002`).
-- **Pin-mux routing test** *(blocked)*: once the routing scheme is defined, a directed test per peripheral confirming its pins are correctly routed to/from the physical pads and not visible to any other peripheral.
-- **Mux contention test** *(blocked)*: if any pins can be simultaneously requested by two peripherals, confirm the arbitration/ownership rule (once defined) is enforced and no pad drive contention occurs.
-
-## Open Items
-
-- This entire block is pre-RTL; the traceability matrix above has two items (`V-GPIO-STM-003`, `V-GPIO-COV-001`) that cannot be made concrete until [GPIO Mux § Open Items](../../design/blocks/GPIO%20Mux%20Specification.md#open-items) (the pin-sharing scheme) is resolved at the design level. Verification planning for the pin-routing role should be revisited once that design work lands.
-- No scoreboard, no GPIO VIP, no tests exist yet for any part of this block.
+- Pad-cell electrical behaviour for the `IE`, pull, input-type and slew controls. That belongs to the PDK pad cell;
+  here only the control values are checked.
+- Peripheral protocol on the alternate pads belongs to the SPI master and QSPI plans.

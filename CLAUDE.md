@@ -317,21 +317,21 @@ Verification after each RTL step:
 
 ## Docs caveat
 
-`docs/` (formerly `planning/`) is a mix of current and stale material — cross-check anything you read there against the actual RTL before relying on it.
-
-Current structure:
+`docs/` is a Quarto site (`docs/_quarto.yml`) describing the Hazard3 build on `hz/ace-8k`:
 
 ```
-docs/Gantt.md                                  superseded by the Progress doc
-docs/Progress and Plan - 4 July 2026.md        rolling plan, dated 4 July 2026
-docs/hardware/Schematic Review.md              the one confirmed-authoritative source doc
-docs/hardware/design/Grouper SoC Specification.md
-docs/hardware/design/blocks/{UART,GPIO Mux,SPI Master,SPI Slave,QSPI}.md
-docs/hardware/verification/Grouper SoC Verification Plan.md
-docs/hardware/verification/blocks/*.md
-docs/software/Bootloader.md                    empty stub
+docs/index.md, guide/                 overview, getting started, flows
+docs/system/                          SoC overview, spec (GRPR-SOC-*), verification plan, known issues
+docs/blocks/<block>/                  index.md (how it works), spec.md (GRPR-*), verification.md (V-*)
+docs/verification/                    strategy, CI matrix, generated traceability.md
+docs/software/                        boot ROM protocol, firmware
+docs/archive/                         picorv32-era pages, SPI slave, debug unit (not in the Hazard3 build)
+docs/tools/                           trace.py, check_links.py, wave_svg.py
+docs/assets/waves/                    waveform SVGs, generated from src/*.wave.json
 ```
 
-The earlier contamination — a batch of docs describing an unrelated "Trouper" MIMO LoRa-gateway DSP ASIC — was deleted (see the Progress doc). What survives was rebuilt from the Schematic Review, but it is still **planning** material: the block docs and verification plans describe intended behaviour, and several blocks they specify are stubbed or unwired in RTL. In particular, the Verification Plan describes a ROM→RAM bank-switch boot flow that the current `ahb_interconnect_ss` address map does not implement.
-
-Do not take register addresses, memory maps, or block descriptions from `docs/` as ground truth. Verify against `hw/rtl/`, `grouper_soc.core`, and `.github/sim-ci-targets.yaml` instead.
+- Requirement and verification IDs are stable. Retire them; never renumber or reuse an ID.
+- The "Verified by" column in each spec is generated: edit the plan's Req column, then run `make docs-trace`.
+- `make docs-check` must pass before committing docs. It runs the traceability check, the link and anchor check, and
+  the waveform SVG check.
+- The RTL is still ground truth. Cross-check register maps and addresses against `hw/rtl/` before relying on a page.

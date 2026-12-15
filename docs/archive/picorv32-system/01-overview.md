@@ -1,3 +1,7 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](../index.md).
+:::
+
 # 1. Overview
 
 GrouperSoC is a single-master microcontroller:
@@ -11,8 +15,8 @@ GrouperSoC is a single-master microcontroller:
 
 ## Configurations
 
-| | Full | Lite (`GROUPER_LITE`) |
-|---|---|---|
+|  | Full | Lite (`GROUPER_LITE`) |
+| --- | --- | --- |
 | CPU, SRAM, boot ROM | yes | yes |
 | UART, GPIO, SPI master | yes | yes |
 | SPI slave, QSPI | yes | no |

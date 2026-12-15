@@ -1,94 +1,75 @@
-# QSPI Verification Plan
-
-**Design doc:** [QSPI](../../design/blocks/QSPI%20Specification.md)
-**Source:** [Schematic Review](../../Schematic%20Review.md) §5 "Verification Summary" — block-level testbench architecture (QSPI VIP ↔ DUT ↔ AHB VIP ↔ Scoreboard).
-**DV status:** No RTL, no VIP, no tests exist yet, though per the Schematic Review §4 RTL design for this block is starting.
-
+---
+title: "QSPI verification plan"
 ---
 
-## Testbench Architecture
+**DUT:** `hw/rtl/qspi/ahb_qspi.sv` and `hw/rtl/qspi/qspi.sv`.
 
-Per the Schematic Review's block-level testbench diagram: **QSPI VIP (active) ↔ QSPI (DUT) ↔ AHB VIP (active)**, feeding a **Scoreboard**. The QSPI VIP needs to model *two* target devices — an APS6404L-compatible PSRAM (read/write) and a Micron N25Q032A-compatible NOR flash (read-only) — since the DUT talks to both per [QSPI § Purpose](../../design/blocks/QSPI%20Specification.md#purpose).
+**Scope:**
+- the register interface and the checks at START;
+- the transaction engine in single-bit and quad modes, and the chip selects;
+- the PSRAM initialisation flag.
 
+Pad routing is in the [GPIO plan](../gpio/verification.md).
+
+**Inputs reviewed:**
+- the RTL at `052a550`;
+- [QSPI specification](spec.md);
+- `hw/tb/qspi/test_qspi.py` (9 tests);
+- `sw/tests/test_qspi.c` against the APS6404L model;
+- `hw/formal/soc/periph_ss_fv.sv`;
+- jobs 10387 and 10388.
+
+## 1. Current methodology
+
+**Today:**
+- **Directed cocotb** (`ahb_qspi_directed`, 9 tests) covers the register map, both modes, phases, the error flags and
+  chip-select spacing. 9/9 pass in job 10388; job 10387 could not build it for lack of `lz4.h`.
+- **Firmware** `sw_qspi` initialises the PSRAM model into QPI mode and does quad reads and writes through the pads.
+- **Formal:** `periph_ss … soc_waived` proves the block's AHB-Lite responses inside the fabric (bounded).
+
+**Coverage gaps:**
+- No NOR flash model exists, so NOR reads are checked only at the wire.
+- There is no functional coverage of opcode × mode × phases × divider.
+
+### 1a. Coverage model
+
+- `QUAD_MODE` × `TARGET` × `ADDR_EN` × `DATA_EN` × `DIR` × `DUMMY` (0, 1, 8, 255);
+- mode 0/3 × `CLKDIV` (0, 1, 255);
+- every START refusal reason, alone and together;
+- a W1C clear coinciding with the event it clears.
+
+## 2. Verification items
+
+| Verification Item | Type | Description | Req ID | Test / Component | Status |
+| --- | --- | --- | --- | --- | --- |
+| []{#V-QSPI-DIR-001}`V-QSPI-DIR-001` | Sim | Register map, access sizes, and the two-cycle ERROR for misaligned and out-of-range accesses | [`GRPR-QSPI-001`](spec.md#GRPR-QSPI-001), [`GRPR-QSPI-022`](spec.md#GRPR-QSPI-022) | `test_register_map_sizes_and_ahb_error` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-002}`V-QSPI-DIR-002` | Sim | A bare single-bit opcode to the PSRAM; `0x35` sets `INIT_DONE` | [`GRPR-QSPI-027`](spec.md#GRPR-QSPI-027), [`GRPR-QSPI-004`](spec.md#GRPR-QSPI-004), [`GRPR-QSPI-003`](spec.md#GRPR-QSPI-003) | `test_single_spi_bare_opcode_and_init_done` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-003}`V-QSPI-DIR-003` | Sim | Each phase enable on its own and combined; the wire shows exactly the enabled phases | [`GRPR-QSPI-008`](spec.md#GRPR-QSPI-008), [`GRPR-QSPI-013`](spec.md#GRPR-QSPI-013) | `test_phase_enables` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-004}`V-QSPI-DIR-004` | Sim | Quad read with dummy cycles in mode 0 | [`GRPR-QSPI-007`](spec.md#GRPR-QSPI-007), [`GRPR-QSPI-010`](spec.md#GRPR-QSPI-010), [`GRPR-QSPI-013`](spec.md#GRPR-QSPI-013) | `test_quad_read_with_dummy_mode0` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-005}`V-QSPI-DIR-005` | Sim | Single-bit read on `SIO1`, and a quad write in mode 3 | [`GRPR-QSPI-007`](spec.md#GRPR-QSPI-007), [`GRPR-QSPI-009`](spec.md#GRPR-QSPI-009), [`GRPR-QSPI-010`](spec.md#GRPR-QSPI-010) | `test_single_spi_read_and_mode3_quad_write` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-006}`V-QSPI-DIR-006` | Sim | `START` and `CTRL` writes while busy are refused with `CFG_ERR`; W1C clears each flag | [`GRPR-QSPI-026`](spec.md#GRPR-QSPI-026), [`GRPR-QSPI-015`](spec.md#GRPR-QSPI-015) | `test_busy_cfg_error_and_w1c` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-007}`V-QSPI-DIR-007` | Sim | A NOR write without `FLASH_WRITE_EN` is refused with `WRITE_BLOCKED`; with it, it runs on `CE_N[1]` | [`GRPR-QSPI-012`](spec.md#GRPR-QSPI-012), [`GRPR-QSPI-024`](spec.md#GRPR-QSPI-024) | `test_flash_write_protection_and_two_cycle_error` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-008}`V-QSPI-DIR-008` | Sim | PSRAM address with bit 23 set is refused with `ADDR_ERR`; `CPOL` ≠ `CPHA` is refused with `CFG_ERR` | [`GRPR-QSPI-014`](spec.md#GRPR-QSPI-014), [`GRPR-QSPI-009`](spec.md#GRPR-QSPI-009) | `test_address_error_and_invalid_spi_mode` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-009}`V-QSPI-DIR-009` | Sim | Chip select stays high for at least one SCK period between transactions | [`GRPR-QSPI-025`](spec.md#GRPR-QSPI-025) | `test_minimum_cs_high_interval` | ✅ done (job 10388) |
+| []{#V-QSPI-CHK-016}`V-QSPI-CHK-016` | Sim | Firmware brings the PSRAM model up into QPI and writes and reads it back through pads 8–14 | [`GRPR-QSPI-003`](spec.md#GRPR-QSPI-003), [`GRPR-QSPI-006`](spec.md#GRPR-QSPI-006), [`GRPR-QSPI-004`](spec.md#GRPR-QSPI-004) | `sw_qspi` | ✅ done (job 10387) |
+| []{#V-QSPI-CHK-017}`V-QSPI-CHK-017` | Formal | The block's AHB-Lite responses inside `periph_ss`, for any legal manager | [`GRPR-QSPI-001`](spec.md#GRPR-QSPI-001) | `periph_ss.sby` `soc_waived` | ✅ done (bounded) |
+| []{#V-QSPI-CHK-018}`V-QSPI-CHK-018` | Sim | Single-bit and quad reads of a N25Q032A model on `CE_N[1]` | [`GRPR-QSPI-002`](spec.md#GRPR-QSPI-002) | new test with a NOR model | ⬜ planned |
+| []{#V-QSPI-CHK-019}`V-QSPI-CHK-019` | Sim | The initialisation transaction completes in under 1 ms at the reset clock | [`GRPR-QSPI-021`](spec.md#GRPR-QSPI-021) | `test_single_spi_bare_opcode_and_init_done` (measure elapsed time) | 🟨 partial: holds by arithmetic (one 8-bit transaction at 5 MHz); add the measurement |
+| []{#V-QSPI-CHK-020}`V-QSPI-CHK-020` | Analysis | One clock (`HCLK`), one reset (`HRESETn`), no synchronisers inside the block | [`GRPR-QSPI-016`](spec.md#GRPR-QSPI-016), [`GRPR-QSPI-017`](spec.md#GRPR-QSPI-017), [`GRPR-QSPI-018`](spec.md#GRPR-QSPI-018) | inspection of `ahb_qspi.sv` and `qspi.sv` | ANALYSIS |
+| []{#V-QSPI-COV-004}`V-QSPI-COV-004` | Coverage | The cross in section 1a | [`GRPR-QSPI-008`](spec.md#GRPR-QSPI-008) | coverage collector | ⬜ planned |
+
+The pre-RTL plan's items (stimulus 001–014, check 001–015, coverage 001–003 in the `V-QSPI` series) are superseded by the items
+above, and their numbers are not reused.
+
+## 3. Regression commands
+
+```bash
+fusesoc run --no-export ahb_qspi_directed
+FW_TEST=qspi fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
 ```
-        ┌──────────────┐        ┌──────────────┐
-        │  QSPI Agent  │◄──────►│              │
-        │ (active VIP, │  CE#/  │    QSPI      │
-        │  models both │  SCK/  │              │
-        │  PSRAM + NOR)│  SIO   │              │
-        └──────────────┘ [3:0]  │              │
-        ┌──────────────┐        │              │
-        │  AHB3Lite    │◄──────►│              │
-        │  Agent       │  AHB   └──────────────┘
-        │ (active VIP) │  bus
-        └──────┬───────┘
-               │
-        ┌──────▼───────┐
-        │  Scoreboard   │  (does not exist yet)
-        └───────────────┘
-```
 
-## Verification Components Needed
+The `ahb_qspi_directed` leg needs `lz4.h` for its FST trace. On the cluster, run it with VCD tracing, as job 10388 did.
 
-| Component | Status | Notes |
-|---|---|---|
-| AHB3Lite Agent | **Exists** — `hw/dv/uvc/ahb3lite/` | Reuse as-is. |
-| QSPI Agent (driver/monitor/sequencer/item), dual device role | **Missing — new** | Needs two independently-selectable target models: an APS6404L PSRAM model (read/write, single→quad mode transition) and an N25Q032A NOR flash model (read-only). Both share the physical `SIO[3:0]` bus, selected via `CE#` per device — mirrors the "three four-bit SIO buses onto one physical bus" open item in the design doc, which needs resolving before this agent's internal structure can be finalized. |
-| Scoreboard / reference model | **Missing** | Tracks single/quad mode state, in-flight command/address/dummy-cycle phase, and per-device backing memory for read/write consistency. |
-| Functional coverage collector | **Missing** | New — see `V-QSPI-COV-*` below. |
+## 4. Non-goals
 
-## Traceability Matrix
-
-| Verification Item | Type | Description | Req ID | Test / Component |
-|---|---|---|---|---|
-| `V-QSPI-STM-001` | Stimulus | Drive AHB register traffic across the full QSPI register set | `GRPR-QSPI-001` | New directed test |
-| `V-QSPI-CHK-001` | Check | AHB-Lite subordinate protocol compliance | `GRPR-QSPI-001` | Scoreboard |
-| `V-QSPI-STM-002` | Stimulus | Issue read commands to the modeled N25Q032A NOR flash device | `GRPR-QSPI-002` | New directed test, NOR flash device model |
-| `V-QSPI-CHK-002` | Check | Read-only enforcement: any write attempt to the NOR flash target is rejected/ignored, never corrupts the model | `GRPR-QSPI-002` | Scoreboard |
-| `V-QSPI-STM-003` | Stimulus | Drive the modeled APS6404L PSRAM through its SPI-mode boot sequence, then CPU-driven quad-mode reconfiguration | `GRPR-QSPI-003` | New directed test, PSRAM device model |
-| `V-QSPI-CHK-003` | Check | PSRAM correctly transitions from SPI to quad mode following the documented sequence; read/write both work post-transition | `GRPR-QSPI-003` | Scoreboard |
-| `V-QSPI-STM-004` | Stimulus | Drive both single-bit SPI and four-bit QPI transfers | `GRPR-QSPI-004` | New directed test |
-| `V-QSPI-COV-001` | Coverage | Both single and quad mode exercised for both device targets | `GRPR-QSPI-004` | Coverage collector |
-| `V-QSPI-STM-005` | Stimulus | Boot directly from the modeled NOR flash, bypassing UART | `GRPR-QSPI-005` | New directed test, top-level-adjacent (coordinate with [Grouper SoC Verification Plan](../Grouper%20SoC%20Verification%20Plan.md)) |
-| `V-QSPI-CHK-004` | Check | CPU correctly fetches/executes from NOR-flash-backed address space with no UART boot-ROM involvement | `GRPR-QSPI-005` | Scoreboard |
-| `V-QSPI-STM-006` | Stimulus | After a simulated UART boot-load, issue PSRAM read/write from firmware | `GRPR-QSPI-006` | New directed test |
-| `V-QSPI-CHK-005` | Check | PSRAM read/write available and correct post-boot | `GRPR-QSPI-006` | Scoreboard |
-| `V-QSPI-STM-007` | Stimulus | Exercise both single and quad SPI support paths independently | `GRPR-QSPI-007` | New directed test |
-| `V-QSPI-COV-002` | Coverage | Single/quad mode crossed with both device targets | `GRPR-QSPI-007` | Coverage collector |
-| `V-QSPI-STM-008` | Stimulus | Issue manual commands via the command/data/control register interface with read-back | `GRPR-QSPI-008` | New directed test |
-| `V-QSPI-CHK-006` | Check | Read-back data matches what was written/read on the wire | `GRPR-QSPI-008` | Scoreboard |
-| `V-QSPI-STM-009` | Stimulus | Sweep clock-divider and CPHA/CPOL configuration | `GRPR-QSPI-009` | New directed test |
-| `V-QSPI-COV-003` | Coverage | Clock-divider corners × CPOL/CPHA combinations cross-covered | `GRPR-QSPI-009` | Coverage collector |
-| `V-QSPI-STM-010` | Stimulus | Toggle the single/quad mode configuration bit | `GRPR-QSPI-010` | New directed test |
-| `V-QSPI-STM-011` | Stimulus | Toggle `FAST_TXN_EN` across supported read and write transactions and confirm selection of the corresponding fixed command variant | `GRPR-QSPI-011` | New directed test |
-| `V-QSPI-STM-012` | Stimulus | Toggle the AHB-write-to-flash enable bit | `GRPR-QSPI-012` | New directed test |
-| `V-QSPI-CHK-007` | Check | AHB writes to the NOR flash target are only accepted when this bit is set; otherwise rejected/ignored regardless of `GRPR-QSPI-002`'s read-only enforcement (i.e. this is a distinct, more general gate — verify both interact correctly, not just individually) | `GRPR-QSPI-012` | Scoreboard |
-| `V-QSPI-STM-013` | Stimulus | Sweep the fast-read dummy-cycle count configuration | `GRPR-QSPI-013` | New directed test |
-| `V-QSPI-CHK-008` | Check | APS6404L interface parameters (23-bit addressing, 8 MB capacity boundary, QPI clock) match spec; out-of-range addresses handled defined-ly (wrap, error, or reject — confirm against whatever the RTL implements) | `GRPR-QSPI-014` | Scoreboard, address-boundary directed test |
-| `V-QSPI-CHK-009` | Check | Status register bit definitions, once defined at the design level (see [QSPI § Open Items](../../design/blocks/QSPI%20Specification.md#open-items)) | `GRPR-QSPI-015` | **Blocked** — no bit definitions to test against yet |
-| `V-QSPI-CHK-010` | Check | Clock frequency matches the resolved system clock plan | `GRPR-QSPI-016` | **Blocked** — depends on the unresolved clock-plan open item (shared with SPI Master) |
-| `V-QSPI-STM-014` | Stimulus | Exercise startup at the reduced (~500 kHz) SCK rate with synchronisers enabled, then a rate increase with synchronisers disabled | `GRPR-QSPI-017` | New directed test |
-| `V-QSPI-CHK-011` | Check | Reset is active-low async-assert/sync-deassert; startup sequence transitions cleanly from reduced-rate/synchronized to full-rate/unsynchronized operation | `GRPR-QSPI-017` | Scoreboard |
-| `V-QSPI-CHK-012` | Check | Cross-domain control signals are correctly registered/handshaked, no metastability-class failures at the GPIO Mux boundary | `GRPR-QSPI-018` | Scoreboard, coordinate with [GPIO Mux Verification Plan](GPIO%20Mux%20Verification%20Plan.md) |
-| `V-QSPI-CHK-013` | Check | QPI clock reaches the target rate once the clock plan is resolved | `GRPR-QSPI-019` | **Blocked** — same clock-plan dependency |
-| `V-QSPI-CHK-014` | Check | Measured raw four-bit link bandwidth matches the 16 MB/s arithmetic target at the resolved clock rate | `GRPR-QSPI-020` | Scoreboard timing check |
-| `V-QSPI-CHK-015` | Check | Device initialization completes within 1 ms of reset de-assertion | `GRPR-QSPI-021` | Scoreboard timing check |
-
-## Suggested Tests
-
-- **Register sanity**: AHB read/write walk of the full QSPI register set.
-- **NOR-flash read-only test**: confirm reads work and writes are rejected/ignored (`V-QSPI-STM-002`/`CHK-002`), interacting correctly with the separate AHB-write-enable gate (`V-QSPI-STM-012`/`CHK-007`).
-- **PSRAM mode-transition test**: SPI boot → CPU-driven quad reconfiguration → verified read/write in quad mode (`V-QSPI-STM-003`/`CHK-003`).
-- **NOR-boot-bypass test**: boot directly from NOR flash with no UART involvement — coordinate with the top-level boot-sequence test in [Grouper SoC Verification Plan](../Grouper%20SoC%20Verification%20Plan.md) (`V-QSPI-STM-005`/`CHK-004`).
-- **Post-UART-boot PSRAM extension test**: simulate the UART boot path completing, then exercise PSRAM as extended storage from firmware (`V-QSPI-STM-006`/`CHK-005`).
-- **Dummy-cycle sweep**: confirm fast-read timing across the configurable dummy-cycle range (`V-QSPI-STM-013`).
-- **Startup-rate test**: reduced-rate/synchronized startup transitioning to full-rate operation (`V-QSPI-STM-014`/`CHK-011`).
-- **Address-boundary test**: reads/writes at and beyond the 8 MB PSRAM / N25Q032A capacity limits.
-
-## Open Items
-
-- `V-QSPI-CHK-009` blocked on the undefined status-register bit list (design-level open item).
-- `V-QSPI-CHK-010`/`CHK-013` blocked on the unresolved system clock plan (shared with SPI Master and the top-level spec).
-- The QSPI agent's internal structure (device-select / multiplexing of the "three four-bit SIO buses") depends on the same open item flagged in [QSPI § IOs and External Interfaces](../../design/blocks/QSPI%20Specification.md#ios-and-external-interfaces).
-- No scoreboard, no QSPI VIP, no tests exist yet.
-- No committed cocotb runner/Makefile for this flow (see the top-level `CLAUDE.md`).
+- NOR erase and program sequences. Firmware composes them from single transactions.

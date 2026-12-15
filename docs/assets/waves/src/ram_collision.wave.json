@@ -1,0 +1,107 @@
+{
+ "title": "cpu_ss: a RAM read straight after a RAM write waits one cycle",
+ "signals": {
+  "c_htrans": [
+   2,
+   2,
+   2,
+   2,
+   0
+  ],
+  "c_haddr": [
+   "40000100",
+   "40000104",
+   "00000040",
+   "=",
+   "="
+  ],
+  "c_hwrite": "10000",
+  "c_hready": "11011",
+  "ram_write": "01000",
+  "ram_read": "00100",
+  "ram_addr": [
+   null,
+   "040",
+   "041",
+   null,
+   null
+  ],
+  "read_wait": "00100",
+  "c_hrdata": [
+   null,
+   null,
+   null,
+   "12345678",
+   null
+  ]
+ },
+ "trigger": 0,
+ "start": 0,
+ "stop": 5,
+ "rows": [
+  [
+   "HTRANS",
+   "c_htrans",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "HADDR",
+   "c_haddr",
+   "addr"
+  ],
+  [
+   "HWRITE",
+   "c_hwrite",
+   "bit"
+  ],
+  [
+   "HREADY (to CPU)",
+   "c_hready",
+   "bit"
+  ],
+  [
+   "ram_write",
+   "ram_write",
+   "bit"
+  ],
+  [
+   "ram_read",
+   "ram_read",
+   "bit"
+  ],
+  [
+   "ram_addr",
+   "ram_addr",
+   "bus"
+  ],
+  [
+   "read_wait",
+   "read_wait",
+   "bit"
+  ],
+  [
+   "HRDATA",
+   "c_hrdata",
+   "bus"
+  ]
+ ],
+ "marks": [
+  [
+   1,
+   "write data phase + read address phase: collide"
+  ],
+  [
+   2,
+   "read replayed"
+  ],
+  [
+   3,
+   "held fetch accepted"
+  ]
+ ]
+}

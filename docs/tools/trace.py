@@ -118,7 +118,7 @@ def scan():
                 elif name == "verification.md":
                     found = first_id(cs[0], VER)
             elif name == "spec.md":
-                m = re.match(rf"^(?:\[\]\{{#{REQ}\}})?`({REQ})`:", line)
+                m = re.match(rf"^(?:\[\]\{{#{REQ}\}})?`({REQ})`[: ]", line)
                 found = m.group(1) if m else None
             if found:
                 if found in defs:
@@ -129,7 +129,12 @@ def scan():
 
 
 def is_def_table(name, hdr):
-    return bool(hdr) and plain(hdr[0]).strip("` ") in DEF_HEADERS.get(name, ())
+    """Tables that define IDs: 'ID | Requirement ...' in a spec, and
+    'Item | ... | Req' in a plan (summary tables without a Req column only
+    refer back to items defined above)."""
+    if not hdr or plain(hdr[0]).strip("` ") not in DEF_HEADERS.get(name, ()):
+        return False
+    return name == "spec.md" or any(plain(h).startswith("Req") for h in hdr)
 
 
 def link_to(src, target, ident):
@@ -193,11 +198,11 @@ def main():
             cs = cells(line)
             if cs is None:
                 header, vb_col = None, None
-                m = re.match(rf"^(?:\[\]\{{#{REQ}\}})?`({REQ})`:(.*)$", line) if p.name == "spec.md" else None
+                m = re.match(rf"^(?:\[\]\{{#{REQ}\}})?`({REQ})`([: ].*)$", line) if p.name == "spec.md" else None
                 if m and defs.get(m.group(1), (None,))[0] == p:
                     ident = m.group(1)
                     rest = relink(plain(m.group(2)), p, defs, missing)
-                    out.append(f"[]{{#{ident}}}`{ident}`:{rest}")
+                    out.append(f"[]{{#{ident}}}`{ident}`{rest}")
                     status.setdefault(ident, "active")
                 else:
                     out.append(relink(plain(line), p, defs, missing))
@@ -283,9 +288,10 @@ def main():
     if check and changed:
         problems.append("out of date (run docs/tools/trace.py): "
                         + ", ".join(str(c.relative_to(DOCS)) for c in changed))
+    errors = [pr for pr in problems if not re.search(r"\barchive/", pr) or "out of date" in pr]
     for pr in problems:
-        print("ERROR:", pr)
-    return 1 if (check and problems) else 0
+        print("ERROR:" if pr in errors else "warning (archive):", pr)
+    return 1 if (check and errors) else 0
 
 
 def render_matrix(defs, verifiers, vrows, status):

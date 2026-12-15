@@ -1,44 +1,47 @@
-# AHB SPI Master
+---
+title: "SPI master specification"
+---
 
 **Owner:** Safaa
 **Status:** RTL design 
-**Related:** [Grouper SoC Specification](../Grouper%20SoC%20Specification.md) — memory map, boot sequence (SPI M is a candidate post-boot storage path) | [SPI Master Verification Plan](../../verification/blocks/SPI%20Master%20Verification%20Plan.md)
+**Related:** [how it works](index.md) · [SoC specification](../../system/spec.md) · [verification plan](verification.md) · bug tracker `hw/rtl/spi_m/spi_m_bugs.md`
 
 ---
 
 ## Purpose
 
-SPI master peripheral that lets the PicoRV32 CPU issue SPI transactions to an external SPI/QPI memory device (APS6404L-compatible command set), via an AHB-Lite slave interface. Fits the boot-sequence note that SPI (and QSPI) may be used for extended external storage once the initial UART-loaded program is running (see [Grouper SoC Specification § Boot Sequence](../Grouper%20SoC%20Specification.md#boot-sequence)).
+SPI master peripheral that lets the CPU issue SPI transactions to an external SPI/QPI memory device (APS6404L-compatible command set), via an AHB-Lite slave interface. Fits the boot-sequence note that SPI (and QSPI) may be used for extended external storage once the initial UART-loaded program is running (see [SoC specification § Boot](../../system/spec.md#boot)).
 
 ## Protocols / Standards Conformity
 
-| ID | Requirement |
-|---|---|
-| `GRPR-SPIM-001` | There shall be an AHB-Lite subordinate interface on the CPU side. |
-| `GRPR-SPIM-002` | SPI mode 0 (and mode 3, see `GRPR-SPIM-006`) shall be supported.  |
-| `GRPR-SPIM-003` | Serial data shall be transmitted MSB-first, on the MOSI port. |
-| `GRPR-SPIM-004` | Command/transaction set shall be compatible with the [APS6404L](https://www.pjrc.com/store/APS6404L_3SQR.pdf) datasheet's SPI-mode command encoding. |
-| `GRPR-SPIM-INFO-001` | Transaction timing/behavior shall be validated for compatibility with the Raspberry Pi Pico (RP2040) hardware SPI peripheral |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-001}`GRPR-SPIM-001` | There shall be an AHB-Lite subordinate interface on the CPU side. | [`V-SPIM-CHK-001`](verification.md#V-SPIM-CHK-001), [`V-SPIM-CHK-017`](verification.md#V-SPIM-CHK-017), [`V-SPIM-STM-001`](verification.md#V-SPIM-STM-001) |
+| []{#GRPR-SPIM-002}`GRPR-SPIM-002` | SPI mode 0 (and mode 3, see [`GRPR-SPIM-006`](#GRPR-SPIM-006)) shall be supported. | [`V-SPIM-COV-001`](verification.md#V-SPIM-COV-001), [`V-SPIM-STM-002`](verification.md#V-SPIM-STM-002) |
+| []{#GRPR-SPIM-003}`GRPR-SPIM-003` | Serial data shall be transmitted MSB-first, on the MOSI port. | [`V-SPIM-COV-001`](verification.md#V-SPIM-COV-001) |
+| []{#GRPR-SPIM-004}`GRPR-SPIM-004` | Command/transaction set shall be compatible with the [APS6404L](https://www.pjrc.com/store/APS6404L_3SQR.pdf) datasheet's SPI-mode command encoding. | [`V-SPIM-CHK-002`](verification.md#V-SPIM-CHK-002), [`V-SPIM-STM-003`](verification.md#V-SPIM-STM-003) |
+| []{#GRPR-SPIM-INFO-001}`GRPR-SPIM-INFO-001` | Transaction timing/behavior shall be validated for compatibility with the Raspberry Pi Pico (RP2040) hardware SPI peripheral | [`V-SPIM-CHK-003`](verification.md#V-SPIM-CHK-003) |
 
 ## Key Functionality
 
-| ID | Requirement |
-|---|---|
-| `GRPR-SPIM-005` | The block shall receive read/write commands from the CPU over AHB-Lite and translate them into SPI transactions per the APS6404L command set. |
-| `GRPR-SPIM-006` | The block shall support `SPI_READ`, `FAST_READ`, `SPI_WRITE`, and `FAST_WRITE` commands. |
-| `GRPR-SPIM-007` | The block shall drive the target external SPI device and support both read and write transactions. |
-| `GRPR-SPIM-008` | The block shall expose a transaction complete  flag to the CPU. |
-| `GRPR-SPIM-009` | `CPOL` and `CPHA` shall be independently programmable (SPI mode 0 or mode 3). |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-005}`GRPR-SPIM-005` | The block shall receive read/write commands from the CPU over AHB-Lite and translate them into SPI transactions per the APS6404L command set. | [`V-SPIM-CHK-002`](verification.md#V-SPIM-CHK-002), [`V-SPIM-STM-004`](verification.md#V-SPIM-STM-004) |
+| []{#GRPR-SPIM-006}`GRPR-SPIM-006` | The block shall support `SPI_READ`, `FAST_READ`, `SPI_WRITE`, and `FAST_WRITE` commands. | [`V-SPIM-STM-003`](verification.md#V-SPIM-STM-003) |
+| []{#GRPR-SPIM-007}`GRPR-SPIM-007` | The block shall drive the target external SPI device and support both read and write transactions. | [`V-SPIM-CHK-002`](verification.md#V-SPIM-CHK-002), [`V-SPIM-CHK-004`](verification.md#V-SPIM-CHK-004) |
+| []{#GRPR-SPIM-008}`GRPR-SPIM-008` | The block shall expose a transaction complete  flag to the CPU. | [`V-SPIM-CHK-001`](verification.md#V-SPIM-CHK-001), [`V-SPIM-STM-005`](verification.md#V-SPIM-STM-005) |
+| []{#GRPR-SPIM-009}`GRPR-SPIM-009` | `CPOL` and `CPHA` shall be independently programmable (SPI mode 0 or mode 3). | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-STM-002`](verification.md#V-SPIM-STM-002) |
 
 ### SPI Transactions
-| ID | Requirement |
-|---|---|
-| `GRPR-SPIM-018` | A SPI phase shall end only after the final bit's sampling edge. |
-| `GRPR-SPIM-019` | Each SPI byte transfer shall occupy exactly 8 SCK cycles. |
-| `GRPR-SPIM-020` | CS_N shall be de-asserted after every transaction. |
-| `GRPR-SPIM-021` | A reset asserted mid-transaction shall drop that transaction: CS_N shall be de-asserted, both FIFOs emptied and all registers returned to their reset values. The dropped transaction shall not be resumed or replayed. |
-| `GRPR-SPIM-022` | Clearing `CTRL.ENABLE` shall not terminate a transaction already in progress. A `CTRL` write while `STATUS.BUSY` is 1 is ignored and sets `IRQ_STATUS.CFG_ERR`, so the in-flight transaction always runs to completion. |
-| `GRPR-SPIM-024` | A `DATA` write shall queue one byte per asserted byte lane of `HSIZE`, low lane first. The block shall hold `HREADYOUT` low until every lane has been accepted, so a multi-lane store completes as a single AHB transfer. The stall shall be bounded by the number of lanes (at most 3 wait states for a 32-bit store) and shall never be paced by the SPI wire: a store to a full TX FIFO shall complete without waiting, dropping the remaining lanes and setting `IRQ_STATUS.OVERFLOW`. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-018}`GRPR-SPIM-018` | A SPI phase shall end only after the final bit's sampling edge. | [`V-SPIM-CHK-009`](verification.md#V-SPIM-CHK-009) |
+| []{#GRPR-SPIM-019}`GRPR-SPIM-019` | Each SPI byte transfer shall occupy exactly 8 SCK cycles. | [`V-SPIM-CHK-009`](verification.md#V-SPIM-CHK-009) |
+| []{#GRPR-SPIM-020}`GRPR-SPIM-020` | CS_N shall be de-asserted after every transaction. | [`V-SPIM-CHK-006`](verification.md#V-SPIM-CHK-006) |
+| []{#GRPR-SPIM-021}`GRPR-SPIM-021` | A reset asserted mid-transaction shall drop that transaction: CS_N shall be de-asserted, both FIFOs emptied and all registers returned to their reset values. The dropped transaction shall not be resumed or replayed. | [`V-SPIM-CHK-014`](verification.md#V-SPIM-CHK-014) |
+| []{#GRPR-SPIM-022}`GRPR-SPIM-022` | Clearing `CTRL.ENABLE` shall not terminate a transaction already in progress. A `CTRL` write while `STATUS.BUSY` is 1 is ignored and sets `IRQ_STATUS.CFG_ERR`, so the in-flight transaction always runs to completion. | [`V-SPIM-CHK-015`](verification.md#V-SPIM-CHK-015) |
+| []{#GRPR-SPIM-024}`GRPR-SPIM-024` | A `DATA` write shall queue one byte per asserted byte lane of `HSIZE`, low lane first, one lane per cycle of its own data phase. `HREADYOUT` stays low while lanes remain and the TX FIFO has room, so a word store into a FIFO with room for four bytes takes 3 wait states. The first cycle that finds the FIFO full ends the transfer: the remaining lanes are dropped and `IRQ_STATUS.OVERFLOW` is set. The stall is never paced by the SPI wire | [`V-SPIM-CHK-010`](verification.md#V-SPIM-CHK-010), [`V-SPIM-CHK-011`](verification.md#V-SPIM-CHK-011), [`V-SPIM-CHK-012`](verification.md#V-SPIM-CHK-012), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013), [`V-SPIM-COV-005`](verification.md#V-SPIM-COV-005), [`V-SPIM-STM-010`](verification.md#V-SPIM-STM-010) |
+| []{#GRPR-SPIM-025}`GRPR-SPIM-025` | Every lane of a `DATA` write shall be pushed or dropped before that transfer's data phase completes. Nothing of the store shall remain pending afterwards, so a following IDLE or transfer, or a CPU reset ([`GRPR-SOC-032`](../../system/spec.md#GRPR-SOC-032)), cannot stall it or lose its data. (Issue #45.) | [`V-SPIM-CHK-012`](verification.md#V-SPIM-CHK-012), [`V-SPIM-CHK-016`](verification.md#V-SPIM-CHK-016), [`V-SPIM-CHK-017`](verification.md#V-SPIM-CHK-017) |
 
 
 ## Block Diagram
@@ -51,40 +54,40 @@ TODO
 
 ## Parameters and Configurations
 
-| ID | Requirement |
-|---|---|
-| `GRPR-SPIM-010` | SCK shall be generated by a programmable clock divider from the system clock. **Open — the specific divide ratio and source-clock frequency are inconsistent across the source material: the checklist text says "4 MHz from 32 MHz (÷8)", the Schematic Review's own SPI M block diagram says "Clock divider (16 MHz → xMHz)", and the current bring-up RTL's default core clock (`picorv32_hello_core`) is 10 MHz. This must be resolved against the real top-level clock plan — see [Grouper SoC Specification § Clocking / Reset Architecture](../Grouper%20SoC%20Specification.md#clocking--reset-architecture) — before this block's clock divider is finalized.** |
-| `GRPR-SPIM-011` | Shift-register width shall be configurable. |
-| `GRPR-SPIM-012` | Clock divider ratio, `CPOL`, and `CPHA` shall all be programmable over the AHB bus. |
-| `GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response|
-| `GRPR-SPIM-023` | `FIFO_DEPTH` shall be parameterisable up to 8 entries. |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-010}`GRPR-SPIM-010` | SCK shall be generated from the system clock by a programmable divider: SCK = f<sub>clk</sub> / (2 × (`CTRL.CLKDIV` + 1)). | [`V-SPIM-CHK-007`](verification.md#V-SPIM-CHK-007) |
+| []{#GRPR-SPIM-011}`GRPR-SPIM-011` | Configurable shift-register width. *Retired: the design fixed the width at 8 bits ([`GRPR-SPIM-019`](#GRPR-SPIM-019)); to be confirmed with the block owner.* | Retired |
+| []{#GRPR-SPIM-012}`GRPR-SPIM-012` | Clock divider ratio, `CPOL`, and `CPHA` shall all be programmable over the AHB bus. | [`V-SPIM-STM-001`](verification.md#V-SPIM-STM-001) |
+| []{#GRPR-SPIM-016}`GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013) |
+| []{#GRPR-SPIM-023}`GRPR-SPIM-023` | `FIFO_DEPTH` shall be parameterisable up to 8 entries. | [`V-SPIM-COV-002`](verification.md#V-SPIM-COV-002), [`V-SPIM-STM-008`](verification.md#V-SPIM-STM-008) |
 
 ## IOs and External Interfaces
 
 | Port | Direction | Width | Description |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `HADDR`/`HBURST`/`HMASTLOCK`/`HPROT`/`HSIZE`/`HTRANS`/`HWDATA`/`HWRITE` | in | — | AHB-Lite master-driven signals |
 | `HRDATA`/`HREADYOUT`/`HRESP` | out | — | AHB-Lite subordinate response |
 | `HREADYIN`/`HSEL` | in | — | AHB-Lite decoder signals |
 | `spi_m_mosi_o` | out | — | Master OUT, Slave IN |
-| `spi_m_miso_i` | in  | — | Master IN, Slave OUT |
-| `spi_m_sck_o`  | out | — | Master OUT, Slave IN |
-| `spi_m_cs_n_o` | out | — |  Chip Select Output|
-| `irq`    | out | — |  Combined interrupt output|
+| `spi_m_miso_i` | in | — | Master IN, Slave OUT |
+| `spi_m_sck_o` | out | — | Master OUT, Slave IN |
+| `spi_m_cs_n_o` | out | — | Chip Select Output |
+| `irq` | out | — | Combined interrupt output |
 
- External pin multiplexing depends on the  [GPIO Mux](GPIO%20Mux%20Specification.md) pin-sharing scheme.
+ External pin multiplexing depends on the  [GPIO mux](../gpio/index.md) pin-sharing scheme.
 
 ## Register Map
 
 | Offset | Name | Access | Reset | Purpose |
 | --- | --- | --- | --- | --- |
-| 0x00 | CTRL | R/W | 0x0000_0100  |  Static config: mode, clock, enable |
-| 0x04 | CMD | R/W | 0x0000_0000   | Per-transfer descriptor + START |
+| 0x00 | CTRL | R/W | 0x0000_0100 | Static config: mode, clock, enable |
+| 0x04 | CMD | R/W | 0x0000_0000 | Per-transfer descriptor + START |
 | 0x08 | STATUS | RO | 0x0000_000A | Live state and FIFO flags |
-| 0x0C | IRQ_STATUS  | W1C | 0x0000_0000   | Latched done/error events |
+| 0x0C | IRQ_STATUS | W1C | 0x0000_0000 | Latched done/error events |
 | 0x10 | IRQ_EN | R/W | 0x0000_0000 | Per-source interrupt enables |
-| 0x14 | ADDR | R/W | 0x0000_0000  | Address phase payload |
-| 0x18 | DATA | R/W | —            | TX FIFO push (write) / RX FIFO pop (read) |
+| 0x14 | ADDR | R/W | 0x0000_0000 | Address phase payload |
+| 0x18 | DATA | R/W | — | TX FIFO push (write) / RX FIFO pop (read) |
 
 Unlisted bits are reserved: write 0, read 0.
 
@@ -94,20 +97,20 @@ Written once at init. Not touched per transfer.
 
 | Bits | Field | Access | Description |
 | --- | --- | --- | --- |
-| 0 | CPHA | R/W | Clock phase    |
+| 0 | CPHA | R/W | Clock phase |
 | 1 | CPOL | R/W | Clock polarity |
 | 3 | ENABLE | R/W | SPI Master Enable. The block only runs while this is 1; a `CMD.START` written while it is 0 is ignored and sets `IRQ_STATUS.CFG_ERR` |
 | 15:8 | CLKDIV | R/W | SCLK = fclk / (2 × (CLKDIV + 1)) |
 | 16 | IE_COMPLETE | R/W | Interrupt enable for `IRQ_STATUS.TXN_COMPLETE` |
 | 17 | IE_ERR | R/W | Interrupt enable for the `IRQ_STATUS` error bits |
 
-Reset value `0x0000_0100`: CLKDIV = 1, giving the 2.5 MHz default SCK of
-`GRPR-SPIM-013` from a 10 MHz system clock. The block is disabled at reset,
+Reset value `0x0000_0100`: CLKDIV = 1, giving the 2.5 MHz default SCK of [`GRPR-SPIM-013`](#GRPR-SPIM-013)
+from a 10 MHz system clock. The block is disabled at reset,
 so firmware must set ENABLE before the first transfer.
 
 Writing CTRL while STATUS.BUSY = 1 is ignored and sets `IRQ_STATUS.CFG_ERR`.
 CPOL and CPHA must be written equal — only modes 0 and 3 are supported, and an
-unequal pair is rejected with a two-cycle AHB ERROR response (`GRPR-SPIM-016`).
+unequal pair is rejected with a two-cycle AHB ERROR response ([`GRPR-SPIM-016`](#GRPR-SPIM-016)).
 
 ## CMD — 0x04
 
@@ -124,8 +127,8 @@ Write with START = 1 to launch a transfer. Single-store kickoff.
 | 14 | DIR | R/W | 0 = write (drain TX FIFO), 1 = read (fill RX FIFO) |
 | 19:15 | DUMMY | R/W | 0–31 dummy SCLK cycles between address and data |
 | 27:20 | DATA_LEN | R/W | Data phase length in bytes, minus 1. Range 1–256 |
-| 28    | RX_FLUSH | R/W | Flush the RX FIFO |
-| 29    | TX_FLUSH | R/W | Flush the TX FIFO |
+| 28 | RX_FLUSH | R/W | Flush the RX FIFO |
+| 29 | TX_FLUSH | R/W | Flush the TX FIFO |
 
 Phase order: CMD → ADDR → DUMMY → DATA. Any phase may be omitted.
 LEN and DIR are ignored when DATA_EN = 0.
@@ -140,10 +143,10 @@ FIFO without launching a transfer.
 | --- | --- | --- |
 | 0 | BUSY | Transfer in progress |
 | 1 | TX_EMPTY | TX FIFO empty |
-| 2 | TX_FULL  | TX FIFO full |
+| 2 | TX_FULL | TX FIFO full |
 | 3 | RX_EMPTY | RX FIFO empty |
-| 4 | RX_FULL  | RX FIFO full |
-| 15:5 | RSVD  | - |
+| 4 | RX_FULL | RX FIFO full |
+| 15:5 | RSVD | - |
 
 Reset value 0x0A reflects TX_EMPTY = 1 and RX_EMPTY = 1.
 
@@ -151,12 +154,12 @@ Reset value 0x0A reflects TX_EMPTY = 1 and RX_EMPTY = 1.
 
 | Bits | Field | Description |
 | --- | --- | --- |
-| 0 | TXN_COMPLETE  | Transfer completed |
-| 1 | UNDERRUN      | A data byte was needed with the TX FIFO empty during a transfer |
-| 2 | OVERRUN       | An RX byte arrived with the RX FIFO full during a transfer |
-| 3 | CFG_ERR       | START while BUSY, START while disabled, illegal CPOL/CPHA pair, or a CTRL write while BUSY |
-| 4 | UNDERFLOW     | AHB read of `DATA` with the RX FIFO empty |
-| 5 | OVERFLOW      | AHB write to `DATA` with the TX FIFO full |
+| 0 | TXN_COMPLETE | Transfer completed |
+| 1 | UNDERRUN | A data byte was needed with the TX FIFO empty during a transfer |
+| 2 | OVERRUN | An RX byte arrived with the RX FIFO full during a transfer |
+| 3 | CFG_ERR | START while BUSY, START while disabled, illegal CPOL/CPHA pair, or a CTRL write while BUSY |
+| 4 | UNDERFLOW | AHB read of `DATA` with the RX FIFO empty |
+| 5 | OVERFLOW | AHB write to `DATA` with the TX FIFO full |
 
 The wire events and the AHB access errors are on separate bits
 (`SPIM-SPEC-001`): `UNDERRUN`/`OVERRUN` are the in-transfer FIFO events, and
@@ -176,11 +179,11 @@ contributes to `irq` only when its `IRQ_EN` bit **and** the matching
 | Bits | Field | Access | Description |
 | --- | --- | --- | --- |
 | 0 | TXN_COMPLETE | R/W | Enable the transfer-complete interrupt |
-| 1 | UNDERRUN     | R/W | Enable the underrun interrupt |
-| 2 | OVERRUN      | R/W | Enable the overrun interrupt |
-| 3 | CFG_ERR      | R/W | Enable the configuration-error interrupt |
-| 4 | UNDERFLOW    | R/W | Enable the RX-FIFO-empty read interrupt |
-| 5 | OVERFLOW     | R/W | Enable the TX-FIFO-full write interrupt |
+| 1 | UNDERRUN | R/W | Enable the underrun interrupt |
+| 2 | OVERRUN | R/W | Enable the overrun interrupt |
+| 3 | CFG_ERR | R/W | Enable the configuration-error interrupt |
+| 4 | UNDERFLOW | R/W | Enable the RX-FIFO-empty read interrupt |
+| 5 | OVERFLOW | R/W | Enable the TX-FIFO-full write interrupt |
 
 ## ADDR — 0x14
 
@@ -195,29 +198,31 @@ For a 24-bit device address, set ADDR_BYTES = 2 and place the address in bits 23
 | Access | Behaviour |
 | --- | --- |
 | Write | Pushes 1–4 bytes into the TX FIFO, one per asserted `HSIZE` byte lane |
-| Read  | Pops from the RX FIFO |
+| Read | Pops from the RX FIFO |
 
 Reading an empty RX FIFO returns the last popped value and sets
 `IRQ_STATUS.UNDERFLOW`. Writing a full TX FIFO is dropped and sets
 `IRQ_STATUS.OVERFLOW`. These are the bus-side errors — the in-transfer
 `UNDERRUN`/`OVERRUN` bits are set by the wire-side FIFO events instead.
 
-### Multi-byte push and bus stall (`GRPR-SPIM-024`)
+### Multi-byte push and bus stall ([`GRPR-SPIM-024`](#GRPR-SPIM-024))
 
 A `DATA` write queues one byte per asserted byte lane, **low lane first**: a
 32-bit store of `0xDDCCBBAA` sends `AA`, `BB`, `CC`, `DD`. That ordering is
 what both the address phase and the APS6404L expect, so firmware can hand over
 four payload bytes in one store instead of four byte stores.
 
-The TX FIFO accepts one write per cycle, so the lanes are serialised. The block
-holds `HREADYOUT` low until the last lane has been accepted, making the whole
-multi-lane push a single AHB transfer:
+The TX FIFO accepts one write per cycle, so the lanes are serialised inside the
+store's own data phase, one lane per cycle. `HREADYOUT` stays low while lanes
+remain and the FIFO has room, so the whole push is a single AHB transfer and
+nothing of it is left pending when the transfer completes ([`GRPR-SPIM-025`](#GRPR-SPIM-025),
+issue #45). With room in the FIFO the cost is:
 
 | Store size | Lanes | Wait states |
 | --- | --- | --- |
-| byte  | 1 | 0 |
-| half  | 2 | 1 |
-| word  | 4 | 3 |
+| byte | 1 | 0 |
+| half | 2 | 1 |
+| word | 4 | 3 |
 
 A single-lane store is accepted in the cycle it lands, so the byte-at-a-time
 driver loop costs no wait states.
@@ -244,7 +249,7 @@ a `DATA_LEN` larger than `FIFO_DEPTH` is the normal case rather than an error.
 Stalling mid-byte is not possible — the stall is taken at a byte boundary — so
 no partial byte is ever emitted.
 
-This wire-side stall is distinct from the bus-side stall of `GRPR-SPIM-024`:
+This wire-side stall is distinct from the bus-side stall of [`GRPR-SPIM-024`](#GRPR-SPIM-024):
 this one holds *SCK* for as long as the device needs, and is released by
 firmware pushing more data; that one holds *`HREADYOUT`* for at most three
 cycles while a multi-lane store drains into the FIFO. The block never holds the
@@ -252,14 +257,14 @@ bus waiting for the wire.
 
 ## Clocking Strategy
 
-Single clock domain. SCK is generated by dividing the system clock (see `GRPR-SPIM-010` for the unresolved frequency/ratio question).
+Single clock domain. SCK is generated by dividing the system clock (see [`GRPR-SPIM-010`](#GRPR-SPIM-010) for the unresolved frequency/ratio question).
 
 ## Reset Strategy
 
 The block shall have an active-low reset that shall be asynchronously asserted
 and synchronously de-asserted.
 
-**A reset asserted mid-transaction drops that transaction** (`GRPR-SPIM-021`).
+**A reset asserted mid-transaction drops that transaction** ([`GRPR-SPIM-021`](#GRPR-SPIM-021)).
 `CS_N` de-asserts, SCK returns to its idle level, both FIFOs are emptied and
 every register returns to its reset value — so any bytes already queued for
 that transfer are lost along with it. The block does not resume or replay the
@@ -270,7 +275,7 @@ and to account for a device left mid-command. Nothing partial is retried
 automatically.
 
 **Clearing `CTRL.ENABLE` does not abort a transaction in progress**
-(`GRPR-SPIM-022`). `CTRL` writes are rejected while `STATUS.BUSY` is 1 — the
+([`GRPR-SPIM-022`](#GRPR-SPIM-022)). `CTRL` writes are rejected while `STATUS.BUSY` is 1 — the
 write is ignored and `IRQ_STATUS.CFG_ERR` is set — so `ENABLE` cannot drop
 part-way through a transfer. A transaction that has started always runs to
 completion; `ENABLE` only gates whether a *new* one can start. Reset is
@@ -278,21 +283,23 @@ therefore the only way to terminate a transfer early.
 
 ## CDC Strategy
 
-Fully synchronous design. `MISO` is sampled on the SCK edge that drives the clock to its active level — rising in mode 0, falling in mode 3 — one sample per SCK period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO Mux § CDC Strategy](GPIO%20Mux%20Specification.md#cdc-strategy).
+Fully synchronous design. `MISO` is sampled on the SCK edge that drives the clock to its active level — rising in mode 0, falling in mode 3 — one sample per SCK period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO](../gpio/index.md) (the pad synchronisers).
 
 ## Performance Targets
 
-| ID | Requirement |
-|---|---|
-| `GRPR-SPIM-013` | Default SCK 2.5 MHz, 5 MHz max, 19.5 kHz min (10 MHz system clk, `GRPR-SOC-011`) |
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-013}`GRPR-SPIM-013` | Default SCK 2.5 MHz, 5 MHz max, 19.5 kHz min (10 MHz system clk, [`GRPR-SOC-011`](../../system/spec.md#GRPR-SOC-011)) | [`V-SPIM-CHK-007`](verification.md#V-SPIM-CHK-007), [`V-SPIM-CHK-008`](verification.md#V-SPIM-CHK-008) |
 
 ## Size Estimate
 
-`GRPR-SPIM-015`: 1,500–2,000 gate equivalents (GE), per the source deck. Not yet confirmed by synthesis.
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-SPIM-015}`GRPR-SPIM-015` | About 1,500–2,000 gate equivalents (GE), per the source deck. | Waived: an estimate, not a pass/fail requirement; `make measure-ge` reports the synthesised size |
 
 ## Open Items
 
-- `GRPR-SPIM-004` — Pico/RP2040 SPI compatibility has no concrete pass/fail criteria yet.
+- [`GRPR-SPIM-004`](#GRPR-SPIM-004) — Pico/RP2040 SPI compatibility has no concrete pass/fail criteria yet.
 - `SPIM-SPEC-001` — **Resolved.** The AHB access errors have been split out
   onto their own bits: `UNDERFLOW` (bit 4) is an AHB read of an empty RX FIFO
   and `OVERFLOW` (bit 5) an AHB write to a full TX FIFO, leaving `UNDERRUN`
@@ -308,11 +315,11 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
   its active level (rising in mode 0, falling in mode 3); MOSI is launched on
   the other edge.
 - `SPIM-SPEC-010` — **Resolved.** The duplicate requirement IDs are gone: the
-  SPI Transactions requirements that reused `GRPR-SPIM-014`/`-016`/`-017` are
+  SPI Transactions requirements that reused IDs 014, 016 and 017 are
   now `-018`/`-019`/`-020`, and the `FIFO_DEPTH` requirement that collided with
-  the mode requirement on `-017` is now `-023`. `GRPR-SPIM-016` is left to the
+  the mode requirement on `-017` is now `-023`. [`GRPR-SPIM-016`](#GRPR-SPIM-016) is left to the
   mode restriction alone, which is what the rest of the document references.
-- `SPIM-SPEC-011` — **Resolved.** `GRPR-SPIM-003` states the transmit port as
+- `SPIM-SPEC-011` — **Resolved.** [`GRPR-SPIM-003`](#GRPR-SPIM-003) states the transmit port as
   MOSI. The CDC section's claim that MISO is "sampled on the rising bus clock
   edge" is also corrected — it is sampled on the SCK sampling edge, matching
   `SPIM-SPEC-006` and `hw/rtl/spi_m/spi_m_rx.sv`.
@@ -324,4 +331,4 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
 
 Each requirement's **Verified by** column lists the verification items that cite it. `docs/tools/trace.py` generates it from the verification plan; the full matrix is in [Traceability](../../verification/traceability.md).
 
-See [SPI Master Verification Plan](../../verification/blocks/SPI%20Master%20Verification%20Plan.md) for the full item definitions and test list.
+See [SPI master verification plan](verification.md) for the full item definitions and test list.

@@ -1,9 +1,13 @@
+::: {.callout-warning}
+Archived: this page describes the picorv32 build and is not in the Hazard3 build. See the [archive index](../index.md).
+:::
+
 # 9. Physical design
 
 GF180MCU, `gf180mcu_fd_sc_mcu7t5v0` cells at 3.3 V.
 
 | Config (`librelane/classic/`) | Die (um) | Status |
-|---|---|---|
+| --- | --- | --- |
 | `config_slim.yaml` | 1675 x 1110 | Timing met at 10 MHz; route DRC, Magic and KLayout DRC, LVS clean. **1335 max-slew violations open** |
 | `config_ace2.yaml` | 2235 x 2235, two 615 um corners blocked | Pins from the ACE2 DEF; SRAMs along the south edge. Not signed off |
 | `config.yaml` | full build | Not re-run since the synthesis fix |
