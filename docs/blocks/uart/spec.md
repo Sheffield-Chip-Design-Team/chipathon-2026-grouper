@@ -15,7 +15,7 @@ AHB-Lite UART peripheral. Two roles: (1) the boot-load path — the boot ROM rec
 
 ## Protocols / Standards Conformity
 
-- **Bus side:** AHB-Lite subordinate. A valid access is zero-wait-state; an invalid access (see [Invalid Access Rules](#invalid-access-rules-hresp1)) inserts a single wait state for the first cycle of the AHB-Lite two-cycle ERROR response. Byte/halfword/word accesses via `HSIZE` + byte-select, word-aligned 4-register map.
+- **Bus side:** AHB-Lite subordinate. A valid access is zero-wait-state; an invalid access (see [Invalid Access Rules](#invalid-access-rules-hresp1)) inserts a single wait state for the first cycle of the AHB-Lite two-cycle ERROR response. Byte/halfword/word accesses via `HSIZE` + byte-select, word-aligned 4-register map. A write updates only the fields in the byte lanes it selects: in `CTRL` the control bits are in byte 0 and `CLK_DIV` in bytes 2–3, so either can be written alone.
 - **Serial side:** Async UART, LSB-first, 1 start bit (`0`) + 8 data bits + 1 stop bit (`1`), no parity. 8× oversampling with a resync window of ±1 sample around the bit-center sample point for baud-drift tolerance (`rx_resync_en`). No hardware flow control (no RTS/CTS).
 
 ## Key Functionality
@@ -310,7 +310,7 @@ Behaviours found in the RTL that are *not* requirements — they are what the bl
 
 | # | Limitation | Consequence |
 | --- | --- | --- |
-| `L1` | **A byte or halfword write to `CTRL` clobbers `CLK_DIV`.** `ahb_uart.sv` gates the whole `CTRL` write on `byte_select_r[0]` and then assigns *every* field from `HWDATA`, including `CLK_DIV[25:16]`. There is no per-lane masking. | Contradicts the byte/halfword access promise in [`GRPR-UART-001`](#GRPR-UART-001). Latent today only because `sw/src/uart/uart.c` always writes `CTRL` as a word. Pinned by the `expect_fail` test [`V-UART-DIR-002a`](verification.md#V-UART-DIR-002a), which starts passing if the RTL is fixed. |
+| `L1` | **Fixed (2026-12-15).** A byte or halfword write to `CTRL` used to clobber `CLK_DIV`: the whole write was gated on `byte_select_r[0]` and loaded every field from `HWDATA`, and a write without byte 0 did nothing. `ahb_uart.sv` now writes the control bits only from byte 0 and each `CLK_DIV` bit only from its own lane (2 or 3). | None now. [`V-UART-DIR-002a`](verification.md#V-UART-DIR-002a) checks every lane and width (job 10395). |
 | `L2` | **A `TXDATA` write that does not cover byte lane 0 is silently dropped.** `tx_write` requires `byte_select_r[0]`, but the invalid-access check only tests `TX_FULL`. A byte write to `0x9`/`0xA`/`0xB` is answered OKAY and pushes nothing. | Silent data loss rather than an error response. Firmware writes lane 0 (`uart_tx()` casts to `volatile uint8_t*` at the base offset), so it is not hit today. |
 | `L3` | **No RX overrun detection.** A byte arriving while `RX_FULL` still asserts `fifo_write`; `small_sync_fifo` holds the write pointer but performs `memory[wptr] <= wdata` unconditionally, and `wptr == rptr` when full — so the *oldest unread* entry is overwritten. `rx_irq` still pulses and no status bit records it. | Overrun corrupts the FIFO's oldest entry instead of dropping the newest, and is undetectable from `STATUS`. Adding an `RX_OVERRUN` sticky bit would need a new `STATUS` bit and a `GRPR-UART-*` requirement. **Open item.** |
 | `L4` | **`HBURST`, `HPROT`, `HMASTLOCK` are unused inputs**, and `HTRANS_SEQ` is accepted identically to `HTRANS_NONSEQ`. | Correct for a 4-register slave with no burst semantics, but it means the block cannot distinguish a stray `SEQ` beat from a legitimate single. Recorded, not planned for change. |
@@ -326,7 +326,6 @@ Not yet documented in the source deck or estimated from synthesis. **Open item.*
 - "Size Estimate".
 - `L6` — decide whether clearing `ENABLE` should park the block or keep freezing it. Freezing mid-character puts a break on the wire; this is the most likely of the limitations to bite real firmware.
 - `L3` — decide whether an `RX_OVERRUN` sticky status bit is worth the area before tape-out. Today an overrun is silent *and* corrupting.
-- `L1` — per-lane masking of the `CTRL` write, or an explicit spec carve-out saying `CTRL` is word-access only.
 
 
 ## Verification Cross-Reference
