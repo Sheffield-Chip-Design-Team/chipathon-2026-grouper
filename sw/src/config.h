@@ -52,15 +52,14 @@
 // are turned into AHB transfers at all, everything below is ROM/RAM/bank
 // switch. The offsets within the aperture are unchanged.
 //
-// SPI master and QSPI have no RTL behind them yet - those windows are driven
-// by ahb_stub_slave, which returns an AHB error response on every access, so
-// touching them raises IRQ_BUS_ERR.
+// 0x8000_7000 held the SPI slave, which is not in the Hazard3 build. That
+// window, like every other gap in the aperture, is unmapped: the fabric's
+// default subordinate answers ERROR, which firmware sees as a bus fault.
 #define AHB_BASE          0x80000000
 #define AHB_UART_BASE     (AHB_BASE + 0x3000)
 #define AHB_GPIO_BASE     (AHB_BASE + 0x4000)
 #define AHB_QSPI_BASE     (AHB_BASE + 0x5000)
 #define AHB_SPI_M_BASE    (AHB_BASE + 0x6000)
-#define AHB_SPI_S_BASE    (AHB_BASE + 0x7000)
 #define AHB_EXT_BASE      (AHB_BASE + 0x10000)
 
 #endif // __CONFIG_H__
