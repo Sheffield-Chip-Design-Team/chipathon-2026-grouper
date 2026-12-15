@@ -43,7 +43,8 @@ typedef union {
         uint32_t status_tx_active      : 1; // bit 4
         uint32_t status_rx_frame_error : 1; // bit 5
         uint32_t status_rx_break       : 1; // bit 6
-        uint32_t reserved              : 25;
+        uint32_t status_rx_overrun     : 1; // bit 7
+        uint32_t reserved              : 24;
     } s;
 } uart_status_t;
 

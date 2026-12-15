@@ -17,6 +17,7 @@ module uart #(
   output logic                    received,
   output logic                    rx_frame_error,
   output logic                    rx_break,
+  output logic                    rx_overrun,
   
   // FIFO interfaces
   input  logic                    flush_tx_fifo,
@@ -81,6 +82,7 @@ module uart #(
     .received       (received),
     .rx_frame_error (rx_frame_error),
     .rx_break       (rx_break),
+    .rx_overrun     (rx_overrun),
     .flush_rx_fifo  (flush_rx_fifo),
     .rx_read        (rx_read),
     .rx_full        (rx_full),

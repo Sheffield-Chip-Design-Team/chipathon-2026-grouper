@@ -14,6 +14,7 @@ module uart_rx #(
   output logic                    received,
   output logic                    rx_frame_error,
   output logic                    rx_break,
+  output logic                    rx_overrun,
   
   // FIFO interfaces
   input  logic                    flush_rx_fifo,
@@ -64,12 +65,19 @@ module uart_rx #(
     .rst_n  (rst_n),
     .flush  (flush_rx_fifo),
     .wdata  (fifo_wdata),
-    .write  (fifo_write),
+    .write  (fifo_write && !rx_full),
     .read   (rx_read),
     .rdata  (rx_data),
     .full   (rx_full),
     .empty  (rx_empty)
   );
+
+  // RX overrun (UART L3): a byte completing while the FIFO is full is
+  // dropped. small_sync_fifo writes memory[wptr] even when full, and wptr ==
+  // rptr then, so an ungated write would overwrite the oldest unread entry.
+  // The drop is reported as a one-cycle pulse. A pop in the same cycle does
+  // not save the byte: the FIFO still reads full when the write is decided.
+  assign rx_overrun = fifo_write && rx_full;
 
   shift_reg #(
     .WIDTH          (DATA_WIDTH),
@@ -197,7 +205,7 @@ module uart_rx #(
             next_state = ST_WAIT_START;
             if (rx_sync) begin
               fifo_write = '1;
-              received = '1;
+              received = !rx_full; // only for a byte the FIFO keeps
             end else begin // Stop bit is not 1
               rx_frame_error = '1;
               if (break_detect) begin
