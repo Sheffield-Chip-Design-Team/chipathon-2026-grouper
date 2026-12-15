@@ -1,0 +1,30 @@
+GDS sha256: 09d24a3032a0dd072140990cc32945774cb6919a01eb0160e4e83d033cc0d9a6
+===== LVS
+Total of 7 warnings.
+exttospice finished.
+magic exit 0
+Number of nets: 14                         |Number of nets: 14                         
+Number of devices: 24                      |Number of devices: 24                      
+Number of nets: 19                         |Number of nets: 19                         
+Number of devices: 31324                   |Number of devices: 31324                   
+Number of nets: 31325                      |Number of nets: 31325                      
+Final result: Circuits match uniquely.
+LVS Done.
+netgen exit 0
+===== STA
+-- max_ss_125C_3v00
+worst slack max 0.155
+worst slack min 1.302
+tns max 0.000
+130
+-- min_ff_n40C_3v60
+worst slack max 26.440
+worst slack min 0.189
+tns max 0.000
+58
+-- nom_tt_025C_3v30
+worst slack max 24.002
+worst slack min 0.522
+tns max 0.000
+72
+===== artefacts in /foss/runs/hzfix-check-10452

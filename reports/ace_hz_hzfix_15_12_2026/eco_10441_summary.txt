@@ -1,0 +1,49 @@
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+  Poly2         0
+===== round 1: route DRC 0, antenna pins left 0 =====
+===== ECO done: route DRC 0, antenna pins left 0, result in /foss/runs/hzeco2/ant3/final =====
+antenna ECO exit 0
+===== RCX STA
+ECOSTA rcx        max_ss_125C_3v00   setup_ws    0.170 setup_tns       0.00 hold_ws   1.297 hold_tns     0.00 slew_viol   23 cap_viol  107 cap_data   29 cap_clk_lib    0
+ECOSTA rcx        nom_tt_025C_3v30   setup_ws   24.002 setup_tns       0.00 hold_ws   0.522 hold_tns     0.00 slew_viol    0 cap_viol   72 cap_data    4 cap_clk_lib    0
+ECOSTA rcx        min_ff_n40C_3v60   setup_ws   26.435 setup_tns       0.00 hold_ws   0.189 hold_tns     0.00 slew_viol    0 cap_viol   58 cap_data    0 cap_clk_lib    0
+===== 8+9. LibreLane sign-off
+signoff_eco exit 0
+SIGNOFF timing__setup__ws__corner:max_ss_125C_3v00 0.1551825378788678
+SIGNOFF timing__setup__ws__corner:nom_tt_025C_3v30 26.39221182967091
+SIGNOFF timing__setup__ws__corner:min_ff_n40C_3v60 27.832453574080024
+SIGNOFF timing__hold__ws__corner:max_ss_125C_3v00 1.3023804625611135
+SIGNOFF timing__hold__ws__corner:nom_tt_025C_3v30 0.5224287816889579
+SIGNOFF timing__hold__ws__corner:min_ff_n40C_3v60 0.18875368469154508
+SIGNOFF timing__setup_vio__count 0
+SIGNOFF timing__hold_vio__count 0
+SIGNOFF route__drc_errors 0
+SIGNOFF route__antenna_violation__count 0
+SIGNOFF antenna__violating__nets 0
+SIGNOFF magic__drc_error__count 0
+SIGNOFF klayout__drc_error__count 0
+SIGNOFF design__lvs_error__count 0
+SIGNOFF design__disconnected_pin__count 2
+SIGNOFF ir__drop__worst 5.6e-05
+SIGNOFF design__max_slew_violation__count 23
+SIGNOFF design__max_cap_violation__count 109
+SIGNOFF design__instance__utilization 0.852998
+===== 10. bridges + KLayout full deck
+klayout exit 0
+KLayout full-deck violations: 3
+  M4.4: 1
+  M5.4: 1
+  MT.3: 1
+bridged GDS sha256: 09d24a3032a0dd072140990cc32945774cb6919a01eb0160e4e83d033cc0d9a6
+===== chain2 done: signoff 0

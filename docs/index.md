@@ -8,7 +8,8 @@ A small RISC-V microcontroller on GF180MCU, built by the Sheffield Chip Design T
 - 8 KiB of SRAM;
 - a UART, 20 GPIO pads, an SPI master and a QSPI controller on AHB-Lite.
 
-These pages describe branch `hz/ace-8k`, the next update. The chip taped out from `main` differs in five commits;
+These pages describe branch `dev` (RTL identical to `hz/ace-8k`), the next update, whose signed-off layout is in
+`final/` on `dev`. The chip taped out from `main` differs in five commits;
 [Known issues](system/known-issues.md#which-chip-these-pages-describe) lists them, and firmware for it must write the
 UART and SPI master `CTRL`/`CMD` registers with word stores. For each block there is a page on how it works, a specification with numbered
 requirements, and a verification plan. The requirements and verification items link to each other, and the

@@ -2,7 +2,14 @@
 
 
 > [!IMPORTANT]
-> **`final/` holds the taped-out layout**: the Hazard3 RV32EMC SoC with JTAG
+> **On `dev`, `final/` holds the next update** (`ace_hz_hzfix_signoff`): the
+> same chip with the UART and SPI master byte-lane fixes, UART RX overrun
+> detection and the newer CPU-reset fix. It is signed off: setup +0.155 ns at
+> max_ss, DRC, LVS and antenna clean. See
+> [`reports/ace_hz_hzfix_15_12_2026/NOTES.md`](reports/ace_hz_hzfix_15_12_2026/NOTES.md).
+> The taped-out layout is `final/` on `main`, described below.
+>
+> **On `main`, `final/` holds the taped-out layout**: the Hazard3 RV32EMC SoC with JTAG
 > debug, 8 KiB SRAM, UART, SPI master, QSPI and 20 GPIO, in the 1620 × 1620 µm
 > ACE slot at **10 MHz**. Setup, hold, DRC, LVS and antenna are clean; max slew
 > and max cap against LibreLane's default limits are still to be waived (#49).

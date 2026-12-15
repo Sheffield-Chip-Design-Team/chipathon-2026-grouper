@@ -1,1 +1,1 @@
-localparam int MEM_WORDS = 72;
+localparam int MEM_WORDS = 71;

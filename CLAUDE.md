@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**`main` is the taped-out design: Hazard3, not picorv32.** `final/` holds the signed-off `ace_hz_int_signoff`
-layout (RTL of `work/tapeout-int`, ACE slot, 10 MHz, bridged GDS); see
-`reports/ace_hz_int_15_12_2026/PROVENANCE.md`. The next update is `hz/ace-8k`, which differs in five RTL commits
-listed in `docs/system/known-issues.md`. The Hazard3 section below describes the current SoC. **Most of the rest of
+**The design is Hazard3, not picorv32.** On `main`, `final/` holds the taped-out `ace_hz_int_signoff` layout
+(RTL of `work/tapeout-int`; `reports/ace_hz_int_15_12_2026/PROVENANCE.md`). On `dev`, `final/` holds the next update,
+`ace_hz_hzfix_signoff` (RTL identical to `hz/ace-8k`; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`). The two RTLs
+differ in five commits, listed in `docs/system/known-issues.md`. Both are in the ACE slot at 10 MHz with a bridged GDS. The Hazard3 section below describes the current SoC. **Most of the rest of
 this file (the 4 KiB RAM work, the picorv32 `cpu_ss` notes, the address map and the area plan)
 describes the earlier picorv32 build and is kept for history.** For how the chip works, read `docs/` (a Quarto site,
 `docs/_quarto.yml`) and check it against `hw/rtl/`.
@@ -316,5 +316,5 @@ Verification after each RTL step:
 
 `docs/` is a Quarto site describing the Hazard3 SoC: per-block pages, numbered specifications, verification plans
 and a generated traceability matrix (`docs/tools/trace.py`; `docs/tools/check_links.py` checks links). The pages
-describe `hz/ace-8k`; where the taped-out chip on `main` differs, they carry a "Taped-out chip" note. The picorv32-era
+describe `dev` / `hz/ace-8k`; where the taped-out chip on `main` differs, they carry a "Taped-out chip" note. The picorv32-era
 material is under `docs/archive/`. The RTL is the reference: where a page and `hw/rtl/` disagree, the page is wrong.
