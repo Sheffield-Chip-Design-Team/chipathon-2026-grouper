@@ -10,6 +10,42 @@ proc env_or {name default} {
     return $default
 }
 
+# Temporary Metal2 routing blockages for a reroute: the KEEPOUT_X_UM columns
+# (full die height), plus, unless ECO_BLOCK_M2_STRIPES=0, every Metal2 PDN
+# stripe at its own footprint. The stripe boxes come from the db, so partial
+# SRAM-grid stripes block only their own y band: a full-height column over
+# one blocks the SRAM pins above and below it (#46). Returns the obstructions;
+# destroy them after detailed_route.
+proc eco_m2_reroute_obstructions {block keepout_um} {
+    set dbu [$block getDbUnitsPerMicron]
+    set m2  [[[ord::get_db] getTech] findLayer Metal2]
+    set die [$block getDieArea]
+    set obs [list]
+    foreach {a b} $keepout_um {
+        lappend obs [odb::dbObstruction_create $block $m2 \
+            [expr {round($a * $dbu)}] [$die yMin] [expr {round($b * $dbu)}] [$die yMax]]
+    }
+    if { [env_or ECO_BLOCK_M2_STRIPES 1] } {
+        set n 0
+        foreach net [$block getNets] {
+            if { [$net getSigType] ni {POWER GROUND} } { continue }
+            foreach sw [$net getSWires] {
+                foreach sb [$sw getWires] {
+                    if { [$sb isVia] } { continue }
+                    if { [[$sb getTechLayer] getName] ne "Metal2" } { continue }
+                    # stripes only: rails and via landings are short
+                    if { [$sb getDY] < 20 * $dbu } { continue }
+                    lappend obs [odb::dbObstruction_create $block $m2 \
+                        [$sb xMin] [$sb yMin] [$sb xMax] [$sb yMax]]
+                    incr n
+                }
+            }
+        }
+        puts "\[ECO\] Metal2 blockages over $n PDN stripes"
+    }
+    return $obs
+}
+
 proc eco_load {odb corners} {
     define_corners {*}$corners
     foreach c $corners {

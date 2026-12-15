@@ -19,6 +19,7 @@
 #   ECO_DRY_RUN      1: place and report only, no reroute, nothing written
 #   ECO_PWR_MARGIN_UM clearance from Metal2 power shapes (default 0.6)
 #   ECO_NAME_PREFIX  diode instance prefix (antenna_eco.sh sets one per round)
+#   ECO_BLOCK_M2_STRIPES 0: don't block the Metal2 PDN stripes while rerouting
 
 proc env_or {name default} {
     if { [info exists ::env($name)] && $::env($name) ne "" } { return $::env($name) }
@@ -28,6 +29,7 @@ proc env_or {name default} {
 set in_odb    $::env(ECO_IN_ODB)
 set targets   $::env(ECO_TARGETS)
 set out_dir   $::env(ECO_OUT_DIR)
+source [file join [file dirname [info script]] eco_common.tcl]
 set max_um    [env_or ECO_MAX_DIST_UM 25]
 set keepout   [env_or ECO_KEEPOUT_X_UM ""]
 set drt_iters [env_or ECO_DRT_ITERS 32]
@@ -223,13 +225,7 @@ filler_placement $fill_pats
 global_connect
 
 # Temporary Metal2 blockages over the keepout columns while rerouting.
-set obs [list]
-set m2 [[$db getTech] findLayer Metal2]
-set die [$block getDieArea]
-foreach k $ko {
-    lassign $k a b
-    lappend obs [odb::dbObstruction_create $block $m2 $a [$die yMin] $b [$die yMax]]
-}
+set obs [eco_m2_reroute_obstructions $block $keepout]
 
 detailed_route -droute_end_iter $drt_iters -or_seed 42 -verbose 1 \
     -output_drc $out_dir/$top.drc

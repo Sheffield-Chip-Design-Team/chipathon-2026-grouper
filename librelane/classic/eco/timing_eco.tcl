@@ -30,6 +30,7 @@
 #   ECO_SPLIT_CLOCK_NETS  clock nets to split by x (ECO_SPLIT_GROUPS, ECO_SPLIT_BUF)
 #   ECO_DRT_ITERS         detailed_route -droute_end_iter (default 32)
 #   ECO_KEEPOUT_X_UM      Metal2 blockage columns while rerouting (as antenna_eco)
+#   ECO_BLOCK_M2_STRIPES  0: don't block the Metal2 PDN stripes while rerouting
 #   ECO_FILL_CELLS        filler patterns (as antenna_eco)
 #   ECO_PROBE_PINS        pins whose slew is reported (default: the reset ICG's E)
 
@@ -188,13 +189,7 @@ global_connect
 
 # Temporary Metal2 blockages over the keepout columns while rerouting, as in
 # antenna_eco.tcl (PDN intermediate stripes that late reroutes shorted to).
-set obs [list]
-set m2  [[$db getTech] findLayer Metal2]
-set die [$block getDieArea]
-foreach {a b} [env_or ECO_KEEPOUT_X_UM ""] {
-    lappend obs [odb::dbObstruction_create $block $m2 \
-        [expr {round($a * $dbu)}] [$die yMin] [expr {round($b * $dbu)}] [$die yMax]]
-}
+set obs [eco_m2_reroute_obstructions $block [env_or ECO_KEEPOUT_X_UM ""]]
 
 detailed_route -droute_end_iter [env_or ECO_DRT_ITERS 32] -or_seed 42 -verbose 1 \
     -output_drc $out_dir/$top.drc
