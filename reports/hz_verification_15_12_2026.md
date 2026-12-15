@@ -98,7 +98,7 @@ The test is `hw/tb/top/run_chip_core_gl.py` run on `ace_hz_eco_final/final/nl`. 
 |---|---|---|---|---|
 | 0 | PASS | PASS | PASS | PASS |
 | 1 | PASS | PASS | PASS | PASS |
-| random (seed 1) | PASS | PASS | PASS | running when this was committed |
+| random (seed 1) | PASS | PASS | PASS | PASS |
 
 No SDF-annotated run has been done yet.
 
