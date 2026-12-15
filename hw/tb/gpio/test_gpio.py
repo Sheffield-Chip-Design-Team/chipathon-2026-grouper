@@ -79,12 +79,14 @@ from hw.tb.tb_utils.ahb_utils import (
     ahb_write,
 )
 
+HTRANS_BUSY = 0b01
+
 # A child of the "cocotb" logger, so COCOTB_LOG_LEVEL applies to it.
 log = logging.getLogger("cocotb.gpio_tb")
 
 CLK_PERIOD_NS = 10
 
-NUM_GPIO = 16
+NUM_GPIO = 20
 PIN_MASK = (1 << NUM_GPIO) - 1
 
 # Register map - docs/hardware/design/blocks/GPIO Mux.md
@@ -132,11 +134,10 @@ RW_REGS = [
 ]
 
 
-# Registers that do not reset to zero. Pads 0-3 reset onto the SPI Slave
-# alternate function (pads 0-2 with their input buffer on) FOR DEBUG PURPOSES,
-# so the debug port is reachable before any firmware runs (GRPR-SOC-027/-028).
-# Must match RESET_ALTSEL / RESET_IE in hw/rtl/gpio/ahb_gpio_ctrl.sv.
-RESET_VALUES = {"GPIO_ALTSEL": 0x000F, "GPIO_IE": 0x0007}
+# Registers that do not reset to zero. None: the register map resets every
+# register to 0 (GRPR-GPIO-012). Must match RESET_ALTSEL / RESET_IE in
+# hw/rtl/gpio/ahb_gpio_ctrl.sv.
+RESET_VALUES = {}
 
 
 def reg_name(addr):
@@ -310,10 +311,10 @@ def assert_two_cycle_error(trace, what):
 
 @cocotb.test()
 async def test_reset_values(dut):
-    """Every register resets to 0 except ALTSEL/IE (debug port), and no pad is driven."""
+    """Every register resets to 0, and no pad is driven."""
     await start_dut(dut)
 
-    phase("reset state: registers zero, bar ALTSEL/IE set for debug (GRPR-GPIO-012)")
+    phase("reset state: every register zero (GRPR-GPIO-012)")
     for name, addr, _ in RW_REGS:
         value = await read_ok(dut, addr, name)
         check_eq(value, RESET_VALUES.get(name, 0), f"{name} reset value")
@@ -357,14 +358,14 @@ async def test_register_readback(dut):
 
 @cocotb.test()
 async def test_upper_bits_are_reserved(dut):
-    """Bits 31:16 read 0 and writing them changes nothing."""
+    """Bits above the last pad read 0 and writing them changes nothing."""
     await start_dut(dut)
 
-    phase("reserved bits 31:16 ignore writes and read back zero")
+    phase("reserved bits above the last pad ignore writes and read back zero")
     for name, addr, _ in RW_REGS:
         await write_ok(dut, addr, 0xFFFF_FFFF, what=name)
         value = await read_ok(dut, addr, name)
-        check_eq(value, 0x0000_FFFF, f"{name} after writing 0xffffffff",
+        check_eq(value, PIN_MASK, f"{name} after writing 0xffffffff",
                  level=logging.DEBUG)
 
 
@@ -478,9 +479,13 @@ async def test_byte_write_touches_one_lane(dut):
     await write_ok(dut, GPIO_OUT + 1, 0xBB << 8, size=HSIZE_BYTE)
     check_eq(await read_ok(dut, GPIO_OUT), 0xBBAA, "GPIO_OUT after byte-1 write")
 
-    # Bytes 2 and 3 land in the reserved half and must change nothing.
+    # Byte 2 carries pads 16-19; its top nibble is reserved.
     await write_ok(dut, GPIO_OUT + 2, 0xCC << 16, size=HSIZE_BYTE)
-    check_eq(await read_ok(dut, GPIO_OUT), 0xBBAA,
+    check_eq(await read_ok(dut, GPIO_OUT), 0xCBBAA, "GPIO_OUT after byte-2 write")
+
+    # Byte 3 is reserved and must change nothing.
+    await write_ok(dut, GPIO_OUT + 3, 0xDD << 24, size=HSIZE_BYTE)
+    check_eq(await read_ok(dut, GPIO_OUT), 0xCBBAA,
              "GPIO_OUT unchanged by a reserved-lane byte write")
 
 
@@ -496,8 +501,8 @@ async def test_halfword_write_touches_one_lane(dut):
     check_eq(await read_ok(dut, GPIO_OUT), 0x1234, "GPIO_OUT after halfword-0 write")
 
     await write_ok(dut, GPIO_OUT + 2, 0x5678 << 16, size=HSIZE_HALF)
-    check_eq(await read_ok(dut, GPIO_OUT), 0x1234,
-             "GPIO_OUT unchanged by a reserved-half write")
+    check_eq(await read_ok(dut, GPIO_OUT), 0x81234,
+             "GPIO_OUT after halfword-2 write (pads 16-19 only)")
 
 
 # --------------------------------------------------------------------------
@@ -665,3 +670,38 @@ async def test_idle_transfers_are_ignored(dut):
     dut.HWRITE.value = 0
 
     check_eq(await read_ok(dut, GPIO_OUT), 0xA5A5, "GPIO_OUT after IDLE transfers")
+
+
+@cocotb.test()
+async def test_busy_transfers_are_ignored(dut):
+    """HTRANS=BUSY is not a transfer: zero-wait OKAY, no write, no error.
+
+    IHI 0033 3.2. A BUSY write to GPIO_OUT must not land, and one to GPIO_IN
+    (which would ERROR as a real write) must not error. Issue #33.
+    """
+    await start_dut(dut)
+
+    phase("BUSY writes to GPIO_OUT and GPIO_IN: OKAY, zero wait, no effect")
+    await write_ok(dut, GPIO_OUT, 0xA5A5, what="GPIO_OUT")
+
+    for addr in (GPIO_OUT, GPIO_IN):
+        await RisingEdge(dut.HCLK)
+        dut.HADDR.value = addr
+        dut.HSIZE.value = HSIZE_WORD
+        dut.HTRANS.value = HTRANS_BUSY
+        dut.HWRITE.value = 1
+        dut.HSEL.value = 1
+        dut.HREADYIN.value = 1
+        for _ in range(4):
+            await RisingEdge(dut.HCLK)
+            dut.HWDATA.value = 0x0000
+            await FallingEdge(dut.HCLK)
+            check_eq(int(dut.HREADYOUT.value), 1, "HREADYOUT during BUSY")
+            check_eq(int(dut.HRESP.value), 0, "HRESP during BUSY")
+
+    await RisingEdge(dut.HCLK)
+    dut.HTRANS.value = HTRANS_IDLE
+    dut.HSEL.value = 0
+    dut.HWRITE.value = 0
+
+    check_eq(await read_ok(dut, GPIO_OUT), 0xA5A5, "GPIO_OUT after BUSY transfers")

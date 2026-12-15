@@ -30,33 +30,31 @@ from cocotb_tools.runner import get_results, get_runner
 REPO = Path(__file__).resolve().parents[3]
 TOP = "grouper_soc_chip_core"
 FW_BAUD = "625000"
+NUM_GPIO = 20
+NUM_SRAM = 8          # two banks of four byte lanes (hw/rtl/ram_ss.sv)
+# JTAG held idle (TCK low, TMS/TDI high), so the debug module never sees X.
+JTAG_IDLE = ".jtag_tck(1'b0), .jtag_tms(1'b1), .jtag_tdi(1'b1)"
 
 
 def fw_wrapper(netlist):
     """gl_fw_top: the netlist behind the port names test_soc.py drives."""
-    lanes = {int(m[2]): m[1] for m in re.finditer(
-        r"gf180mcu_ocd_ip_sram__sram1024x8m8wm1\s+(\\\S*gen_sram\[(\d)\]\S*)\s", netlist.read_text())}
-    assert sorted(lanes) == [0, 1, 2, 3], f"SRAM instances not found: {lanes}"
+    srams = re.findall(r"gf180mcu_ocd_ip_sram__sram1024x8m8wm1\s+\\\S*gen_sram\[\d\]", netlist.read_text())
+    assert len(srams) == NUM_SRAM, f"expected {NUM_SRAM} SRAM macros, found {len(srams)}"
     pins = [".clk(clk)", ".rst_n(async_rst_n)", ".uart_rx(uart_rx)",
-            ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)"]
-    for n in range(16):
+            ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)", JTAG_IDLE]
+    for n in range(NUM_GPIO):
         pins.append(f".gpio_{n}_IN(gpio_in[{n}])")
         for suffix in ("OUT", "OE", "IE", "PU", "PD", "CS", "SL"):
             pins.append(f".gpio_{n}_{suffix}(gpio_{suffix.lower()}[{n}])")
-    loads = "".join(
-        f'    $readmemh("ram_lane{n}.hex", u_core.{lanes[n]} .mem);\n' for n in range(4))
     vectors = ", ".join(f"gpio_{s}" for s in ("out", "oe", "ie", "pu", "pd", "cs", "sl"))
     return f"""`timescale 1ns/1ps
 module gl_fw_top (
   input clk, input async_rst_n, input uart_rx, output uart_tx,
-  input [15:0] gpio_in, output [15:0] {vectors},
-  input ram_load
+  input [{NUM_GPIO - 1}:0] gpio_in, output [{NUM_GPIO - 1}:0] {vectors}
 );
   {TOP} u_core (
     {", ".join(pins)}
   );
-  always @(posedge ram_load) begin
-{loads}  end
 endmodule
 """
 
@@ -156,8 +154,8 @@ def main():
         if fw:
             test_dir = build / f"fw_{fw}"
             test_dir.mkdir(exist_ok=True)
-            # A netlist with no SPI slave is the GROUPER_LITE build.
-            lite = "u_periph_ss.u_spi_s." not in args.netlist.read_text()
+            # A netlist with no QSPI is the GROUPER_LITE build.
+            lite = "u_periph_ss.u_qspi." not in args.netlist.read_text()
             subprocess.run(
                 [str(REPO / "sw/scripts/build_fw.sh"), "--test", fw, "--link", "ram",
                  "--baud", FW_BAUD, "--no-disasm"], cwd=REPO, check=True,

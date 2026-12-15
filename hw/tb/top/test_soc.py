@@ -88,7 +88,7 @@ RX_BAUD = TX_BAUD
 TX_BIT_PS = round(1e12 / TX_BAUD)
 RX_BIT_PS = round(1e12 / RX_BAUD)
 
-NUM_GPIO = 16
+NUM_GPIO = 20
 PAD_MASK = (1 << NUM_GPIO) - 1
 
 # Pad split agreed with sw/tests/test_gpio_regs.c and test_gpio_echo.c.
@@ -307,6 +307,10 @@ class UartMonitor:
         # split it into "lines" at arbitrary points and leave a half-formed one
         # to corrupt the next real message. See binary_mode().
         self.binary = False
+        # While set, every decoded byte is logged with its start-edge time, the
+        # bit period each sample waited and the stop bit. For diagnosing a
+        # baud mismatch, e.g. around the bank switch in test_chip_core_gl_fw.
+        self.trace = False
 
     def start(self):
         cocotb.start_soon(self._run())
@@ -347,18 +351,33 @@ class UartMonitor:
         the stop bit gates acceptance.
         """
         await FallingEdge(self.dut.uart_tx)
-        await Timer(TX_BIT_PS // 2, unit="ps")
+        start_ns = cocotb.utils.get_sim_time("ns")
+        # TX_BIT_PS is read afresh for every wait, so a byte that straddles a
+        # baud change is sampled with a mix of periods: record which ones.
+        periods = [TX_BIT_PS // 2]
+        await Timer(periods[-1], unit="ps")
 
-        if int(self.dut.uart_tx.value) != 0:
+        start_ok = int(self.dut.uart_tx.value) == 0
+        if not start_ok:
             log.debug("uart_tx: bad start bit")
 
         value = 0
         for i in range(8):
-            await Timer(TX_BIT_PS, unit="ps")
+            periods.append(TX_BIT_PS)
+            await Timer(periods[-1], unit="ps")
             value |= int(self.dut.uart_tx.value) << i
 
-        await Timer(TX_BIT_PS, unit="ps")
+        periods.append(TX_BIT_PS)
+        await Timer(periods[-1], unit="ps")
         ok = int(self.dut.uart_tx.value) == 1
+        if self.trace:
+            distinct = sorted(set(periods[1:]))
+            log.info(
+                "uart_tx byte: edge @%.1f ns, value 0x%02x %r, start %s, stop %s, "
+                "half-bit %d ps, bit periods %s ps",
+                start_ns, value, chr(value), "ok" if start_ok else "BAD",
+                "ok" if ok else "BAD", periods[0], distinct,
+            )
         return value, ok
 
     @contextlib.contextmanager
@@ -484,7 +503,7 @@ async def wait_qspi_select(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         if (
             pad_oe(dut, QSPI_SCK)
@@ -499,7 +518,7 @@ async def wait_qspi_deselect(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         if pad_out(dut, QSPI_CE_N0) == 1:
             return
@@ -512,7 +531,7 @@ async def wait_qspi_rising_edge(dut):
 
     while True:
         await RisingEdge(dut.clk)
-        await Timer(1, unit="ps")
+        await Timer(1, unit="ns")
 
         current = pad_out(dut, QSPI_SCK)
 
@@ -657,9 +676,10 @@ async def load_firmware(dut, uart, image="firmware.bin", addr=bootloader.RAM_BAS
 # target that still does it the honest way.
 
 RAM_LANES = 4
+RAM_BANK_WORDS = 1024   # two banks of four macros: gen_sram[4*bank + lane]
 
 def ram_lane_arrays(dut):
-    """Handles to the four byte-lane SRAM macro arrays.
+    """Handles to the eight SRAM macro arrays, indexed 4*bank + lane.
 
     Needs the signals to be public, which the `default` target arranges with
     verilator's --public-flat-rw. Without it the traversal fails, so say so
@@ -669,7 +689,7 @@ def ram_lane_arrays(dut):
         ram = dut.u_grouper_soc_dig_ss.u_ram_ss
         return [
             ram.gen_macro_ram.gen_sram[j].u_wrapper.u_sram_macro.mem
-            for j in range(RAM_LANES)
+            for j in range(2 * RAM_LANES)
         ]
     except AttributeError as exc:
         raise AssertionError(
@@ -698,7 +718,8 @@ async def preload_ram(dut, image="firmware.bin", addr=bootloader.RAM_BASE):
 
     for index, word in enumerate(words):
         for lane in range(RAM_LANES):
-            lanes[lane][base + index].value = (word >> (8 * lane)) & 0xFF
+            bank, row = divmod(base + index, RAM_BANK_WORDS)
+            lanes[4 * bank + lane][row].value = (word >> (8 * lane)) & 0xFF
 
     # Let the scheduled writes land before anything reads the array.
     await ClockCycles(dut.clk, 2)
@@ -720,7 +741,8 @@ async def verify_ram(dut, words, addr=bootloader.RAM_BASE):
     for index in range(len(words)):
         value = 0
         for lane in range(RAM_LANES):
-            value |= int(lanes[lane][base + index].value) << (8 * lane)
+            bank, row = divmod(base + index, RAM_BANK_WORDS)
+            value |= int(lanes[4 * bank + lane][row].value) << (8 * lane)
         got.append(value)
 
     complaint = bootloader.compare_words(words, got, addr)
@@ -901,15 +923,54 @@ def watch_bus_error(dut):
     cocotb.start_soon(run())
 
 
-async def bootloader_boot(dut):
+def trace_uart_tx_edges(dut, count=40):
+    """Log the next `count` edges on uart_tx with their times.
+
+    Ground truth for when the DUT actually starts transmitting, independent of
+    UartMonitor's own (baud-dependent) sampling.
+    """
+    async def run():
+        last = None
+        for n in range(count):
+            await dut.uart_tx.value_change
+            now = cocotb.utils.get_sim_time("ns")
+            gap = "" if last is None else f" (+{now - last:.1f} ns)"
+            log.info("uart_tx edge %d -> %s @%.1f ns%s",
+                     n, dut.uart_tx.value, now, gap)
+            last = now
+
+    return cocotb.start_soon(run())
+
+
+async def bootloader_boot(dut, on_sampled=None):
     """Swap the banks and reboot into the loaded image.
 
     Nothing comes back from this command directly: cpu_ss takes the write,
     holds the CPU in reset for a cycle and releases it with RAM mapped at zero,
     so the next thing on the UART is whatever the loaded image prints.
+
+    The DUT acts on 'B' once it samples the stop bit, half a bit before this
+    returns, and the image can be transmitting by then (job 10384: first start
+    bit 3.9 us before the stop bit ended, at 19200). `on_sampled`, if given, is
+    called at the middle of the stop bit, so the caller can retime the UART
+    monitor before the image's first byte.
     """
-    log.info("bank switch: rebooting into RAM")
-    await uart_rx_send_bytes(dut, bootloader.frame_boot())
+    log.info("bank switch: rebooting into RAM (sending 'B', bit period %d ps)",
+             RX_BIT_PS)
+    frame = bootloader.frame_boot()
+    if on_sampled is not None:
+        # Start + 8 data bits + half the stop bit after the last byte begins.
+        bits = 10 * (len(frame) - 1) + 9.5
+        sampled_ps = round(bits * RX_BIT_PS)
+
+        async def notify():
+            await Timer(sampled_ps, unit="ps")
+            on_sampled()
+
+        cocotb.start_soon(notify())
+    await uart_rx_send_bytes(dut, frame)
+    log.info("bank switch: 'B' stop bit finished @%.1f ns (DUT sampled it ~%.1f ns earlier)",
+             cocotb.utils.get_sim_time("ns"), RX_BIT_PS / 2000)
 
 # --------------------------------------------------------------------------
 # Bring-up
@@ -1368,6 +1429,10 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
     """
     if FW_TEST == "uart_echo":
         await drive_uart_echo(dut, uart)
+    elif FW_TEST == "uart_irq":
+        await uart.wait_for("irq: send")
+        await uart_rx_send_str(dut, "IRQ!")
+        await expect_test_result(uart, FW_TEST, timeout_ms=timeout_ms)
     elif FW_TEST == "gpio_echo":
         await drive_gpio_patterns(dut, pads, uart)
     elif FW_TEST == "qspi":

@@ -22,6 +22,24 @@ CPU memory is planned as a unified 4 KiB SRAM built from four `gf180mcu_ocd_ip_s
 
 **Current hardened build (2026-12-07, timing closed at 10 MHz) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`. `final/` now holds the same lite build in the 1620×1620 ACE slot with the `GF180_ICG` clock gate (`config_ace_lite.yaml`, job 9735, signoff clean except max slew): see `reports/ace_lite_icg_08_12_2026/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
 
+### Branch `hz/ace-8k` (overrides the rest of this file where they differ)
+
+The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
+8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
+the SoC (their sources and block tests remain). GPIO is 20 pads: SPI master on
+4-7, QSPI on 8-14, the rest plain GPIO; every GPIO register resets to 0, so
+firmware selects alternate functions itself.
+
+- Interrupts: the two UART sources are level signals into Hazard3's `irq[1:0]`,
+  enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter
+  `sw/src/irq_vec_rv32e.S` on the current stack. There is no timer interrupt.
+- Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
+- PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot). The
+  pin template is a placeholder from `hw/pd/integration/A12/make_ace_hz_def.py`;
+  the organisers' 30-pad DEF has to replace it before submission.
+- Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
+  and inspects the CPU over JTAG.
+
 ## Commands
 
 Simulation is FuseSoC + Verilator (RTL) and cocotb + Icarus (chip-level / GL). Physical design is LibreLane via Nix.

@@ -89,7 +89,7 @@ module ahb_debug #(
       word_address <= '0;
       byte_address <= '0;
       byte_select  <= '0;
-    end else if (HREADYIN && HSEL && (HTRANS != HTRANS_IDLE)) begin
+    end else if (HREADYIN && HSEL && HTRANS[1]) begin  // NONSEQ/SEQ; BUSY is ignored (#33)
       write_enable <= HWRITE;
       word_address <= HADDR[BYTE_ADDR_WIDTH +: WORD_ADDR_WIDTH];
       byte_address <= HADDR[BYTE_ADDR_WIDTH-1:0];

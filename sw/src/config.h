@@ -13,7 +13,7 @@
 
 // --- Memory ---------------------------------------------------------------
 //
-// ROM and RAM are not fabric slaves: cpu_ss serves them from picorv32's native
+// ROM and RAM are not fabric slaves: cpu_ss serves them from the CPU's own
 // memory port and only puts 0x8000_0000 and up on HADDR. The decode is on
 // mem_la_addr[31:29] in hw/rtl/cpu_ss.sv, so each region aliases across its
 // whole 512 MiB slice - the bases below are the intended aliases.
@@ -31,12 +31,12 @@
 #define ROM_BASE          0x00000000
 #define RAM_BASE          0x40000000
 
-// Sizes come from cpu_ss's ROM_ADDR_WIDTH/RAM_ADDR_WIDTH (8 and 10 word
+// Sizes come from cpu_ss's ROM_ADDR_WIDTH/RAM_ADDR_WIDTH (8 and 11 word
 // address bits, see the defaults in hw/rtl/digital_ss.sv). Note that rom_ss
 // only implements MEM_WORDS of the ROM window - sw/scripts/build_bootloader.sh
 // checks the image against that, which is the tighter limit.
 #define ROM_SIZE          0x00000400   // 1 KiB   (256 x 32b)
-#define RAM_SIZE          0x00001000   // 4 KiB   (1024 x 32b)
+#define RAM_SIZE          0x00002000   // 8 KiB   (2048 x 32b)
 
 // Bank switch control register. Anything in 0x6000_0000-0x7fff_ffff decodes to
 // it, but cpu_ss only commits a write at this exact address (see
@@ -52,15 +52,13 @@
 // are turned into AHB transfers at all, everything below is ROM/RAM/bank
 // switch. The offsets within the aperture are unchanged.
 //
-// SPI master and QSPI have no RTL behind them yet - those windows are driven
-// by ahb_stub_slave, which returns an AHB error response on every access, so
-// touching them raises IRQ_BUS_ERR.
+// There is no SPI slave in the SoC: 0x8000_7000 is unmapped, and the default
+// subordinate answers any access there with an AHB ERROR (a bus-error trap).
 #define AHB_BASE          0x80000000
 #define AHB_UART_BASE     (AHB_BASE + 0x3000)
 #define AHB_GPIO_BASE     (AHB_BASE + 0x4000)
 #define AHB_QSPI_BASE     (AHB_BASE + 0x5000)
 #define AHB_SPI_M_BASE    (AHB_BASE + 0x6000)
-#define AHB_SPI_S_BASE    (AHB_BASE + 0x7000)
 #define AHB_EXT_BASE      (AHB_BASE + 0x10000)
 
 #endif // __CONFIG_H__

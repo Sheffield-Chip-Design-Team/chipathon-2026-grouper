@@ -1,7 +1,7 @@
-// RAM
+// RAM: 8 KiB as two banks of four 1024 x 8 macros, one macro per byte lane.
+// gen_sram[k] holds byte lane k % 4 of bank k / 4.
 module ram_ss #(
-  parameter int ADDR_WIDTH = 10,
-  parameter bit USE_MACRO_RAM = 1
+  parameter int ADDR_WIDTH = 11
 ) (
   input  logic                  clk,
   input  logic [ADDR_WIDTH-1:0] ram_addr,
@@ -12,39 +12,32 @@ module ram_ss #(
   output logic [31:0]           ram_rdata
 );
 
-  localparam int MEM_WORDS = 2**ADDR_WIDTH;
+  if (ADDR_WIDTH != 11) begin : gen_bad_width
+    $error("ram_ss is wired for ADDR_WIDTH = 11 (8 KiB)");
+  end
 
-  // 1 RAM per byte lane
+  logic        bank_rd;        // bank of the last read: selects rdata
+  logic [31:0] bank_q [0:1];
+
+  always_ff @(posedge clk)
+    if (ram_read) bank_rd <= ram_addr[10];
+
   generate
-    if (USE_MACRO_RAM) begin : gen_macro_ram
-      for (genvar j = 0; j < 4; j++) begin : gen_sram
+    begin : gen_macro_ram
+      for (genvar k = 0; k < 8; k++) begin : gen_sram
         sram1024x8_wrapper u_wrapper (
           .CLK  (clk),
-          .CEN  (~(ram_read || ram_write)),
+          .CEN  (~((ram_read || ram_write) && (ram_addr[10] == (k >= 4)))),
           .GWEN (~ram_write),
-          .WEN  ({8{~ram_wstrb[j]}}),  // WEN is active low, one bit per D bit
-          .A    (ram_addr),
-          .D    (ram_wdata[j*8 +: 8]),
-          .Q    (ram_rdata[j*8 +: 8])
+          .WEN  ({8{~ram_wstrb[k % 4]}}),  // WEN is active low, one bit per D bit
+          .A    (ram_addr[9:0]),
+          .D    (ram_wdata[(k % 4)*8 +: 8]),
+          .Q    (bank_q[k / 4][(k % 4)*8 +: 8])
         );
       end
-    end else begin : gen_ff_ram
-
-      // Memory Array  
-      logic [31:0] memory [0:MEM_WORDS-1];
-
-      // Write Port
-      always_ff @(posedge clk)
-        if (ram_write)
-          for (int i = 0; i < 4; i++)
-            if (ram_wstrb[i])
-              memory[ram_addr][i*8 +: 8] <= ram_wdata[i*8 +: 8];
-    
-      // Read Port
-      always_ff @(posedge clk)
-        if (ram_read)
-          ram_rdata <= memory[ram_addr];
     end
   endgenerate
+
+  assign ram_rdata = bank_q[bank_rd];
 
 endmodule

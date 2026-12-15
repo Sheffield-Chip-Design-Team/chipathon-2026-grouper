@@ -210,10 +210,10 @@ else
     TOP_KIND="$TOP_SRC (default)"
 fi
 
-# Matches the picorv32 configuration in hw/rtl/cpu_ss.sv: RV32E (16 registers,
-# ENABLE_REGS_16_31=0) plus M and C. Building rv32i* here would emit x16-x31,
+# Matches the Hazard3 configuration in hw/rtl/cpu_ss.sv: RV32E (16 registers)
+# plus M, C and Zicsr. Building rv32i* here would emit x16-x31,
 # which the CPU does not have.
-MARCH="-march=rv32emc -mabi=ilp32e"
+MARCH="-march=rv32emc_zicsr -mabi=ilp32e"
 
 INCS="-I$SRC_DIR -I$SRC_DIR/lib -I$SRC_DIR/irq -I$SRC_DIR/debug -I$TESTS_DIR"
 INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/gpio -I$SRC_DIR/drivers/qspi"
@@ -233,11 +233,9 @@ INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/
 CFLAGS="$MARCH -Os -g -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns"
 CFLAGS="$CFLAGS -ffunction-sections -fdata-sections -Wall -Wextra $DEBUG_FLAGS"
 CFLAGS="$CFLAGS -DUART_BAUD_RATE=$BAUD $INCS"
-# FW_LITE=1 builds for the reduced GROUPER_LITE hardware (different reset values).
-[ "${FW_LITE:-0}" = 1 ] && CFLAGS="$CFLAGS -DGROUPER_LITE"
 LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
 
-# custom_ops.S, irq_vec.S and the headers are pulled in by textual #include,
+# irq_vec_rv32e.S and the headers are pulled in by textual #include,
 # so they are not compiled as separate translation units. $TOP_SRC supplies
 # main() and is the only entry that changes with --test.
 SOURCES=(

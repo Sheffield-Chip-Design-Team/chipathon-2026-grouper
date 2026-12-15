@@ -27,3 +27,14 @@ new/*
 !sw/boot/code.vmem
 sw/boot/legacy/bootloader/out/*
 final_chip/
+
+# SymbiYosys work directories (hw/formal/<block>/<sby name>_<task>/)
+hw/formal/gpio/ahb_gpio_ctrl_*/
+hw/formal/interconnect/interconnect_ss_*/
+hw/formal/cpu/cpu_ss_*/
+hw/formal/soc/periph_ss_*/
+# sby's status database, one directory per .sby file
+hw/formal/gpio/ahb_gpio_ctrl/
+hw/formal/interconnect/interconnect_ss/
+hw/formal/cpu/cpu_ss/
+hw/formal/soc/periph_ss/

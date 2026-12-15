@@ -1,0 +1,44 @@
+# Formal proof of interconnect_ss: AHB-Lite on both sides, address decode
+# against the firmware map, and the response mux.
+#
+#   sby -f hw/formal/interconnect/interconnect_ss.sby            # every task
+#   sby -f hw/formal/interconnect/interconnect_ss.sby ship       # one task
+#
+# ship         - the 5-slot fabric that tapes out.
+# debug        - the 6-slot fabric with DEBUG_PERIPH (adds the ahb_debug slot).
+# ship_mapped  - as ship, but the CPU never accesses an unmapped address.
+# debug_mapped - as debug, likewise.
+# ports_bmc    - bounded (20 cycles): ship_mapped plus the AHB-Lite manager
+#                rules checked on every peripheral port as well.
+#
+# ship/debug include unmapped accesses; issue #32's two-cycle ERROR is in
+# the RTL, so they are expected to pass.
+
+[tasks]
+ship
+debug
+ship_mapped
+debug_mapped
+ports_bmc
+
+[options]
+~ports_bmc: mode prove
+~ports_bmc: depth 6
+ports_bmc: mode bmc
+ports_bmc: depth 20
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+ship:         read_slang -DFORMAL interconnect_ss.sv ahb_lite_pc.sv interconnect_ss_fv.sv --top interconnect_ss_fv
+debug:        read_slang -DFORMAL -DDEBUG_PERIPH interconnect_ss.sv ahb_lite_pc.sv interconnect_ss_fv.sv --top interconnect_ss_fv
+ship_mapped:  read_slang -DFORMAL -DFV_MAPPED_ONLY interconnect_ss.sv ahb_lite_pc.sv interconnect_ss_fv.sv --top interconnect_ss_fv
+debug_mapped: read_slang -DFORMAL -DDEBUG_PERIPH -DFV_MAPPED_ONLY interconnect_ss.sv ahb_lite_pc.sv interconnect_ss_fv.sv --top interconnect_ss_fv
+ports_bmc:    read_slang -DFORMAL -DFV_MAPPED_ONLY -DFV_SLOT_ERRM interconnect_ss.sv ahb_lite_pc.sv interconnect_ss_fv.sv --top interconnect_ss_fv
+prep -top interconnect_ss_fv
+
+[files]
+../../rtl/interconnect_ss.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+interconnect_ss_fv.sv
