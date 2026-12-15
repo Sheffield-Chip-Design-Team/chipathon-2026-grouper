@@ -1,0 +1,69 @@
+# SoC-level bus check of periph_ss: real interconnect and peripherals. See
+# periph_ss_fv.sv.
+#
+#   sby -f hw/formal/soc/periph_ss.sby           # every task
+#
+# bmc    - any AHB-Lite manager; bounded, multiclock (depth counts half
+#          cycles: 40 = 20 clocks).
+# soc    - as bmc, manager restricted to what cpu_ss issues (CPU_SS_MANAGER).
+# soc_waived - as soc, with the SPI-master TX-overflow finding waived.
+# cover  - reachability of wait states, errors and reads.
+
+[tasks]
+bmc
+soc
+soc_waived
+cover
+
+[options]
+bmc:   mode bmc
+bmc:   depth 40
+soc:   mode bmc
+soc:   depth 40
+soc_waived: mode bmc
+soc_waived: depth 80
+cover: mode cover
+cover: depth 40
+multiclock on
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -formal fv_clk.v
+bmc:   read_slang -DFORMAL ahb3lite_pkg.sv sync.sv pulse_sync.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv uart_rx.sv uart_tx.sv uart.sv ahb_uart.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv qspi.sv ahb_qspi.sv ahb_gpio_ctrl.sv io_ss.sv ahb_debug.sv ahb_stub_slave.sv interconnect_ss.sv periph_ss.sv ahb_lite_pc.sv periph_ss_fv.sv --top periph_ss_fv --extern-modules
+soc:   read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv sync.sv pulse_sync.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv uart_rx.sv uart_tx.sv uart.sv ahb_uart.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv qspi.sv ahb_qspi.sv ahb_gpio_ctrl.sv io_ss.sv ahb_debug.sv ahb_stub_slave.sv interconnect_ss.sv periph_ss.sv ahb_lite_pc.sv periph_ss_fv.sv --top periph_ss_fv --extern-modules
+soc_waived: read_slang -DFORMAL -DCPU_SS_MANAGER -DFV_NO_SPIM_TX_OVERFLOW ahb3lite_pkg.sv sync.sv pulse_sync.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv uart_rx.sv uart_tx.sv uart.sv ahb_uart.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv qspi.sv ahb_qspi.sv ahb_gpio_ctrl.sv io_ss.sv ahb_debug.sv ahb_stub_slave.sv interconnect_ss.sv periph_ss.sv ahb_lite_pc.sv periph_ss_fv.sv --top periph_ss_fv --extern-modules
+cover: read_slang -DFORMAL ahb3lite_pkg.sv sync.sv pulse_sync.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv uart_rx.sv uart_tx.sv uart.sv ahb_uart.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv qspi.sv ahb_qspi.sv ahb_gpio_ctrl.sv io_ss.sv ahb_debug.sv ahb_stub_slave.sv interconnect_ss.sv periph_ss.sv ahb_lite_pc.sv periph_ss_fv.sv --top periph_ss_fv --extern-modules
+prep -top periph_ss_fv
+
+[files]
+fv_clk.v
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../rtl/common/sync.sv
+../../rtl/common/pulse_sync.sv
+../../rtl/common/small_sync_fifo.sv
+../../rtl/common/shift_reg.sv
+../../rtl/common/downcounter.sv
+../../rtl/common/clk_div.sv
+../../rtl/common/clk_div_prog.sv
+../../rtl/common/clk_gate.sv
+../../rtl/common/clk_out.sv
+../../rtl/uart/uart_rx.sv
+../../rtl/uart/uart_tx.sv
+../../rtl/uart/uart.sv
+../../rtl/uart/ahb_uart.sv
+../../rtl/spi_m/spi_m_tx.sv
+../../rtl/spi_m/spi_m_rx.sv
+../../rtl/spi_m/spi_m_core.sv
+../../rtl/spi_m/ahb_spi_m.sv
+../../rtl/qspi/qspi.sv
+../../rtl/qspi/ahb_qspi.sv
+../../rtl/gpio/ahb_gpio_ctrl.sv
+../../rtl/io_ss.sv
+../../rtl/interconnect/ahb_debug.sv
+../../rtl/interconnect/ahb_stub_slave.sv
+../../rtl/interconnect_ss.sv
+../../rtl/periph_ss.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+periph_ss_fv.sv
