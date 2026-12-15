@@ -1,21 +1,31 @@
 #!/bin/bash
-# Sign off an ECO'd layout with the flow's own steps: LibreLane from
-# OpenROAD.RCX to the end (RCX, STAPostPNR, Magic/KLayout streamout, Magic and
-# KLayout DRC, spice extraction, Netgen LVS and the violation checkers), on a
-# state built from a reference run's state with the ECO's views swapped in.
+# Sign off an ECO'd layout with the flow's own steps: LibreLane from the
+# post-route OpenROAD.CheckAntennas-1 to the end (antenna check, TR DRC and
+# disconnected-pin checkers, fill, RCX, STAPostPNR, Magic/KLayout streamout,
+# Magic and KLayout DRC, spice extraction, Netgen LVS and the violation
+# checkers), on a state built from a reference run's state with the ECO's
+# views swapped in.
+#
+# Resuming later, at OpenROAD.RCX, carries the base run's antenna, route-DRC
+# and disconnected-pin metrics forward instead of measuring the ECO'd layout:
+# a timing-ECO reroute signed off "antenna 0" that way with 23 violating
+# nets (#47). ECO_SIGN_FROM overrides the step. OpenROAD.CheckAntennas
+# without "-1" is the post-GRT check, and would re-run RepairDesignPostGRT.
 #
 #   ECO_SIGN_ODB=<eco odb> ECO_SIGN_BASE=<dir> ECO_SIGN_CFG=<config yaml> \
 #   ECO_SIGN_TAG=<run tag> SRC=/foss/designs/grouper bash eco/signoff_eco.sh
 #
 # ECO_SIGN_BASE holds the reference run's state_out.json from
-# NN-odb-cellfrequencytables (the step before OpenROAD.RCX) and the files it
-# needs that the ECO doesn't change: <design>.sdc, .vh, .h.json. Other jobs'
-# run dirs aren't mounted, so these are copied in by hand.
+# NN-odb-removeroutingobstructions (the step before OpenROAD.CheckAntennas-1)
+# and the files it needs that the ECO doesn't change: <design>.sdc, .vh,
+# .h.json. Other jobs' run dirs aren't mounted, so these are copied in by
+# hand.
 # Results land in librelane/classic/runs/$ECO_SIGN_TAG of a copy of $SRC.
 set -uo pipefail
 : "${ECO_SIGN_ODB:?}" "${ECO_SIGN_BASE:?}" "${ECO_SIGN_CFG:?}" "${ECO_SIGN_TAG:?}" "${SRC:?}"
 export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
 LL=${LL:-librelane}
+FROM=${ECO_SIGN_FROM:-OpenROAD.CheckAntennas-1}
 WORK=/foss/runs/signoff-${JOB_ID:-manual}
 mkdir -p $WORK/views && rm -rf $WORK/grouper
 cp -a "$SRC/." $WORK/grouper/ || exit 1
@@ -74,8 +84,19 @@ EOF
 
 cd $WORK/grouper/librelane/classic || exit 1
 $LL $ECO_SIGN_CFG --pdk $PDK --pdk-root $PDK_ROOT --manual-pdk --scl $STD_CELL_LIBRARY \
-    --with-initial-state $V/state_in.json --from OpenROAD.RCX \
+    --with-initial-state $V/state_in.json --from $FROM \
     --run-tag $ECO_SIGN_TAG --overwrite
 rc=$?
+# The flow reports antenna violations but does not fail on them: fail here,
+# from the count the post-route step measured on this layout.
+python3 - runs/$ECO_SIGN_TAG <<'PY' || { [ $rc -eq 0 ] && rc=1; }
+import glob, json, sys
+f = sorted(glob.glob(sys.argv[1] + "/*-openroad-checkantennas-1/state_out.json"))
+if not f:
+    sys.exit("no post-route antenna step in this run (resumed past it?)")
+n = json.load(open(f[-1]))["metrics"].get("route__antenna_violation__count")
+print(f"post-route antenna violations: {n}")
+sys.exit(1 if n else 0)
+PY
 ln -sfn $WORK/grouper/librelane/classic/runs/$ECO_SIGN_TAG /foss/runs/run
 exit $rc
