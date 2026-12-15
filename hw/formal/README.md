@@ -1,0 +1,236 @@
+# Formal verification (Hazard3 SoC, branch `hz/ace-8k`)
+
+SymbiYosys checks for the SoC as `hz/ace-8k` builds it: Hazard3's own
+riscv-formal setup for the CPU core, and an open-source AHB-Lite protocol
+checker plus reference models for the CPU subsystem (`cpu_ss`), the
+peripheral subsystem (`periph_ss`), the fabric and the GPIO controller.
+
+```bash
+source ~/Documents/EDAs/env.sh     # sby, yosys with read_slang, bitwuzla
+make formal                        # every check; all must pass
+make formal-all                    # also the tasks that track open findings (none now)
+make formal-isa                    # riscv-formal on Hazard3 (long; JOBS=N)
+sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc     # one task, from its directory
+```
+
+On the cluster, `hw/formal/formal_job.sh` runs the same tasks in parallel as
+an SGE job (`TASKS`, `JOBS`, `TIMEOUT`; see the script's header).
+
+Counterexamples land in `hw/formal/<block>/<sby>_<task>/engine_0/*.vcd`.
+
+Every harness reads the RTL with `read_slang`. slang ignores `$anyseq` and
+`(* anyconst *)`, so free inputs are left undriven and the scripts run
+`setundef -undriven -anyseq` after `flatten`; values that must hold for a
+whole trace are top-level inputs with an `assume` that they never change.
+Assertion labels inside loops must come from `generate` blocks: slang
+crashes on duplicate labels in a procedural `for`.
+
+## Where the checker comes from
+
+`ahb_lite_pc/ahb_lite_pc.sv` follows Arm's AHB-Lite protocol checker as
+documented in the Cortex-M System Design Kit TRM, **ARM DDI 0479B section 7.2**
+(Non-Confidential): same ports (`HSELx`, `HREADY`/`HREADYOUT`, `HCLKEN`, …),
+same parameters (`AHBLitePC_Master`, `AHBLitePC_Interconnect`) and the same
+six rule groups, each `0` check / `1` assume / `2` ignore:
+
+| Group | Side | Meaning |
+|---|---|---|
+| `ERRM` | manager | protocol errors in manager-driven signals |
+| `RECM` | manager | protocol recommendations |
+| `AUXM` | manager | X checks (simulation only) |
+| `ERRS` | subordinate | protocol errors in subordinate-driven signals |
+| `RECS` | subordinate | recommendations |
+| `AUXS` | subordinate | X checks (simulation only) |
+
+Arm's checker source (`AhbLitePC.v`) is licensed with the CMSDK and is not
+public, so none of it is used. Every rule is written from the public
+**AMBA AHB Protocol Specification, ARM IHI 0033C** (Non-Confidential). Rule
+names follow Arm's prefix convention but are our own.
+
+For formal, per DDI 0479B table 7-6: when the DUT is a subordinate, set
+`ERRM=1` (assume a legal manager) and `ERRS=0` (prove the DUT); when the DUT
+is a manager, the reverse.
+
+### Rules
+
+| Rule | IHI 0033C | Requirement |
+|---|---|---|
+| `ERRM_HTRANS_RESET` | 7.1.2 | HTRANS is IDLE during reset |
+| `ERRM_HSIZE_WIDTH` | 3.4 | HSIZE no wider than the data bus |
+| `ERRM_HADDR_ALIGN` | 3.6 | NONSEQ/SEQ addresses aligned to HSIZE |
+| `ERRM_SINGLE_NONSEQ` | 3.2 | a SINGLE burst uses NONSEQ only |
+| `ERRM_SEQ_IN_BURST` | 3.2 | SEQ/BUSY only inside a burst |
+| `ERRM_BURST_CTRL` | 3.2, 3.4, 3.8 | control constant through a burst |
+| `ERRM_BURST_ADDR` | 3.2, 3.6 | SEQ/BUSY address = next beat (incrementing or wrapping) |
+| `ERRM_BURST_1KB` | 4.2 | incrementing bursts do not cross 1KB |
+| `ERRM_BURST_LENGTH` | 3.6.2 | fixed-length bursts run to length unless an ERROR occurred (`AHBLitePC_Interconnect=0` only: a multi-layer interconnect may terminate bursts) |
+| `ERRM_ERROR_CANCEL` | 3.6.2, 3.7.2 | during a two-cycle ERROR the waiting address phase is either cancelled (HTRANS to IDLE) or left unchanged |
+| `ERRM_HTRANS_WAIT` | 3.7.1 | only IDLE→NONSEQ, BUSY→SEQ (fixed), BUSY→any (INCR) during waits |
+| `ERRM_HADDR_WAIT` | 3.7.2 | address held during waits (not IDLE, not after ERROR) |
+| `ERRM_CTRL_WAIT` | 3.7.2, 3.4, 3.8 | control held during waits |
+| `ERRM_HWDATA_WAIT` | 6.1.1 | write data held on the used lanes until HREADY |
+| `ERRM_HREADY_ROUTE` | 4.3 | a subordinate sees its own HREADYOUT on HREADY while it owns the data phase (`AHBLitePC_Interconnect=0` only) |
+| `RECM_IDLE_ALIGN` | 3.6 | IDLE addresses aligned |
+| `RECM_LOCK_END_IDLE` | 3.2 | a locked sequence ends with an IDLE (HMASTLOCK falls only after a locked IDLE) |
+| `ERRS_HREADYOUT_RESET` | 7.1.2 | HREADYOUT high during reset |
+| `ERRS_IDLE_OKAY` | 3.2, 4.2.1 | IDLE/BUSY get a zero-wait OKAY |
+| `ERRS_ERROR_2ND_CYCLE` | 5.1.3 | ERROR first cycle is followed by the second |
+| `ERRS_ERROR_1ST_CYCLE` | 5.1.3 | ERROR is always two cycles (no one-cycle ERROR) |
+| `RECS_MAX_WAIT` | 5.1.2 | wait states bounded by `MAX_WAIT_STATES` |
+| `AUXM_X_*`, `AUXS_X_*` | 8.2 | signal validity (no X), simulation only |
+
+Two deliberate choices on subordinate ports, where only the subordinate's own
+`HRESP` is visible: the wait-state hold rules apply only while that port owns
+the data phase (another subordinate may be mid-ERROR, when the manager may
+change its address phase), and bursts are tracked only if they start there
+(a burst never crosses a decode boundary, 4.2).
+
+Not rules, deliberately: what a subordinate drives on HRESP/HREADYOUT while
+it does not own the data phase (the specification leaves it undefined and the
+interconnect ignores it), and the locked-transfer sequence beyond the IDLE
+recommendation (no locking manager in this SoC).
+
+## Proofs
+
+| Task | Mode | What it proves | Status |
+|---|---|---|---|
+| `gpio … soc` | prove | `ahb_gpio_ctrl` (20 pads) with `cpu_ss`'s manager behaviour (IDLE/NONSEQ, SINGLE): every ERRS/RECS rule, zero-wait accesses, ERROR exactly on writes to `GPIO_IN`/reserved offsets, read data, and every register against an independent model with every reset value 0 | **pass** (unbounded) |
+| `gpio … generic` | prove | `soc` against any legal AHB-Lite manager, BUSY included | **pass** (unbounded): #33 fixed |
+| `interconnect … ship` / `debug` | prove | 5-slot fabric (6 with `DEBUG_PERIPH`): decode against the firmware map, one-hot select, fan-out, response/read-data routing, HREADY routing, the default subordinate's two-cycle ERROR on unmapped addresses (the SPI-slave window included), CPU-side ERRS | **pass** (unbounded): #32 fixed |
+| `interconnect … ship_mapped` / `debug_mapped` | prove | the same with unmapped addresses assumed away | **pass** (unbounded) |
+| `interconnect … ports_bmc` | bmc 20 | `ship_mapped` plus every ERRM rule on every peripheral port | **pass** |
+| `cpu … no_reset` | bmc 20 | `cpu_ss` with Hazard3, the DM and the DTM replaced by free stubs (`hazard3_stubs.sv`), real `hazard3_reset_sync`, ROM/RAM modelled one tracked word at a time: the CPU-side bus is a legal AHB-Lite subordinate (ERRS); the peripheral port is a legal manager (ERRM); the bank register changes only on a write of `0x7fff_fffc`; RAM never sees a read and a write in one cycle; a RAM byte holds its last write and reads return it, through the collide wait state; ROM and bank-switch reads return their own data; peripheral HREADY/HRESP/HRDATA reach the CPU only for its own peripheral data phase; local accesses get zero-wait OKAY; HTRANS reaches the peripherals only for peripheral addresses. CPU resets other than the system one are assumed away | **pass** |
+| `cpu … no_dm_reset` | bmc 20 | `no_reset` with the bank-switch CPU reset allowed | **pass**: H-1 fixed |
+| `cpu … full` | bmc 20 | `no_dm_reset` with the debug module's hart and system resets free | **pass**: H-1 fixed |
+| `cpu … cover` | cover 24 | a RAM read colliding with a write, a ROM read, a bank switch, a peripheral wait state, a peripheral ERROR, a bank-register read; and each CPU reset source (bank switch, `ndmreset`, hart reset) arriving during a peripheral wait state, the first ERROR cycle, a RAM read replay and an idle bus, then being applied | **pass** (steps 5-9) |
+| `soc … soc_waived` | bmc 80 | `periph_ss` (the real UART, GPIO/`io_ss`, QSPI, SPI master and fabric; external port tied off as at the top level) under `cpu_ss`'s manager behaviour: ERRS and `RECS_MAX_WAIT` (16) on the CPU port and ERRS on every peripheral port, with the SPI-master TX-overflow case assumed away (the old H-2 waiver) | **pass** (40 clocks) |
+| `soc … soc` | bmc 40 | `soc_waived` without that assumption | **pass**: H-2 fixed |
+| `soc … bmc` | bmc 40 | `soc` against any legal manager | **pass**: H-2 fixed |
+| `soc … cover` | cover 40 | a peripheral wait state, an ERROR, a read | **pass** |
+
+`periph_ss` runs with `multiclock on`: the SPI master and QSPI generate their
+own clocks, so the harness has a real `$global_clock` (`soc/fv_clk.v`, read
+with `read_verilog -formal`) and every input changes only on the falling
+edge.
+
+All checks are bounded except the GPIO and fabric proofs. `cpu … no_reset`
+does not close by induction (the CTI ends on `ERRM_HWDATA_WAIT` from an
+unreachable data-phase state); it needs invariants tying the reference model
+to `dph_*` before it can be a proof.
+
+### Mutation checks (2026-12-14)
+
+Each mutant is one deliberate RTL bug in a scratch copy; the check must fail.
+
+| Mutant | Caught by |
+|---|---|
+| GPIO `access` keyed on `HTRANS != IDLE` again (BUSY as a transfer) | `gpio … generic`, `INV_READ_EN` |
+| GPIO `access` ignores `HTRANS` (IDLE as a transfer), inside `periph_ss` | `soc … soc_waived`, `ERRS_IDLE_OKAY` on the CPU and GPIO ports, step 5 |
+| `cpu_ss` RAM `collide = 0` (read and write in one cycle) | `RAM_SINGLE_PORT` |
+| `cpu_ss` bank switch on any write to `0x6000_0000`-`0x7fff_ffff` | `BANK_REG`, step 6 |
+| `cpu_ss` peripheral `HTRANS` not gated by `sel_ext` | `EXT_ONLY`, step 4 |
+
+## Findings
+
+The picorv32-era findings 1-10 are closed on this branch: 1, 2 and 7 by
+#32, #33 and #38 (proven above), the rest by the replacement of picorv32 and
+its `cpu_ss`. H-1 and H-2 are fixed (2026-12-15, jobs 10390 and 10391):
+
+- H-1 by `052a550` and `62d516d`. A CPU reset request now waits for the bus:
+  `block_r` stops address phases from being taken, the data phase in flight
+  completes, and the reset is applied on that edge. The first version of the
+  fix (`052a550`) held `c_hready` low while waiting. That broke
+  `ERRS_IDLE_OKAY` and `ERRS_HREADYOUT_RESET` on the CPU port (job 10389),
+  so `62d516d` leaves `c_hready` alone and lets the reset swallow the CPU's
+  next address phase instead. The harness checks that with
+  `SWALLOWED_RESETS`, and assumes `HBURST` SINGLE, as Hazard3 drives it.
+  A bank switch cannot coincide with a RAM read replay; `BS_NOT_IN_REPLAY`
+  asserts that.
+- H-2 by `052a550`: a `DATA` store pushes its lanes within its own data
+  phase, and a lane that meets a full FIFO is dropped with `OVERFLOW` set.
+
+The original descriptions:
+
+- **H-1. A CPU reset orphans an in-flight peripheral transfer** (`cpu_ss.sv`).
+  `dph_ext` and the other data-phase registers are reset by `rst_n_cpu`. The
+  debug module's hart reset and `ndmreset`, and the bank-switch reset when a
+  peripheral transfer is pipelined behind the bank-switch write, reset the
+  CPU while the peripheral bus is still in a data phase. `c_hready` is then
+  `!read_wait` = 1 while the bus `HREADY` may be low, so the restarted CPU's
+  first peripheral access can be issued into a wait state and take the old
+  transfer's response. Wait states are real here: the SPI master's
+  `push_stall` and the first cycle of every ERROR. Fails `EXT_OWNED` in
+  `cpu … full` and `cpu … no_dm_reset`.
+- **H-2. A TX store to a full SPI-master FIFO is stalled, not dropped**
+  (`ahb_spi_m.sv`). When the TX FIFO is full at `push_start` or fills while
+  lanes drain, `push_stall` ends (`&& !tx_full`) and OVERFLOW is set, but the
+  lanes stay in `push_pending` and are pushed when space appears - contrary
+  to the code comment ("the remaining lanes are dropped"). Until then
+  `HREADYOUT` is low for *any* later SPI-master transfer, IDLE included,
+  which is an AHB violation (`ERRS_IDLE_OKAY`), and the data arrives late
+  after OVERFLOW already told firmware it was lost. Fails `soc … soc` and
+  `soc … bmc`.
+
+Minor, not formal failures (still open):
+
+- `sw/src/config.h` still defines `AHB_SPI_S_BASE`; that window is unmapped
+  now and returns ERROR.
+- The external window (`0x8001_0000`) is tied off at the top level and reads
+  OKAY with 0.
+
+## CPU: riscv-formal on Hazard3
+
+Hazard3 ships its own riscv-formal setup (`ip/hazard3/test/formal/riscv-formal`,
+riscv-formal at 9612d35, with `tb/hazard3_rvfi_wrapper.v`). `cpu/hazard3/run.sh`
+runs it against the configuration `cpu_ss` instantiates rather than Hazard3's
+default:
+
+- `make_wrapper.py` copies Hazard3's wrapper and rewrites its parameters to
+  `cpu_ss`'s: RV32E, C, M (MUL_FAST=0, MULDIV_UNROLL=1), no A, no bit
+  manipulation or Zcb, Xh3irq with `NUM_IRQS=2`, debug support with two
+  breakpoint triggers. Each substitution must match exactly once, so a
+  change to Hazard3's wrapper fails loudly.
+- **RV32E.** riscv-formal has no RV32E ISA, so the `rv32imc` checks run with
+  an assumption that retired instructions name only x0-x15
+  (`rv32e_regs_ok()`). `checks_etrap.cfg` instead *asserts* that any
+  instruction naming x16-x31 traps (`GROUPER_ETRAP`).
+- **Debug.** The debug-request inputs are tied idle and the trigger CSRs
+  (`0x7a0`-`0x7af`) are assumed untouched: an armed breakpoint makes a
+  correct core trap where riscv-formal expects the instruction to retire.
+- `checks.cfg` follows Hazard3's `checks_1port.cfg` (single-ported core,
+  `ALTOPS`), with the M-extension checks at depth 45 so the sequential
+  multiplier/divider can retire. Interrupts are free inputs, as upstream.
+- **Liveness** runs on its own in `checks_live.cfg`, with interrupts held
+  low (`GROUPER_NO_IRQ`) and a 15-110 window instead of upstream's 15-60.
+  With interrupts free it fails, and the trace is not a hang: interrupt
+  entry aborts an in-flight divide, which restarts from scratch, and with
+  `MULDIV_UNROLL=1` a divide takes ~34 cycles, so interrupts arriving faster
+  than that stop anything retiring. Upstream's `MULDIV_UNROLL=4` hides it.
+  That is real core behaviour under an interrupt storm. It does not affect
+  Grouper, whose only interrupts are the UART's level IRQs, which the
+  handler clears by draining the FIFO. It is worth knowing before adding a
+  faster interrupt source, such as a timer.
+
+### Results (2026-12-14)
+
+All checks pass on Grouper's configuration.
+
+| Config | Checks | Result | Slowest |
+|---|---|---|---|
+| `checks.cfg` | 70 instruction checks (RV32EMC + Zicsr) | all PASS | `insn_div` 5 h 05 m, `insn_mulhsu` 4 h 43 m, `insn_divu` 4 h 24 m |
+| `checks.cfg` | `reg`, `pc_fwd`, `pc_bwd`, `unique`, `causal`, `bus_imem`, `bus_dmem`, `bus_imem_fault`, `bus_dmem_fault` | all PASS | |
+| `checks_etrap.cfg` | `causal` with x16-x31 asserted to trap | PASS | |
+| `checks_live.cfg` | `liveness`, no interrupts | PASS | 3 min |
+
+`checks.cfg` still generates `liveness` with interrupts free. It fails, as
+explained above, and `checks_live.cfg` replaces it. The full suite took about
+10 h with `JOBS=5` on an M-series Mac. The M-extension checks dominate the
+runtime, because `MULDIV_UNROLL=1` makes each divide about 34 cycles deep.
+
+## Adding a block
+
+Instantiate `ahb_lite_pc` on the block's AHB port in a `<block>_fv.sv`
+harness (subordinate: `ERRM=1`, `ERRS=0`), add a reference model for what the
+block should do, and write a `.sby` that reads the RTL with `read_slang
+-DFORMAL`. If k-induction fails while the base case passes, tie the model to
+the DUT's internal state with invariants (see `INV_*` in the GPIO harness).

@@ -1,0 +1,51 @@
+# Formal checks of cpu_ss (Hazard3 version): AHB-Lite on the CPU and
+# peripheral ports, ROM/RAM data, the RAM write->read wait state, the bank
+# switch, and CPU resets in the middle of a transfer. See cpu_ss_fv.sv.
+#
+#   sby -f hw/formal/cpu/cpu_ss.sby            # every task
+#   sby -f hw/formal/cpu/cpu_ss.sby full       # one task
+#
+# full      - any CPU, any debugger action (bounded).
+# no_dm_reset - the debug module never resets the CPU (debugger idle); a
+#             bank switch may still be pipelined with another transfer.
+# no_reset  - as no_dm_reset, and nothing is pipelined with a bank-switch
+#             write either: no reset ever cuts a transfer off (bounded).
+# cover     - reachability of the interesting cases.
+
+[tasks]
+full
+no_dm_reset
+no_reset
+cover
+
+[options]
+full:     mode bmc
+full:     depth 20
+no_dm_reset: mode bmc
+no_dm_reset: depth 20
+no_reset: mode bmc
+no_reset: depth 20
+cover:    mode cover
+cover:    depth 24
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+full:     read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+no_dm_reset: read_slang -DFORMAL -DFV_NO_DM_RESET -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+no_reset: read_slang -DFORMAL -DFV_NO_DM_RESET -DFV_NO_BS_INFLIGHT -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+cover:    read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+hierarchy -top cpu_ss_fv
+proc
+flatten
+setundef -undriven -anyseq
+prep -top cpu_ss_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../../ip/hazard3/hdl/debug/cdc/hazard3_reset_sync.v
+hazard3_stubs.sv
+../../rtl/cpu_ss.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+cpu_ss_fv.sv
