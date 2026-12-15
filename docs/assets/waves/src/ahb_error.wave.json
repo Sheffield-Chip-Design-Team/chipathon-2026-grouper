@@ -1,0 +1,78 @@
+{
+ "title": "Peripheral bus: a read, then an unmapped address answered with the two-cycle ERROR",
+ "signals": {
+  "HTRANS": [
+   2,
+   2,
+   0,
+   0,
+   0
+  ],
+  "HADDR": [
+   "80004004",
+   "80007000",
+   0,
+   0,
+   0
+  ],
+  "HWRITE": "00000",
+  "HREADY": "11011",
+  "HRESP": "00110",
+  "HRDATA": [
+   null,
+   "000A5",
+   "BAADBEEF",
+   "BAADBEEF",
+   "BAADBEEF"
+  ]
+ },
+ "trigger": 0,
+ "start": 0,
+ "stop": 5,
+ "rows": [
+  [
+   "HTRANS",
+   "HTRANS",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "HADDR",
+   "HADDR",
+   "addr"
+  ],
+  [
+   "HREADY",
+   "HREADY",
+   "bit"
+  ],
+  [
+   "HRESP",
+   "HRESP",
+   "bit"
+  ],
+  [
+   "HRDATA",
+   "HRDATA",
+   "bus"
+  ]
+ ],
+ "marks": [
+  [
+   1,
+   "GPIO_IN data phase"
+  ],
+  [
+   2,
+   "ERROR, cycle 1"
+  ],
+  [
+   3,
+   "ERROR, cycle 2"
+  ]
+ ]
+}

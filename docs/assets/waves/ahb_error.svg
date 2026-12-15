@@ -1,0 +1,75 @@
+<svg viewBox="0 0 348 220" width="348" height="220" role="img" aria-label="Peripheral bus: a read, then an unmapped address answered with the two-cycle ERROR" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>Peripheral bus: a read, then an unmapped address answered with the two-cycle ERROR</title>
+<style>
+svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.bg { fill: #ffffff; }
+.grid { stroke: #e3e6ea; stroke-width: 1; }
+.cyc, .lab { fill: #3d4651; }
+.cyc { font-size: 10px; }
+.bit { fill: none; stroke: #1f5fa8; stroke-width: 1.6; }
+.bus { fill: #eef4fb; stroke: #1f5fa8; stroke-width: 1.2; }
+.bus0 { fill: #f7f8fa; stroke: #8a96a3; stroke-width: 1.2; }
+.busx, .xx { fill: #f1d9d9; stroke: #b04848; stroke-width: 1; }
+.bv { fill: #14233a; font-size: 11px; }
+.mark { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mark-t { fill: #c0392b; font-size: 11px; }
+.shade { fill: #fff1c9; }
+.shade-t { fill: #8a6d1a; font-size: 11px; }
+.na { fill: #8a96a3; font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #16191d; }
+  .grid { stroke: #2b3138; }
+  .cyc, .lab { fill: #c4ccd5; }
+  .bit { stroke: #6fa8e8; }
+  .bus { fill: #1b2a3c; stroke: #6fa8e8; }
+  .bus0 { fill: #1d2126; stroke: #6c7783; }
+  .busx, .xx { fill: #3d2222; stroke: #d36b6b; }
+  .bv { fill: #e3eaf2; }
+  .mark { stroke: #ef7b6c; } .mark-t { fill: #ef7b6c; }
+  .shade { fill: #3a3218; } .shade-t { fill: #e0c46c; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="348" height="220"/>
+<line class="grid" x1="168" y1="20" x2="168" y2="166"/>
+<line class="grid" x1="202" y1="20" x2="202" y2="166"/>
+<line class="grid" x1="236" y1="20" x2="236" y2="166"/>
+<line class="grid" x1="270" y1="20" x2="270" y2="166"/>
+<line class="grid" x1="304" y1="20" x2="304" y2="166"/>
+<line class="grid" x1="338" y1="20" x2="338" y2="166"/>
+<text class="cyc" x="185.0" y="16" text-anchor="middle">0</text>
+<text class="cyc" x="219.0" y="16" text-anchor="middle">1</text>
+<text class="cyc" x="253.0" y="16" text-anchor="middle">2</text>
+<text class="cyc" x="287.0" y="16" text-anchor="middle">3</text>
+<text class="cyc" x="321.0" y="16" text-anchor="middle">4</text>
+<text class="cyc" x="160" y="16" text-anchor="end">cycle</text>
+<text class="lab" x="160" y="44.0" text-anchor="end">HTRANS</text>
+<polygon class="bus" points="168,40.0 172,33 232,33 236,40.0 232,47 172,47"/>
+<text class="bv" x="202.0" y="44.0" text-anchor="middle">NONSEQ</text>
+<polygon class="bus" points="236,40.0 240,33 334,33 338,40.0 334,47 240,47"/>
+<text class="bv" x="287.0" y="44.0" text-anchor="middle">IDLE</text>
+<text class="lab" x="160" y="70.0" text-anchor="end">HADDR</text>
+<polygon class="bus" points="168,66.0 172,59 198,59 202,66.0 198,73 172,73"/>
+<polygon class="bus" points="202,66.0 206,59 232,59 236,66.0 232,73 206,73"/>
+<polygon class="bus" points="236,66.0 240,59 334,59 338,66.0 334,73 240,73"/>
+<text class="bv" x="287.0" y="70.0" text-anchor="middle">0000_0000</text>
+<text class="lab" x="160" y="96.0" text-anchor="end">HREADY</text>
+<polyline class="bit" points="168,85 202,85 202,85 236,85 236,99 270,99 270,85 304,85 304,85 338,85"/>
+<text class="lab" x="160" y="122.0" text-anchor="end">HRESP</text>
+<polyline class="bit" points="168,125 202,125 202,125 236,125 236,111 270,111 270,111 304,111 304,125 338,125"/>
+<text class="lab" x="160" y="148.0" text-anchor="end">HRDATA</text>
+<polygon class="busx" points="168,144.0 172,137 198,137 202,144.0 198,151 172,151"/>
+<text class="bv" x="185.0" y="148.0" text-anchor="middle">x</text>
+<polygon class="bus" points="202,144.0 206,137 232,137 236,144.0 232,151 206,151"/>
+<text class="bv" x="219.0" y="148.0" text-anchor="middle">A5</text>
+<polygon class="bus" points="236,144.0 240,137 334,137 338,144.0 334,151 240,151"/>
+<text class="bv" x="287.0" y="148.0" text-anchor="middle">BAADBEEF</text>
+<line class="mark" x1="202" y1="22" x2="202" y2="166"/>
+<text class="mark-t" x="205" y="32">1</text>
+<text class="mark-t" x="10" y="180">1  GPIO_IN data phase</text>
+<line class="mark" x1="236" y1="22" x2="236" y2="166"/>
+<text class="mark-t" x="239" y="32">2</text>
+<text class="mark-t" x="10" y="196">2  ERROR, cycle 1</text>
+<line class="mark" x1="270" y1="22" x2="270" y2="166"/>
+<text class="mark-t" x="273" y="32">3</text>
+<text class="mark-t" x="10" y="212">3  ERROR, cycle 2</text>
+</svg>

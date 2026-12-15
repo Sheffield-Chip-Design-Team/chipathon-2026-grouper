@@ -6,23 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-The SoC is a `picorv32` (RV32EMC) CPU with an AHB-Lite bus fabric and a set of AHB peripherals. Status of the five peripheral blocks:
+**`main` is the taped-out design: Hazard3, not picorv32.** `final/` holds the signed-off `ace_hz_int_signoff`
+layout (RTL of `work/tapeout-int`, ACE slot, 10 MHz, bridged GDS); see
+`reports/ace_hz_int_15_12_2026/PROVENANCE.md`. The next update is `hz/ace-8k`, which differs in five RTL commits
+listed in `docs/system/known-issues.md`. The Hazard3 section below describes the current SoC. **Most of the rest of
+this file (the 4 KiB RAM work, the picorv32 `cpu_ss` notes, the address map and the area plan)
+describes the earlier picorv32 build and is kept for history.** For how the chip works, read `docs/` (a Quarto site,
+`docs/_quarto.yml`) and check it against `hw/rtl/`.
 
-| Block | RTL | Block-level TB | Wired into `periph_ss` |
-|---|---|---|---|
-| UART | `hw/rtl/uart/` | `hw/tb/uart/`, `hw/dv/ahb_uart/` | yes |
-| GPIO Mux | `hw/rtl/gpio/` (+ `hw/rtl/io_ss.sv`) | `hw/tb/gpio/` | yes (inside `io_ss`) |
-| SPI Slave | `hw/rtl/spi_s/` | `hw/tb/spi_s/` | yes |
-| SPI Master | `hw/rtl/spi_m/` | `hw/tb/spi_m/` (18/21 pass — see `spi_m_bugs.md`) | yes |
-| QSPI | `hw/rtl/qspi/` | `hw/tb/qspi/` | yes |
-
-Both SPI Master and QSPI are now wired into `periph_ss`; no fabric slot holds a stub any more. The SPI Master's pads reach GPIO pins 4–7 through `io_ss`, and `sw/tests/test_spi_m.c` drives it at the top level against an APS6404L PSRAM model (`hw/tb/models/aps6404l.py`) — the `sw_spi_m` CI leg. Its block-level TB still has three real failures; see `hw/rtl/spi_m/spi_m_bugs.md` (`SPIM-ISSUE-027`).
-
-CPU memory is planned as a unified 4 KiB SRAM built from four `gf180mcu_ocd_ip_sram__sram1024x8m8wm1` macros (1024 × 8-bit words each, with byte/bit write enables) — see `ip/gf180mcu_ocd_ip_sram/` (vendored as a git submodule). **This is not yet integrated.** `hw/rtl/memory/ram_ss.sv` and `hw/pd/wrappers/sram1024x8_wrapper.sv` exist but are instantiated nowhere; `hw/rtl/memory/ahb_ram.sv` is still a behavioural `logic [] memory []` array, so the current hardened netlist implements RAM as a flop array. See "Outstanding RAM work" below.
-
-**Current hardened build (2026-12-07, timing closed at 10 MHz) is reduced: `GROUPER_LITE`** (`librelane/classic/config_slim.yaml`, `pnr_slim.sh`). QSPI, SPI Slave, the external window and the debug unit are removed; debug is limited to the UART boot ROM. The table above describes the full RTL, which still builds without the define. See `librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`. `final/` now holds the same lite build in the 1620×1620 ACE slot with the `GF180_ICG` clock gate (`config_ace_lite.yaml`, job 9735, signoff clean except max slew): see `reports/ace_lite_icg_08_12_2026/NOTES.md`. Keep `SYNTH_ABC_DFF: false` (it miscompiles picorv32) and run gate-level sim with `hw/pd/gl/gls_job.sh` after synthesis changes.
-
-### Branch `hz/ace-8k` (overrides the rest of this file where they differ)
+### The Hazard3 SoC (`main` and `hz/ace-8k`; overrides the rest of this file where they differ)
 
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
 8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
@@ -34,11 +26,16 @@ firmware selects alternate functions itself.
   enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter
   `sw/src/irq_vec_rv32e.S` on the current stack. There is no timer interrupt.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
-- PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot). The
-  pin template is a placeholder from `hw/pd/integration/A12/make_ace_hz_def.py`;
-  the organisers' 30-pad DEF has to replace it before submission.
+- PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then
+  the ECO chain and `librelane/classic/eco/signoff_eco.sh` (see
+  `reports/ace_hz_int_15_12_2026/NOTES.md`), then the PDN bridges. The pin template
+  from `hw/pd/integration/A12/make_ace_hz_def.py` is identical to the organisers'
+  ACE DEF.
 - Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
   and inspects the CPU over JTAG.
+- Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
+  after any synthesis change: DRC, LVS and timing were once all clean on a netlist
+  that did not boot.
 
 ## Commands
 
@@ -315,23 +312,9 @@ Verification after each RTL step:
 - For PnR, compare against step 1: cell area, `dffrnq`/`dffq` counts, per-corner hold/setup,
   slew/cap counts and GRT overflow.
 
-## Docs caveat
+## Docs
 
-`docs/` (formerly `planning/`) is a mix of current and stale material — cross-check anything you read there against the actual RTL before relying on it.
-
-Current structure:
-
-```
-docs/Gantt.md                                  superseded by the Progress doc
-docs/Progress and Plan - 4 July 2026.md        rolling plan, dated 4 July 2026
-docs/hardware/Schematic Review.md              the one confirmed-authoritative source doc
-docs/hardware/design/Grouper SoC Specification.md
-docs/hardware/design/blocks/{UART,GPIO Mux,SPI Master,SPI Slave,QSPI}.md
-docs/hardware/verification/Grouper SoC Verification Plan.md
-docs/hardware/verification/blocks/*.md
-docs/software/Bootloader.md                    empty stub
-```
-
-The earlier contamination — a batch of docs describing an unrelated "Trouper" MIMO LoRa-gateway DSP ASIC — was deleted (see the Progress doc). What survives was rebuilt from the Schematic Review, but it is still **planning** material: the block docs and verification plans describe intended behaviour, and several blocks they specify are stubbed or unwired in RTL. In particular, the Verification Plan describes a ROM→RAM bank-switch boot flow that the current `ahb_interconnect_ss` address map does not implement.
-
-Do not take register addresses, memory maps, or block descriptions from `docs/` as ground truth. Verify against `hw/rtl/`, `grouper_soc.core`, and `.github/sim-ci-targets.yaml` instead.
+`docs/` is a Quarto site describing the Hazard3 SoC: per-block pages, numbered specifications, verification plans
+and a generated traceability matrix (`docs/tools/trace.py`; `docs/tools/check_links.py` checks links). The pages
+describe `hz/ace-8k`; where the taped-out chip on `main` differs, they carry a "Taped-out chip" note. The picorv32-era
+material is under `docs/archive/`. The RTL is the reference: where a page and `hw/rtl/` disagree, the page is wrong.

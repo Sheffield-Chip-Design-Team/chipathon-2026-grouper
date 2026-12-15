@@ -1,0 +1,93 @@
+{
+ "title": "SPI master: a word store meets a FIFO with room for two bytes",
+ "signals": {
+  "HTRANS": [
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "HADDR": [
+   "80006018",
+   "=",
+   "=",
+   "=",
+   "="
+  ],
+  "HWDATA": [
+   null,
+   "DDCCBBAA",
+   "=",
+   "=",
+   null
+  ],
+  "HREADYOUT": "10011",
+  "tx_push": "01100",
+  "tx_push_data": [
+   0,
+   "AA",
+   "BB",
+   "CC",
+   0
+  ],
+  "tx_full": "00011",
+  "OVERFLOW": "00001"
+ },
+ "trigger": 0,
+ "start": 0,
+ "stop": 5,
+ "rows": [
+  [
+   "HTRANS",
+   "HTRANS",
+   {
+    "0": "IDLE",
+    "2": "NONSEQ",
+    "1": "BUSY",
+    "3": "SEQ"
+   }
+  ],
+  [
+   "HADDR",
+   "HADDR",
+   "addr"
+  ],
+  [
+   "HWDATA",
+   "HWDATA",
+   "bus"
+  ],
+  [
+   "HREADYOUT",
+   "HREADYOUT",
+   "bit"
+  ],
+  [
+   "tx_push",
+   "tx_push",
+   "bit"
+  ],
+  [
+   "tx_push_data",
+   "tx_push_data",
+   "bus8"
+  ],
+  [
+   "tx_full",
+   "tx_full",
+   "bit"
+  ],
+  [
+   "IRQ_STATUS.OVERFLOW",
+   "OVERFLOW",
+   "bit"
+  ]
+ ],
+ "marks": [
+  [
+   3,
+   "FIFO full: CC, DD dropped, transfer completes"
+  ]
+ ]
+}
