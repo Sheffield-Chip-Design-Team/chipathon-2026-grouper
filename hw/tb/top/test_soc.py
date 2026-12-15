@@ -1040,7 +1040,7 @@ async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
 # Firmware that needs the testbench to do something - drive a console, stream
 # GPIO - has its own test below. Everything else only has to run to completion.
 FW_TEST = os.environ.get("FW_TEST", "")
-DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight")
+DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight", "rom_oob")
 
 # Whether the ROM holds the bootloader rather than an application image, which
 # is what the `boot` target builds. The file's presence and content is the
@@ -1442,6 +1442,35 @@ async def drive_reset_inflight(dut, pads, uart):
     )
 
 
+ROM_WINDOW_WORDS = 256   # cpu_ss ROM_ADDR_WIDTH = 8
+
+
+async def drive_rom_oob(dut, uart):
+    """Check sw/tests/test_rom_oob.c's CRC of the ROM window (#53).
+
+    The firmware tries to overwrite the ROM, then prints a CRC-32 of all 256
+    words of the window. rom_ss must return the image (boot.hex, as loaded by
+    $readmemh) followed by zeros, whatever was written.
+    """
+    import zlib
+
+    with open("boot.hex") as handle:
+        image = [int(line, 16) for line in handle if line.strip()]
+    assert len(image) < ROM_WINDOW_WORDS, (
+        f"the image fills the ROM window ({len(image)} words): nothing to test"
+    )
+    words = image + [0] * (ROM_WINDOW_WORDS - len(image))
+    expected = zlib.crc32(b"".join(w.to_bytes(4, "little") for w in words))
+
+    line = await uart.wait_for("rom_crc:")
+    got = int(line.split("rom_crc:")[1].split()[0], 16)
+    await expect_test_result(uart, "rom_oob")
+    assert got == expected, (
+        f"ROM window CRC {got:08x}, expected {expected:08x}: the {len(image)}-word "
+        f"image followed by {ROM_WINDOW_WORDS - len(image)} zero words"
+    )
+
+
 async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
     """Score whatever image is running now.
 
@@ -1467,6 +1496,8 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_spi_m(dut, pads, uart)
     elif FW_TEST == "reset_inflight":
         await drive_reset_inflight(dut, pads, uart)
+    elif FW_TEST == "rom_oob":
+        await drive_rom_oob(dut, uart)
     else:
         await expect_test_result(uart, FW_TEST or "firmware", timeout_ms=timeout_ms)
 
