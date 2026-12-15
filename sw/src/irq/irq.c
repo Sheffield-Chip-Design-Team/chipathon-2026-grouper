@@ -47,6 +47,10 @@ void irq(uint32_t mcause, uint32_t mepc) {
 				debug(0xff, 0xDEAD600D);
 			}
 		}
+		if (status.s.status_rx_overrun != 0) {
+			// A received byte was dropped: the RX FIFO was full.
+			debug_str("[UART-RX-OVERRUN]");
+		}
 
 		if ((irq_mask & IRQ_UART_RX) == 0) {
 			while (uart_status().s.status_rx_empty == 0) {

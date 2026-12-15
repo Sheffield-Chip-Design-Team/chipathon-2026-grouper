@@ -33,6 +33,8 @@
 //   Bit 4       TX Active (1 if currently transmitting data)
 //   Bit 5       RX Frame Error (Self clears after being read)
 //   Bit 6       RX Break Condition (Self clears after being read)
+//   Bit 7       RX Overrun: a received byte was dropped because the RX FIFO
+//               was full (Self clears after being read)
 //
 // Bits within UART TX Data FIFO:
 //   Bits 7-0    TX Data (Write Only, causes a bus error if written to when the FIFO is full)
@@ -118,10 +120,12 @@ module ahb_uart #(
   logic                     status_tx_active;
   logic                     status_rx_frame_error; // RC
   logic                     status_rx_break;       // RC
+  logic                     status_rx_overrun;     // RC
   
   // Control signals
   logic                     rx_frame_error; // 1-cycle pulse on frame error
   logic                     rx_break;       // High when in a break condition
+  logic                     rx_overrun;     // 1-cycle pulse: byte dropped, RX FIFO full
 
   // Fifo signals
   logic [UART_DATA_W-1:0]   tx_data;
@@ -160,6 +164,7 @@ module ahb_uart #(
     .received       (rx_irq),
     .rx_frame_error (rx_frame_error),
     .rx_break       (rx_break),
+    .rx_overrun     (rx_overrun),
     .flush_tx_fifo  (ctrl_flush_tx_fifo),
     .tx_data        (tx_data),
     .tx_write       (tx_write),
@@ -174,9 +179,9 @@ module ahb_uart #(
     .uart_rx        (uart_rx)
   );
 
-  assign rx_error_irq  = rx_frame_error;
+  assign rx_error_irq  = rx_frame_error || rx_overrun;
   assign rx_pending    = !status_rx_empty;
-  assign error_pending = status_rx_frame_error;
+  assign error_pending = status_rx_frame_error || status_rx_overrun;
 
   //Generate the control signals in the address phase
   assign access       = HREADYIN && HSEL && (HTRANS == HTRANS_NONSEQ || HTRANS == HTRANS_SEQ);
@@ -263,7 +268,8 @@ module ahb_uart #(
           ctrl_enable
         };
         ADDR_STATUS: HRDATA = {
-          25'b0,
+          24'b0,
+          status_rx_overrun,
           status_rx_break,
           status_rx_frame_error,
           status_tx_active,
@@ -283,16 +289,20 @@ module ahb_uart #(
     if (~HRESETn) begin
       status_rx_frame_error <= '0;
       status_rx_break <= '0;
+      status_rx_overrun <= '0;
     end else begin
       if (read_enable_r && word_address_r == ADDR_STATUS && byte_select_r[0]) begin
         status_rx_frame_error <= '0;
         status_rx_break <= '0;
+        status_rx_overrun <= '0;
       end
 
       if (rx_frame_error)
         status_rx_frame_error <= '1;
       if (rx_break)
         status_rx_break <= '1;
+      if (rx_overrun)
+        status_rx_overrun <= '1;
     end
 
   //Transfer Response
