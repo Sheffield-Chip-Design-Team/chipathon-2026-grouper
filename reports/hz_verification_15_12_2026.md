@@ -130,7 +130,20 @@ Observation, not filed: `033a309` works around garbled UART characters right aft
 
 ## 7. Issues filed for the design team
 
-ISSUES_FILED
+Each issue gives the evidence and two or three possible fixes; the choice is the design team's.
+
+| Issue | Topic |
+|---|---|
+| #44 | H-1: `cpu_ss` CPU-only reset orphans an in-flight peripheral transfer |
+| #45 | H-2: `ahb_spi_m` TX store to a full FIFO is held, stalls IDLE |
+| #46 | `config_ace_hz*` missing the VSS Metal2 strap obstruction |
+| #47 | `eco/signoff_eco.sh` resuming from RCX skips antenna / route-DRC re-measurement |
+| #48 | 30-pad organisers' DEF needed to replace the placeholder pin template |
+| #49 | Decision on max slew / max cap limits |
+| #50 | Stale `sw/boot/boot.hex` / `boot.vmem` |
+| #51 | `LIB` paths hard-code `/foss/pdks` |
+| #52 | Stale `AHB_SPI_S_BASE` in `sw/src/config.h` |
+| #53 | `rom_ss` out-of-range ROM index |
 
 ## 8. Not done
 
