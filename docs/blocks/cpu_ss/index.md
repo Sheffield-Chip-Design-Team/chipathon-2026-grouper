@@ -59,14 +59,6 @@ loaded program. The register survives that reset; only the chip reset clears it.
 
 ## Reset waits for the bus
 
-::: {.callout-note}
-## Taped-out chip
-The chip taped out from `main` has a different fix for #44 (`79da55c`, `911b7b1`): the reset request is
-applied only at an edge where the bus is IDLE, ROM and RAM reads are wait-stated while it is pending, and `cpu_ss`
-finishes a cut-off peripheral data phase itself with `HWDATA` held. The guarantee is the same: no peripheral transfer
-is lost. This section describes `hz/ace-8k`. See [Known issues](../../system/known-issues.md#different-implementation-same-guarantee).
-:::
-
 Three sources reset the CPU without resetting anything else: the bank-switch store, the debug module's `ndmreset`, and
 a debug hart reset. Peripherals keep running across that reset, so it must not land in the middle of a transfer
 (issue #44). The request is therefore held off until the data phase in flight has completed:
