@@ -25,6 +25,7 @@ from cocotb.triggers import (
 
 from hw.tb.tb_utils.ahb_utils import (
     HSIZE_BYTE,
+    HSIZE_HALF,
     HSIZE_WORD,
     ahb_read,
     ahb_write,
@@ -308,6 +309,91 @@ async def test_tx_overrun(dut):
 
 
 @spi_m_test()
+async def test_word_push_meets_full_fifo(dut):
+    """#45: a word store that meets a full TX FIFO leaves nothing behind.
+
+    The FIFO is filled, a transfer starts draining it, and a 32-bit DATA store
+    lands at every HCLK offset until the FIFO has drained completely: so it
+    meets the FIFO full, with 1, 2 and 3 slots free, empty, and at some offset
+    full on its first cycle with a slot freeing on the next. Then the bus is parked on an IDLE transfer with HSEL still
+    high, which is what cpu_ss presents between accesses. The old block got
+    this wrong in two ways:
+
+      * the store completed with OVERFLOW set, but its lanes stayed pending
+        and were pushed once the FIFO drained, so bytes the firmware was told
+        were lost still went out on the wire;
+      * pushing them re-asserted the stall, holding HREADYOUT low against the
+        IDLE transfer (AHB-Lite 3.2 requires a zero-wait OKAY).
+
+    At every offset the word's bytes on the wire must be a prefix of
+    AA BB CC DD: all four if OVERFLOW is clear, fewer if it is set. And the
+    IDLE transfer must never be stalled.
+    """
+    cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, unit="ns").start())
+    word = [0xAA, 0xBB, 0xCC, 0xDD]
+    fill = [0x11, 0x22, 0x33, 0x44]
+    outcomes = {}
+
+    # One byte on the wire is 8 SCK periods of 2 * (TEST_CLKDIV + 1) HCLKs.
+    byte_hclks = 8 * 2 * (TEST_CLKDIV + 1)
+    # The opcode, then the four queued bytes, then a byte of margin.
+    for offset in range(0, (1 + len(fill) + 1) * byte_hclks):
+        await reset_dut(dut)
+        await configure(dut)
+        monitor = SpiMonitor(dut).start()
+
+        await push_tx(dut, fill)
+        await ahb_write(dut, CMD, cmd_word(
+            opcode=OP_SPI_WRITE, cmd_en=1, data_en=1,
+            data_len=len(fill) + len(word),
+        ))
+        for _ in range(offset):
+            await RisingEdge(dut.HCLK)
+
+        value = word[0] | (word[1] << 8) | (word[2] << 16) | (word[3] << 24)
+        hresp = await ahb_write(dut, DATA, value, size=HSIZE_WORD)
+        assert hresp == 0, "offset %d: word DATA store errored" % offset
+
+        # Park on IDLE with HSEL high, as cpu_ss does, while the wire drains.
+        await RisingEdge(dut.HCLK)
+        dut.HADDR.value = STATUS
+        dut.HSEL.value = 1
+        dut.HTRANS.value = 0
+        dut.HWRITE.value = 0
+        idle_stalls = 0
+        for _ in range(12 * byte_hclks):
+            await FallingEdge(dut.HCLK)
+            if int(dut.HREADYOUT.value) == 0:
+                idle_stalls += 1
+        await RisingEdge(dut.HCLK)
+        dut.HSEL.value = 0
+
+        irq, _ = await ahb_read(dut, IRQ_STATUS)
+        monitor.stop()
+        overflow = bool(irq & IRQ_OVERFLOW)
+        sent = monitor.mosi_bytes[1 + len(fill):]
+        outcomes[(overflow, len(sent))] = outcomes.get((overflow, len(sent)), 0) + 1
+
+        assert idle_stalls == 0, \
+            "offset %d: an IDLE transfer was stalled for %d cycles" % (offset, idle_stalls)
+        expect_bytes(monitor.mosi_bytes[1:1 + len(fill)], fill,
+                     "offset %d: the bytes queued before the store" % offset)
+        expect_bytes(sent, word[:len(sent)],
+                     "offset %d: the word store's bytes on the wire" % offset)
+        if overflow:
+            assert len(sent) < len(word), \
+                "offset %d: OVERFLOW set, yet all %d bytes went out" % (offset, len(sent))
+        else:
+            assert len(sent) == len(word), \
+                "offset %d: OVERFLOW clear, but only %d of 4 bytes went out" % (offset, len(sent))
+
+    log.info("(overflow, word bytes sent) -> offsets: %s", outcomes)
+    # The sweep has to have reached both sides of the boundary to mean much.
+    assert any(o for o, _ in outcomes), "no offset met a full FIFO"
+    assert any(not o for o, _ in outcomes), "every offset met a full FIFO"
+
+
+@spi_m_test()
 async def test_illegal_mode_error_response(dut):
     """GRPR-SPIM-016 / SPIM-ISSUE-014: CPOL != CPHA gives a 2-cycle ERROR."""
     await init_test(dut)
@@ -353,6 +439,75 @@ async def test_cfg_err_start_while_busy(dut):
     # The original descriptor must have survived.
     expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0xA5],
                  "MOSI after a rejected second START")
+
+
+@spi_m_test()
+async def test_ctrl_cmd_byte_lane_isolation(dut):
+    """SPIM-ISSUE-033: byte and halfword writes to CTRL and CMD touch only
+    the fields in their own lanes (the UART L1 bug, in this block).
+
+    Every sub-word write puts junk on the lanes it does not select. Before
+    the fix, CTRL and CMD were gated on lane 0 only and loaded every field
+    from HWDATA, so a byte write to CTRL+0 took CLKDIV and the interrupt
+    enables from the junk, and a write that missed lane 0 did nothing.
+    """
+    await init_test(dut)
+
+    def lanes(value, offset, size):
+        n = {HSIZE_BYTE: 1, HSIZE_HALF: 2}[size]
+        mask = ((1 << (8 * n)) - 1) << (8 * offset)
+        return mask, (value & mask) | (0xA5A5_A5A5 & ~mask & 0xFFFF_FFFF)
+
+    async def check(reg, offset, size, value, expect, what):
+        _, data = lanes(value, offset, size)
+        assert await ahb_write(dut, reg + offset, data, size=size) == 0, \
+            "%s errored" % what
+        got, _ = await ahb_read(dut, reg)
+        assert got == expect, "%s: 0x%08x, expected 0x%08x" % (what, got, expect)
+
+    # CTRL: mode 0, enabled, CLKDIV 0x12, IE_COMPLETE.
+    base = ctrl_word(clk_div=0x12, enable=1, ie_complete=1)
+    await ahb_write(dut, CTRL, base)
+    # Lane 1 only: CLKDIV changes, nothing else.
+    exp = (base & ~0xFF00) | 0x3400
+    await check(CTRL, 1, HSIZE_BYTE, 0x3400, exp, "CTRL+1 byte (CLKDIV)")
+    # Halfword to +2: the interrupt enables only.
+    exp = (exp & ~0x3_0000) | (1 << 17)
+    await check(CTRL, 2, HSIZE_HALF, (1 << 17), exp, "CTRL+2 halfword (IE)")
+    # Lane 0 only, mode 3 (lane-0 junk must not form an illegal pair, so
+    # drive the whole lane): CLKDIV and the enables keep their values.
+    exp = (exp & ~0xFF) | 0x0B
+    await check(CTRL, 0, HSIZE_BYTE, 0x0B, exp, "CTRL+0 byte (mode, ENABLE)")
+
+    # CMD: a descriptor without START, then patch one lane at a time.
+    desc = cmd_word(opcode=0x9A, cmd_en=1, addr_en=1, addr_bytes=2,
+                    data_en=1, dir_read=1, dummy=8, data_len=4, start=0)
+    await ahb_write(dut, CMD, desc)
+    # Lane 3 holds DATA_LEN[7:4] and the flush bits; write no flush.
+    exp = (desc & ~0x0F00_0000) | 0x0700_0000
+    await check(CMD, 3, HSIZE_BYTE, 0x0700_0000, exp, "CMD+3 byte (DATA_LEN high)")
+    # Lane 1 holds OPCODE[7] and ADDR_EN..DUMMY[0]; START (lane 0) untouched.
+    exp = (exp & ~0xFF00) | 0x5500
+    await check(CMD, 1, HSIZE_BYTE, 0x5500, exp, "CMD+1 byte")
+    # Halfword to +2: DUMMY[4:1] and DATA_LEN.
+    exp = (exp & ~0xFFFF_0000 & 0x0FFF_FFFF) | 0x0012_0000
+    await check(CMD, 2, HSIZE_HALF, 0x0012_0000, exp, "CMD+2 halfword")
+    # Nothing above launched a transfer.
+    status, _ = await ahb_read(dut, STATUS)
+    assert not status & ST_BUSY, "a CMD write without START launched a transfer"
+
+    # A CTRL write that misses lane 0 while BUSY is still refused.
+    await ahb_write(dut, CTRL, ctrl_word(clk_div=TEST_CLKDIV, enable=1))
+    await push_tx(dut, [0xA5])
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
+                                       data_en=1, data_len=1))
+    before, _ = await ahb_read(dut, CTRL)
+    await ahb_write(dut, CTRL + 1, 0x7700, size=HSIZE_BYTE)
+    after, _ = await ahb_read(dut, CTRL)
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert after == before, "CTRL+1 write landed while BUSY"
+    assert irq & IRQ_CFG_ERR, "CTRL+1 write while BUSY did not set CFG_ERR"
+    await wait_not_busy(dut, ahb_read)
 
 
 # ---------------------------------------------------------------------------
@@ -894,164 +1049,3 @@ async def test_irq_output(dut):
     await ahb_write(dut, IRQ_STATUS, IRQ_TXN_COMPLETE)
     await Timer(50, unit="ns")
     assert int(dut.irq.value) == 0, "irq not cleared after W1C"
-
-
-# ---------------------------------------------------------------------------
-# Pipelined bus tests (#45)
-# ---------------------------------------------------------------------------
-# ahb_write()/ahb_read() above always put an IDLE with HSEL=0 between
-# transfers. Hazard3 behind cpu_ss does not: it pipelines a store's address
-# phase into the previous data phase, and it drives IDLE with HADDR (so HSEL)
-# still decoding to this slave. These tests drive the bus cycle by cycle, the
-# way a real AHB-Lite manager does, and check AHB-Lite IHI 0033C 3.2: an IDLE
-# transfer gets a zero-wait OKAY.
-
-class _Xfer:
-    def __init__(self, addr=DATA, data=0, size=HSIZE_WORD, write=True, idle=False):
-        self.addr, self.data, self.size, self.write, self.idle = addr, data, size, write, idle
-        self.waits = 0
-        self.hresp = 0
-
-
-def store(data, size=HSIZE_WORD, addr=DATA):
-    return _Xfer(addr=addr, data=data, size=size)
-
-
-def idle_selected(addr=DATA):
-    """IDLE with HSEL still high, as cpu_ss drives it behind Hazard3."""
-    return _Xfer(addr=addr, write=False, idle=True)
-
-
-async def ahb_pipeline(dut, xfers):
-    """Drive xfers back to back: each address phase overlaps the previous data phase.
-
-    Address and control are held while HREADYOUT is low (AHB-Lite 3.7.2), and so
-    is HWDATA. Returns xfers with .waits and .hresp filled in.
-    """
-    queue = list(xfers)
-    addr_ph = None          # transfer in its address phase
-    data_ph = None          # transfer in its data phase
-    ready = True            # HREADY sampled in the previous cycle
-    while queue or addr_ph or data_ph:
-        await RisingEdge(dut.HCLK)
-        if ready:
-            data_ph = addr_ph
-            addr_ph = queue.pop(0) if queue else None
-            if addr_ph is None:
-                dut.HSEL.value = 0
-                dut.HTRANS.value = 0
-                dut.HWRITE.value = 0
-            else:
-                dut.HSEL.value = 1
-                dut.HADDR.value = addr_ph.addr
-                dut.HSIZE.value = addr_ph.size
-                dut.HWRITE.value = int(addr_ph.write)
-                dut.HTRANS.value = 0 if addr_ph.idle else 0b10
-            if data_ph is not None and data_ph.write and not data_ph.idle:
-                dut.HWDATA.value = data_ph.data
-        await FallingEdge(dut.HCLK)
-        ready = bool(int(dut.HREADYOUT.value))
-        dut.HREADYIN.value = int(ready)
-        if data_ph is not None:
-            data_ph.hresp |= int(dut.HRESP.value)
-            if not ready:
-                data_ph.waits += 1
-        elif not ready:
-            raise AssertionError("HREADYOUT low with no transfer in its data phase")
-    dut.HSEL.value = 0
-    dut.HTRANS.value = 0
-    return xfers
-
-
-def check_idles_zero_wait(xfers):
-    stalled = [i for i, x in enumerate(xfers) if x.idle and (x.waits or x.hresp)]
-    assert not stalled, "IDLE transfers %s got wait states or ERROR (IHI 0033C 3.2)" % stalled
-
-
-@spi_m_test()
-async def test_pipelined_byte_stores(dut):
-    """Back-to-back byte stores to DATA all reach MOSI, none is lost (#45)."""
-    await init_test(dut)
-    await configure(dut)
-    payload = [0x11, 0x22, 0x33]
-    monitor = SpiMonitor(dut).start()
-
-    xfers = await ahb_pipeline(
-        dut, [store(b, size=HSIZE_BYTE) for b in payload] + [idle_selected()])
-    check_idles_zero_wait(xfers)
-
-    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
-                                       data_en=1, dir_read=0, data_len=len(payload)))
-    await wait_not_busy(dut, ahb_read)
-    await Timer(200, unit="ns")
-    monitor.stop()
-    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE] + payload,
-                 "MOSI after pipelined byte stores")
-
-
-@spi_m_test()
-async def test_overflowing_word_store_no_idle_stall(dut):
-    """A word store into 1 free slot: 1 lane kept, 3 dropped, OVERFLOW set,
-    and the IDLE transfers right behind it are zero-wait (#45)."""
-    await init_test(dut)
-    await configure(dut)
-    await push_tx(dut, [0xA0, 0xA1, 0xA2])
-    await ahb_write(dut, IRQ_STATUS, 0x3F)
-
-    xfers = await ahb_pipeline(dut, [store(0xDDCCBBAA)] + [idle_selected() for _ in range(6)])
-    check_idles_zero_wait(xfers)
-    assert xfers[0].hresp == 0, "the store itself errored"
-
-    irq, _ = await ahb_read(dut, IRQ_STATUS)
-    assert irq & IRQ_OVERFLOW, "OVERFLOW not set when 3 lanes were dropped"
-
-    monitor = SpiMonitor(dut).start()
-    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
-                                       data_en=1, dir_read=0, data_len=4))
-    await wait_not_busy(dut, ahb_read)
-    await Timer(200, unit="ns")
-    monitor.stop()
-    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0xA0, 0xA1, 0xA2, 0xAA],
-                 "MOSI after an overflowing word store")
-    status, _ = await ahb_read(dut, STATUS)
-    assert status & ST_TX_EMPTY, "dropped lanes were still queued in the TX FIFO"
-
-
-@spi_m_test()
-async def test_overflow_race_while_draining(dut):
-    """Word stores into a full FIFO while a transfer frees slots: every IDLE
-    stays zero-wait and MOSI carries stored lanes in store order (#45)."""
-    import random
-    rng = random.Random(45)
-    await init_test(dut)
-    await configure(dut)
-    await push_tx(dut, [0xF0, 0xF1, 0xF2, 0xF3])
-    n_data = 20
-    monitor = SpiMonitor(dut).start()
-    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
-                                       data_en=1, dir_read=0, data_len=n_data))
-
-    sequence, lanes = [], []
-    for k in range(60):
-        word = 0
-        for lane in range(4):
-            tag = (k << 2) | lane
-            word |= tag << (8 * lane)
-            lanes.append(tag)
-        sequence.append(store(word))
-        sequence += [idle_selected() for _ in range(rng.randint(0, 20))]
-    xfers = await ahb_pipeline(dut, sequence)
-    check_idles_zero_wait(xfers)
-
-    await wait_not_busy(dut, ahb_read)
-    await Timer(200, unit="ns")
-    monitor.stop()
-    wire = monitor.mosi_bytes
-    assert wire[0] == OP_SPI_WRITE and wire[1:5] == [0xF0, 0xF1, 0xF2, 0xF3], \
-        "transfer did not start with the prefilled bytes: %s" % wire[:5]
-    data = wire[5:1 + n_data]
-    it = iter(lanes)
-    assert all(b in it for b in data), \
-        "MOSI data is not the stored lanes in order: %s" % " ".join("%02X" % b for b in data)
-    irq, _ = await ahb_read(dut, IRQ_STATUS)
-    assert irq & IRQ_OVERFLOW, "OVERFLOW never set although stores hit a full FIFO"

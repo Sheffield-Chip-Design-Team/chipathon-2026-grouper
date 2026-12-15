@@ -35,15 +35,14 @@ module rom_ss #(
 `endif
 
   // MEM_WORDS is the image size, generally not a power of two, so the low
-  // ACTUAL_MEM_ADDR_WIDTH address bits can index past the end of memory[].
-  // Words beyond the image (and any alias above it) read as 0, which is an
-  // illegal instruction, so a stray jump into the ROM window traps (#53).
-  logic in_image;
-  assign in_image = rom_addr < ADDR_WIDTH'(MEM_WORDS);
-
+  // address bits alone can index past the end of the array (#53). Anything
+  // beyond the image, including addresses that used to alias back into it,
+  // reads 0: an illegal instruction, so a stray jump traps.
   always_ff @(posedge clk) begin
     if (rom_read) begin
-      rom_rdata <= in_image ? memory[rom_addr[ACTUAL_MEM_ADDR_WIDTH-1:0]] : '0;
+      rom_rdata <= (32'(rom_addr) < MEM_WORDS)
+                 ? memory[rom_addr[ACTUAL_MEM_ADDR_WIDTH-1:0]]
+                 : 32'h0;
     end
   end
 

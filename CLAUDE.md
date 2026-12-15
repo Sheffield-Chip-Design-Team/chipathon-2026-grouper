@@ -6,15 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**`main` is the taped-out design: Hazard3, not picorv32.** `final/` holds the signed-off `ace_hz_int_signoff`
-layout (RTL of `work/tapeout-int`, ACE slot, 10 MHz, bridged GDS); see
-`reports/ace_hz_int_15_12_2026/PROVENANCE.md`. The next update is `hz/ace-8k`, which differs in five RTL commits
-listed in `docs/system/known-issues.md`. The Hazard3 section below describes the current SoC. **Most of the rest of
+**The design is Hazard3, not picorv32.** `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
+layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
+The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
+`work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
 this file (the 4 KiB RAM work, the picorv32 `cpu_ss` notes, the address map and the area plan)
 describes the earlier picorv32 build and is kept for history.** For how the chip works, read `docs/` (a Quarto site,
 `docs/_quarto.yml`) and check it against `hw/rtl/`.
 
-### The Hazard3 SoC (`main` and `hz/ace-8k`; overrides the rest of this file where they differ)
+### The Hazard3 SoC (overrides the rest of this file where they differ)
 
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
 8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
@@ -316,5 +316,5 @@ Verification after each RTL step:
 
 `docs/` is a Quarto site describing the Hazard3 SoC: per-block pages, numbered specifications, verification plans
 and a generated traceability matrix (`docs/tools/trace.py`; `docs/tools/check_links.py` checks links). The pages
-describe `hz/ace-8k`; where the taped-out chip on `main` differs, they carry a "Taped-out chip" note. The picorv32-era
+describe the chip in `final/`. The picorv32-era
 material is under `docs/archive/`. The RTL is the reference: where a page and `hw/rtl/` disagree, the page is wrong.

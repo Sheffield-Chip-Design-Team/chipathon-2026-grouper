@@ -1,0 +1,6 @@
+ECOSTA rcx        max_ss_125C_3v00   setup_ws    2.444 setup_tns       0.00 hold_ws   1.401 hold_tns     0.00 slew_viol   50 cap_viol  100 cap_data   21 cap_clk_lib    0
+ECOSTA rcx        min_ff_n40C_3v60   setup_ws   26.446 setup_tns       0.00 hold_ws   0.211 hold_tns     0.00 slew_viol    0 cap_viol   56 cap_data    0 cap_clk_lib    0
+ECOSTA rcx        nom_tt_025C_3v30   setup_ws   24.022 setup_tns       0.00 hold_ws   0.567 hold_tns     0.00 slew_viol   10 cap_viol   66 cap_data    1 cap_clk_lib    0
+ECOSTA rcx        max_ss_125C_3v00   setup_ws    0.170 setup_tns       0.00 hold_ws   1.297 hold_tns     0.00 slew_viol   23 cap_viol  107 cap_data   29 cap_clk_lib    0
+ECOSTA rcx        min_ff_n40C_3v60   setup_ws   26.435 setup_tns       0.00 hold_ws   0.189 hold_tns     0.00 slew_viol    0 cap_viol   58 cap_data    0 cap_clk_lib    0
+ECOSTA rcx        nom_tt_025C_3v30   setup_ws   24.002 setup_tns       0.00 hold_ws   0.522 hold_tns     0.00 slew_viol    0 cap_viol   72 cap_data    4 cap_clk_lib    0
