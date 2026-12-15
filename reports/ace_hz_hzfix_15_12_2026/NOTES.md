@@ -36,7 +36,7 @@ the layout. The 0 and 1 power-up runs were not done, by decision.
 so the ROM in this layout is `boot.vmem` md5 `5c4d4f24…` (71 words), not the committed `1263d5cc…` (72 words, xPack GCC
 14.2.0). The source is the same; GCC 16 drops one redundant `andi x, x, 255` after an `lbu` in the command loop, and
 everything after it moves up 4 bytes. `sw/boot/boot.{hex,vmem,meta.vh}` are now the layout's image, so RTL simulation
-runs the mask ROM. To stop this recurring, `pnr_slim.sh` should use the committed image instead of rebuilding it.
+runs the mask ROM. `pnr_slim.sh` and `pnr_icg.sh` now harden the committed image and only rebuild it with `REBUILD_ROM=1`.
 
 ## How it was built
 
@@ -54,3 +54,9 @@ runs the mask ROM. To stop this recurring, `pnr_slim.sh` should use the committe
 
 Files: `signoff_metrics.json`, `eco_10441_summary.txt`, `eco_rcx_sta.txt`, `recheck_10452_summary.txt`. The scripts
 in `scripts/` use the cluster's `/foss/designs` staging paths.
+
+## Submission checks (2026-12-15)
+
+- **#49 slew/cap waived:** [`WAIVER_49_slew_cap.md`](WAIVER_49_slew_cap.md). 0 violators against the cell libraries' own limits at every corner (job 10464, `drv_lib_10464.txt`).
+- **Organisers' tools** (job 10463, `organisers_check_10463/`): the generated ACE DEF matches ours on all 240 pins; `chipathon-audit --strict` and `validate-info` pass.
+- **SRAM spice moved out of the submodule:** the organisers' downloader fetches files from raw.githubusercontent.com, which 404s inside a submodule, so `lvs_config.json` now names `hw/pd/lvs/gf180mcu_ocd_ip_sram__sram1024x8m8wm1.spice` (a byte-identical copy of the file at `ip/gf180mcu_ocd_ip_sram` `145d144`).

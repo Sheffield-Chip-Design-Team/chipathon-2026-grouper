@@ -1,0 +1,2 @@
+Team,Top_cell,gds_file,width,height,computed_width,computed_height,type,ws_def_ready,gf_def_ready,drc_ready,lvs_ready,power,ground,analog,input_cmos,input_schmitt,bidirectional,bidirectional_24ma,unmatched,errors
+A12,grouper_soc_chip_core,grouper_soc_chip_core.gds,1620.0,1620.0,1587.9,1584.54,Mixed signal,Y,Y,Y,Y,1:VDD,1:VSS,0:,4:uart_rx jtag_tck jtag_tms jtag_tdi,2:clk rst_n,22:uart_tx gpio_0 gpio_1 gpio_2 gpio_3 gpio_4 gpio_5 gpio_6 gpio_7 gpio_8 gpio_9 gpio_10 gpio_11 gpio_12 gpio_13 gpio_14 gpio_15 gpio_16 gpio_17 gpio_18 gpio_19 jtag_tdo,0:,0:,

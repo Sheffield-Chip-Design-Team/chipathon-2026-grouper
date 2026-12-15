@@ -17,7 +17,14 @@ cd $REPO || exit 1
 grep -q SYNTH_CLOCKGATE_MIN_WIDTH librelane/classic/$CFG || { echo "stale tree"; exit 1; }
 grep -q GROUPER_LITE hw/pd/grouper_soc_chip_core.sv || { echo "guard: GROUPER_LITE gating missing"; exit 1; }
 grep -q "set_false_path -from \[get_ports {uart_rx gpio_\*_IN}\]" librelane/classic/grouper_chip_core.sdc || { echo "guard: uart_rx false path missing"; exit 1; }
-./sw/scripts/build_bootloader.sh --no-disasm; [ -s sw/boot/boot.vmem ] || { echo ROM FAIL; exit 1; }
+# Harden the committed boot ROM image. Rebuilding it here used the machine's own
+# compiler (cluster GCC 16.1.0 vs the pinned xPack 14.2.0), so the mask ROM drifted
+# from sw/boot/ (#50, twice). REBUILD_ROM=1 rebuilds it; commit the result.
+if [ -n "${REBUILD_ROM:-}" ]; then
+    ./sw/scripts/build_bootloader.sh --no-disasm || { echo ROM FAIL; exit 1; }
+fi
+[ -s sw/boot/boot.vmem ] && [ -s sw/boot/boot.meta.vh ] || { echo "ROM FAIL: no committed sw/boot image"; exit 1; }
+echo "boot ROM: sw/boot/boot.vmem md5 $(md5sum sw/boot/boot.vmem | cut -d' ' -f1)"
 cd librelane/classic
 # TritonCTS treats each ICG as a plain sink and never builds a tree on its Q net
 # (job 9525: 59 ICGs, 1743 gated flops unbuffered, 12.6 ns skew). Patch a private

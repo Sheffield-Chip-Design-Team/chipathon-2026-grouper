@@ -7,7 +7,9 @@ WORK=/foss/runs/pnr-${JOB_ID:-manual}; mkdir -p $WORK; rm -rf $WORK/grouper
 cp -a "$SRC/." $WORK/grouper/ || exit 1
 cd $WORK/grouper || exit 1
 grep -q SYNTH_CLOCKGATE_MIN_WIDTH librelane/classic/config.yaml || { echo "stale tree"; exit 1; }
-./sw/scripts/build_bootloader.sh --no-disasm; [ -s sw/boot/boot.vmem ] || { echo ROM FAIL; exit 1; }
+# Harden the committed sw/boot image (see pnr_slim.sh, #50); REBUILD_ROM=1 rebuilds it.
+[ -n "${REBUILD_ROM:-}" ] && { ./sw/scripts/build_bootloader.sh --no-disasm || { echo ROM FAIL; exit 1; }; }
+[ -s sw/boot/boot.vmem ] && [ -s sw/boot/boot.meta.vh ] || { echo "ROM FAIL: no committed sw/boot image"; exit 1; }
 cd librelane/classic
 # TritonCTS treats each ICG as a plain sink and never builds a tree on its Q net
 # (job 9525: 59 ICGs, 1743 gated flops unbuffered, 12.6 ns skew). Patch a private

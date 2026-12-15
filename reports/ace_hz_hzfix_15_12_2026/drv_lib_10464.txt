@@ -1,0 +1,57 @@
+== max_ss_125C_3v00: violators 0
+CORNER max_ss_125C_3v00
+max slew
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[1].u_wrapper.u_sram_macro/CLK ^
+max slew    7.09
+slew        3.02
+----------------
+Slack       4.07 (MET)
+
+max capacitance
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1161_/ZN ^
+max capacitance    0.08
+capacitance        0.01
+-----------------------
+Slack              0.08 (MET)
+
+worst slack max 0.155
+== nom_tt_025C_3v30: violators 0
+CORNER nom_tt_025C_3v30
+max slew
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[1].u_wrapper.u_sram_macro/CLK ^
+max slew    3.18
+slew        1.52
+----------------
+Slack       1.66 (MET)
+
+max capacitance
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1161_/ZN ^
+max capacitance    0.09
+capacitance        0.01
+-----------------------
+Slack              0.09 (MET)
+
+worst slack max 24.002
+== min_ff_n40C_3v60: violators 0
+CORNER min_ff_n40C_3v60
+max slew
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[1].u_wrapper.u_sram_macro/CLK ^
+max slew    1.75
+slew        0.88
+----------------
+Slack       0.87 (MET)
+
+max capacitance
+
+Pin u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1161_/ZN ^
+max capacitance    0.10
+capacitance        0.01
+-----------------------
+Slack              0.09 (MET)
+
+worst slack max 26.440
