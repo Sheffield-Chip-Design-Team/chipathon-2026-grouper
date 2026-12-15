@@ -25,7 +25,7 @@ drc=0
 for r in $(seq 1 "$rounds"); do
   if [ ! -s "$out/targets_r$r.tsv" ]; then break; fi
   echo "===== ECO round $r: $(wc -l < "$out/targets_r$r.tsv") pin(s) ====="
-  ECO_IN_ODB=$odb ECO_TARGETS=$out/targets_r$r.tsv ECO_OUT_DIR=$out/r$r ECO_NAME_PREFIX=ANTENNA_ECO_R$r \
+  ECO_IN_ODB=$odb ECO_TARGETS=$out/targets_r$r.tsv ECO_OUT_DIR=$out/r$r ECO_NAME_PREFIX=${ECO_NAME_BASE:-ANTENNA_ECO}_R$r \
     $OR "$here/antenna_eco.tcl" 2>&1 | tee "$out/eco_r$r.log"
   [ "${ECO_DRY_RUN:-0}" = 1 ] && exit 0
   odb=$out/r$r/$(basename "$ECO_IN_ODB")
