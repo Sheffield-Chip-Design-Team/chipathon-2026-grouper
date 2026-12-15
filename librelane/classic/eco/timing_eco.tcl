@@ -26,6 +26,7 @@
 #   ECO_HOLD_BUF_PCT      repair_timing -hold -max_buffer_percent (default 20)
 #   ECO_SKIP_SETUP        1: slew/cap/hold only
 #   ECO_PARASITICS        global_routing (default) | placement
+#   ECO_DPL_FLAGS         extra detailed_placement flags (-incremental ...)
 #   ECO_SPLIT_CLOCK_NETS  clock nets to split by x (ECO_SPLIT_GROUPS, ECO_SPLIT_BUF)
 #   ECO_DRT_ITERS         detailed_route -droute_end_iter (default 32)
 #   ECO_KEEPOUT_X_UM      Metal2 blockage columns while rerouting (as antenna_eco)
@@ -171,7 +172,11 @@ eco_snapshot est_after $corners
 probe_slews est_after
 
 # Legalise what the resizer added or upsized; flow limits (PL_MAX_DISPLACEMENT).
-detailed_placement -max_displacement {800 500}
+# ECO_DPL_FLAGS (e.g. "-incremental -use_diamond_legalizer"): legalise only
+# what the resizer added or moved. The default negotiation legaliser moved
+# 68k cells in job 10260 and turned every ECO into a full reroute; in job
+# 10280 that reroute stopped at 129 Metal2 DRC after 32 iterations.
+detailed_placement -max_displacement {800 500} {*}[env_or ECO_DPL_FLAGS ""]
 check_placement -verbose
 global_route -end_incremental -allow_congestion
 puts "\[ECO\] instances: $n_inst_before -> [llength [$block getInsts]] (fillers removed)"
