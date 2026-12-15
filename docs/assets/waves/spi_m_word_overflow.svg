@@ -1,0 +1,81 @@
+<svg viewBox="0 0 368 266" width="368" height="266" role="img" aria-label="SPI master: a word store meets a FIFO with room for two bytes" xmlns="http://www.w3.org/2000/svg" class="wave">
+<title>SPI master: a word store meets a FIFO with room for two bytes</title>
+<style>
+svg.wave { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.bg { fill: #ffffff; }
+.grid { stroke: #e3e6ea; stroke-width: 1; }
+.cyc, .lab { fill: #3d4651; }
+.cyc { font-size: 10px; }
+.bit { fill: none; stroke: #1f5fa8; stroke-width: 1.6; }
+.bus { fill: #eef4fb; stroke: #1f5fa8; stroke-width: 1.2; }
+.bus0 { fill: #f7f8fa; stroke: #8a96a3; stroke-width: 1.2; }
+.busx, .xx { fill: #f1d9d9; stroke: #b04848; stroke-width: 1; }
+.bv { fill: #14233a; font-size: 11px; }
+.mark { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mark-t { fill: #c0392b; font-size: 11px; }
+.shade { fill: #fff1c9; }
+.shade-t { fill: #8a6d1a; font-size: 11px; }
+.na { fill: #8a96a3; font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #16191d; }
+  .grid { stroke: #2b3138; }
+  .cyc, .lab { fill: #c4ccd5; }
+  .bit { stroke: #6fa8e8; }
+  .bus { fill: #1b2a3c; stroke: #6fa8e8; }
+  .bus0 { fill: #1d2126; stroke: #6c7783; }
+  .busx, .xx { fill: #3d2222; stroke: #d36b6b; }
+  .bv { fill: #e3eaf2; }
+  .mark { stroke: #ef7b6c; } .mark-t { fill: #ef7b6c; }
+  .shade { fill: #3a3218; } .shade-t { fill: #e0c46c; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="368" height="266"/>
+<line class="grid" x1="168" y1="20" x2="168" y2="244"/>
+<line class="grid" x1="202" y1="20" x2="202" y2="244"/>
+<line class="grid" x1="236" y1="20" x2="236" y2="244"/>
+<line class="grid" x1="270" y1="20" x2="270" y2="244"/>
+<line class="grid" x1="304" y1="20" x2="304" y2="244"/>
+<line class="grid" x1="338" y1="20" x2="338" y2="244"/>
+<text class="cyc" x="185.0" y="16" text-anchor="middle">0</text>
+<text class="cyc" x="219.0" y="16" text-anchor="middle">1</text>
+<text class="cyc" x="253.0" y="16" text-anchor="middle">2</text>
+<text class="cyc" x="287.0" y="16" text-anchor="middle">3</text>
+<text class="cyc" x="321.0" y="16" text-anchor="middle">4</text>
+<text class="cyc" x="160" y="16" text-anchor="end">cycle</text>
+<text class="lab" x="160" y="44.0" text-anchor="end">HTRANS</text>
+<polygon class="bus" points="168,40.0 172,33 198,33 202,40.0 198,47 172,47"/>
+<polygon class="bus" points="202,40.0 206,33 334,33 338,40.0 334,47 206,47"/>
+<text class="bv" x="270.0" y="44.0" text-anchor="middle">IDLE</text>
+<text class="lab" x="160" y="70.0" text-anchor="end">HADDR</text>
+<polygon class="bus" points="168,66.0 172,59 334,59 338,66.0 334,73 172,73"/>
+<text class="bv" x="253.0" y="70.0" text-anchor="middle">8000_6018</text>
+<text class="lab" x="160" y="96.0" text-anchor="end">HWDATA</text>
+<polygon class="busx" points="168,92.0 172,85 198,85 202,92.0 198,99 172,99"/>
+<text class="bv" x="185.0" y="96.0" text-anchor="middle">x</text>
+<polygon class="bus" points="202,92.0 206,85 300,85 304,92.0 300,99 206,99"/>
+<text class="bv" x="253.0" y="96.0" text-anchor="middle">DDCCBBAA</text>
+<polygon class="busx" points="304,92.0 308,85 334,85 338,92.0 334,99 308,99"/>
+<text class="bv" x="321.0" y="96.0" text-anchor="middle">x</text>
+<text class="lab" x="160" y="122.0" text-anchor="end">HREADYOUT</text>
+<polyline class="bit" points="168,111 202,111 202,125 236,125 236,125 270,125 270,111 304,111 304,111 338,111"/>
+<text class="lab" x="160" y="148.0" text-anchor="end">tx_push</text>
+<polyline class="bit" points="168,151 202,151 202,137 236,137 236,137 270,137 270,151 304,151 304,151 338,151"/>
+<text class="lab" x="160" y="174.0" text-anchor="end">tx_push_data</text>
+<polygon class="bus0" points="168,170.0 172,163 198,163 202,170.0 198,177 172,177"/>
+<text class="bv" x="185.0" y="174.0" text-anchor="middle">00</text>
+<polygon class="bus" points="202,170.0 206,163 232,163 236,170.0 232,177 206,177"/>
+<text class="bv" x="219.0" y="174.0" text-anchor="middle">AA</text>
+<polygon class="bus" points="236,170.0 240,163 266,163 270,170.0 266,177 240,177"/>
+<text class="bv" x="253.0" y="174.0" text-anchor="middle">BB</text>
+<polygon class="bus" points="270,170.0 274,163 300,163 304,170.0 300,177 274,177"/>
+<text class="bv" x="287.0" y="174.0" text-anchor="middle">CC</text>
+<polygon class="bus0" points="304,170.0 308,163 334,163 338,170.0 334,177 308,177"/>
+<text class="bv" x="321.0" y="174.0" text-anchor="middle">00</text>
+<text class="lab" x="160" y="200.0" text-anchor="end">tx_full</text>
+<polyline class="bit" points="168,203 202,203 202,203 236,203 236,203 270,203 270,189 304,189 304,189 338,189"/>
+<text class="lab" x="160" y="226.0" text-anchor="end">IRQ_STATUS.OVERFLOW</text>
+<polyline class="bit" points="168,229 202,229 202,229 236,229 236,229 270,229 270,229 304,229 304,215 338,215"/>
+<line class="mark" x1="270" y1="22" x2="270" y2="244"/>
+<text class="mark-t" x="273" y="32">1</text>
+<text class="mark-t" x="10" y="258">1  FIFO full: CC, DD dropped, transfer completes</text>
+</svg>

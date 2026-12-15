@@ -1,0 +1,125 @@
+# Quarto build of the GrouperSoC documentation (Hazard3 build, hz/ace-8k).
+#   quarto preview docs     # live site
+#   quarto render docs      # site in docs/_site
+# Check links and traceability first: make docs-check
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.md
+    - guide/*.md
+    - system/*.md
+    - blocks/*/*.md
+    - verification/*.md
+    - software/*.md
+    - archive/**/*.md
+
+website:
+  title: "GrouperSoC"
+  repo-url: https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper
+  repo-subdir: docs
+  repo-actions: [issue]
+  search: true
+  page-navigation: true
+  sidebar:
+    style: docked
+    contents:
+      - href: index.md
+        text: "Home"
+      - section: "Guide"
+        contents:
+          - guide/getting-started.md
+          - guide/flow.md
+      - section: "System"
+        contents:
+          - system/index.md
+          - system/spec.md
+          - system/verification.md
+          - system/known-issues.md
+      - section: "Blocks"
+        contents:
+          - blocks/soc/index.md
+          - section: "cpu_ss: CPU subsystem"
+            href: blocks/cpu_ss/index.md
+            contents:
+              - blocks/cpu_ss/spec.md
+              - blocks/cpu_ss/verification.md
+          - section: "rom_ss: boot ROM"
+            href: blocks/rom_ss/index.md
+            contents:
+              - blocks/rom_ss/spec.md
+              - blocks/rom_ss/verification.md
+          - section: "ram_ss: 8 KiB SRAM"
+            href: blocks/ram_ss/index.md
+            contents:
+              - blocks/ram_ss/spec.md
+              - blocks/ram_ss/verification.md
+          - section: "interconnect_ss: peripheral fabric"
+            href: blocks/interconnect/index.md
+            contents:
+              - blocks/interconnect/spec.md
+              - blocks/interconnect/verification.md
+          - section: "UART"
+            href: blocks/uart/index.md
+            contents:
+              - blocks/uart/spec.md
+              - blocks/uart/verification.md
+          - section: "GPIO and the pad mux"
+            href: blocks/gpio/index.md
+            contents:
+              - blocks/gpio/spec.md
+              - blocks/gpio/verification.md
+          - section: "SPI master"
+            href: blocks/spi_m/index.md
+            contents:
+              - blocks/spi_m/spec.md
+              - blocks/spi_m/verification.md
+          - section: "QSPI controller"
+            href: blocks/qspi/index.md
+            contents:
+              - blocks/qspi/spec.md
+              - blocks/qspi/verification.md
+          - section: "Clocks and resets"
+            href: blocks/reset_clock/index.md
+            contents:
+              - blocks/reset_clock/spec.md
+              - blocks/reset_clock/verification.md
+          - section: "chip_core: pads and the hardened macro"
+            href: blocks/chip_core/index.md
+            contents:
+              - blocks/chip_core/spec.md
+              - blocks/chip_core/verification.md
+      - section: "Verification"
+        contents:
+          - verification/index.md
+          - verification/traceability.md
+      - section: "Software"
+        contents:
+          - software/bootloader.md
+          - software/firmware.md
+      - section: "Archive"
+        href: archive/index.md
+        contents:
+          - archive/picorv32-system/01-overview.md
+          - archive/picorv32-system/02-integration.md
+          - archive/picorv32-system/03-memory-map.md
+          - archive/picorv32-system/04-cpu.md
+          - archive/picorv32-system/05-boot-and-software.md
+          - archive/picorv32-system/06-peripherals.md
+          - archive/picorv32-system/07-clock-and-reset.md
+          - archive/picorv32-system/08-verification.md
+          - archive/picorv32-system/09-physical-design.md
+          - archive/picorv32-system/10-known-issues.md
+          - archive/spi_s/spec.md
+          - archive/spi_s/verification.md
+          - archive/debug_unit/spec.md
+          - archive/debug_unit/verification.md
+          - archive/schematic-review.md
+          - archive/area-reduction-verification.md
+
+format:
+  html:
+    theme: { light: cosmo, dark: darkly }
+    toc: true
+    toc-depth: 3
+    code-copy: true
