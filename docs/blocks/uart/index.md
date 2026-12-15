@@ -41,7 +41,7 @@ legs use 625 000 baud (`CLK_DIV` = 1).
 | Hazard3 line | Signal | High while | Cleared by |
 | --- | --- | --- | --- |
 | `irq[0]` | `rx_pending` | the RX FIFO holds a byte | reading `RXDATA` until empty |
-| `irq[1]` | `error_pending` | a framing error or break has been seen | reading `STATUS` |
+| `irq[1]` | `error_pending` | a framing error, break or RX overrun has been seen | reading `STATUS` |
 
 Firmware enables each line through the `meiea` CSR (`set_irq_mask()`), and the handler in
 `sw/src/irq_vec_rv32e.S` drains the FIFO. The pulse outputs `rx_irq` and `rx_error_irq` still exist for the block
@@ -52,7 +52,7 @@ bench but are not connected in the SoC. There is no TX interrupt: firmware polls
 | Offset | Register | Fields |
 | --- | --- | --- |
 | `0x00` | `CTRL` | `ENABLE`[0], `TX_EN`[1], `RX_EN`[2], `RX_RESYNC_EN`[3], `TX_BREAK`[4], `FLUSH_TX`[5], `FLUSH_RX`[6] (one-shot), `CLK_DIV`[25:16] |
-| `0x04` | `STATUS` | `TX_EMPTY`[0], `TX_FULL`[1], `RX_EMPTY`[2], `RX_FULL`[3], `TX_ACTIVE`[4], `RX_FRAME_ERROR`[5], `RX_BREAK`[6]; a read clears bits 5 and 6 |
+| `0x04` | `STATUS` | `TX_EMPTY`[0], `TX_FULL`[1], `RX_EMPTY`[2], `RX_FULL`[3], `TX_ACTIVE`[4], `RX_FRAME_ERROR`[5], `RX_BREAK`[6], `RX_OVERRUN`[7] (a received byte was dropped because the RX FIFO was full); a read clears bits 5–7 |
 | `0x08` | `TXDATA` | write a byte into the TX FIFO; a write while full gets an ERROR response |
 | `0x0C` | `RXDATA` | pop a byte; a read while empty gets an ERROR response |
 
