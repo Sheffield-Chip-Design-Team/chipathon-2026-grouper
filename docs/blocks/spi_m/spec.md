@@ -206,14 +206,6 @@ Reading an empty RX FIFO returns the last popped value and sets
 `IRQ_STATUS.OVERFLOW`. These are the bus-side errors — the in-transfer
 `UNDERRUN`/`OVERRUN` bits are set by the wire-side FIFO events instead.
 
-::: {.callout-note}
-## Taped-out chip
-[`GRPR-SPIM-026`](#GRPR-SPIM-026) is **not** in the chip taped out from `main`: a write to `CTRL` or `CMD` is taken
-only if it covers byte lane 0, and then loads every field, so write both with 32-bit stores. The `DATA` push there
-(`742f4f1`) retires a store with at most one lane still to push, which goes in the next cycle; the firmware-visible
-behaviour below is the same. See [Known issues](../../system/known-issues.md#which-chip-these-pages-describe).
-:::
-
 ### Multi-byte push and bus stall ([`GRPR-SPIM-024`](#GRPR-SPIM-024))
 
 A `DATA` write queues one byte per asserted byte lane, **low lane first**: a

@@ -307,13 +307,6 @@ HREADYOUT,HRESP   |                       | |                       uart_rx     
 
 ## Known Limitations
 
-::: {.callout-note}
-## Taped-out chip
-`L1` and `L3` are **not** fixed on the chip taped out from `main`: write `CTRL` with a 32-bit store, and
-drain the RX FIFO before it fills. `STATUS.RX_OVERRUN` (bit 7) reads 0 there, and an overrun overwrites the oldest
-unread byte. See [Known issues](../../system/known-issues.md#firmware-for-the-taped-out-chip).
-:::
-
 Behaviours found in the RTL that are *not* requirements — they are what the block currently does, and each is either a latent bug or a deliberate omission worth recording so nobody re-derives it from scratch.
 
 | # | Limitation | Consequence |
