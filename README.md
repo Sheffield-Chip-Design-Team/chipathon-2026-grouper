@@ -2,13 +2,14 @@
 
 
 > [!IMPORTANT]
-> **Reduced build for the time being.** The current hardened netlist (`final/`)
-> is the `GROUPER_LITE` variant: **QSPI, SPI slave, the external peripheral
-> window and the debug unit are removed**. **Debug capability is limited** to the
-> UART boot ROM (memory read/write and boot-from-RAM): no CPU halt, step,
-> register access or trace. Timing is closed at **10 MHz**; max-slew violations
-> remain open. Details:
-> [`librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md`](librelane/classic/results/slim_lite_10MHz_07_12_26/NOTES.md).
+> **`final/` holds the taped-out layout**: the Hazard3 RV32EMC SoC with JTAG
+> debug, 8 KiB SRAM, UART, SPI master, QSPI and 20 GPIO, in the 1620 × 1620 µm
+> ACE slot at **10 MHz**. Setup, hold, DRC, LVS and antenna are clean; max slew
+> and max cap against LibreLane's default limits are still to be waived (#49).
+> `final/gds/` is the PDN-bridged GDS. Provenance and checks:
+> [`reports/ace_hz_int_15_12_2026/PROVENANCE.md`](reports/ace_hz_int_15_12_2026/PROVENANCE.md).
+> How the chip works: [`docs/`](docs/index.md); differences between the taped-out
+> chip and the next update: [`docs/system/known-issues.md`](docs/system/known-issues.md).
 
 # Grouper SoC — Simulation Quick Start
 
