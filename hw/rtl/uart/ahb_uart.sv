@@ -79,6 +79,10 @@ module ahb_uart #(
   // Interrupts
   output logic                  rx_irq,
   output logic                  rx_error_irq,
+  // Level versions for a CPU that does not latch pulses: rx_pending holds while
+  // the RX FIFO has data, error_pending until STATUS is read.
+  output logic                  rx_pending,
+  output logic                  error_pending,
 
   // UART interface
   output logic                  uart_tx,
@@ -170,7 +174,9 @@ module ahb_uart #(
     .uart_rx        (uart_rx)
   );
 
-  assign rx_error_irq = rx_frame_error;
+  assign rx_error_irq  = rx_frame_error;
+  assign rx_pending    = !status_rx_empty;
+  assign error_pending = status_rx_frame_error;
 
   //Generate the control signals in the address phase
   assign access       = HREADYIN && HSEL && (HTRANS == HTRANS_NONSEQ || HTRANS == HTRANS_SEQ);

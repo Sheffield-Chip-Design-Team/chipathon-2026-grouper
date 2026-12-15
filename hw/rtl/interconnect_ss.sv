@@ -23,9 +23,9 @@ module interconnect_ss #(
   // window or debug). Slots are renumbered densely below.
   localparam int NUM_SLAVES = 3
 `elsif DEBUG_PERIPH
-  localparam int NUM_SLAVES = 7
-`else
   localparam int NUM_SLAVES = 6
+`else
+  localparam int NUM_SLAVES = 5
 `endif
 )(
   // Clock and Reset
@@ -112,22 +112,7 @@ module interconnect_ss #(
   input  logic                   spi_m_HRESP
 `ifndef GROUPER_LITE
   ,
-  // SPI slave (slot 4)
-  output logic [ADDR_WIDTH-1:0]  spi_s_HADDR,
-  output logic [2:0]             spi_s_HBURST,
-  output logic                   spi_s_HMASTLOCK,
-  output logic [3:0]             spi_s_HPROT,
-  output logic [2:0]             spi_s_HSIZE,
-  output logic [1:0]             spi_s_HTRANS,
-  output logic [DATA_WIDTH-1:0]  spi_s_HWDATA,
-  output logic                   spi_s_HWRITE,
-  output logic                   spi_s_HREADYIN,
-  output logic                   spi_s_HSEL,
-  input  logic [DATA_WIDTH-1:0]  spi_s_HRDATA,
-  input  logic                   spi_s_HREADYOUT,
-  input  logic                   spi_s_HRESP,
-
-  // External peripheral window (slot 5)
+  // External peripheral window (slot 4)
   output logic [ADDR_WIDTH-1:0]  ext_periph_HADDR,
   output logic [2:0]             ext_periph_HBURST,
   output logic                   ext_periph_HMASTLOCK,
@@ -171,11 +156,10 @@ module interconnect_ss #(
 `else
   localparam int SLOT_QPSI       = 2;
   localparam int SLOT_SPI_M      = 3;
-  localparam int SLOT_SPI_S      = 4;
-  localparam int SLOT_EXT_PERIPH = 5;
+  localparam int SLOT_EXT_PERIPH = 4;
 `endif
 `ifdef DEBUG_PERIPH
-  localparam int SLOT_DEBUG      = 6;
+  localparam int SLOT_DEBUG      = 5;
 `endif
 
   // Response side of each slot, as seen by the interconnect: every slot is
@@ -206,7 +190,6 @@ module interconnect_ss #(
     `endif
       [32'h8000_6000 : 32'h8000_6fff]: hsel[SLOT_SPI_M]      = '1; // SPI Master - 4KiB
     `ifndef GROUPER_LITE
-      [32'h8000_7000 : 32'h8000_7fff]: hsel[SLOT_SPI_S]      = '1; // SPI Slave  - 4KiB
       [32'h8001_0000 : 32'h8001_ffff]: hsel[SLOT_EXT_PERIPH] = '1; // External Peripherals - 64KiB
     `endif
     `ifdef DEBUG_PERIPH
@@ -293,20 +276,6 @@ module interconnect_ss #(
   assign slot_HRESP[SLOT_SPI_M]      = spi_m_HRESP;
 
 `ifndef GROUPER_LITE
-  assign spi_s_HADDR                 = HADDR;
-  assign spi_s_HBURST                = HBURST;
-  assign spi_s_HMASTLOCK             = HMASTLOCK;
-  assign spi_s_HPROT                 = HPROT;
-  assign spi_s_HSIZE                 = HSIZE;
-  assign spi_s_HTRANS                = HTRANS;
-  assign spi_s_HWDATA                = HWDATA;
-  assign spi_s_HWRITE                = HWRITE;
-  assign spi_s_HREADYIN              = HREADY;
-  assign spi_s_HSEL                  = hsel[SLOT_SPI_S];
-  assign slot_HRDATA[SLOT_SPI_S]     = spi_s_HRDATA;
-  assign slot_HREADYOUT[SLOT_SPI_S]  = spi_s_HREADYOUT;
-  assign slot_HRESP[SLOT_SPI_S]      = spi_s_HRESP;
-
   assign ext_periph_HADDR                 = HADDR;
   assign ext_periph_HBURST                = HBURST;
   assign ext_periph_HMASTLOCK             = HMASTLOCK;
@@ -341,8 +310,16 @@ module interconnect_ss #(
   // --- Response mux ----------------------------------------------------------
   // Split signals into their own processes to avoid lint issues with multiple drivers on the same signal
 
+  // Unmapped address: two-cycle AHB ERROR (IHI 0033 5.1.3, issue #32).
+  // Cycle 1 HREADY low + HRESP high, cycle 2 both high. invalid_addr_r only
+  // updates while HREADY is high, so HRESP holds across both cycles.
+  logic err_second;
+  always_ff @(posedge HCLK, negedge HRESETn)
+    if (~HRESETn) err_second <= '0;
+    else          err_second <= invalid_addr_r && !err_second;
+
   always_comb begin
-    HREADY = 1;
+    HREADY = !(invalid_addr_r && !err_second);
     for (int j = 0; j < NUM_SLAVES; j++)
       if (mux_sel[j] == 1'b1) HREADY = slot_HREADYOUT[j];
   end
@@ -360,7 +337,5 @@ module interconnect_ss #(
         HRDATA  = slot_HRDATA[j];
       end
   end
-
-  // TODO - Add appropriate decoder error response for bad addresses? (2 cycle response)
 
 endmodule

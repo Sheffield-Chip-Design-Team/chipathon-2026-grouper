@@ -48,8 +48,8 @@ GREETING = "hi"
 # and *runs* at 0.
 RAM_BASE = 0x4000_0000
 
-# cpu_ss's RAM_ADDR_WIDTH=10 (see hw/rtl/digital_ss.sv), 1024 words.
-RAM_SIZE = 4 * 1024
+# cpu_ss's RAM_ADDR_WIDTH=11 (see hw/rtl/digital_ss.sv), 2048 words.
+RAM_SIZE = 8 * 1024
 
 # The top of RAM is not available to an image. main() in sw/boot/bootloader.c
 # is __attribute__((naked)): it emits no prologue, so it spills its locals to
@@ -123,7 +123,7 @@ def check_image(words, addr=RAM_BASE, ram_base=RAM_BASE, ram_size=RAM_USABLE):
         raise BootloaderError(
             f"image is {size} bytes at {addr:#010x}, which overruns the "
             f"usable window by {addr + size - end} bytes. RAM is {RAM_SIZE} "
-            f"bytes (cpu_ss RAM_ADDR_WIDTH=10), of which the top "
+            f"bytes (cpu_ss RAM_ADDR_WIDTH=11), of which the top "
             f"{RAM_SIZE - ram_size} are the bootloader's spill slots, leaving "
             f"{ram_size} to hold code, data, bss and the stack - check the "
             f"ram.ld link"

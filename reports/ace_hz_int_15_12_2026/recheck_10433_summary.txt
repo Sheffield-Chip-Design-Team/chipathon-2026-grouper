@@ -1,0 +1,37 @@
+===== DRC
+2026-12-15 20:57:25 +0100: Memory Usage (2279900K) :   'MT.3'               :     1 violation(s)
+2026-12-15 20:57:25 +0100: Memory Usage (2279900K) : # DRC Total Run time 630.926600852 seconds
+klayout exit 0
+DRC violations: 3
+  M4.4: 1
+  M5.4: 1
+  MT.3: 1
+===== LVS
+Total of 7 warnings.
+exttospice finished.
+magic exit 0
+Number of nets: 10                         |Number of nets: 10                         
+Number of devices: 24                      |Number of devices: 24                      
+Number of nets: 19                         |Number of nets: 19                         
+Number of devices: 29884                   |Number of devices: 29884                   
+Number of nets: 29851                      |Number of nets: 29851                      
+Final result: Circuits match uniquely.
+LVS Done.
+netgen exit 0
+===== STA
+-- max_ss_125C_3v00
+worst slack max 0.885
+worst slack min 1.202
+tns max 0.000
+179
+-- min_ff_n40C_3v60
+worst slack max 26.255
+worst slack min 0.154
+tns max 0.000
+58
+-- nom_tt_025C_3v30
+worst slack max 23.689
+worst slack min 0.469
+tns max 0.000
+84
+===== artefacts in /foss/runs/signoff-check-10433

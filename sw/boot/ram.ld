@@ -21,13 +21,13 @@
  *  which is where RAM answers while the bootloader itself is still running
  *  from ROM. See the decode in hw/rtl/cpu_ss.sv.
  *
- *  4 KiB is cpu_ss's RAM_ADDR_WIDTH=10 (hw/rtl/digital_ss.sv). Everything -
+ *  8 KiB is cpu_ss's RAM_ADDR_WIDTH=11 (hw/rtl/digital_ss.sv). Everything -
  *  code, data, bss and the stack - has to fit in it.
  */
 
 MEMORY
 {
-   RAM   (rwx) : ORIGIN = 0x00000000, LENGTH = 4K
+   RAM   (rwx) : ORIGIN = 0x00000000, LENGTH = 8K
 }
 
 
@@ -108,16 +108,6 @@ SECTIONS
       . = ALIGN(4);        /* Align the end of the section */
       _ebss = .;           /* Provide the name for the end of this section */
 
-   } > RAM
-
-   .irq :
-   {
-      . = ALIGN(4);        /* Align the start of the section */
-      _sirq = .;           /* Provide the name for the start of this section */
-
-      *(.irq.regs)
-
-      _eirq = .;           /* Provide the name for the end of this section */
    } > RAM
 
 

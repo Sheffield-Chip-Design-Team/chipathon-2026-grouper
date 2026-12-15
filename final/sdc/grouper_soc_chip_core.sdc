@@ -9,6 +9,11 @@ create_clock -name clk -period 100.0000 [get_ports {clk}]
 set_clock_transition 0.1500 [get_clocks {clk}]
 set_clock_uncertainty 0.2500 clk
 set_propagated_clock [get_clocks {clk}]
+create_clock -name jtag_tck -period 100.0000 [get_ports {jtag_tck}]
+set_clock_uncertainty 0.2500 jtag_tck
+set_clock_groups -name group1 -asynchronous \
+ -group [get_clocks {clk}]\
+ -group [get_clocks {jtag_tck}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_0_IN}]
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_0_IN}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_10_IN}]
@@ -23,6 +28,14 @@ set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpi
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_14_IN}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_15_IN}]
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_15_IN}]
+set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_16_IN}]
+set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_16_IN}]
+set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_17_IN}]
+set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_17_IN}]
+set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_18_IN}]
+set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_18_IN}]
+set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_19_IN}]
+set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_19_IN}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_1_IN}]
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_1_IN}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_2_IN}]
@@ -41,6 +54,8 @@ set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpi
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_8_IN}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {gpio_9_IN}]
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {gpio_9_IN}]
+set_input_delay 20.0000 -clock [get_clocks {jtag_tck}] -add_delay [get_ports {jtag_tdi}]
+set_input_delay 20.0000 -clock [get_clocks {jtag_tck}] -add_delay [get_ports {jtag_tms}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {rst_n}]
 set_input_delay 20.0000 -clock [get_clocks {clk}] -max -add_delay [get_ports {rst_n}]
 set_input_delay 0.0000 -clock [get_clocks {clk}] -min -add_delay [get_ports {uart_rx}]
@@ -112,6 +127,42 @@ set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_1
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_15_PDRV1}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_15_PU}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_15_SL}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_CS}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_IE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_OE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_OUT}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_PD}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_PDRV0}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_PDRV1}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_PU}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_16_SL}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_CS}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_IE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_OE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_OUT}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_PD}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_PDRV0}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_PDRV1}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_PU}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_17_SL}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_CS}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_IE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_OE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_OUT}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_PD}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_PDRV0}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_PDRV1}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_PU}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_18_SL}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_CS}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_IE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_OE}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_OUT}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_PD}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_PDRV0}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_PDRV1}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_PU}]
+set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_19_SL}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_1_CS}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_1_IE}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_1_OE}]
@@ -193,6 +244,7 @@ set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_9
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_9_PDRV1}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_9_PU}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {gpio_9_SL}]
+set_output_delay 20.0000 -clock [get_clocks {jtag_tck}] -add_delay [get_ports {jtag_tdo_OUT}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst_n_PD}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {rst_n_PU}]
 set_output_delay 20.0000 -clock [get_clocks {clk}] -add_delay [get_ports {uart_rx_PD}]
@@ -218,6 +270,10 @@ set_false_path\
            [get_ports {gpio_13_IN}]\
            [get_ports {gpio_14_IN}]\
            [get_ports {gpio_15_IN}]\
+           [get_ports {gpio_16_IN}]\
+           [get_ports {gpio_17_IN}]\
+           [get_ports {gpio_18_IN}]\
+           [get_ports {gpio_19_IN}]\
            [get_ports {gpio_1_IN}]\
            [get_ports {gpio_2_IN}]\
            [get_ports {gpio_3_IN}]\
@@ -228,6 +284,21 @@ set_false_path\
            [get_ports {gpio_8_IN}]\
            [get_ports {gpio_9_IN}]\
            [get_ports {uart_rx}]]
+set_false_path\
+    -to [list [get_ports {jtag_tck_PD}]\
+           [get_ports {jtag_tck_PU}]\
+           [get_ports {jtag_tdi_PD}]\
+           [get_ports {jtag_tdi_PU}]\
+           [get_ports {jtag_tdo_CS}]\
+           [get_ports {jtag_tdo_IE}]\
+           [get_ports {jtag_tdo_OE}]\
+           [get_ports {jtag_tdo_PD}]\
+           [get_ports {jtag_tdo_PDRV0}]\
+           [get_ports {jtag_tdo_PDRV1}]\
+           [get_ports {jtag_tdo_PU}]\
+           [get_ports {jtag_tdo_SL}]\
+           [get_ports {jtag_tms_PD}]\
+           [get_ports {jtag_tms_PU}]]
 ###############################################################################
 # Environment
 ###############################################################################
@@ -296,6 +367,42 @@ set_load -pin_load 0.0729 [get_ports {gpio_15_PDRV0}]
 set_load -pin_load 0.0729 [get_ports {gpio_15_PDRV1}]
 set_load -pin_load 0.0729 [get_ports {gpio_15_PU}]
 set_load -pin_load 0.0729 [get_ports {gpio_15_SL}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_CS}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_IE}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_OE}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_OUT}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_PD}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_PDRV0}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_PDRV1}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_PU}]
+set_load -pin_load 0.0729 [get_ports {gpio_16_SL}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_CS}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_IE}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_OE}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_OUT}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_PD}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_PDRV0}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_PDRV1}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_PU}]
+set_load -pin_load 0.0729 [get_ports {gpio_17_SL}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_CS}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_IE}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_OE}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_OUT}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_PD}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_PDRV0}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_PDRV1}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_PU}]
+set_load -pin_load 0.0729 [get_ports {gpio_18_SL}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_CS}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_IE}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_OE}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_OUT}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_PD}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_PDRV0}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_PDRV1}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_PU}]
+set_load -pin_load 0.0729 [get_ports {gpio_19_SL}]
 set_load -pin_load 0.0729 [get_ports {gpio_1_CS}]
 set_load -pin_load 0.0729 [get_ports {gpio_1_IE}]
 set_load -pin_load 0.0729 [get_ports {gpio_1_OE}]
@@ -377,6 +484,21 @@ set_load -pin_load 0.0729 [get_ports {gpio_9_PDRV0}]
 set_load -pin_load 0.0729 [get_ports {gpio_9_PDRV1}]
 set_load -pin_load 0.0729 [get_ports {gpio_9_PU}]
 set_load -pin_load 0.0729 [get_ports {gpio_9_SL}]
+set_load -pin_load 0.0729 [get_ports {jtag_tck_PD}]
+set_load -pin_load 0.0729 [get_ports {jtag_tck_PU}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdi_PD}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdi_PU}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_CS}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_IE}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_OE}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_OUT}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_PD}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_PDRV0}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_PDRV1}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_PU}]
+set_load -pin_load 0.0729 [get_ports {jtag_tdo_SL}]
+set_load -pin_load 0.0729 [get_ports {jtag_tms_PD}]
+set_load -pin_load 0.0729 [get_ports {jtag_tms_PU}]
 set_load -pin_load 0.0729 [get_ports {rst_n_PD}]
 set_load -pin_load 0.0729 [get_ports {rst_n_PU}]
 set_load -pin_load 0.0729 [get_ports {uart_rx_PD}]
@@ -396,5 +518,5 @@ set_timing_derate -late 1.0500
 # Design Rules
 ###############################################################################
 set_max_transition 3.0000 [current_design]
-set_max_capacitance 6.0000 [current_design]
+set_max_capacitance 0.2000 [current_design]
 set_max_fanout 32.0000 [current_design]

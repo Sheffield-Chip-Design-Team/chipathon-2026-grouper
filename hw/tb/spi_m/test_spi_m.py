@@ -894,3 +894,164 @@ async def test_irq_output(dut):
     await ahb_write(dut, IRQ_STATUS, IRQ_TXN_COMPLETE)
     await Timer(50, unit="ns")
     assert int(dut.irq.value) == 0, "irq not cleared after W1C"
+
+
+# ---------------------------------------------------------------------------
+# Pipelined bus tests (#45)
+# ---------------------------------------------------------------------------
+# ahb_write()/ahb_read() above always put an IDLE with HSEL=0 between
+# transfers. Hazard3 behind cpu_ss does not: it pipelines a store's address
+# phase into the previous data phase, and it drives IDLE with HADDR (so HSEL)
+# still decoding to this slave. These tests drive the bus cycle by cycle, the
+# way a real AHB-Lite manager does, and check AHB-Lite IHI 0033C 3.2: an IDLE
+# transfer gets a zero-wait OKAY.
+
+class _Xfer:
+    def __init__(self, addr=DATA, data=0, size=HSIZE_WORD, write=True, idle=False):
+        self.addr, self.data, self.size, self.write, self.idle = addr, data, size, write, idle
+        self.waits = 0
+        self.hresp = 0
+
+
+def store(data, size=HSIZE_WORD, addr=DATA):
+    return _Xfer(addr=addr, data=data, size=size)
+
+
+def idle_selected(addr=DATA):
+    """IDLE with HSEL still high, as cpu_ss drives it behind Hazard3."""
+    return _Xfer(addr=addr, write=False, idle=True)
+
+
+async def ahb_pipeline(dut, xfers):
+    """Drive xfers back to back: each address phase overlaps the previous data phase.
+
+    Address and control are held while HREADYOUT is low (AHB-Lite 3.7.2), and so
+    is HWDATA. Returns xfers with .waits and .hresp filled in.
+    """
+    queue = list(xfers)
+    addr_ph = None          # transfer in its address phase
+    data_ph = None          # transfer in its data phase
+    ready = True            # HREADY sampled in the previous cycle
+    while queue or addr_ph or data_ph:
+        await RisingEdge(dut.HCLK)
+        if ready:
+            data_ph = addr_ph
+            addr_ph = queue.pop(0) if queue else None
+            if addr_ph is None:
+                dut.HSEL.value = 0
+                dut.HTRANS.value = 0
+                dut.HWRITE.value = 0
+            else:
+                dut.HSEL.value = 1
+                dut.HADDR.value = addr_ph.addr
+                dut.HSIZE.value = addr_ph.size
+                dut.HWRITE.value = int(addr_ph.write)
+                dut.HTRANS.value = 0 if addr_ph.idle else 0b10
+            if data_ph is not None and data_ph.write and not data_ph.idle:
+                dut.HWDATA.value = data_ph.data
+        await FallingEdge(dut.HCLK)
+        ready = bool(int(dut.HREADYOUT.value))
+        dut.HREADYIN.value = int(ready)
+        if data_ph is not None:
+            data_ph.hresp |= int(dut.HRESP.value)
+            if not ready:
+                data_ph.waits += 1
+        elif not ready:
+            raise AssertionError("HREADYOUT low with no transfer in its data phase")
+    dut.HSEL.value = 0
+    dut.HTRANS.value = 0
+    return xfers
+
+
+def check_idles_zero_wait(xfers):
+    stalled = [i for i, x in enumerate(xfers) if x.idle and (x.waits or x.hresp)]
+    assert not stalled, "IDLE transfers %s got wait states or ERROR (IHI 0033C 3.2)" % stalled
+
+
+@spi_m_test()
+async def test_pipelined_byte_stores(dut):
+    """Back-to-back byte stores to DATA all reach MOSI, none is lost (#45)."""
+    await init_test(dut)
+    await configure(dut)
+    payload = [0x11, 0x22, 0x33]
+    monitor = SpiMonitor(dut).start()
+
+    xfers = await ahb_pipeline(
+        dut, [store(b, size=HSIZE_BYTE) for b in payload] + [idle_selected()])
+    check_idles_zero_wait(xfers)
+
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
+                                       data_en=1, dir_read=0, data_len=len(payload)))
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE] + payload,
+                 "MOSI after pipelined byte stores")
+
+
+@spi_m_test()
+async def test_overflowing_word_store_no_idle_stall(dut):
+    """A word store into 1 free slot: 1 lane kept, 3 dropped, OVERFLOW set,
+    and the IDLE transfers right behind it are zero-wait (#45)."""
+    await init_test(dut)
+    await configure(dut)
+    await push_tx(dut, [0xA0, 0xA1, 0xA2])
+    await ahb_write(dut, IRQ_STATUS, 0x3F)
+
+    xfers = await ahb_pipeline(dut, [store(0xDDCCBBAA)] + [idle_selected() for _ in range(6)])
+    check_idles_zero_wait(xfers)
+    assert xfers[0].hresp == 0, "the store itself errored"
+
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert irq & IRQ_OVERFLOW, "OVERFLOW not set when 3 lanes were dropped"
+
+    monitor = SpiMonitor(dut).start()
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
+                                       data_en=1, dir_read=0, data_len=4))
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0xA0, 0xA1, 0xA2, 0xAA],
+                 "MOSI after an overflowing word store")
+    status, _ = await ahb_read(dut, STATUS)
+    assert status & ST_TX_EMPTY, "dropped lanes were still queued in the TX FIFO"
+
+
+@spi_m_test()
+async def test_overflow_race_while_draining(dut):
+    """Word stores into a full FIFO while a transfer frees slots: every IDLE
+    stays zero-wait and MOSI carries stored lanes in store order (#45)."""
+    import random
+    rng = random.Random(45)
+    await init_test(dut)
+    await configure(dut)
+    await push_tx(dut, [0xF0, 0xF1, 0xF2, 0xF3])
+    n_data = 20
+    monitor = SpiMonitor(dut).start()
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1,
+                                       data_en=1, dir_read=0, data_len=n_data))
+
+    sequence, lanes = [], []
+    for k in range(60):
+        word = 0
+        for lane in range(4):
+            tag = (k << 2) | lane
+            word |= tag << (8 * lane)
+            lanes.append(tag)
+        sequence.append(store(word))
+        sequence += [idle_selected() for _ in range(rng.randint(0, 20))]
+    xfers = await ahb_pipeline(dut, sequence)
+    check_idles_zero_wait(xfers)
+
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    wire = monitor.mosi_bytes
+    assert wire[0] == OP_SPI_WRITE and wire[1:5] == [0xF0, 0xF1, 0xF2, 0xF3], \
+        "transfer did not start with the prefilled bytes: %s" % wire[:5]
+    data = wire[5:1 + n_data]
+    it = iter(lanes)
+    assert all(b in it for b in data), \
+        "MOSI data is not the stored lanes in order: %s" % " ".join("%02X" % b for b in data)
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert irq & IRQ_OVERFLOW, "OVERFLOW never set although stores hit a full FIFO"
