@@ -295,11 +295,16 @@ module cpu_ss
   // then resetting would leave a store done that the CPU never saw complete.
   assign cpu_rst_hold = cpu_rst_req && (dph_rom || dph_ram) && !dph_write;
 
-  assign c_hready = !rst_n_cpu    ? 1'b1
-                  : cpu_rst_hold  ? 1'b0
-                  : dph_ext       ? HREADY
-                  :                 !read_wait;
-  assign c_hresp  = rst_n_cpu && dph_ext && HRESP;
+  // HREADY arrives late (it comes back through a peripheral), so it passes
+  // through a single mux here; every select and the local ready are early.
+  // dph_ext and cpu_rst_hold (a ROM/RAM data phase) are never both set while
+  // the CPU runs.
+  logic ext_live, local_ready;
+  assign ext_live    = dph_ext && rst_n_cpu;
+  assign local_ready = !rst_n_cpu || (!cpu_rst_hold && !read_wait);
+
+  assign c_hready = ext_live ? HREADY : local_ready;
+  assign c_hresp  = ext_live && HRESP;
   assign accept   = c_hready && c_htrans[1];
   assign collide  = accept && sel_ram && !c_hwrite && dph_ram && dph_write;
 
@@ -381,7 +386,8 @@ module cpu_ss
   assign HPROT     = c_hprot;
   assign HSIZE     = c_hsize;
   assign HTRANS    = (sel_ext && !read_wait && !cpu_rst_hold && rst_n_cpu) ? c_htrans : 2'b00;
-  assign HWDATA    = ext_orphan ? ext_wdata_q : c_hwdata;
+  // rst_n_cpu alone selects: outside an orphaned data phase HWDATA is unused.
+  assign HWDATA    = rst_n_cpu ? c_hwdata : ext_wdata_q;
   assign HWRITE    = c_hwrite;
 
 endmodule
