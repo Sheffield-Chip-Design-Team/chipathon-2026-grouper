@@ -849,22 +849,60 @@ DRT_OPT_ITERS: 32
 #   VSS stripe, lattice pos x=293.44:  edges 290.92 .. 295.96
 #   VDD stripe, lattice pos x=1465.52: edges 1463.00 .. 1468.04
 # Re-derive if PDN_VOFFSET/PDN_VPITCH/PDN_VWIDTH ever change -- these are not
-# coupled to those variables, they are one-off blockages for the two columns
+# coupled to those variables, they are one-off blockages for the columns
 # actually observed to short, not a general rule.
 # List of lists, not flat strings -- LibreLane refuses to auto-convert a
 # "layer llx lly urx ury" string to the list it wants here (job 5337,
 # ERROR "Refusing to automatically convert string at 'ROUTING_OBSTRUCTIONS[0]'
 # to list"). Each entry is [layer, llx, lly, urx, ury].
 #
-# ACE: the two strap columns above are at the same absolute x (see
+# ACE: the strap columns above are at the same absolute x (see
 # PDN_VOFFSET), extended to the 1620 um die height. The last two entries keep
 # signal routing out of the west-edge band where the PDN bridges go in after
 # streamout: the template's VSS fingers (y 16.36-88.64) and VDD fingers
 # (y 116.36-188.64), from the die edge to core llx (15.12). The first signal
 # pin on that edge (clk) is at y 218.76, so nothing needs that band.
+# ACE (#46): every vertical Metal2 PDN stripe, at its exact footprint, from
+# scripts/list_m2_straps.tcl on this config's GeneratePDN odb. Three were
+# listed by hand before; a timing-ECO reroute shorted into a fourth
+# (x 651.56) and the first full run with the #44/#45 fixes shorted three
+# dmi_prdata nets into the SRAM-grid stripes at x 1102.36 and 1192.52 when
+# post-route antenna diodes were inserted. Regenerate if the PDN or the
+# macro placement changes.
 ROUTING_OBSTRUCTIONS:
-  - ["Metal2", 290.92, 0, 295.96, 1620]
-  - ["Metal2", 1463.00, 0, 1468.04, 1620]
+  - ["Metal2", 20.44, 19.30, 25.48, 1603.58]   # VDD
+  - ["Metal2", 110.60, 15.38, 115.64, 1599.66]   # VSS
+  - ["Metal2", 200.76, 552.42, 205.80, 725.50]   # VDD
+  - ["Metal2", 200.76, 1265.86, 205.80, 1603.58]   # VDD
+  - ["Metal2", 290.92, 548.50, 295.96, 729.42]   # VSS
+  - ["Metal2", 290.92, 1269.78, 295.96, 1599.66]   # VSS
+  - ["Metal2", 381.08, 552.42, 386.12, 725.50]   # VDD
+  - ["Metal2", 381.08, 1265.86, 386.12, 1603.58]   # VDD
+  - ["Metal2", 471.24, 548.50, 476.28, 729.42]   # VSS
+  - ["Metal2", 471.24, 1269.78, 476.28, 1599.66]   # VSS
+  - ["Metal2", 561.40, 552.42, 566.44, 725.50]   # VDD
+  - ["Metal2", 561.40, 1265.86, 566.44, 1603.58]   # VDD
+  - ["Metal2", 651.56, 548.50, 656.60, 729.42]   # VSS
+  - ["Metal2", 651.56, 1269.78, 656.60, 1599.66]   # VSS
+  - ["Metal2", 741.72, 552.42, 746.76, 725.50]   # VDD
+  - ["Metal2", 741.72, 1265.86, 746.76, 1603.58]   # VDD
+  - ["Metal2", 831.88, 548.50, 836.92, 729.42]   # VSS
+  - ["Metal2", 831.88, 1269.78, 836.92, 1599.66]   # VSS
+  - ["Metal2", 922.04, 552.42, 927.08, 725.50]   # VDD
+  - ["Metal2", 922.04, 1265.86, 927.08, 1603.58]   # VDD
+  - ["Metal2", 1012.20, 548.50, 1017.24, 729.42]   # VSS
+  - ["Metal2", 1012.20, 1269.78, 1017.24, 1599.66]   # VSS
+  - ["Metal2", 1102.36, 552.42, 1107.40, 725.50]   # VDD
+  - ["Metal2", 1102.36, 1265.86, 1107.40, 1603.58]   # VDD
+  - ["Metal2", 1192.52, 548.50, 1197.56, 729.42]   # VSS
+  - ["Metal2", 1192.52, 1269.78, 1197.56, 1599.66]   # VSS
+  - ["Metal2", 1282.68, 552.42, 1287.72, 725.50]   # VDD
+  - ["Metal2", 1282.68, 1265.86, 1287.72, 1603.58]   # VDD
+  - ["Metal2", 1372.84, 548.50, 1377.88, 729.42]   # VSS
+  - ["Metal2", 1372.84, 1269.78, 1377.88, 1599.66]   # VSS
+  - ["Metal2", 1463.00, 19.30, 1468.04, 1603.58]   # VDD
+  - ["Metal2", 1553.16, 15.38, 1558.20, 1599.66]   # VSS
+  # West-edge PDN bridge band (see above).
   - ["Metal2", 0, 14, 15.12, 191]
   - ["Metal3", 0, 14, 15.12, 191]
 
