@@ -45,8 +45,8 @@ _start:
     call  putc
     li    a0, 'K'
     call  putc
-done:
-    li    a3, 0x5a5a1234       // left in a3 for the debugger to read
+    li    a3, 0x5a5a1234       // left in a3 for the debugger to read; set once,
+done:                              // so a halt anywhere in the loop sees all of it
     j     done
 
 fail:
