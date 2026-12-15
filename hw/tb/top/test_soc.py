@@ -1040,7 +1040,7 @@ async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
 # Firmware that needs the testbench to do something - drive a console, stream
 # GPIO - has its own test below. Everything else only has to run to completion.
 FW_TEST = os.environ.get("FW_TEST", "")
-DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m")
+DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight")
 
 # Whether the ROM holds the bootloader rather than an application image, which
 # is what the `boot` target builds. The file's presence and content is the
@@ -1116,6 +1116,10 @@ async def test_preloaded_boot(dut):
     """
     pads, uart = await bring_up(dut)
     watch_bus_error(dut)
+    if os.environ.get("WAVE_WINDOW", "") not in ("", "0"):
+        # Log the cycles around each bank switch; see wave_window.py.
+        from hw.tb.top.wave_window import watch_bank_switches
+        watch_bank_switches(dut)
 
     await uart.wait_for(bootloader.GREETING)
 
@@ -1416,6 +1420,28 @@ async def drive_spi_m(dut, pads, uart):
     )
 
 
+async def drive_reset_inflight(dut, pads, uart):
+    """Run sw/tests/test_reset_inflight.c against an APS6404L model (#44).
+
+    Round 1 of the firmware puts a 32-bit SPI master DATA store in flight as
+    the bank switch resets the CPU; round 2 sends what that store pushed to
+    the PSRAM and reads it back. The firmware checks the read-back; this
+    checks the same bytes on the wire, independently of the CPU.
+    """
+    psram = PsramPadSlave(dut, pads).start()
+    await expect_test_result(uart, "reset_inflight")
+    psram.stop()
+    psram.device.check_termination()
+
+    written = psram.device.last(APS_OP_WRITE)
+    assert written is not None, "the APS6404L saw no write"
+    expected = bytes((0xAA, 0xBB, 0xCC, 0xDD))
+    assert written["written"] == expected, (
+        f"the in-flight store pushed {written['written'].hex()}, "
+        f"expected {expected.hex()}"
+    )
+
+
 async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
     """Score whatever image is running now.
 
@@ -1439,6 +1465,8 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_qspi(dut, uart)
     elif FW_TEST == "spi_m":
         await drive_spi_m(dut, pads, uart)
+    elif FW_TEST == "reset_inflight":
+        await drive_reset_inflight(dut, pads, uart)
     else:
         await expect_test_result(uart, FW_TEST or "firmware", timeout_ms=timeout_ms)
 
