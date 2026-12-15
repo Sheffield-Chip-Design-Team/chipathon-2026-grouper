@@ -212,6 +212,29 @@ module cpu_ss
   // IDCODE: bit 0 must be 1 (IEEE 1149.1); OpenOCD's -expected-id must match.
   localparam logic [31:0] JTAG_IDCODE = 32'h0000_0067;
 
+`ifdef FPGA_BSCAN_DTM
+  // FPGA only (fpga/grouper_nexys4ddr.core): the DTM's two registers are hung off
+  // the Xilinx chip TAP (BSCANE2 USER3 = DTMCS, USER4 = DMI), so OpenOCD debugs
+  // the core over the same USB-JTAG that programs the FPGA. The jtag_* pins are
+  // unused and TDO is held low.
+  hazard3_xilinx7_jtag_dtm #(
+    .SEL_DTMCS (3),
+    .SEL_DMI   (4)
+  ) u_dtm (
+    .dmihardreset_req (dmihardreset_req),
+    .clk_dmi          (HCLK),
+    .rst_n_dmi        (rst_n_dmi),
+    .dmi_psel         (dmi_psel),
+    .dmi_penable      (dmi_penable),
+    .dmi_pwrite       (dmi_pwrite),
+    .dmi_paddr        (dmi_paddr),
+    .dmi_pwdata       (dmi_pwdata),
+    .dmi_prdata       (dmi_prdata),
+    .dmi_pready       (dmi_pready),
+    .dmi_pslverr      (dmi_pslverr)
+  );
+  assign jtag_tdo = 1'b0;
+`else
   hazard3_jtag_dtm #(
     .IDCODE (JTAG_IDCODE)
   ) u_dtm (
@@ -232,6 +255,7 @@ module cpu_ss
     .dmi_pready       (dmi_pready),
     .dmi_pslverr      (dmi_pslverr)
   );
+`endif
 
   hazard3_dm #(
     .N_HARTS  (1),

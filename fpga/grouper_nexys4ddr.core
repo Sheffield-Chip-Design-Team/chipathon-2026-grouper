@@ -1,0 +1,147 @@
+CAPI=2:
+name: sharc:fpga:grouper_nexys4ddr:0.1.0
+description: >
+  GrouperSoC (the taped-out RTL) on a Digilent Nexys 4 DDR / Nexys A7-100T at
+  50 MHz. See fpga/README.md.
+
+# The SoC file list mirrors grouper_soc.core's rtl fileset (keep the two in
+# step). This core does not depend on grouper_soc itself: that core puts the
+# silicon boot ROM (sw/boot) on the include path, and it pulls the SRAM core,
+# whose model has the same module name as fpga/rtl/sram1024x8_ramb18.v.
+
+parameters:
+  FPGA:
+    datatype: bool
+    paramtype: vlogdefine
+    description: FPGA branches in hw/rtl/common (BUFGCE clock gate, ASYNC_REG synchronisers).
+    default: true
+  FPGA_BSCAN_DTM:
+    datatype: bool
+    paramtype: vlogdefine
+    description: RISC-V debug through the FPGA's own TAP (hw/rtl/cpu_ss.sv).
+    default: true
+  ROM_INIT_CONST:
+    datatype: bool
+    paramtype: vlogdefine
+    description: Build the boot ROM from fpga/boot/boot.vmem (the 50 MHz bootloader).
+    default: true
+
+filesets:
+  soc:
+    depend:
+      - sharc:common_ip:common:0.0.1
+      - sharc:pd_ip:gf180mcu_rst_buf:0.0.1
+      - sharc:amba_ip:ahb3lite_pkg:0.0.1
+      - sharc:comms_ip:ahb_uart:0.0.1
+      - sharc:comms_ip:ahb_spi_m:0.0.1
+      - sharc:comms_ip:ahb_qspi:0.0.1
+      - sharc:comms_ip:ahb_gpio_ctrl:0.0.1
+    files:
+
+      - ../hw/rtl/interconnect/ahb_debug.sv:                 {file_type: systemVerilogSource}
+      - ../hw/rtl/interconnect/ahb_conn_buff.sv:             {file_type: systemVerilogSource}
+      - ../hw/rtl/interconnect/ahb_stub_slave.sv:            {file_type: systemVerilogSource}
+      - ../hw/rtl/interconnect_ss.sv:                        {file_type: systemVerilogSource}
+
+      - ../ip/hazard3/hdl/hazard3_config.vh:                   {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_config_inst.vh:              {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_csr_addr.vh:                 {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_ops.vh:                      {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_rvfi_monitor.vh:             {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_rvfi_standalone_defs.vh:     {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_width_const.vh:              {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/rv_opcodes.vh:                       {file_type: verilogSource, is_include_file: true, include_path: ../ip/hazard3/hdl}
+      - ../ip/hazard3/hdl/hazard3_core.v:                      {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_cpu_1port.v:                 {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_alu.v:                 {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_branchcmp.v:           {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_mul_fast.v:            {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_muldiv_seq.v:          {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_onehot_encode.v:       {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_onehot_priority.v:     {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_onehot_priority_dynamic.v: {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_priority_encode.v:     {file_type: verilogSource}
+      - ../ip/hazard3/hdl/arith/hazard3_shift_barrel.v:        {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_csr.v:                       {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_decode.v:                    {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_frontend.v:                  {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_instr_decompress.v:          {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_irq_ctrl.v:                  {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_pmp.v:                       {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_power_ctrl.v:                {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_regfile_1w2r.v:              {file_type: verilogSource}
+      - ../ip/hazard3/hdl/hazard3_triggers.v:                  {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/dm/hazard3_dm.v:               {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/dtm/hazard3_jtag_dtm.v:        {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/dtm/hazard3_jtag_dtm_core.v:   {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/dtm/hazard3_xilinx7_jtag_dtm.v: {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/cdc/hazard3_apb_async_bridge.v: {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/cdc/hazard3_reset_sync.v:      {file_type: verilogSource}
+      - ../ip/hazard3/hdl/debug/cdc/hazard3_sync_1bit.v:       {file_type: verilogSource}
+      - ../hw/rtl/cpu_ss.sv:                                 {file_type: systemVerilogSource}
+      - ../hw/rtl/rom_ss.sv:                                 {file_type: systemVerilogSource}
+      - ../hw/rtl/ram_ss.sv:                                 {file_type: systemVerilogSource}
+
+      - ../hw/rtl/io_ss.sv:                                  {file_type: systemVerilogSource}
+      - ../hw/rtl/periph_ss.sv:                              {file_type: systemVerilogSource}
+      - ../hw/rtl/digital_ss.sv:                             {file_type: systemVerilogSource}
+      - ../hw/rtl/grouper_soc_top.sv:                        {file_type: systemVerilogSource}
+      - ../hw/pd/wrappers/gf180mcu_ocd_sram_1024x8m8wm1_wrapper.sv: {file_type: systemVerilogSource}
+
+  board:
+    files:
+      - boot/boot.vmem:                 {file_type: systemVerilogSource, is_include_file: true}
+      - boot/boot.meta.vh:              {file_type: systemVerilogSource, is_include_file: true}
+      - rtl/sram1024x8_ramb18.v:        {file_type: verilogSource}
+      - rtl/spi_7seg.sv:                {file_type: systemVerilogSource}
+      - rtl/uart_autoboot.sv:           {file_type: systemVerilogSource}
+      - rtl/grouper_nexys4ddr_top.sv:   {file_type: systemVerilogSource}
+
+  vivado:
+    files:
+      - constr/nexys4ddr_pins.xdc:      {file_type: xdc}
+      - constr/nexys4ddr_timing.xdc:    {file_type: xdc}
+      - scripts/write_mmi.tcl:          {file_type: user}
+      - scripts/vivado_hooks.tcl:       {file_type: tclSource}
+
+  sim:
+    files:
+      - sim/xilinx_stubs.v:             {file_type: verilogSource}
+
+targets:
+  default: &nexys4ddr
+    description: Vivado project and bitstream for the Nexys 4 DDR / A7-100T.
+    default_tool: vivado
+    filesets: [soc, board, vivado]
+    parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
+    toplevel: grouper_nexys4ddr_top
+    tools:
+      vivado:
+        part: xc7a100tcsg324-1
+        pgm: vivado
+
+  nexys4ddr:
+    <<: *nexys4ddr
+
+  # Cluster checks with behavioural stand-ins for the Xilinx primitives.
+  lint:
+    description: Verilator lint of the board top with fpga/sim/xilinx_stubs.v.
+    default_tool: verilator
+    filesets: [soc, board, sim]
+    parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
+    toplevel: grouper_nexys4ddr_top
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options: [--sv, -Wno-fatal, -Wno-TIMESCALEMOD, -Wno-MULTITOP]
+
+  sim:
+    description: cocotb test of the board top (fpga/sim/test_nexys4ddr.py). Needs the repo root on PYTHONPATH.
+    filesets: [soc, board, sim]
+    parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
+    toplevel: grouper_nexys4ddr_top
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: fpga.sim.test_nexys4ddr
+      verilator_options: [-Wno-TIMESCALEMOD, -Wno-fatal, --sv, --public-flat-rw]
