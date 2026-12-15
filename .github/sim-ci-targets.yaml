@@ -380,6 +380,21 @@ targets:
     coverage_scope: full
     fw_test: "qspi"
 
+  # A bank switch with a SPI master word store in flight (#44): cpu_ss must
+  # hold the CPU reset until the store completes. Round 2 of the firmware
+  # sends what the store pushed to the APS6404L model and reads it back;
+  # drive_reset_inflight() in test_soc.py checks the bytes on the wire.
+  - name: sw_reset_inflight
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "reset_inflight"
+
   # Hazard3: boot over the UART, then halt and inspect the CPU over JTAG.
   - name: hazard3_jtag
     group: directed_tb
