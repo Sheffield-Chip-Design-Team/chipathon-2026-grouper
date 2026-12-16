@@ -18,7 +18,7 @@ cd "$WORK/grouper" || exit 1
 
 NETLIST=${NETLIST:-$RUN/final/nl/grouper_soc_chip_core.nl.v}
 [ -s "$NETLIST" ] || { echo "FATAL: no netlist at $NETLIST (run not finished?)"; exit 1; }
-grep -q uart_tx_PDRV0 "$NETLIST" || { echo "FATAL: netlist lacks the ACE2 ports - stale run"; exit 1; }
+grep -q uart_tx_PDRV0 "$NETLIST" || { echo "FATAL: netlist lacks the pad-control ports - stale run"; exit 1; }
 
 # Bring up the Python env used by the SIM CI (cocotb + the repo's tb deps).
 command -v iverilog >/dev/null || { echo "FATAL: iverilog not in this image"; exit 1; }

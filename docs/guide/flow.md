@@ -23,5 +23,5 @@ see `reports/ace_hz_int_15_12_2026/NOTES.md`.
 After changing synthesis settings, run gate-level simulation (`hw/pd/gl/gls_job.sh`). DRC, LVS and timing were all
 clean once on a netlist that did not boot (`SYNTH_ABC_DFF: true`).
 
-The pin template in `config_ace_hz.yaml` comes from `hw/pd/integration/A12/make_ace_hz_def.py`. It is identical to the
-DEF the organisers' padframe flow writes for the ACE slot.
+The pin template in `config_ace_hz.yaml` is `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`, the DEF the
+organisers' padframe flow writes for the ACE slot from `info.yaml`. Regenerate it with their tools if the pin list changes.

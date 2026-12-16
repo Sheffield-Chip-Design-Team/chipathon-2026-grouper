@@ -59,7 +59,7 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
-`project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to `A12_ACE_hz_placeholder.def`;
+`project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
 (`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`).
 

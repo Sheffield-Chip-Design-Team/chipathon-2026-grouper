@@ -1,694 +1,1224 @@
 {
   "project_size": {
-    "source_gds": "/Users/kanobailey/chipathon/2026/data/A12/final/gds/grouper_soc_chip_core.gds",
+    "source_gds": "/data/A12/final/gds/grouper_soc_chip_core.gds",
     "top_cell": "grouper_soc_chip_core",
     "block_type": "mixed_signal",
     "layout_dbu_microns": 0.001,
     "physical_bbox_dbu": [
-      7410,
-      15250,
-      1667550,
-      1094110
+      15810,
+      19170,
+      1603710,
+      1603710
     ],
     "physical_bbox_microns": [
-      "7.41",
-      "15.25",
-      "1667.55",
-      "1094.11"
+      "15.81",
+      "19.17",
+      "1603.71",
+      "1603.71"
     ],
     "prboundary_dbu": [
       0,
       0,
-      1675000,
-      1110000
+      1620000,
+      1620000
     ],
     "prboundary_microns": [
       "0",
       "0",
-      "1675",
-      "1110"
+      "1620",
+      "1620"
     ],
-    "width_microns": "1660.14",
-    "height_microns": "1078.86",
+    "width_microns": "1587.9",
+    "height_microns": "1584.54",
     "top_cell_text": [
       {
-        "text": "gpio_0_bidir_cs",
+        "text": "gpio_16_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_ie",
+        "text": "gpio_17_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_in",
+        "text": "gpio_17_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_oe",
+        "text": "gpio_17_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_out",
+        "text": "gpio_17_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_pd",
+        "text": "gpio_17_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_pu",
+        "text": "gpio_17_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_0_bidir_sl",
+        "text": "gpio_17_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_cs",
+        "text": "gpio_17_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_ie",
+        "text": "gpio_17_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_in",
+        "text": "gpio_17_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_oe",
+        "text": "gpio_18_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_out",
+        "text": "gpio_18_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_pd",
+        "text": "gpio_18_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_pu",
+        "text": "gpio_18_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_10_bidir_sl",
+        "text": "gpio_18_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_cs",
+        "text": "gpio_18_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_ie",
+        "text": "gpio_18_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_in",
+        "text": "gpio_18_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_oe",
+        "text": "gpio_18_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_out",
+        "text": "gpio_18_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_pd",
+        "text": "gpio_19_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_pu",
+        "text": "gpio_19_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_11_bidir_sl",
+        "text": "gpio_19_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_cs",
+        "text": "gpio_19_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_ie",
+        "text": "gpio_19_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_in",
+        "text": "gpio_19_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_oe",
+        "text": "gpio_19_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_out",
+        "text": "gpio_19_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_pd",
+        "text": "gpio_19_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_pu",
+        "text": "gpio_19_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_12_bidir_sl",
+        "text": "jtag_tck",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_cs",
+        "text": "jtag_tck_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_ie",
+        "text": "jtag_tck_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_in",
+        "text": "jtag_tdi",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_oe",
+        "text": "jtag_tdi_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_out",
+        "text": "jtag_tdi_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_pd",
+        "text": "jtag_tdo_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_pu",
+        "text": "jtag_tdo_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_13_bidir_sl",
+        "text": "jtag_tdo_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_cs",
+        "text": "jtag_tdo_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_ie",
+        "text": "jtag_tdo_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_in",
+        "text": "jtag_tdo_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_oe",
+        "text": "jtag_tdo_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_out",
+        "text": "jtag_tdo_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_pd",
+        "text": "jtag_tdo_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_pu",
+        "text": "jtag_tdo_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_14_bidir_sl",
+        "text": "jtag_tms",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_cs",
+        "text": "jtag_tms_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_ie",
+        "text": "jtag_tms_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_in",
+        "text": "gpio_15_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_oe",
+        "text": "gpio_15_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_out",
+        "text": "gpio_15_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_pd",
+        "text": "gpio_15_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_pu",
+        "text": "gpio_15_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_15_bidir_sl",
+        "text": "gpio_15_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_cs",
+        "text": "gpio_15_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_ie",
+        "text": "gpio_15_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_in",
+        "text": "gpio_15_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_oe",
+        "text": "gpio_15_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_out",
+        "text": "gpio_16_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_pd",
+        "text": "gpio_16_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_pu",
+        "text": "gpio_16_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_1_bidir_sl",
+        "text": "gpio_16_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_cs",
+        "text": "gpio_16_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_ie",
+        "text": "gpio_16_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_in",
+        "text": "gpio_16_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_oe",
+        "text": "gpio_16_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_out",
+        "text": "gpio_16_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_pd",
+        "text": "gpio_13_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_pu",
+        "text": "gpio_13_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_2_bidir_sl",
+        "text": "gpio_13_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_cs",
+        "text": "gpio_13_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_ie",
+        "text": "gpio_13_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_in",
+        "text": "gpio_13_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_oe",
+        "text": "gpio_14_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_out",
+        "text": "gpio_14_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_pd",
+        "text": "gpio_14_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_pu",
+        "text": "gpio_14_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_3_bidir_sl",
+        "text": "gpio_14_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_cs",
+        "text": "gpio_14_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_ie",
+        "text": "gpio_14_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_in",
+        "text": "gpio_14_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_oe",
+        "text": "gpio_14_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_out",
+        "text": "gpio_14_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_pd",
+        "text": "gpio_11_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_pu",
+        "text": "gpio_11_PDRV1",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_4_bidir_sl",
+        "text": "gpio_11_PU",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_cs",
+        "text": "gpio_11_SL",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_ie",
+        "text": "gpio_12_CS",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_in",
+        "text": "gpio_12_IE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_oe",
+        "text": "gpio_12_IN",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_out",
+        "text": "gpio_12_OE",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_pd",
+        "text": "gpio_12_OUT",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_pu",
+        "text": "gpio_12_PD",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_5_bidir_sl",
+        "text": "gpio_12_PDRV0",
         "layer": 36,
         "datatype": 10
       },
       {
-        "text": "uart_tx",
+        "text": "gpio_12_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_12_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_12_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_7_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_8_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_9_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_13_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_13_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_13_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_13_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_10_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_11_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_6_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_4_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_5_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_1_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_1_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_1_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_2_SL",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_0_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_0_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_3_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_0_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "gpio_0_SL",
         "layer": 36,
         "datatype": 10
       },
       {
         "text": "clk",
-        "layer": 42,
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_cs",
-        "layer": 42,
+        "text": "clk_PD",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_ie",
-        "layer": 42,
+        "text": "clk_PU",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_in",
-        "layer": 42,
+        "text": "gpio_0_CS",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_oe",
-        "layer": 42,
+        "text": "gpio_0_IE",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_out",
-        "layer": 42,
+        "text": "gpio_0_IN",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_pd",
-        "layer": 42,
+        "text": "gpio_0_OE",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_pu",
-        "layer": 42,
+        "text": "gpio_0_OUT",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_6_bidir_sl",
-        "layer": 42,
+        "text": "gpio_0_PD",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_cs",
-        "layer": 42,
+        "text": "gpio_1_CS",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_ie",
-        "layer": 42,
+        "text": "gpio_1_IE",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_in",
-        "layer": 42,
+        "text": "gpio_1_IN",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_oe",
-        "layer": 42,
+        "text": "gpio_1_OE",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_out",
-        "layer": 42,
+        "text": "gpio_1_OUT",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_pd",
-        "layer": 42,
+        "text": "gpio_1_PD",
+        "layer": 36,
         "datatype": 10
       },
       {
-        "text": "gpio_7_bidir_pu",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_7_bidir_sl",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_cs",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_ie",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_in",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_oe",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_out",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_pd",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_pu",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_8_bidir_sl",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_cs",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_ie",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_in",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_oe",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_out",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_pd",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_pu",
-        "layer": 42,
-        "datatype": 10
-      },
-      {
-        "text": "gpio_9_bidir_sl",
-        "layer": 42,
+        "text": "gpio_1_PDRV0",
+        "layer": 36,
         "datatype": 10
       },
       {
         "text": "rst_n",
-        "layer": 42,
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "rst_n_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "rst_n_PU",
+        "layer": 36,
         "datatype": 10
       },
       {
         "text": "uart_rx",
-        "layer": 42,
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_rx_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_rx_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_CS",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_IE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_IN",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_OE",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_OUT",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_PD",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_PDRV0",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_PDRV1",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_PU",
+        "layer": 36,
+        "datatype": 10
+      },
+      {
+        "text": "uart_tx_SL",
+        "layer": 36,
         "datatype": 10
       },
       {
@@ -713,8 +1243,8 @@
       }
     ]
   },
-  "participant_pin_count": 22,
+  "participant_pin_count": 30,
   "selected_variants": [
-    "ACE2"
+    "ACE"
   ]
 }
