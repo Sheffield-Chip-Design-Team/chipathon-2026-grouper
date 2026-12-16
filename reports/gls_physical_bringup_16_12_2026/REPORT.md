@@ -97,6 +97,28 @@ None is a netlist difference.
 
 ## 2. Leftover physical checks
 
+**How these were run.** All four checks ran locally on the signed-off views in `final/`: the bridged GDS, the routed
+odb, the SPEF and the SDC. The scripts are in `hw/pd/checks/`, and none of them changes the layout. DRC, LVS and
+antenna are not repeated here; they come from the hzfix sign-off (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
+
+| Check | Script | Tool | What it does |
+|---|---|---|---|
+| Metal density (2.1) | `metal_coverage.py` | KLayout batch | Merges each metal layer of the GDS and divides its area by the block's bounding box. Run on the GDS as built, after the PDK's `fill_all.rb` with default settings, and after it in the relaxed `MetalN_ignore_active` mode |
+| Power (2.2) | `power.tcl` | OpenROAD `report_power` | Loads the routed odb, the per-corner cell and SRAM libraries, the sign-off SDC and the extracted SPEF. Reports power with the default activity, then with every net toggling at 0.5 per cycle |
+| EM, internal grid (2.3) | `pdnsim_em.tcl` | OpenROAD PDNSim | `analyze_power_grid -enable_em` with the 0.5-activity currents and sources on the straps (`-source_type STRAPS`) |
+| EM, supply entry (2.3) | `em_entry.py` | Python | 1-D model of the west Metal4 ring, fed by the six Metal2 fingers per net from `A12_ACE.def`, with the nearest Metal5 crossings as ideal sinks. Compared with the techlef DC limit |
+| EM, candidate fix (2.3) | `em_entry_fix.py` | Python/numpy | 2-D version: Metal4 ring and a Metal5 stripe joined by via4 along their length. A study only; nothing in the GDS |
+
+```bash
+klayout -b -r hw/pd/checks/metal_coverage.py -rd gds=final/gds/grouper_soc_chip_core.gds
+REPO=$PWD PDK_ROOT=$PWD/gf180mcu CORNER=tt_025C_3v30 RC=nom openroad -exit hw/pd/checks/power.tcl
+REPO=$PWD PDK_ROOT=$PWD/gf180mcu CORNER=ff_n40C_3v60 RC=min V=3.6 openroad -exit hw/pd/checks/pdnsim_em.tcl
+python3 hw/pd/checks/em_entry.py
+python3 hw/pd/checks/em_entry_fix.py [--before]
+```
+
+The scripts' headers list the environment variables each one reads.
+
 ### 2.1 Metal density (M4.4, M5.4, MT.3: > 30% over the die)
 
 `klayout -b -r hw/pd/checks/metal_coverage.py -rd gds=<gds>` measures coverage over the block's bounding box. Fill
@@ -163,6 +185,17 @@ ring-to-strap junctions (72 via4 cuts each) are well inside theirs.
   practical risk for bench bring-up; it is not a lifetime guarantee.
 - **Fix, if wanted.** Widen the west Metal4 ring, or add a Metal5 strap through the finger zone. Both are layout
   changes, and both mean a PnR/ECO rerun.
+
+### 2.4 What these checks do not cover
+
+- **The EM models are hand-built.** The supply-entry model is a 1-D resistor chain with ideal sinks and the techlef's
+  sheet resistance and current limits; the fix study is 2-D. That is enough to show a clear overload, and even an even
+  split of 7.5 mA (3.75 mA per branch) is over the limit, so the verdict does not hinge on the model's details. It is
+  not a sign-off EM tool, and PDNSim, as run here, does not see the ring segment where the supply enters.
+- **The relaxed fill is unchecked.** Neither its own DRC nor the coupling capacitance it adds to the signal routing
+  above and below has been analysed.
+- **Power uses library switching activity**, not activity from simulating real firmware. The 0.5-per-cycle case is a
+  pessimistic bound, not a measurement.
 
 ## 3. Bring-up preparation
 
