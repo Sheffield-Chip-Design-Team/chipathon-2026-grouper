@@ -32,6 +32,8 @@ cd librelane/classic
 PKG=$(python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))') || exit 1
 mkdir -p $WORK/pylib && cp -a $PKG $WORK/pylib/ || exit 1
 python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl || exit 1
+# Reserve Metal2 power-stripe placement keepouts before diode insertion.
+python3 scripts/patch_diode_pdn_guard.py $WORK/pylib/librelane/scripts/openroad || exit 1
 export PYTHONPATH=$WORK/pylib:${PYTHONPATH:-}
 LL=${LL:-librelane}; A="--pdk $PDK --pdk-root $PDK_ROOT --manual-pdk --scl $STD_CELL_LIBRARY"
 $LL $CFG $A --to Yosys.Synthesis --run-tag ${TAG}_syn --overwrite || { echo "synth failed"; exit 1; }

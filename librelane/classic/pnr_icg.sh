@@ -17,6 +17,8 @@ cd librelane/classic
 PKG=/usr/local/lib/python3.12/dist-packages/librelane
 mkdir -p $WORK/pylib && cp -a $PKG $WORK/pylib/ || exit 1
 python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl || exit 1
+# Reserve Metal2 power-stripe placement keepouts before diode insertion.
+python3 scripts/patch_diode_pdn_guard.py $WORK/pylib/librelane/scripts/openroad || exit 1
 export PYTHONPATH=$WORK/pylib:${PYTHONPATH:-}
 LL=/foss/tools/bin/librelane; A="--pdk gf180mcuD --scl gf180mcu_fd_sc_mcu7t5v0"
 $LL config.yaml $A --to Yosys.Synthesis --run-tag icg --overwrite || { echo "synth failed"; exit 1; }
