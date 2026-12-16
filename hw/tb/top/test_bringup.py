@@ -18,12 +18,18 @@ gdb           boots first_light, then a scripted GDB session through
 import os
 import shutil
 import socket
+import contextlib
+import io
+import re
 import subprocess
+import sys
 import threading
+import types
 from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
+from cocotb._bridge import bridge, resume
 from cocotb.triggers import ClockCycles, RisingEdge, Timer
 
 from hw.tb.tb_utils.remote_bitbang import RemoteBitbang
@@ -95,6 +101,78 @@ async def first_light(dut):
     await uart_tx(dut, b"Gr!")
     assert await expect(out, 3, "echo") == b"Gr!"
     dut._log.info("first_light: UART echo")
+
+
+def guide_snippet(heading="### 4. ROM and RAM through the bootloader"):
+    """The first ```python block of docs/guide/bring-up.md after `heading`."""
+    text = (REPO / "docs/guide/bring-up.md").read_text()
+    m = re.search(r"```python\n(.*?)```", text[text.index(heading):], re.S)
+    return m.group(1)
+
+
+@cocotb.test()
+async def guide_rw(dut):
+    """Run the bring-up guide's binary R/W snippet as written, against the ROM bootloader.
+
+    The snippet talks to a serial port; here `serial.Serial` is a stand-in whose
+    write() shifts bytes into uart_rx and whose read() takes them off uart_tx.
+    The snippet runs in a thread (cocotb's bridge/resume), so it is the guide's
+    own code, unedited, that drives the chip. Its baud and port are ignored.
+    """
+    for sig in (dut.jtag_tck, dut.jtag_tms, dut.jtag_tdi, dut.gpio_in):
+        sig.value = 0
+    dut.uart_rx.value = 1
+    dut.async_rst_n.value = 0
+    cocotb.start_soon(Clock(dut.clk, CLK_NS, unit="ns").start())
+    await ClockCycles(dut.clk, 5)
+    jtag = Jtag(dut)
+    for _ in range(4):
+        await jtag.clock(1)
+    out = []
+    cocotb.start_soon(uart_listen(dut, out))
+    dut.async_rst_n.value = 1
+    assert await expect(out, 3, "banner") == b"hi\n"
+
+    send, recv = resume(uart_tx), resume(expect)
+
+    class Serial:
+        def __init__(self, port, baud, timeout=None):
+            self.port = port
+
+        def write(self, data):
+            send(dut, bytes(data))
+            return len(data)
+
+        def read(self, n):
+            return recv(out, n, f"{n} bytes for the guide snippet")
+
+    fake = types.ModuleType("serial")
+    fake.Serial = Serial
+    code = guide_snippet()
+    printed = io.StringIO()
+
+    def run():
+        saved = sys.modules.get("serial")
+        sys.modules["serial"] = fake
+        try:
+            with contextlib.redirect_stdout(printed):
+                exec(compile(code, "bring-up.md snippet", "exec"), {"__name__": "guide"})
+        finally:
+            if saved is None:
+                sys.modules.pop("serial", None)
+            else:
+                sys.modules["serial"] = saved
+
+    await bridge(run)()
+    rom = printed.getvalue().strip()
+    dut._log.info("guide snippet printed: %s", rom)
+    want = re.search(r"first words `([0-9a-f ]+)`", (REPO / "docs/guide/bring-up.md").read_text()).group(1)
+    assert rom == want, f"ROM read {rom!r}, the guide says {want!r}"
+    # The bootloader survived the RAM pattern (its stack was spared): it still answers.
+    await uart_tx(dut, b"R" + be(0) + be(1))
+    assert (await expect(out, 4, "ROM word after the RAM test")).hex() == want.split()[0]
+    dut._log.info("guide snippet: ROM read, %d-word RAM write/read-back, bootloader still alive",
+                  (0x2000 - 16) // 4)
 
 
 @cocotb.test(skip=shutil.which("openocd") is None)

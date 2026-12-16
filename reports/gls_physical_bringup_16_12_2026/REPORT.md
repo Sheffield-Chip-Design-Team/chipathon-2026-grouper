@@ -236,4 +236,10 @@ ring-to-strap junctions (72 via4 cuts each) are well inside theirs.
    simulation reads `boot.meta.vh` from there. Restore it with `git checkout -- sw/boot` after a run. Now guarded:
    `sw/boot/mask_rom.sha256` records the layout ROM (`boot.vmem` md5 `5c4d4f24…`), `sw/scripts/check_mask_rom.sh`
    checks it and runs in CI (`sim-ci.yml`, `load-config`), and `build_bootloader.sh` warns whenever it leaves
-   `sw/boot` different.
+   `sw/boot` different. Checked on a clean checkout of `0c055d6` (passes; a one-byte change fails it). The step
+   has not run on a GitHub runner yet: `sim-ci.yml` runs on pushes to `main` and on PRs.
+7. The guide's binary R/W snippet (`docs/guide/bring-up.md` step 4) is now a test, `guide_rw` in the `bringup`
+   target. It runs the snippet unedited against the RTL bootloader through a stand-in `serial` module: the ROM
+   words match the guide, all 2,044 RAM words read back, and the bootloader still answers afterwards. With the
+   snippet changed to write all 8 KiB, it fails at the read-back, so it does catch the stack overwrite the guide
+   warns about.

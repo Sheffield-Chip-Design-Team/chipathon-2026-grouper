@@ -183,6 +183,8 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 
 `hw/tb/top/test_bringup.py` runs on the RTL:
 
+- `guide_rw` runs the step-4 Python snippet from this page, unedited, against the ROM bootloader. Keep that snippet
+  runnable: the test extracts it from here.
 - `first_light` is loaded the way `load_fw.py` does it. The test checks the banner, the `gpio_0` and `gpio_3`
   frequencies and the echo.
 - `openocd` runs real OpenOCD with `sw/bringup/openocd/grouper.cfg` against the model, through
