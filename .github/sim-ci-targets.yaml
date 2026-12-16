@@ -218,11 +218,10 @@ targets:
   # sw_gpio, sw_stdlib_fmt and sw_stdlib_str legs below - see the note in
   # CLAUDE.md before adding a leg or growing a test.
   #
-  # sw/tests/test_busfault_repro.c is deliberately absent: its own header calls
-  # it a scratch repro for a stdlib_str bus error, not a regression test. Note
-  # that no bus error is reachable from these tests any more - what used to be
-  # blamed on one was an off-by-one expectation in test_mem(), fixed in
-  # sw/tests/test_stdlib_mem.c.
+  # No bus error is reachable from these tests: what used to be blamed on one
+  # was an off-by-one expectation in test_mem(), fixed in
+  # sw/tests/test_stdlib_mem.c. (Its scratch repro, test_busfault_repro.c, was
+  # deleted on 2026-12-16.)
 
   - name: sw_fibonnaci
     group: directed_tb

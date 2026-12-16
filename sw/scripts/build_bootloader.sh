@@ -294,6 +294,13 @@ for f in boot.hex boot.vmem boot.meta.vh; do
     cp "$BUILD_DIR/$f" "$BOOT_DIR/$f"
 done
 
+# sw/boot is also the committed mask-ROM image. Say so loudly when a build
+# leaves it different, so a simulation image is not committed by accident.
+if ! (cd "$BOOT_DIR" && shasum -a 256 -c --quiet mask_rom.sha256 >/dev/null 2>&1); then
+    echo "WARNING: $BOOT_DIR now holds this build, not the mask ROM in the layout." >&2
+    echo "WARNING: restore it before committing: git checkout -- $BOOT_DIR" >&2
+fi
+
 publish_to_work_root
 
 echo "=== build_bootloader.sh: done ($actual_bytes of $ROM_BYTES bytes) ==="

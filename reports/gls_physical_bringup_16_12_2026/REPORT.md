@@ -82,8 +82,8 @@ Results (flops start at 0, 6 in parallel, 19–95 min each):
 | spi_m | 9/9 | after the race fix below; 6/9 before it |
 | reset_inflight | 5/5 | same race; 4/5 before the fix |
 | gpio_echo | 5/6 | the synchronised read-back straight after a write; PR #55 fixes the test. Same on RTL |
-| debug_heartbeat | no `TEST_BEGIN` | not a CI test; fails the same way on RTL |
-| busfault_repro | hangs after `b = cdefgfg` | scratch repro, left out of CI on purpose; fails the same way on RTL |
+| debug_heartbeat | no `TEST_BEGIN` | not a CI test; fails the same way on RTL. It is the picorv32 SPI debug unit's image and never prints; drop it from the Hazard3 list |
+| busfault_repro | hangs after `b = cdefgfg` | scratch repro, left out of CI on purpose; fails the same way on RTL. Deleted |
 
 **The spi_m race.** `test_chip_core_gl_fw` waited for the `TEST_BEGIN` line before starting the test driver. For
 spi_m and reset_inflight, that driver is what starts the APS6404L model. The firmware sends Reset Enable (0x66) and
@@ -223,10 +223,17 @@ ring-to-strap junctions (72 via4 cuts each) are well inside theirs.
 
 ## 4. Open items
 
-1. Confirm chip-level metal fill with the organisers (section 2.1).
-2. Decide on the supply-entry EM finding (section 2.3): waive it for bench use, or change the layout.
+1. Confirm chip-level metal fill with the organisers (section 2.1). Issue draft: `issues/metal_fill.md`.
+2. Decide on the supply-entry EM finding (section 2.3): waive it for bench use, or change the layout. Issue
+   draft: `issues/em_supply_entry.md`. A Metal5 stripe alone fixes VDD but leaves VSS at 1.06×
+   (`hw/pd/checks/em_entry_fix.py`).
 3. Merge PR #55 (gpio_echo).
 4. Bring the JTAG load and the spi_m race fix to `main`, so the CI `gls *` jobs fit in 6 hours.
-5. `debug_heartbeat` and `busfault_repro`: delete them, or fix them for Hazard3.
-6. `sw/boot/boot.*`: the `build_bootloader*` FuseSoC hooks rewrite the committed mask-ROM image. Restore it with
-   `git checkout -- sw/boot` after a run. Its md5 must match the layout ROM, `5c4d4f24…`.
+5. ~~`debug_heartbeat` and `busfault_repro`.~~ Done: `test_busfault_repro.c` (a picorv32-era scratch repro) is
+   deleted. `test_debug_heartbeat.c` stays with the picorv32 debug-unit suite it serves (`test_debug.py`, the
+   disabled `debug_unit` target); it is not a Hazard3 test, and the JTAG tests above cover its purpose.
+6. `sw/boot/boot.*`: the `build_bootloader*` FuseSoC hooks still rewrite the committed mask-ROM image, because
+   simulation reads `boot.meta.vh` from there. Restore it with `git checkout -- sw/boot` after a run. Now guarded:
+   `sw/boot/mask_rom.sha256` records the layout ROM (`boot.vmem` md5 `5c4d4f24…`), `sw/scripts/check_mask_rom.sh`
+   checks it and runs in CI (`sim-ci.yml`, `load-config`), and `build_bootloader.sh` warns whenever it leaves
+   `sw/boot` different.
