@@ -39,6 +39,10 @@ firmware selects alternate functions itself.
 - Logic equivalence of `final/nl` against the RTL: `hw/pd/lec/run_lec.sh` (after a
   `SYNTH_ONLY=1` `pnr_slim.sh` run tagged `eqsyn`); see `reports/lec_ace_hz_16_12_2026/REPORT.md`.
   Rerun it after any ECO.
+- Timing margin under extra OCV derate, constraint coverage, every flop's clock/reset
+  source and the `clk`/`jtag_tck` crossings: `hw/pd/checks/run_sta_derate.sh` and
+  `hw/pd/checks/run_rst_clk_cdc.sh`; see `reports/signoff_sta_cdc_16_12_2026/REPORT.md`.
+  Sign-off already carries a 5% derate (`TIME_DERATING_CONSTRAINT`).
 
 ## Commands
 
