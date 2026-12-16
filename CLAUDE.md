@@ -36,6 +36,9 @@ firmware selects alternate functions itself.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
   after any synthesis change: DRC, LVS and timing were once all clean on a netlist
   that did not boot.
+- Logic equivalence of `final/nl` against the RTL: `hw/pd/lec/run_lec.sh` (after a
+  `SYNTH_ONLY=1` `pnr_slim.sh` run tagged `eqsyn`); see `reports/lec_ace_hz_16_12_2026/REPORT.md`.
+  Rerun it after any ECO.
 
 ## Commands
 
