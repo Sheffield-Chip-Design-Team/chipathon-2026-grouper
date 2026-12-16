@@ -413,6 +413,30 @@ targets:
     coverage_scope: full
     fw_test: "qspi_mem"
 
+  # Hazard3 runs a routine copied into the PSRAM (instruction fetch through the QSPI window).
+  - name: sw_qspi_xip
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_xip"
+
+  # JTAG System Bus Access to the QSPI window, with the CPU running and halted, and a refused access reported as sberror.
+  - name: sw_qspi_dbg
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_dbg"
+
   # A bank switch with a SPI master word store in flight (#44): cpu_ss must
   # hold the CPU reset until the store completes. Round 2 of the firmware
   # sends what the store pushed to the APS6404L model and reads it back;

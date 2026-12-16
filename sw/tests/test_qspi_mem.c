@@ -43,9 +43,8 @@ int main(void) {
     // comes back shifted. The bypassed path is timed in the SDC.
     g_wr32(GPIO_SYNC_EN_N_ADDR, QSPI_SIO_PADS);
 
-    // Enter Quad Mode: a bare opcode, the one PSRAM command single-bit mode
-    // still allows. Then QPI, mode 0, and the 0xEB wait cycles in CMD.DUMMY
-    // (TARGET=PSRAM, no START).
+    // Enter Quad Mode: a bare opcode, which single-bit mode still allows for
+    // the PSRAM. Then QPI, mode 0.
     qspi_config(0, false, false);
     G_CHECK(qspi_command(0x35, false, false, 0, false, 0, false, 0, 1000));
     qspi_config(0, true, false);

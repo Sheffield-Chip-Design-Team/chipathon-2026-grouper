@@ -45,6 +45,8 @@ registers outside the QSPI and the GPIO synchronisers. OpenSTA on the signed-off
 | `sw_qspi` | 8/8 |
 | `sw_qspi_mem` | 9/9: enters QPI at CLKDIV 0, checks MEMCFG's reset value, 19 PSRAM transactions, opcodes 0x35/0xEB/0x02 only; the APS6404L model now refuses non-QPI opcodes in QPI |
 | `sw_spi_m` | 9/9 |
+| `sw_qspi_xip` (new) | 6/6: Hazard3 runs a routine copied into the PSRAM (loop, RAM stores, call into RAM and back, window load, 32/16-bit instructions); 109 Fast Read Quad fetches from that range, longest streamed 8 bytes |
+| `sw_qspi_dbg` (new) | 7/7: JTAG System Bus Access reads/writes the window with the CPU polling it and halted; a window read at CLKDIV 1 gives sberror 2 and CFG_ERR and never reaches the PSRAM |
 | Formal `prove`, `generic` | pass (unbounded) |
 | Formal `cover` | 11/11 reached |
 | Formal `tcem` | pass (unbounded, 39 min): CE#[0] low ≤ 80 HCLK in every reachable run |

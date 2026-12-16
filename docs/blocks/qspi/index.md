@@ -56,6 +56,19 @@ has run `STREAM_MAX_CYCLES` (48) cycles; then chip select goes high and the next
 change its wait cycles. The window reads `CTRL` and `MEMCFG` when the access starts, after any register write that came
 before it on the bus has landed.
 
+## Running code and debugging
+
+Hazard3 has one bus port, so instruction fetches reach the window like loads and stores, and code copied into the
+PSRAM runs from there once firmware has done the bring-up below (the boot ROM does not). Fetches are word reads;
+sequential ones stream, and any jump or data access between them starts a new transaction. There is no instruction
+cache and no `fence.i` (Hazard3 is built without Zifencei); the prefetch buffer is discarded on the jump, so code can
+be called straight after it is copied. `sw/tests/test_qspi_xip.c` runs a routine from the PSRAM that loops, stores to
+RAM, calls into RAM and returns, and loads from the window.
+
+The debugger reaches the window through the debug module's System Bus Access, with the hart running or halted. A
+window access the block refuses returns `sberror` = 2 (bad address) and sets `CFG_ERR`, like a CPU access.
+`sw/tests/test_qspi_dbg.c` covers both.
+
 ## tCEM: PSRAM timing rules
 
 The APS6404L may hold CE# low for at most tCEM = 8 µs, 80 cycles at 10 MHz, so that it can refresh. Every PSRAM

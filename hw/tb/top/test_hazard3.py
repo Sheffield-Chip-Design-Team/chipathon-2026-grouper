@@ -11,25 +11,13 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
+from hw.tb.tb_utils.jtag import *  # noqa: F401,F403  (Jtag and the DMI register names)
+
 CLK_NS = 100                 # 10 MHz
 BIT_NS = 1600                # 625000 baud, as build_bootloader.sh is given
 RAM = 0x4000_0000            # RAM before the bank switch
 BANK_SWITCH = 0x7FFF_FFFC
 GPIO_OUT = 0x8000_4000
-
-# Debug module registers (DMI addresses) and fields.
-DATA0, DMCONTROL, DMSTATUS, COMMAND = 0x04, 0x10, 0x11, 0x17
-SBCS, SBADDRESS0, SBDATA0 = 0x38, 0x39, 0x3C
-DMACTIVE = 1 << 0
-NDMRESET = 1 << 1
-CLRRESETHALTREQ = 1 << 2
-SETRESETHALTREQ = 1 << 3
-ACKHAVERESET = 1 << 28
-HARTRESET = 1 << 29
-RESUMEREQ = 1 << 30
-ALLHALTED, ALLRUNNING, ALLRESUMEACK, ALLHAVERESET = 9, 11, 17, 19
-IR_DTMCS, IR_DMI = 0x10, 0x11
-
 
 async def uart_tx(dut, data):
     for byte in data:
@@ -62,72 +50,6 @@ async def expect(out, n, what):
 
 def be(x):
     return x.to_bytes(4, "big")
-
-
-class Jtag:
-    def __init__(self, dut):
-        self.dut = dut
-        self.half_ns = 500           # TCK = 1 MHz
-
-    async def clock(self, tms, tdi=0):
-        self.dut.jtag_tms.value = tms
-        self.dut.jtag_tdi.value = tdi
-        await Timer(self.half_ns, unit="ns")
-        tdo = int(self.dut.jtag_tdo.value)
-        self.dut.jtag_tck.value = 1
-        await Timer(self.half_ns, unit="ns")
-        self.dut.jtag_tck.value = 0
-        return tdo
-
-    async def reset(self):
-        for _ in range(6):
-            await self.clock(1)
-        await self.clock(0)
-
-    async def scan(self, bits, value, ir=False):
-        """From Run-Test/Idle, shift IR or DR and return to idle."""
-        for tms in ([1, 1, 0, 0] if ir else [1, 0, 0]):
-            await self.clock(tms)
-        out = 0
-        for i in range(bits):
-            out |= await self.clock(1 if i == bits - 1 else 0, (value >> i) & 1) << i
-        await self.clock(1)
-        await self.clock(0)
-        return out
-
-    async def dmi(self, addr, data=0, write=False):
-        """One DMI access. W_PADDR = 9, so 7 address bits."""
-        await self.scan(41, (addr << 34) | (data << 2) | (2 if write else 1))
-        for _ in range(20):
-            await self.clock(0)
-        out = await self.scan(41, 0)
-        assert out & 3 == 0, f"DMI error {out & 3} at {addr:#x}"
-        return (out >> 2) & 0xFFFF_FFFF
-
-    async def wait_status(self, bit):
-        for _ in range(20):
-            if (await self.dmi(DMSTATUS) >> bit) & 1:
-                return
-        raise AssertionError(f"dmstatus bit {bit} never set")
-
-    async def status(self, bit):
-        return (await self.dmi(DMSTATUS) >> bit) & 1
-
-    async def sba_read(self, addr):
-        await self.dmi(SBCS, 0x0014_0000, write=True)   # 32-bit, read on address
-        await self.dmi(SBADDRESS0, addr, write=True)
-        return await self.dmi(SBDATA0)
-
-    async def sba_write(self, addr, data):
-        await self.dmi(SBCS, 0x0004_0000, write=True)   # 32-bit
-        await self.dmi(SBADDRESS0, addr, write=True)
-        await self.dmi(SBDATA0, data, write=True)
-
-    async def open_dm(self):
-        """Reset the TAP, select the DMI and activate the debug module."""
-        await self.reset()
-        await self.scan(5, IR_DMI, ir=True)
-        await self.dmi(DMCONTROL, DMACTIVE, write=True)
 
 
 async def boot(dut):

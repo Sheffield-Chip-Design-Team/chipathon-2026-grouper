@@ -50,6 +50,7 @@ from hw.tb.models.aps6404l import (
 )
 from hw.tb.models.spi_psram_pads import QSPI_SPI_PINS, PsramPadSlave
 from hw.tb.tb_utils import bootloader
+from hw.tb.tb_utils.jtag import ALLRUNNING, Jtag
 from hw.tb.top import trace_decode
 
 log = logging.getLogger("cocotb.soc_tb")
@@ -1013,10 +1014,23 @@ async def bring_up(dut):
     dut.uart_rx.value = 1
     dut.gpio_in.value = 0
 
+    dut.jtag_tms.value = 1
+    dut.jtag_tdi.value = 0
+    dut.jtag_tck.value = 0
+
     dut.async_rst_n.value = 1
     await Timer(1, unit="ns")
     dut.async_rst_n.value = 0
-    await Timer(123, unit="ns")
+    # Give TCK edges while reset is held. The JTAG DTM resets asynchronously
+    # from HRESETn, but in simulation its TCK-domain flops only take that reset
+    # on an edge, and without one the first DMI access reports busy
+    # (drive_qspi_dbg). test_hazard3.py's boot() does the same.
+    for _ in range(4):
+        await Timer(10, unit="ns")
+        dut.jtag_tck.value = 1
+        await Timer(10, unit="ns")
+        dut.jtag_tck.value = 0
+    await Timer(43, unit="ns")
     await RisingEdge(dut.clk)
     dut.async_rst_n.value = 1
     await RisingEdge(dut.clk)
@@ -1363,6 +1377,114 @@ async def drive_qspi_mem(dut, pads, uart):
              " ".join(f"0x{o:02x}" for o in opcodes))
 
 
+QSPI_MEM = 0x8002_0000          # AHB_QSPI_MEM_BASE
+QSPI_REGS = 0x8000_5000         # AHB_QSPI_BASE
+PSRAM_FAST_READ_QUAD = 0xEB
+
+
+def psram_word(psram, addr):
+    mem = psram.device.memory
+    return int.from_bytes(bytes(mem.get(addr + i, 0) for i in range(4)), "little")
+
+
+async def drive_qspi_xip(dut, pads, uart):
+    """sw/tests/test_qspi_xip.c: Hazard3 runs a routine copied into the PSRAM.
+
+    The firmware checks the routine's result; this checks the device side:
+    the code was fetched with Fast Read Quad from where it was copied, and at
+    least one fetch transaction streamed more than one word.
+    """
+    xip_offset, xip_end = 0x1000, 0x1000 + 0x100
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    line = await uart.wait_for("xip:")
+    log.info("%s", line.strip())
+    await uart.wait_for("QSPI_XIP_DONE")
+    await expect_test_result(uart, "qspi_xip")
+    psram.stop()
+    psram.device.check_termination()
+
+    fetches = [t for t in psram.transactions
+               if t["opcode"] == PSRAM_FAST_READ_QUAD and xip_offset <= t["address"] < xip_end]
+    assert fetches, "no PSRAM reads from the routine's address range"
+    longest = max(len(t["read"]) for t in fetches)
+    assert longest > 4, f"no streamed fetch: longest fetch read {longest} bytes"
+    opcodes = {t["opcode"] for t in psram.transactions}
+    assert opcodes <= {0x35, PSRAM_FAST_READ_QUAD, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    log.info("QSPI XIP: %d fetch transactions from the routine, longest %d bytes",
+             len(fetches), longest)
+
+
+async def drive_qspi_dbg(dut, pads, uart):
+    """sw/tests/test_qspi_dbg.c: the debugger reads and writes the QSPI window
+    through Hazard3's System Bus Access, while the CPU runs and while halted."""
+    pattern, flag, word1, word2 = 0x100 * 4, 0x180 * 4, 0x181 * 4, 0x182 * 4
+    flag1, flag2 = 0xD0D0F1A9, 0xD0D0F1AA
+    ctrl_quad = 1 << 2
+    status_cfg_err = 1 << 4
+
+    for sig in (dut.jtag_tck, dut.jtag_tms, dut.jtag_tdi):
+        sig.value = 0
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    jtag = Jtag(dut)
+
+    async def sba_read(addr):
+        value = await jtag.sba_read(addr)
+        assert await jtag.sba_check() == 0, f"sberror reading {addr:#x}"
+        return value
+
+    async def sba_write(addr, value):
+        await jtag.sba_write(addr, value)
+        assert await jtag.sba_check() == 0, f"sberror writing {addr:#x}"
+
+    # Phase 1: the CPU is polling the flag in the PSRAM.
+    await uart.wait_for("QSPI_DBG_PHASE1")
+    await jtag.open_dm()
+    assert await jtag.status(ALLRUNNING), "hart not running in phase 1"
+    for i in range(4):
+        got = await sba_read(QSPI_MEM + pattern + 4 * i)
+        want = (0x600DF00D + i * 0x01010101) & 0xFFFFFFFF
+        assert got == want, f"SBA read of pattern word {i}: {got:#010x}, expected {want:#010x}"
+    await sba_write(QSPI_MEM + word1, 0x5EED0001)
+    await sba_write(QSPI_MEM + flag, flag1)
+    log.info("QSPI debug: SBA read and write of the window while the CPU polls it")
+
+    # Phase 2: halted.
+    await uart.wait_for("QSPI_DBG_PHASE2")
+    await jtag.halt()
+    assert await sba_read(QSPI_MEM + pattern) == 0x600DF00D
+    await sba_write(QSPI_MEM + word2, 0x5EED0002)
+    assert await sba_read(QSPI_MEM + word2) == 0x5EED0002
+
+    # Make the window refuse the access (PSRAM at CLKDIV 1): the AHB ERROR
+    # reaches the debugger as sberror = 2 (bad address), not a hang.
+    ctrl = await sba_read(QSPI_REGS + 0x00)
+    assert ctrl == ctrl_quad, f"CTRL = {ctrl:#x}"
+    before = len(psram.transactions)
+    await sba_write(QSPI_REGS + 0x00, ctrl_quad | (1 << 8))
+    await jtag.sba_read(QSPI_MEM + pattern)
+    assert await jtag.sba_check() == 2, "refused window read did not set sberror"
+    assert len(psram.transactions) == before, "refused window read reached the PSRAM"
+    await jtag.sba_clear_error()
+    assert await jtag.sba_check() == 0
+    await sba_write(QSPI_REGS + 0x00, ctrl)
+    status = await sba_read(QSPI_REGS + 0x08)
+    assert status & status_cfg_err, f"STATUS {status:#x}: CFG_ERR not set by the refused read"
+    await sba_write(QSPI_REGS + 0x08, status_cfg_err)
+    assert not (await sba_read(QSPI_REGS + 0x08)) & status_cfg_err
+    log.info("QSPI debug: refused window read gave sberror 2 and CFG_ERR")
+
+    await sba_write(QSPI_MEM + flag, flag2)
+    await jtag.resume()
+
+    await uart.wait_for("QSPI_DBG_DONE")
+    await expect_test_result(uart, "qspi_dbg")
+    psram.stop()
+    psram.device.check_termination()
+    assert psram_word(psram, word1) == 0x5EED0001
+    assert psram_word(psram, word2) == 0x5EED0002
+    assert psram_word(psram, flag) == flag2
+
+
 async def drive_spi_m(dut, pads, uart):
     """Run sw/tests/test_spi_m.c against an APS6404L model on the pads.
 
@@ -1513,6 +1635,10 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_qspi(dut, uart)
     elif FW_TEST == "qspi_mem":
         await drive_qspi_mem(dut, pads, uart)
+    elif FW_TEST == "qspi_xip":
+        await drive_qspi_xip(dut, pads, uart)
+    elif FW_TEST == "qspi_dbg":
+        await drive_qspi_dbg(dut, pads, uart)
     elif FW_TEST == "spi_m":
         await drive_spi_m(dut, pads, uart)
     elif FW_TEST == "reset_inflight":
