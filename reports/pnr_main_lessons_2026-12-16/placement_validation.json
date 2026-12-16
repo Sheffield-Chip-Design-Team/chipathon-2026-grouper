@@ -1,0 +1,25 @@
+{
+  "origin_main_revision": "a2069aa097530909272792151743b65ff62bd677",
+  "job": 10560,
+  "scope": "pre-template state -> current ApplyDEFTemplate -> DetailedPlacement",
+  "exit": 0,
+  "final_stage": "08-openroad-detailedplacement",
+  "active_derates": [
+    "set_timing_derate -early 0.9500",
+    "set_timing_derate -late 1.0500"
+  ],
+  "power_envelopes": 32,
+  "placement_blockages_added": 737,
+  "template_semantic_comparison": {
+    "pins": 240,
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "source_sha256": {
+    "librelane/classic/config_ace_hz.yaml": "4141e381395dacd627c2dd9a87f749fdf23e65aad25a6cca1a2c356b0b1793fe",
+    "librelane/classic/grouper_chip_core.sdc": "4c158f8dd8197268fa119d32c09377c2117b37ccba2ed7323c78a30e53e7113b",
+    "librelane/classic/scripts/diode_pdn_guard.tcl": "396161206709156bae35349308267c247a8ec317af25bd1ef9652dd795bf1637",
+    "librelane/classic/scripts/patch_diode_pdn_guard.py": "1ebd45fe948fe74d342c668934c2e7bc457675bdd7d005e5fdaa750a7d04d3bc"
+  }
+}

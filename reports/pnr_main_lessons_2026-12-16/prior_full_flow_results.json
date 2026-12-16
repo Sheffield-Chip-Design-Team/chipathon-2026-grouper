@@ -1,0 +1,142 @@
+[
+  {
+    "job": 10548,
+    "case": "s8",
+    "prior_job": 10512,
+    "raw_exit": 2,
+    "last_stage": "44-misc-reportmanufacturability",
+    "sink": [
+      "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
+    ],
+    "guard_checks": [
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 248,
+        "phase": "before_drt",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 317,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 325,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 326,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 326,
+        "phase": "final_detailed_route",
+        "unsafe": 0
+      },
+      {
+        "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+        "count": 28,
+        "phase": "before_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+        "count": 248,
+        "phase": "after_global_route_antenna_repair",
+        "unsafe": 0
+      }
+    ],
+    "metrics": {
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.4365974372277109,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.297258448492144,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.3777609443290861,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.79884490172805,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -0.5784866083229647,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -14.94258625794767,
+      "timing__hold__ws": -0.5784866083229647,
+      "timing__setup__ws": -14.94258625794767,
+      "design__instance__area__stdcell": 806205,
+      "antenna__violating__nets": 0,
+      "route__drc_errors": 0,
+      "magic__drc_error__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_error__count": 0
+    }
+  },
+  {
+    "job": 10549,
+    "case": "s4",
+    "prior_job": 10514,
+    "raw_exit": 2,
+    "last_stage": "44-misc-reportmanufacturability",
+    "sink": [
+      "gf180mcu_fd_sc_mcu7t5v0__clkbuf_4"
+    ],
+    "guard_checks": [
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 254,
+        "phase": "before_drt",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 330,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 335,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 336,
+        "phase": "after_detailed_route_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "12-openroad-detailedrouting",
+        "count": 336,
+        "phase": "final_detailed_route",
+        "unsafe": 0
+      },
+      {
+        "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+        "count": 28,
+        "phase": "before_antenna_repair",
+        "unsafe": 0
+      },
+      {
+        "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+        "count": 254,
+        "phase": "after_global_route_antenna_repair",
+        "unsafe": 0
+      }
+    ],
+    "metrics": {
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.5964606755107775,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.26814751178474,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.4068328011849189,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.790346810368018,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -1.0915197943333994,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -17.772471997121414,
+      "timing__hold__ws": -1.0915197943333994,
+      "timing__setup__ws": -17.772471997121414,
+      "design__instance__area__stdcell": 814305,
+      "antenna__violating__nets": 1,
+      "route__drc_errors": 0,
+      "magic__drc_error__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_error__count": 0
+    }
+  }
+]

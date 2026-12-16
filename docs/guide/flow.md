@@ -25,3 +25,5 @@ clean once on a netlist that did not boot (`SYNTH_ABC_DFF: true`).
 
 The pin template in `config_ace_hz.yaml` is `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`, the DEF the
 organisers' padframe flow writes for the ACE slot from `info.yaml`. Regenerate it with their tools if the pin list changes.
+
+The wrappers also install power-stripe placement keepouts for antenna diodes. Old placement checkpoints without these keepouts must restart at global placement or earlier. The SDC now applies timing percentages with floating-point arithmetic; the previous integer expression silently applied unity derates for a configured 5%. Historical final metrics have not been re-signed-off under this correction. See [CTS and diode-placement lessons](pnr-lessons.md) for the measurements, experimental operating targets and remaining timing work.

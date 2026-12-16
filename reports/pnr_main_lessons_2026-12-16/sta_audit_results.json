@@ -1,0 +1,128 @@
+[
+  {
+    "mode": "reference",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 193,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.370619212476598,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.4365974372277109,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.297258448492144,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.187493692545263,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.3777609443290861,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.79884490172805,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2135,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 10.588164422702329,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -0.5784866083229647,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -14.94258625794767
+    }
+  },
+  {
+    "mode": "uncertainty0",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 193,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.120619184721021,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.18659652129368964,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.547255811712386,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 2.9374936647896868,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.12776091657350971,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 28.04884226494829,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2135,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 10.338164394946753,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -0.3284892451027228,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -14.692588894727429
+    }
+  },
+  {
+    "mode": "derate5",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 193,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.7099002697731,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -1.1301369049357075,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.124624980529465,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.391754972883357,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.7751577377162423,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.701283828635294,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2135,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 11.233983838927063,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -1.9786413068035913,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -21.21056812445245
+    }
+  },
+  {
+    "mode": "nominal_rc",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 193,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.370619212476598,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.4365974372277109,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.297258448492144,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.187493692545263,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.3777609443290861,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.79884490172805,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 1586,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 9.97902055899953,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -0.16165202967093323,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -10.012122969637954
+    }
+  },
+  {
+    "mode": "ideal_clock_DIAGNOSTIC",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 163,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.370646746008387,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": 0.39339055348949215,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.297258448492144,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.187533882619891,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": 0.03208200462763174,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.79884490172805,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2076,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 10.588261234152816,
+      "timing__hold__ws__corner:max_ss_125C_3v00": 1.2601549049821148,
+      "timing__setup__ws__corner:max_ss_125C_3v00": -13.199894884081056
+    }
+  },
+  {
+    "mode": "ss8_s8",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 193,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 5.370619212476598,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.4365974372277109,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.297258448492144,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 0,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.187493692545263,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.3777609443290861,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.79884490172805,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2135,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 10.588164422702329,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -0.5784866083229647,
+      "timing__setup__ws__corner:max_ss_125C_3v00": 10.057420070323749
+    }
+  },
+  {
+    "mode": "ss8_s4",
+    "exit": 0,
+    "metrics": {
+      "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 168,
+      "clock__skew__worst_setup__corner:nom_tt_025C_3v30": 6.409461143247751,
+      "timing__hold__ws__corner:nom_tt_025C_3v30": -0.5964606755107775,
+      "timing__setup__ws__corner:nom_tt_025C_3v30": 26.26814751178474,
+      "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 15,
+      "clock__skew__worst_setup__corner:min_ff_n40C_3v60": 3.80852160588436,
+      "timing__hold__ws__corner:min_ff_n40C_3v60": -0.4068328011849189,
+      "timing__setup__ws__corner:min_ff_n40C_3v60": 27.790346810368018,
+      "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2206,
+      "clock__skew__worst_setup__corner:max_ss_125C_3v00": 12.62728890524124,
+      "timing__hold__ws__corner:max_ss_125C_3v00": -1.0915197943333994,
+      "timing__setup__ws__corner:max_ss_125C_3v00": 7.227541436577564
+    }
+  }
+]
