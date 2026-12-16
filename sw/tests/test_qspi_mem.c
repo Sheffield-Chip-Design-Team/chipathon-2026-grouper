@@ -9,21 +9,21 @@
 #include "irq.h"
 
 // The PSRAM through the QSPI memory window (AHB_QSPI_MEM_BASE), from the CPU's
-// side: plain loads and stores, no command registers. Single-bit SPI mode, so
-// the controller uses Read 0x03 / Write 0x02, which hw/tb/models/aps6404l.py
-// models. hw/tb/top/test_soc.py (drive_qspi_mem) hangs that model on the QSPI
-// pads and checks what reached its memory, byte by byte.
+// side: plain loads and stores. PSRAM traffic is QPI only (an SPI-mode read
+// cannot meet tCEM; ahb_qspi refuses it), so the test first sends Enter Quad
+// Mode 0x35 in single-bit mode, then switches the controller to QPI: window
+// reads are Fast Read Quad 0xEB with 6 wait cycles, writes 0x02.
+// hw/tb/top/test_soc.py (drive_qspi_mem) hangs hw/tb/models/aps6404l.py on
+// the QSPI pads and checks what reached its memory, byte by byte.
 
 #define MEM32 ((volatile uint32_t *)AHB_QSPI_MEM_BASE)
 #define MEM16 ((volatile uint16_t *)AHB_QSPI_MEM_BASE)
 #define MEM8  ((volatile uint8_t  *)AHB_QSPI_MEM_BASE)
 
-// SCK, CE#0, SIO0 (out) and SIO1 (in): all single-bit mode needs.
-#define QSPI_SPI_PADS ( \
-    (1u << GPIO_PIN_QSPI_SCK)   | \
-    (1u << GPIO_PIN_QSPI_CE_N0) | \
-    (1u << GPIO_PIN_QSPI_SIO0)  | \
-    (1u << GPIO_PIN_QSPI_SIO1) )
+#define QSPI_SIO_PADS ( \
+    (1u << GPIO_PIN_QSPI_SIO0) | (1u << GPIO_PIN_QSPI_SIO1) | \
+    (1u << GPIO_PIN_QSPI_SIO2) | (1u << GPIO_PIN_QSPI_SIO3) )
+#define QSPI_PADS ((1u << GPIO_PIN_QSPI_SCK) | (1u << GPIO_PIN_QSPI_CE_N0) | QSPI_SIO_PADS)
 
 #define TOP_WORD ((AHB_QSPI_MEM_SIZE - 4) / 4)
 
@@ -33,17 +33,24 @@ int main(void) {
 
     g_test_begin("qspi_mem");
 
-    gpio_set_altsel(QSPI_SPI_PADS);
-    // io_ss routes SIO1 through, but GPIO_IE still gates the pad's input
-    // buffer (it resets off). Without it every read returns 0s.
-    gpio_set_ie(1u << GPIO_PIN_QSPI_SIO1);
-    // Bypass SIO1's 2-flop input synchroniser. Through it, read data arrives
-    // too late for the controller's sample point at CLKDIV 1 and every word
-    // comes back shifted one bit (0xA5000000 -> 0x52000000). CLKDIV 4 with
-    // the synchroniser also works.
-    g_wr32(GPIO_SYNC_EN_N_ADDR, 1u << GPIO_PIN_QSPI_SIO1);
-    qspi_config(1, false, false);   // CLKDIV 1, single-bit, mode 0
-    g_wr32(QSPI_CMD_ADDR, 0);       // TARGET=PSRAM, no dummy; no START
+    gpio_set_altsel(QSPI_PADS);
+    // GPIO_IE gates each pad's input buffer (it resets off): without it every
+    // read returns 0s.
+    gpio_set_ie(QSPI_SIO_PADS);
+    // Bypass the SIO pads' 2-flop input synchronisers. PSRAM traffic runs at
+    // CLKDIV 0 (tCEM: a QPI read is 22 SCK = 44 HCLK), where read data through
+    // them arrives too late for the controller's sample point and every word
+    // comes back shifted. The bypassed path is timed in the SDC.
+    g_wr32(GPIO_SYNC_EN_N_ADDR, QSPI_SIO_PADS);
+
+    // Enter Quad Mode: a bare opcode, the one PSRAM command single-bit mode
+    // still allows. Then QPI, mode 0, and the 0xEB wait cycles in CMD.DUMMY
+    // (TARGET=PSRAM, no START).
+    qspi_config(0, false, false);
+    G_CHECK(qspi_command(0x35, false, false, 0, false, 0, false, 0, 1000));
+    qspi_config(0, true, false);
+    // MEMCFG resets to the PSRAM with 6 wait cycles, what 0xEB needs.
+    G_CHECK(g_rd32(QSPI_MEMCFG_ADDR) == QSPI_MEMCFG(0, 6));
 
     // Four sequential words: the controller may stream them in one CE# window.
     for (uint32_t i = 0; i < 4; i++)

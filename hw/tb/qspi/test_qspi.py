@@ -2,7 +2,7 @@
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge, First, RisingEdge, Timer, ValueChange
+from cocotb.triggers import ClockCycles, FallingEdge, First, RisingEdge, Timer, ValueChange, with_timeout
 from cocotb.utils import get_sim_time
 
 from hw.tb.tb_utils.ahb_utils import (
@@ -21,6 +21,12 @@ REG_CMD = 0x04
 REG_STATUS = 0x08
 REG_ADDR = 0x0C
 REG_DATA = 0x10
+REG_MEMCFG = 0x14
+
+# MEMCFG: memory-window target and QPI read wait cycles. Resets to PSRAM, 6.
+MEMCFG_TARGET_NOR = 1 << 0
+MEMCFG_DUMMY_SHIFT = 8
+MEMCFG_RESET = 6 << MEMCFG_DUMMY_SHIFT
 
 # CTRL
 CTRL_CPHA = 1 << 0
@@ -50,6 +56,21 @@ STATUS_WRITE_BLOCKED = 1 << 5
 STATUS_ADDR_ERR = 1 << 6
 
 HCLK_PERIOD_NS = 10
+
+
+def make_memcfg(*, target=0, dummy=0):
+    return (MEMCFG_TARGET_NOR if target else 0) | (dummy << MEMCFG_DUMMY_SHIFT)
+
+
+def expect_oe(dut, *, quad, driving):
+    """SIO output enables while selected. Single-bit mode drives SIO0 only
+    when sending, and always holds SIO2/SIO3 (WP#/HOLD#) high."""
+    oe = int(dut.qspi_sio_oe.value)
+    if quad:
+        assert oe == (0b1111 if driving else 0b0000), f"oe=0b{oe:04b}"
+    else:
+        assert oe == (0b1101 if driving else 0b1100), f"oe=0b{oe:04b}"
+        assert (int(dut.qspi_sio_o.value) >> 2) & 0b11 == 0b11, "WP#/HOLD# not high"
 
 
 def make_cmd(opcode, *, start=False, read=False, addr_en=False, data_en=False, target=0, dummy=0):
@@ -337,11 +358,10 @@ async def capture_tx_groups(dut, count, *, quad, ce_value, mode3=False):
         await Timer(1, unit="ps")
         assert int(dut.qspi_ce_n_o.value) == ce_value
 
+        expect_oe(dut, quad=quad, driving=True)
         if quad:
-            assert int(dut.qspi_sio_oe.value) == 0b1111
             groups.append(int(dut.qspi_sio_o.value) & 0xF)
         else:
-            assert int(dut.qspi_sio_oe.value) == 0b0001
             groups.append(int(dut.qspi_sio_o.value) & 0x1)
 
         if (not mode3) and (index != (count - 1)):
@@ -359,18 +379,17 @@ async def respond_read(dut, *, opcode_groups, address_groups, dummy_cycles, resp
         await RisingEdge(dut.qspi_sck_o)
         await Timer(1, unit="ps")
 
+        expect_oe(dut, quad=quad, driving=True)
         if quad:
-            assert int(dut.qspi_sio_oe.value) == 0b1111
             sent.append(int(dut.qspi_sio_o.value) & 0xF)
         else:
-            assert int(dut.qspi_sio_oe.value) == 0b0001
             sent.append(int(dut.qspi_sio_o.value) & 0x1)
 
         await FallingEdge(dut.qspi_sck_o)
 
     # Dummy cycles: controller releases the SIO bus.
     for _ in range(dummy_cycles):
-        assert int(dut.qspi_sio_oe.value) == 0
+        expect_oe(dut, quad=quad, driving=False)
         await RisingEdge(dut.qspi_sck_o)
         await FallingEdge(dut.qspi_sck_o)
 
@@ -384,7 +403,7 @@ async def respond_read(dut, *, opcode_groups, address_groups, dummy_cycles, resp
         dut.qspi_sio_i.value = group if quad else (group << 1)
         await RisingEdge(dut.qspi_sck_o)
         await Timer(1, unit="ps")
-        assert int(dut.qspi_sio_oe.value) == 0
+        expect_oe(dut, quad=quad, driving=False)
 
         if index != (len(response_groups) - 1):
             await FallingEdge(dut.qspi_sck_o)
@@ -400,17 +419,16 @@ async def respond_stream_read(dut, *, opcode_groups, address_groups, dummy_cycle
         await RisingEdge(dut.qspi_sck_o)
         await Timer(1, unit="ps")
 
+        expect_oe(dut, quad=quad, driving=True)
         if quad:
-            assert int(dut.qspi_sio_oe.value) == 0b1111
             sent.append(int(dut.qspi_sio_o.value) & 0xF)
         else:
-            assert int(dut.qspi_sio_oe.value) == 0b0001
             sent.append(int(dut.qspi_sio_o.value) & 0x1)
 
         await FallingEdge(dut.qspi_sck_o)
 
     for _ in range(dummy_cycles):
-        assert int(dut.qspi_sio_oe.value) == 0
+        expect_oe(dut, quad=quad, driving=False)
         await RisingEdge(dut.qspi_sck_o)
         await FallingEdge(dut.qspi_sck_o)
 
@@ -429,7 +447,7 @@ async def respond_stream_read(dut, *, opcode_groups, address_groups, dummy_cycle
             await Timer(1, unit="ps")
 
             assert int(dut.qspi_ce_n_o.value) == ce_value
-            assert int(dut.qspi_sio_oe.value) == 0
+            expect_oe(dut, quad=quad, driving=False)
 
             if index != (len(response_groups) - 1):
                 await FallingEdge(dut.qspi_sck_o)
@@ -473,7 +491,7 @@ async def write_expect_two_cycle_error(dut, address, data, size=HSIZE_WORD):
     assert second == (1, 1)
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_register_map_sizes_and_ahb_error(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
@@ -483,6 +501,7 @@ async def test_register_map_sizes_and_ahb_error(dut):
     assert await read_reg(dut, REG_STATUS) == 0
     assert await read_reg(dut, REG_ADDR) == 0
     assert await read_reg(dut, REG_DATA) == 0
+    assert await read_reg(dut, REG_MEMCFG) == MEMCFG_RESET
 
     # Existing register byte/halfword behaviour.
     await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_DONE | CTRL_IE_ERR, size=HSIZE_BYTE)
@@ -520,16 +539,18 @@ async def test_register_map_sizes_and_ahb_error(dut):
     assert (addr_half & 0xFFFF) == 0xBEEF
 
     # Existing AHB error behaviour remains unchanged.
-    await write_expect_two_cycle_error(dut, 0x14, 0x1234_5678)
+    await write_reg(dut, REG_MEMCFG, make_memcfg(target=1, dummy=10))
+    assert await read_reg(dut, REG_MEMCFG) == make_memcfg(target=1, dummy=10)
+    await write_expect_two_cycle_error(dut, 0x18, 0x1234_5678)
     await write_expect_two_cycle_error(dut, REG_CTRL + 1, 0, size=HSIZE_HALF)
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_single_spi_bare_opcode_and_init_done(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, 1 << CTRL_CLKDIV_SHIFT)
+    await write_reg(dut, REG_CTRL, 0 << CTRL_CLKDIV_SHIFT)
     monitor = cocotb.start_soon(capture_tx_groups(dut, 8, quad=False, ce_value=0b10))
     await write_reg(dut, REG_CMD, make_cmd(0x35, start=True))
 
@@ -546,12 +567,12 @@ async def test_single_spi_bare_opcode_and_init_done(dut):
     assert status & STATUS_INIT_DONE
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_phase_enables(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
     await write_reg(dut, REG_ADDR, 0x12_3456)
     await write_reg(dut, REG_DATA, 0x1122_3344)
 
@@ -575,12 +596,12 @@ async def test_phase_enables(dut):
     await wait_status(dut, STATUS_DONE, STATUS_DONE)
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_quad_read_with_dummy_mode0(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_DONE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_DONE | (0 << CTRL_CLKDIV_SHIFT))
     await write_reg(dut, REG_ADDR, 0x12_3456)
     await write_reg(dut, REG_DATA, 0xDEAD_BEEF)
 
@@ -609,13 +630,14 @@ async def test_quad_read_with_dummy_mode0(dut):
     assert int(dut.irq.value) == 0
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_single_spi_read_and_mode3_quad_write(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    # Single-bit SPI 32-bit read, mode 0.
-    await write_reg(dut, REG_CTRL, 1 << CTRL_CLKDIV_SHIFT)
+    # Single-bit SPI 32-bit read, mode 0. NOR target: PSRAM traffic beyond a
+    # bare opcode is QPI only (tCEM policy, test_psram_qpi_only_policy).
+    await write_reg(dut, REG_CTRL, 0 << CTRL_CLKDIV_SHIFT)
     responder = cocotb.start_soon(
         respond_read(
             dut,
@@ -624,10 +646,10 @@ async def test_single_spi_read_and_mode3_quad_write(dut):
             dummy_cycles=0,
             response=0xA1B2_C3D4,
             quad=False,
-            ce_value=0b10,
+            ce_value=0b01,
         )
     )
-    await write_reg(dut, REG_CMD, make_cmd(0x9F, start=True, read=True, data_en=True))
+    await write_reg(dut, REG_CMD, make_cmd(0x9F, start=True, read=True, data_en=True, target=1))
 
     sent = await responder
     assert groups_to_int(sent, 1) == 0x9F
@@ -636,7 +658,7 @@ async def test_single_spi_read_and_mode3_quad_write(dut):
     await write_reg(dut, REG_STATUS, STATUS_DONE | STATUS_RX_VALID)
 
     # Mode 3 + quad 32-bit write.
-    ctrl = CTRL_CPHA | CTRL_CPOL | CTRL_QUAD_MODE | CTRL_IE_DONE | (1 << CTRL_CLKDIV_SHIFT)
+    ctrl = CTRL_CPHA | CTRL_CPOL | CTRL_QUAD_MODE | CTRL_IE_DONE | (0 << CTRL_CLKDIV_SHIFT)
     await write_reg(dut, REG_CTRL, ctrl)
     assert int(dut.qspi_sck_o.value) == 1
 
@@ -644,7 +666,7 @@ async def test_single_spi_read_and_mode3_quad_write(dut):
     await write_reg(dut, REG_DATA, 0x89AB_CDEF)
 
     monitor = cocotb.start_soon(capture_tx_groups(dut, 16, quad=True, ce_value=0b10, mode3=True))
-    await write_reg(dut, REG_CMD, make_cmd(0xA5, start=True, addr_en=True, data_en=True))
+    await write_reg(dut, REG_CMD, make_cmd(0xA5, start=True, addr_en=True, data_en=True, target=0))
     groups = await monitor
 
     assert groups_to_int(groups[:2], 4) == 0xA5
@@ -659,14 +681,15 @@ async def test_single_spi_read_and_mode3_quad_write(dut):
     assert int(dut.irq.value) == 0
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_busy_cfg_error_and_w1c(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
     original_ctrl = CTRL_IE_ERR | (2 << CTRL_CLKDIV_SHIFT)
     await write_reg(dut, REG_CTRL, original_ctrl)
-    await write_reg(dut, REG_CMD, make_cmd(0x03, start=True, read=True, data_en=True, dummy=20))
+    # NOR target: single-bit PSRAM reads are refused (tCEM policy).
+    await write_reg(dut, REG_CMD, make_cmd(0x03, start=True, read=True, data_en=True, dummy=20, target=1))
     await wait_status(dut, STATUS_BUSY, STATUS_BUSY)
 
     # CTRL write while BUSY is ignored.
@@ -688,29 +711,53 @@ async def test_busy_cfg_error_and_w1c(dut):
     await wait_status(dut, STATUS_DONE, STATUS_DONE)
 
 
-@cocotb.test()
-async def test_flash_write_protection_and_two_cycle_error(dut):
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_flash_write_protection(dut):
+    """GRPR-QSPI-012 / review F5, F6, F7. Without FLASH_WRITE_EN a NOR command
+    that writes data, or whose opcode is not a read-only one (erase, program,
+    write enable), is refused: OKAY on the bus, WRITE_BLOCKED, nothing on the
+    wires, and CMD left as it was."""
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
     await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_ERR)
     await write_reg(dut, REG_DATA, 0x5566_7788)
+    await write_reg(dut, REG_ADDR, 0x00_1000)
+    baseline = make_cmd(0x03, read=True, addr_en=True, data_en=True, target=1)
+    await write_reg(dut, REG_CMD, baseline)
 
-    blocked_cmd = make_cmd(0x02, start=True, data_en=True, target=1)
-    await write_expect_two_cycle_error(dut, REG_CMD, blocked_cmd)
+    blocked = [
+        make_cmd(0x02, start=True, data_en=True, target=1),               # page program
+        make_cmd(0x20, start=True, addr_en=True, target=1),               # subsector erase
+        make_cmd(0xD8, start=True, addr_en=True, target=1),               # sector erase
+        make_cmd(0xC7, start=True, target=1),                             # bulk erase
+        make_cmd(0x06, start=True, target=1),                             # write enable
+        make_cmd(0x01, start=True, data_en=True, target=1),               # write status
+        make_cmd(0x20, start=True, read=True, addr_en=True, data_en=True, target=1),  # erase opcode disguised as a read
+    ]
+    for cmd in blocked:
+        await write_reg(dut, REG_CMD, cmd)          # OKAY, not ERROR (F7)
+        status = await read_reg(dut, REG_STATUS)
+        assert not (status & STATUS_BUSY), f"CMD 0x{cmd:08x} started"
+        assert status & STATUS_WRITE_BLOCKED, f"CMD 0x{cmd:08x} not blocked"
+        assert int(dut.qspi_ce_n_o.value) == 0b11
+        assert int(dut.irq.value) == 1
+        assert await read_reg(dut, REG_CMD) == baseline, "refused START changed CMD (F6)"
+        await write_reg(dut, REG_STATUS, STATUS_WRITE_BLOCKED)
+        assert int(dut.irq.value) == 0
 
-    status = await read_reg(dut, REG_STATUS)
-    assert not (status & STATUS_BUSY)
-    assert status & STATUS_WRITE_BLOCKED
-    assert int(dut.irq.value) == 1
+    # A read-only command runs without FLASH_WRITE_EN.
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 2, quad=True, ce_value=0b01))
+    await write_reg(dut, REG_CMD, make_cmd(0x66, start=True, target=1))
+    assert groups_to_int(await monitor, 4) == 0x66
+    await wait_status(dut, STATUS_DONE, STATUS_DONE)
+    assert not (await read_reg(dut, REG_STATUS) & STATUS_WRITE_BLOCKED)
+    await write_reg(dut, REG_STATUS, STATUS_DONE)
 
-    await write_reg(dut, REG_STATUS, STATUS_WRITE_BLOCKED)
-    assert int(dut.irq.value) == 0
-
-    # Enable NOR writes and retry.
+    # Enable NOR writes and retry the program.
     await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_FLASH_WRITE_EN)
     monitor = cocotb.start_soon(capture_tx_groups(dut, 10, quad=True, ce_value=0b01))
-    await write_reg(dut, REG_CMD, blocked_cmd)
+    await write_reg(dut, REG_CMD, blocked[0])
 
     groups = await monitor
     assert groups_to_int(groups[:2], 4) == 0x02
@@ -719,12 +766,12 @@ async def test_flash_write_protection_and_two_cycle_error(dut):
     await wait_status(dut, STATUS_DONE, STATUS_DONE)
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_address_error_and_invalid_spi_mode(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_IE_ERR)
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_ERR)
     await write_reg(dut, REG_ADDR, 0x80_0000)
     await write_reg(dut, REG_CMD, make_cmd(0x03, start=True, addr_en=True))
 
@@ -732,6 +779,7 @@ async def test_address_error_and_invalid_spi_mode(dut):
     assert not (status & STATUS_BUSY)
     assert status & STATUS_ADDR_ERR
     assert int(dut.irq.value) == 1
+    assert await read_reg(dut, REG_CMD) == 0, "refused START changed CMD (F6)"
 
     await write_reg(dut, REG_STATUS, STATUS_ADDR_ERR)
 
@@ -749,17 +797,19 @@ async def test_address_error_and_invalid_spi_mode(dut):
     assert int(dut.irq.value) == 0
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_minimum_cs_high_interval(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
     clkdiv = 1
     await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_DONE | (clkdiv << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x66))
-    await write_reg(dut, REG_CMD, make_cmd(0x66, start=True))
+    # NOR target: PSRAM commands must run at CLKDIV 0 (tCEM), and this test
+    # needs a slower SCK. 0x66 (reset enable) is allowed without FLASH_WRITE_EN.
+    await write_reg(dut, REG_CMD, make_cmd(0x66, target=1))
+    await write_reg(dut, REG_CMD, make_cmd(0x66, start=True, target=1))
 
-    await wait_ce(dut, 0b10)
+    await wait_ce(dut, 0b01)
     await wait_ce(dut, 0b11)
     ce_high_time = int(get_sim_time(unit="ns"))
 
@@ -769,16 +819,16 @@ async def test_minimum_cs_high_interval(dut):
 
     assert (done_time - ce_high_time) >= minimum_expected
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_psram_read_write(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
 
     # TARGET=0 selects PSRAM. DUMMY=2 is used here only to make the
     # read dummy phase directly observable in the directed test.
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     address = 0x001234
     write_data = 0x11223344
@@ -823,15 +873,15 @@ async def test_memory_mapped_psram_read_write(dut):
     assert value == response
     assert await read_reg(dut, REG_DATA) == 0x12345678
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nor_read_and_write_rejection(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_ERR | (1 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_ERR | (0 << CTRL_CLKDIV_SHIFT))
 
     # TARGET=1 selects NOR.
-    await write_reg(dut, REG_CMD, make_cmd(0x00, target=1, dummy=3))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(target=1, dummy=3))
 
     address = 0x002000
     response = 0x55667788
@@ -874,13 +924,13 @@ async def test_memory_mapped_nor_read_and_write_rejection(dut):
 
     assert int(dut.irq.value) == 0
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nor_address_limit(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
     await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | CTRL_IE_ERR)
-    await write_reg(dut, REG_CMD, make_cmd(0x00, target=1))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(target=1, dummy=0))
 
     value, hresp, saw_wait = await mapped_read(dut, 0x400000)
 
@@ -893,13 +943,13 @@ async def test_memory_mapped_nor_address_limit(dut):
 
     assert status & STATUS_ADDR_ERR
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_psram_sequential_reads_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     first_address = 0x001200
     second_address = first_address + 4
@@ -924,13 +974,13 @@ async def test_memory_mapped_psram_sequential_reads_stream(dut):
     assert first_value == 0x11223344
     assert second_value == 0x55667788
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_psram_sequential_writes_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=0))
 
     first_address = 0x002000
     second_address = first_address + 4
@@ -950,13 +1000,13 @@ async def test_memory_mapped_psram_sequential_writes_stream(dut):
 
     await wait_ce(dut, 0b11)
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nor_sequential_reads_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, target=1, dummy=3))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(target=1, dummy=3))
 
     first_address = 0x003000
     second_address = first_address + 4
@@ -981,13 +1031,13 @@ async def test_memory_mapped_nor_sequential_reads_stream(dut):
     assert first_value == 0x89ABCDEF
     assert second_value == 0x10203040
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nonsequential_read_restarts(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     first_address = 0x001000
     second_address = 0x002000
@@ -1027,13 +1077,13 @@ async def test_memory_mapped_nonsequential_read_restarts(dut):
     assert first_value == 0x11112222
     assert second_value == 0x33334444
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_psram_subword_accesses(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     byte_address = 0x001201
     byte_value = 0xA5
@@ -1097,13 +1147,13 @@ async def test_memory_mapped_psram_subword_accesses(dut):
     assert hresp == 0
     assert ((value >> 16) & 0xFFFF) == 0xCAFE
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nor_subword_reads(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, target=1, dummy=3))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(target=1, dummy=3))
 
     responder = cocotb.start_soon(
         respond_read(
@@ -1143,13 +1193,13 @@ async def test_memory_mapped_nor_subword_reads(dut):
     assert hresp == 0
     assert ((value >> 16) & 0xFFFF) == 0x1357
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_sequential_byte_reads_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     first_address = 0x001300
     second_address = first_address + 1
@@ -1181,13 +1231,13 @@ async def test_memory_mapped_sequential_byte_reads_stream(dut):
     assert (first_value & 0xFF) == 0x11
     assert ((second_value >> 8) & 0xFF) == 0x22
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_sequential_halfword_writes_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=0))
 
     first_address = 0x001400
     second_address = first_address + 2
@@ -1226,15 +1276,15 @@ async def count_sck_while_selected(dut, ce_value):
     return edges
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_stream_ignores_next_address_phase_byte_read(dut):
     """QSPI-ISSUE: a streamed transfer's size comes from its own address phase,
     not from the CPU's next one (a word access elsewhere) on the bus beside it."""
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00, dummy=2))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=2))
 
     first_address = 0x001300
     responder = cocotb.start_soon(
@@ -1255,13 +1305,13 @@ async def test_memory_mapped_stream_ignores_next_address_phase_byte_read(dut):
     assert edges == 14, f"stream clocked {edges} SCK edges, expected 14"
 
 
-@cocotb.test()
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_stream_ignores_next_address_phase_halfword_write(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=0))
 
     first_address = 0x001400
     sck = cocotb.start_soon(count_sck_while_selected(dut, 0b10))
@@ -1327,25 +1377,45 @@ async def mapped_write_burst(dut, base, values):
         await RisingEdge(dut.HCLK)
 
 
-@cocotb.test()
+async def record_ce_windows(dut, ce_value, transactions, lengths):
+    """Append the quad groups of every CE# window (one list each) to
+    transactions, and its length in HCLK cycles to lengths. Runs until killed."""
+    while True:
+        await wait_ce(dut, ce_value)
+        start = get_sim_time(unit="ns")
+        groups = []
+        while True:
+            await First(RisingEdge(dut.qspi_sck_o), ValueChange(dut.qspi_ce_n_o))
+            await Timer(1, unit="ps")
+            if int(dut.qspi_ce_n_o.value) != ce_value:
+                break
+            if int(dut.qspi_sck_o.value):
+                groups.append(int(dut.qspi_sio_o.value) & 0xF)
+        lengths.append(round((get_sim_time(unit="ns") - start) / HCLK_PERIOD_NS))
+        transactions.append(groups)
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_stream_respects_tcem(dut):
-    """A long sequential stream closes CE# once STREAM_MAX_CYCLES have passed
-    (the APS6404L's tCEM limit) and carries on in a new transaction at the
-    right address, with no data lost or repeated."""
+    """A long sequential stream closes CE# before the APS6404L's tCEM limit
+    (80 HCLK at 10 MHz) and carries on in a new transaction at the right
+    address, with no data lost or repeated."""
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)
 
-    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
-    await write_reg(dut, REG_CMD, make_cmd(0x00))
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=0))
 
     base = 0x002000
     values = [0x1000_0000 * (i + 1) + 0x0102_0304 * i for i in range(12)]
     values = [v & 0xFFFFFFFF for v in values]
 
-    recorder = cocotb.start_soon(record_transactions(dut, 2))
+    transactions, lengths = [], []
+    recorder = cocotb.start_soon(record_ce_windows(dut, 0b10, transactions, lengths))
     await mapped_write_burst(dut, base, values)
     await wait_ce(dut, 0b11)
-    transactions = await recorder
+    await ClockCycles(dut.HCLK, 10)
+    recorder.cancel()
 
     words = []
     for groups in transactions:
@@ -1355,9 +1425,289 @@ async def test_memory_mapped_stream_respects_tcem(dut):
         for offset in range(8, len(groups), 8):
             words.append(groups_to_int(groups[offset:offset + 8], 4))
 
-    # The two recorded transactions are the first split; anything after them
-    # would mean the stream was cut more than once in ~12 words, also wrong
-    # at STREAM_MAX_CYCLES=255 and CLKDIV 1 (32 cycles a word).
-    assert int(dut.qspi_ce_n_o.value) == 0b11
-    assert len(words) == len(values), f"{len(words)} of {len(values)} words in two transactions"
+    dut._log.info("CE# windows: %s HCLK, %s groups", lengths, [len(t) for t in transactions])
+    assert len(transactions) >= 2, "the stream was never split"
+    assert any(len(t) > 16 for t in transactions), "nothing was streamed"
+    assert max(lengths) <= 80, f"CE# low for {max(lengths)} HCLK, over tCEM"
     assert words == [ahb_word_to_wire(v) for v in values]
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_psram_qpi_only_policy(dut):
+    """Review F4: a single-bit PSRAM transfer cannot meet tCEM (8 us), so only
+    bare opcodes (0x35 enter QPI, 0x66/0x99 reset) run in single-bit mode."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_IE_ERR)
+
+    # Manual read with an address phase: refused before START, CFG_ERR.
+    await write_reg(dut, REG_CMD, make_cmd(0x03, start=True, read=True, addr_en=True, data_en=True))
+    status = await read_reg(dut, REG_STATUS)
+    assert not (status & STATUS_BUSY)
+    assert status & STATUS_CFG_ERR
+    assert int(dut.qspi_ce_n_o.value) == 0b11
+    await write_reg(dut, REG_STATUS, STATUS_CFG_ERR)
+
+    # A bare opcode still runs.
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 8, quad=False, ce_value=0b10))
+    await write_reg(dut, REG_CMD, make_cmd(0x66, start=True))
+    assert groups_to_int(await monitor, 1) == 0x66
+    await wait_status(dut, STATUS_DONE, STATUS_DONE)
+    assert not (await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR)
+
+    # Window access to the PSRAM in single-bit mode: AHB ERROR and CFG_ERR,
+    # and nothing on the wires.
+    value, hresp, saw_wait = await mapped_read(dut, 0x000100)
+    assert hresp == 1
+    assert value == 0
+    assert int(dut.qspi_ce_n_o.value) == 0b11
+    assert await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_window_rejects_unsupported_spi_mode(dut):
+    """Review F10: the mode 0 / mode 3 check also covers window accesses."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_CPOL | CTRL_QUAD_MODE | CTRL_IE_ERR)  # mode 2
+    value, hresp, saw_wait = await mapped_read(dut, 0x000100)
+    assert hresp == 1
+    assert int(dut.qspi_ce_n_o.value) == 0b11
+    assert await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_manual_start_then_window_access(dut):
+    """Review F1/F2: a CMD START followed straight away by a window access (a
+    CPU store then a PSRAM access) runs the manual command first, then the
+    window transfer, and still sets STATUS.DONE for the manual command."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+
+    async def capture_two():
+        first = await capture_tx_groups(dut, 2, quad=True, ce_value=0b10)
+        await wait_ce(dut, 0b11)
+        second = await capture_tx_groups(dut, 16, quad=True, ce_value=0b10)
+        return first, second
+
+    monitor = cocotb.start_soon(capture_two())
+
+    address, value = 0x000040, 0x1122_3344
+    await RisingEdge(dut.HCLK)
+    # Address phase: CMD write.
+    dut.HSEL.value = 1
+    dut.HMEMSEL.value = 0
+    dut.HADDR.value = REG_CMD
+    dut.HSIZE.value = HSIZE_WORD
+    dut.HTRANS.value = HTRANS_NONSEQ
+    dut.HWRITE.value = 1
+    dut.HREADYIN.value = 1
+    await RisingEdge(dut.HCLK)
+    # CMD data phase (START, bare 0x66) under the window write's address phase.
+    dut.HWDATA.value = make_cmd(0x66, start=True)
+    dut.HSEL.value = 0
+    dut.HMEMSEL.value = 1
+    dut.HADDR.value = address & 0xFFF
+    dut.HMEMADDR.value = address
+    await RisingEdge(dut.HCLK)
+    # Window write data phase.
+    dut.HWDATA.value = value
+    dut.HTRANS.value = HTRANS_IDLE
+    dut.HMEMSEL.value = 0
+    dut.HWRITE.value = 0
+    await Timer(1, unit="ps")
+    while not int(dut.HREADYOUT.value):
+        await RisingEdge(dut.HCLK)
+        await Timer(1, unit="ps")
+    assert int(dut.HRESP.value) == 0
+    await RisingEdge(dut.HCLK)
+
+    # Bounded: with F1 the 0x66 never reaches the wires.
+    first, second = await with_timeout(monitor, 50, "us")
+    assert groups_to_int(first, 4) == 0x66
+    assert groups_to_int(second[:2], 4) == 0x02
+    assert groups_to_int(second[2:8], 4) == address
+    assert groups_to_int(second[8:], 4) == ahb_word_to_wire(value)
+
+    await wait_status(dut, STATUS_DONE, STATUS_DONE)
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_psram_tcem_limits(dut):
+    """Review F4: every PSRAM command runs at CLKDIV 0, and one with a data
+    phase may wait at most PSRAM_MAX_DUMMY (8) cycles. Refused STARTs are OKAY
+    plus CFG_ERR and leave CMD unchanged; refused window accesses are AHB
+    ERROR plus CFG_ERR. The NOR has no such limit."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    async def refused_start(cmd):
+        before = await read_reg(dut, REG_CMD)
+        await write_reg(dut, REG_CMD, cmd)
+        status = await read_reg(dut, REG_STATUS)
+        assert not (status & STATUS_BUSY), f"CMD 0x{cmd:08x} started"
+        assert status & STATUS_CFG_ERR, f"CMD 0x{cmd:08x} not refused"
+        assert int(dut.qspi_ce_n_o.value) == 0b11
+        assert await read_reg(dut, REG_CMD) == before
+        await write_reg(dut, REG_STATUS, STATUS_CFG_ERR)
+
+    # CLKDIV 1: even a bare single-bit opcode is refused for the PSRAM ...
+    await write_reg(dut, REG_CTRL, 1 << CTRL_CLKDIV_SHIFT)
+    await refused_start(make_cmd(0x35, start=True))
+    # ... but runs on the NOR.
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 8, quad=False, ce_value=0b01))
+    await write_reg(dut, REG_CMD, make_cmd(0x66, start=True, target=1))
+    assert groups_to_int(await monitor, 1) == 0x66
+    await wait_status(dut, STATUS_DONE, STATUS_DONE)
+    await write_reg(dut, REG_STATUS, STATUS_DONE)
+
+    # QPI at CLKDIV 1: a PSRAM read is refused, as is a window access.
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (1 << CTRL_CLKDIV_SHIFT))
+    await refused_start(make_cmd(0xEB, start=True, read=True, addr_en=True, data_en=True, dummy=6))
+    value, hresp, _ = await mapped_read(dut, 0x000040)
+    assert hresp == 1 and value == 0
+    assert await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR
+    await write_reg(dut, REG_STATUS, STATUS_CFG_ERR)
+
+    # QPI at CLKDIV 0: 9 wait cycles is one too many; 8 runs.
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE)
+    await refused_start(make_cmd(0xEB, start=True, read=True, addr_en=True, data_en=True, dummy=9))
+    responder = cocotb.start_soon(respond_read(dut, opcode_groups=2, address_groups=6, dummy_cycles=8,
+                                               response=0x0BAD_F00D, quad=True, ce_value=0b10))
+    await write_reg(dut, REG_CMD, make_cmd(0xEB, start=True, read=True, addr_en=True, data_en=True, dummy=8))
+    await responder
+    await wait_status(dut, STATUS_DONE | STATUS_RX_VALID, STATUS_DONE | STATUS_RX_VALID)
+    assert await read_reg(dut, REG_DATA) == 0x0BAD_F00D
+    assert not (await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR)
+    await write_reg(dut, REG_STATUS, STATUS_DONE | STATUS_RX_VALID)
+
+    # The window's read wait cycles (MEMCFG.DUMMY) are held to the same limit;
+    # a window write has no wait cycles and still runs.
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=9))
+    value, hresp, _ = await mapped_read(dut, 0x000040)
+    assert hresp == 1 and value == 0
+    assert await read_reg(dut, REG_STATUS) & STATUS_CFG_ERR
+    await write_reg(dut, REG_STATUS, STATUS_CFG_ERR)
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 16, quad=True, ce_value=0b10))
+    hresp, _ = await mapped_write(dut, 0x000040, 0x1234_5678)
+    assert hresp == 0
+    assert groups_to_int((await monitor)[:2], 4) == 0x02
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_single_bit_wp_hold_released_with_ce(dut):
+    """Review F9: single-bit transfers hold SIO2/SIO3 (WP#/HOLD#) high for the
+    whole time CE# is low, in modes 0 and 3, and release them with CE#."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    for ctrl in (1 << CTRL_CLKDIV_SHIFT, CTRL_CPOL | CTRL_CPHA | (1 << CTRL_CLKDIV_SHIFT)):
+        await write_reg(dut, REG_CTRL, ctrl)
+        await write_reg(dut, REG_CMD, make_cmd(0x9F, start=True, read=True, data_en=True, target=1))
+        await wait_ce(dut, 0b01)
+        while int(dut.qspi_ce_n_o.value) == 0b01:
+            oe = int(dut.qspi_sio_oe.value)
+            assert (oe >> 2) == 0b11 and (int(dut.qspi_sio_o.value) >> 2) == 0b11, f"oe=0b{oe:04b}"
+            assert oe & 0b0010 == 0, "SIO1 driven in single-bit mode"
+            await RisingEdge(dut.HCLK)
+            await Timer(1, unit="ps")
+        assert int(dut.qspi_sio_oe.value) == 0, "SIO still driven after CE# rose"
+        await wait_status(dut, STATUS_DONE, STATUS_DONE)
+        await write_reg(dut, REG_STATUS, STATUS_DONE | STATUS_RX_VALID)
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_window_config_independent_of_cmd(dut):
+    """Design review: the window takes its target and read wait cycles from
+    MEMCFG. A manual NOR command (CMD.TARGET=1, CMD.DUMMY=0) does not move the
+    window off the PSRAM or change its wait cycles."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE)
+    monitor = cocotb.start_soon(capture_tx_groups(dut, 2, quad=True, ce_value=0b01))
+    await write_reg(dut, REG_CMD, make_cmd(0x05, start=True, target=1, dummy=0))
+    await monitor
+    await wait_status(dut, STATUS_DONE, STATUS_DONE)
+    await write_reg(dut, REG_STATUS, STATUS_DONE)
+
+    # MEMCFG still at reset: PSRAM, 6 wait cycles.
+    responder = cocotb.start_soon(respond_read(dut, opcode_groups=2, address_groups=6, dummy_cycles=6,
+                                               response=0x600D_CAFE, quad=True, ce_value=0b10))
+    value, hresp, _ = await mapped_read(dut, 0x000080)
+    sent = await responder
+    assert hresp == 0
+    assert groups_to_int(sent[:2], 4) == 0xEB
+    assert value == 0x600D_CAFE
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_memcfg_write_then_window_access(dut):
+    """A MEMCFG write followed straight away by a window access (the write's
+    data phase under the access's address phase, as a CPU issues them) uses
+    the new MEMCFG: the target is taken when the access starts, not in its
+    address phase."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE)
+    responder = cocotb.start_soon(respond_read(dut, opcode_groups=2, address_groups=6, dummy_cycles=3,
+                                               response=0x0F0F_1234, quad=True, ce_value=0b01))
+    address = 0x000100
+
+    await RisingEdge(dut.HCLK)
+    dut.HSEL.value = 1
+    dut.HMEMSEL.value = 0
+    dut.HADDR.value = REG_MEMCFG
+    dut.HSIZE.value = HSIZE_WORD
+    dut.HTRANS.value = HTRANS_NONSEQ
+    dut.HWRITE.value = 1
+    dut.HREADYIN.value = 1
+    await RisingEdge(dut.HCLK)
+    # MEMCFG data phase (NOR, 3 wait cycles) under the window read's address phase.
+    dut.HWDATA.value = make_memcfg(target=1, dummy=3)
+    dut.HSEL.value = 0
+    dut.HMEMSEL.value = 1
+    dut.HWRITE.value = 0
+    dut.HADDR.value = address & 0xFFF
+    dut.HMEMADDR.value = address
+    await RisingEdge(dut.HCLK)
+    dut.HTRANS.value = HTRANS_IDLE
+    dut.HMEMSEL.value = 0
+    await Timer(1, unit="ps")
+    while not int(dut.HREADYOUT.value):
+        await RisingEdge(dut.HCLK)
+        await Timer(1, unit="ps")
+    assert int(dut.HRESP.value) == 0
+    assert int(dut.HRDATA.value) == 0x0F0F_1234
+    await RisingEdge(dut.HCLK)
+
+    sent = await with_timeout(responder, 20, "us")
+    assert groups_to_int(sent[:2], 4) == 0xEB
+
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_init_done_cleared_by_psram_reset(dut):
+    """Design review: INIT_DONE follows the PSRAM's mode. 0x35 sets it; Reset
+    (0x99) or Exit Quad Mode (0xF5) sends the device back to SPI mode and
+    clears it; Reset Enable (0x66) alone does not."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    async def run(opcode, ctrl):
+        await write_reg(dut, REG_CTRL, ctrl)
+        await write_reg(dut, REG_CMD, make_cmd(opcode, start=True))
+        status = await wait_status(dut, STATUS_DONE, STATUS_DONE)
+        await write_reg(dut, REG_STATUS, STATUS_DONE)
+        assert not (status & STATUS_CFG_ERR)
+        return bool(status & STATUS_INIT_DONE)
+
+    assert await run(0x35, 0)
+    assert await run(0x66, CTRL_QUAD_MODE)
+    assert not await run(0x99, CTRL_QUAD_MODE)
+    assert await run(0x35, 0)
+    assert not await run(0xF5, CTRL_QUAD_MODE)

@@ -2,60 +2,107 @@
 title: "QSPI controller"
 ---
 
-`hw/rtl/qspi/ahb_qspi.sv` (register wrapper) and `hw/rtl/qspi/qspi.sv` (transaction engine) run single-bit SPI or
-four-bit QPI transactions with an arbitrary opcode. There are two chip selects, one for an APS6404L PSRAM and one for a
-N25Q NOR flash. The pins reach pads 8–14 through the [GPIO mux](../gpio/index.md).
+`hw/rtl/qspi/ahb_qspi.sv` (register wrapper and memory window) and `hw/rtl/qspi/qspi.sv` (transaction engine) run
+single-bit SPI or four-bit QPI transactions with an arbitrary opcode. There are two chip selects, one for an APS6404L
+PSRAM and one for a N25Q032A NOR flash. The pins reach pads 8–14 through the [GPIO mux](../gpio/index.md).
 [Specification](spec.md) · [Verification plan](verification.md)
 
 ## Structure
 
 ```{mermaid}
 flowchart LR
-  AHB([AHB 0x8000_5000]) --> R[ahb_qspi<br/>CTRL CMD STATUS ADDR DATA]
-  R -- "START checks:<br/>busy, mode, address, write-protect" --> E[qspi.sv engine<br/>CMD > ADDR > DUMMY > DATA]
+  AHB([registers 0x8000_5000]) --> R[ahb_qspi<br/>CTRL CMD STATUS ADDR DATA MEMCFG]
+  WIN([memory window 0x8002_0000, 8 MiB]) --> R
+  R -- "START / window checks:<br/>busy, mode, tCEM, address, NOR protection" --> E[qspi.sv engine<br/>CMD > ADDR > DUMMY > DATA]
   E -- "sck (pad 8)" --> P([pads])
   E -- "ce_n[0] PSRAM (pad 9), ce_n[1] NOR (pad 10)" --> P
   E <-- "sio[3:0] + oe (pads 11-14)" --> P
-  E -- "read byte" --> R
+  E -- "read word" --> R
   R -. irq: not connected in this SoC .-> X(( ))
 ```
 
-## A transaction
+One engine serves two clients: the `CMD` register and the memory window. An owner bit records which one started the
+transfer in flight, so a window access that arrives while a manual command runs waits for it, and the manual
+command's `DONE`, `RX_VALID` and `DATA` are never taken by the window.
 
-One `START` runs one transaction: an opcode, then optionally a 24-bit address, `DUMMY` cycles and **one data byte**
-through `DATA`. Larger transfers are a sequence of transactions.
+## A manual transaction
+
+One `START` runs one transaction: an opcode, then optionally a 24-bit address, `DUMMY` cycles and a 32-bit data word
+through `DATA`.
 
 | Phase | Enabled by | Width |
 | --- | --- | --- |
 | command | always | `OPCODE`, 8 bits |
 | address | `ADDR_EN` | `ADDR[23:0]`, 24 bits |
-| dummy | `DUMMY` ≠ 0 | `DUMMY` SCK cycles |
-| data | `DATA_EN` | 8 bits; `DIR` 0 sends `DATA`, 1 receives into `DATA` |
+| dummy | `DATA_EN` and `DUMMY` ≠ 0 | `DUMMY` SCK cycles |
+| data | `DATA_EN` | 32 bits; `DIR` 0 sends `DATA`, 1 receives into `DATA` |
 
-With `QUAD_MODE` = 0 data goes out on `SIO0` and comes back on `SIO1`, one bit per SCK. With `QUAD_MODE` = 1 every
-phase uses `SIO[3:0]`, four bits per SCK. `TARGET` picks the chip select: 0 the PSRAM (`CE_N[0]`), 1 the NOR flash
-(`CE_N[1]`). SCK runs at f<sub>clk</sub> / (2 × (`CLKDIV` + 1)), 5 MHz at the reset value. Between transactions chip
-select stays high for at least one full SCK period.
+With `QUAD_MODE` = 0 data goes out on `SIO0` and comes back on `SIO1`, one bit per SCK, and `SIO2`/`SIO3` are driven
+high while chip select is low: on the NOR they are WP# and HOLD#, and a floating HOLD# pauses the device. With
+`QUAD_MODE` = 1 every phase uses `SIO[3:0]`, four bits per SCK. `TARGET` picks the chip select: 0 the PSRAM
+(`CE_N[0]`), 1 the NOR flash (`CE_N[1]`). SCK runs at f<sub>clk</sub> / (2 × (`CLKDIV` + 1)), 5 MHz at the reset value,
+in SPI mode 0 or 3. In both modes the device samples on the rising edge, and data is launched half a period before
+it. Between transactions chip select stays high for at least one full SCK period.
 
-## Checks at START
+## The memory window
 
-`START` is refused, and the reason recorded in `STATUS`, when:
+Loads and stores to the 8 MiB from `0x8002_0000` become transfers to the device `MEMCFG.TARGET` selects: a write
+is `0x02`; a read is `0xEB` with `MEMCFG.DUMMY` wait cycles in QPI, or `0x03` in single-bit mode. Byte, halfword and
+word accesses are supported. The access stalls the bus until its data is on the wire or back. A sequential access
+issued while the previous one completes continues the same transaction (no new opcode or address) until the stream
+has run `STREAM_MAX_CYCLES` (48) cycles; then chip select goes high and the next word starts a new transaction.
+
+`MEMCFG` is separate from `CMD` on purpose: a manual command to the NOR does not move the window off the PSRAM or
+change its wait cycles. The window reads `CTRL` and `MEMCFG` when the access starts, after any register write that came
+before it on the bus has landed.
+
+## tCEM: PSRAM timing rules
+
+The APS6404L may hold CE# low for at most tCEM = 8 µs, 80 cycles at 10 MHz, so that it can refresh. Every PSRAM
+command therefore runs at `CLKDIV` 0. A command with an address or data phase must also be QPI, with at most
+`PSRAM_MAX_DUMMY` (8) wait cycles. Bare opcodes (`0x35`, `0x66`, `0x99`, `0xF5`) may be single-bit. For scale: a
+single-bit 32-bit read is 64 SCK (12.8 µs even at `CLKDIV` 0), and a QPI read at `CLKDIV` 1 is 88 cycles. The NOR has
+no such limit.
+
+Reading at `CLKDIV` 0 needs the SIO pads' input synchronisers bypassed (`GPIO_SYNC_EN_N`): through them, read data
+arrives after the sample point. The bypassed path is timed in `librelane/classic/grouper_chip_core.sdc`, against a
+clock generated on the SCK pad.
+
+## Checks and errors
+
+A refused `START` is answered OKAY on the bus. It sets a `STATUS` flag, raises the error interrupt if `IE_ERR` is set,
+and leaves `CMD` unchanged:
 
 | Condition | Flag |
 | --- | --- |
-| a transaction is already running | `CFG_ERR` |
+| a transaction is already running or starting | `CFG_ERR` |
 | `CPOL` ≠ `CPHA` (only modes 0 and 3) | `CFG_ERR` |
+| PSRAM target and `CLKDIV` ≠ 0 | `CFG_ERR` |
+| PSRAM target, address or data phase, `QUAD_MODE` = 0 | `CFG_ERR` |
+| PSRAM target, data phase, `DUMMY` > 8 | `CFG_ERR` |
 | PSRAM target with `ADDR_EN` and `ADDR[23]` set (the APS6404L has 23 address bits) | `ADDR_ERR` |
-| NOR target, data phase writing, `FLASH_WRITE_EN` clear | `WRITE_BLOCKED` |
+| NOR target, `FLASH_WRITE_EN` clear, and a writing data phase or an opcode outside the read-only set | `WRITE_BLOCKED` |
 
-A `CTRL` write while busy is ignored and sets `CFG_ERR`. A malformed bus access gets the two-cycle AHB ERROR: a
-misaligned halfword or word, or an offset past `DATA`.
+The read-only NOR set is `0x03 0x0B 0x3B 0xBB 0x6B 0xEB` (reads), `0x9E 0x9F 0xAF 0x5A` (IDs, SFDP),
+`0x05 0x70 0x85 0x65 0xB5` (status and configuration reads), `0x4B 0xE8` (OTP and lock reads), `0x04` (write disable),
+`0x66 0x99` (reset). Erase, program, register writes and write enable need `FLASH_WRITE_EN`.
+
+An access the block cannot perform gets the two-cycle AHB ERROR:
+
+- a register access that is misaligned or past `MEMCFG`;
+- a window access that is misaligned, writes the NOR (`WRITE_BLOCKED`), is past the NOR's 4 MiB (`ADDR_ERR`), or
+  breaks the mode or tCEM rules above (`CFG_ERR`).
+
+A `CTRL` write while a transaction runs or starts is ignored and sets `CFG_ERR`. The engine stays busy for a few
+cycles after a window access returns (FINISH, then the chip-select high time). The driver's `qspi_config()` and
+`qspi_command()` wait for `BUSY` to clear first.
 
 ## PSRAM bring-up
 
 The APS6404L powers up in single-bit SPI mode. Firmware sends the bare opcode `0x35` (Enter Quad Mode) to the PSRAM
-with `QUAD_MODE` = 0 and no address or data. When that transaction completes, `STATUS.INIT_DONE` sets and firmware
-switches to `QUAD_MODE` = 1. `sw/tests/test_qspi.c` follows this sequence.
+with `QUAD_MODE` = 0 and `CLKDIV` = 0, and no address or data. When that transaction completes, `STATUS.INIT_DONE` sets and firmware
+switches to `QUAD_MODE` = 1. A later Reset (`0x99`) or Exit Quad Mode (`0xF5`) to the PSRAM returns the device to SPI
+mode and clears `INIT_DONE`. `sw/tests/test_qspi.c` and `sw/tests/test_qspi_mem.c` follow this sequence.
 
 ## Registers
 
@@ -65,7 +112,9 @@ switches to `QUAD_MODE` = 1. `sw/tests/test_qspi.c` follows this sequence.
 | `0x04` | `CMD` | `START`[0] (reads 0), `DIR`[1], `ADDR_EN`[2], `DATA_EN`[3], `TARGET`[4], `DUMMY`[15:8], `OPCODE`[23:16] |
 | `0x08` | `STATUS` | `BUSY`[0], `INIT_DONE`[1], `DONE`[2], `RX_VALID`[3], `CFG_ERR`[4], `WRITE_BLOCKED`[5], `ADDR_ERR`[6]; bits 2–6 write-1-to-clear |
 | `0x0C` | `ADDR` | `ADDR`[23:0] |
-| `0x10` | `DATA` | `DATA`[7:0]: the byte to send, replaced by the received byte when a read completes |
+| `0x10` | `DATA` | the 32-bit word to send, replaced by the received word when a manual read completes |
+| `0x14` | `MEMCFG` | window `TARGET`[0] (0 PSRAM, 1 NOR), window read `DUMMY`[15:8]; reset PSRAM, 6 |
 
-The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, but `cpu_ss` has no spare line for it,
-so firmware polls `STATUS`.
+`CTRL.QUAD_MODE` is global: the PSRAM and the NOR are used in the same mode, so in QPI the NOR has to be in its
+4-4-4 mode too. The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, but `cpu_ss` has no spare
+line for it, so firmware polls `STATUS`.

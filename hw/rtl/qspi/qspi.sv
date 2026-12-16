@@ -4,7 +4,9 @@
 //   COMMAND -> optional ADDRESS -> optional DUMMY -> optional DATA
 //
 // Supported serial modes:
-//   QUAD_MODE = 0: single-bit SPI (TX on SIO0, RX on SIO1)
+//   QUAD_MODE = 0: single-bit SPI (TX on SIO0, RX on SIO1). SIO2 and SIO3
+//                  are driven high while CE# is low: on a NOR they are WP#
+//                  and HOLD#, and a floating HOLD# can pause the device.
 //   QUAD_MODE = 1: four-bit QPI (SIO[3:0])
 //
 // Supported clock modes:
@@ -92,6 +94,20 @@ module qspi (
   logic       half_period_tick;
   logic [5:0] phase_last;
 
+  // TX as the shift register presents it, and as it reaches the pins. With
+  // CPHA=0 they are the same: the shift register advances on the trailing
+  // (falling) edge and the device samples on the leading (rising) edge. With
+  // CPHA=1 (mode 3) the trailing edge is the rising one, which is where the
+  // device samples, so the pins take the shift register's value only on the
+  // leading (falling) edge: data and output enable then change half a period
+  // before each sample and hold across it.
+  logic [3:0] sio_o_raw, sio_oe_raw;
+  logic [3:0] sio_o_hold, sio_oe_hold;
+  logic       leading_edge;
+  // Single-bit mode: WP# and HOLD# (SIO2/SIO3) held high while selected.
+  logic       ce_active;
+  logic       wp_hold_drive;
+
   // AHB uses byte lane 0 for the lowest byte address. Sequential QSPI memory
   // traffic therefore sends byte lane 0 first while preserving MSB-first
   // serial order within each byte.
@@ -140,8 +156,8 @@ module qspi (
   // External bus drive
   always_comb begin
     qspi_ce_n_o = 2'b11;
-    qspi_sio_o  = 4'b0000;
-    qspi_sio_oe = 4'b0000;
+    sio_o_raw   = 4'b0000;
+    sio_oe_raw  = 4'b0000;
 
     if ((state == ST_COMMAND) || (state == ST_ADDRESS) || (state == ST_DUMMY) || (state == ST_DATA) || (state == ST_STREAM_WAIT) || (state == ST_FINISH)) begin
       qspi_ce_n_o = target_latched ? 2'b01 : 2'b10;
@@ -149,14 +165,41 @@ module qspi (
 
     if ((state == ST_COMMAND) || (state == ST_ADDRESS) || ((state == ST_DATA) && !dir_latched)) begin
       if (quad_mode_latched) begin
-        qspi_sio_o  = shift_reg[31:28];
-        qspi_sio_oe = 4'b1111;
+        sio_o_raw  = shift_reg[31:28];
+        sio_oe_raw = 4'b1111;
       end else begin
-        qspi_sio_o[0]  = shift_reg[31];
-        qspi_sio_oe[0] = 1'b1;
+        sio_o_raw[0]  = shift_reg[31];
+        sio_oe_raw[0] = 1'b1;
       end
     end
   end
+
+  assign leading_edge = half_period_tick && (sck_level == cpol_latched) &&
+                        ((state == ST_COMMAND) || (state == ST_ADDRESS) || (state == ST_DUMMY) || (state == ST_DATA));
+
+  // CPHA=1 pin register. Before the first leading edge of a transfer nothing
+  // is driven (the device samples nothing until the first rising edge). After
+  // the last bit, the drive is held through ST_STREAM_WAIT and ST_FINISH and
+  // dropped as CE# rises, half a period after the final sample.
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      sio_o_hold  <= 4'b0000;
+      sio_oe_hold <= 4'b0000;
+    end else if (leading_edge || (state == ST_IDLE) || (state == ST_CS_HIGH) ||
+                 ((state == ST_FINISH) && half_period_tick)) begin
+      sio_o_hold  <= sio_o_raw;
+      sio_oe_hold <= sio_oe_raw;
+    end
+  end
+
+  // Same states as CE# low above. Kept out of the CPHA=1 hold register so that
+  // the drive starts and stops in the same cycle as CE#.
+  assign ce_active     = (state == ST_COMMAND) || (state == ST_ADDRESS) || (state == ST_DUMMY) ||
+                         (state == ST_DATA) || (state == ST_STREAM_WAIT) || (state == ST_FINISH);
+  assign wp_hold_drive = ce_active && !quad_mode_latched;
+
+  assign qspi_sio_o  = ((cpha_latched && (state != ST_IDLE)) ? sio_o_hold  : sio_o_raw)  | {wp_hold_drive, wp_hold_drive, 2'b00};
+  assign qspi_sio_oe = ((cpha_latched && (state != ST_IDLE)) ? sio_oe_hold : sio_oe_raw) | {wp_hold_drive, wp_hold_drive, 2'b00};
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin

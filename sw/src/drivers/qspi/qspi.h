@@ -14,6 +14,11 @@
 #define QSPI_STATUS_ADDR  (AHB_QSPI_BASE + 0x08)
 #define QSPI_ADDR_ADDR    (AHB_QSPI_BASE + 0x0C)
 #define QSPI_DATA_ADDR    (AHB_QSPI_BASE + 0x10)
+#define QSPI_MEMCFG_ADDR  (AHB_QSPI_BASE + 0x14)
+
+// MEMCFG: the memory window's target (bit 0, 0=PSRAM 1=NOR) and the wait
+// cycles of a QPI window read (bits 15:8). Resets to PSRAM, 6 wait cycles.
+#define QSPI_MEMCFG(target_nor, dummy) (((target_nor) ? 1u : 0u) | ((uint32_t)(dummy) << 8))
 
 // CTRL register.
 typedef union {

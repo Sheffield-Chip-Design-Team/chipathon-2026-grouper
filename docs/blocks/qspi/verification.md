@@ -14,7 +14,7 @@ Pad routing is in the [GPIO plan](../gpio/verification.md).
 **Inputs reviewed:**
 - the RTL at `052a550`;
 - [QSPI specification](spec.md);
-- `hw/tb/qspi/test_qspi.py` (9 tests);
+- `hw/tb/qspi/test_qspi.py` (31 tests);
 - `sw/tests/test_qspi.c` against the APS6404L model;
 - `hw/formal/soc/periph_ss_fv.sv`;
 - jobs 10387 and 10388.
@@ -42,15 +42,25 @@ Pad routing is in the [GPIO plan](../gpio/verification.md).
 
 | Verification Item | Type | Description | Req ID | Test / Component | Status |
 | --- | --- | --- | --- | --- | --- |
-| []{#V-QSPI-DIR-001}`V-QSPI-DIR-001` | Sim | Register map, access sizes, and the two-cycle ERROR for misaligned and out-of-range accesses | [`GRPR-QSPI-001`](spec.md#GRPR-QSPI-001), [`GRPR-QSPI-022`](spec.md#GRPR-QSPI-022) | `test_register_map_sizes_and_ahb_error` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-001}`V-QSPI-DIR-001` | Sim | Register map including `MEMCFG` and its reset value, access sizes, and the two-cycle ERROR for misaligned and out-of-range accesses | [`GRPR-QSPI-001`](spec.md#GRPR-QSPI-001), [`GRPR-QSPI-022`](spec.md#GRPR-QSPI-022) | `test_register_map_sizes_and_ahb_error` | ✅ done (local, 16 Dec 2026) |
 | []{#V-QSPI-DIR-002}`V-QSPI-DIR-002` | Sim | A bare single-bit opcode to the PSRAM; `0x35` sets `INIT_DONE` | [`GRPR-QSPI-027`](spec.md#GRPR-QSPI-027), [`GRPR-QSPI-004`](spec.md#GRPR-QSPI-004), [`GRPR-QSPI-003`](spec.md#GRPR-QSPI-003) | `test_single_spi_bare_opcode_and_init_done` | ✅ done (job 10388) |
 | []{#V-QSPI-DIR-003}`V-QSPI-DIR-003` | Sim | Each phase enable on its own and combined; the wire shows exactly the enabled phases | [`GRPR-QSPI-008`](spec.md#GRPR-QSPI-008), [`GRPR-QSPI-013`](spec.md#GRPR-QSPI-013) | `test_phase_enables` | ✅ done (job 10388) |
 | []{#V-QSPI-DIR-004}`V-QSPI-DIR-004` | Sim | Quad read with dummy cycles in mode 0 | [`GRPR-QSPI-007`](spec.md#GRPR-QSPI-007), [`GRPR-QSPI-010`](spec.md#GRPR-QSPI-010), [`GRPR-QSPI-013`](spec.md#GRPR-QSPI-013) | `test_quad_read_with_dummy_mode0` | ✅ done (job 10388) |
 | []{#V-QSPI-DIR-005}`V-QSPI-DIR-005` | Sim | Single-bit read on `SIO1`, and a quad write in mode 3 | [`GRPR-QSPI-007`](spec.md#GRPR-QSPI-007), [`GRPR-QSPI-009`](spec.md#GRPR-QSPI-009), [`GRPR-QSPI-010`](spec.md#GRPR-QSPI-010) | `test_single_spi_read_and_mode3_quad_write` | ✅ done (job 10388) |
-| []{#V-QSPI-DIR-006}`V-QSPI-DIR-006` | Sim | `START` and `CTRL` writes while busy are refused with `CFG_ERR`; W1C clears each flag | [`GRPR-QSPI-026`](spec.md#GRPR-QSPI-026), [`GRPR-QSPI-015`](spec.md#GRPR-QSPI-015) | `test_busy_cfg_error_and_w1c` | ✅ done (job 10388) |
-| []{#V-QSPI-DIR-007}`V-QSPI-DIR-007` | Sim | A NOR write without `FLASH_WRITE_EN` is refused with `WRITE_BLOCKED`; with it, it runs on `CE_N[1]` | [`GRPR-QSPI-012`](spec.md#GRPR-QSPI-012), [`GRPR-QSPI-024`](spec.md#GRPR-QSPI-024) | `test_flash_write_protection_and_two_cycle_error` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-006}`V-QSPI-DIR-006` | Sim | `START` and `CTRL` writes while busy are refused with `CFG_ERR`; W1C clears each flag | [`GRPR-QSPI-026`](spec.md#GRPR-QSPI-026), [`GRPR-QSPI-015`](spec.md#GRPR-QSPI-015) | `test_busy_cfg_error_and_w1c`, `test_manual_start_then_window_access` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-007}`V-QSPI-DIR-007` | Sim | Without `FLASH_WRITE_EN`, NOR program, erase, register-write and write-enable opcodes are refused with OKAY, `WRITE_BLOCKED` and `CMD` unchanged; read-only opcodes run; with it, a program runs on `CE_N[1]` | [`GRPR-QSPI-012`](spec.md#GRPR-QSPI-012), [`GRPR-QSPI-024`](spec.md#GRPR-QSPI-024), [`GRPR-QSPI-026`](spec.md#GRPR-QSPI-026) | `test_flash_write_protection` | ✅ done (local, 16 Dec 2026) |
 | []{#V-QSPI-DIR-008}`V-QSPI-DIR-008` | Sim | PSRAM address with bit 23 set is refused with `ADDR_ERR`; `CPOL` ≠ `CPHA` is refused with `CFG_ERR` | [`GRPR-QSPI-014`](spec.md#GRPR-QSPI-014), [`GRPR-QSPI-009`](spec.md#GRPR-QSPI-009) | `test_address_error_and_invalid_spi_mode` | ✅ done (job 10388) |
 | []{#V-QSPI-DIR-009}`V-QSPI-DIR-009` | Sim | Chip select stays high for at least one SCK period between transactions | [`GRPR-QSPI-025`](spec.md#GRPR-QSPI-025) | `test_minimum_cs_high_interval` | ✅ done (job 10388) |
+| []{#V-QSPI-DIR-010}`V-QSPI-DIR-010` | Sim | Window reads and writes to both devices, sub-word accesses, streaming and restarts; NOR window write and NOR address past 4 MiB are AHB ERRORs | [`GRPR-QSPI-028`](spec.md#GRPR-QSPI-028), [`GRPR-QSPI-012`](spec.md#GRPR-QSPI-012) | the `test_memory_mapped_*` tests | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-011}`V-QSPI-DIR-011` | Sim | PSRAM at `CLKDIV` ≠ 0 (bare opcode included), single-bit PSRAM with address or data, and more than 8 wait cycles are refused, for `START` (OKAY + `CFG_ERR`) and the window (ERROR + `CFG_ERR`); 8 wait cycles run | [`GRPR-QSPI-029`](spec.md#GRPR-QSPI-029), [`GRPR-QSPI-013`](spec.md#GRPR-QSPI-013) | `test_psram_tcem_limits`, `test_psram_qpi_only_policy`, `test_window_rejects_unsupported_spi_mode` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-012}`V-QSPI-DIR-012` | Sim | A long sequential window stream is cut into transactions of at most 80 cycles with no word lost or repeated, at the tapeout `STREAM_MAX_CYCLES` | [`GRPR-QSPI-029`](spec.md#GRPR-QSPI-029), [`GRPR-QSPI-028`](spec.md#GRPR-QSPI-028) | `test_memory_mapped_stream_respects_tcem` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-013}`V-QSPI-DIR-013` | Sim | WP#/HOLD# high through single-bit transfers in modes 0 and 3, released with CE# | [`GRPR-QSPI-030`](spec.md#GRPR-QSPI-030) | `test_single_bit_wp_hold_released_with_ce` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-014}`V-QSPI-DIR-014` | Sim | The window uses `MEMCFG`, not `CMD`; a `MEMCFG` write directly before a window access takes effect for it | [`GRPR-QSPI-028`](spec.md#GRPR-QSPI-028) | `test_window_config_independent_of_cmd`, `test_memcfg_write_then_window_access` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-DIR-015}`V-QSPI-DIR-015` | Sim | `INIT_DONE` cleared by `0x99` and `0xF5`, not by `0x66` | [`GRPR-QSPI-027`](spec.md#GRPR-QSPI-027) | `test_init_done_cleared_by_psram_reset` | ✅ done (local, 16 Dec 2026) |
+| []{#V-QSPI-FV-001}`V-QSPI-FV-001` | Formal | Block properties in `hw/formal/qspi/ahb_qspi_fv.sv` (unbounded, `abc pdr`): bus legality, WP#/HOLD#, the PSRAM policy, NOR protection, refused-`START` behaviour, the owner bit, `MEMCFG`, `INIT_DONE` and TX stability at the sample edge | [`GRPR-QSPI-009`](spec.md#GRPR-QSPI-009), [`GRPR-QSPI-012`](spec.md#GRPR-QSPI-012), [`GRPR-QSPI-026`](spec.md#GRPR-QSPI-026), [`GRPR-QSPI-027`](spec.md#GRPR-QSPI-027), [`GRPR-QSPI-028`](spec.md#GRPR-QSPI-028), [`GRPR-QSPI-030`](spec.md#GRPR-QSPI-030) | `ahb_qspi.sby` `prove`, `generic`, `live`, `cover` | see `reports/qspi_review_16_12_2026.md` |
+| []{#V-QSPI-FV-002}`V-QSPI-FV-002` | Formal | `CE_N[0]` low for at most 80 cycles in every reachable run | [`GRPR-QSPI-029`](spec.md#GRPR-QSPI-029) | `ahb_qspi.sby` `tcem` | see `reports/qspi_review_16_12_2026.md` |
+| []{#V-QSPI-CHK-021}`V-QSPI-CHK-021` | STA | The SIO input path with the synchronisers bypassed, against a clock generated on the SCK pad, in all three corners | [`GRPR-QSPI-018`](spec.md#GRPR-QSPI-018) | `librelane/classic/grouper_chip_core.sdc`; OpenSTA on the signed-off netlist | ✅ done (pre-fix netlist; rerun after PnR) |
+| []{#V-QSPI-CHK-022}`V-QSPI-CHK-022` | Sim | Firmware enters QPI at `CLKDIV` 0 and uses the window against the APS6404L model in QPI, which refuses non-QPI opcodes | [`GRPR-QSPI-028`](spec.md#GRPR-QSPI-028), [`GRPR-QSPI-029`](spec.md#GRPR-QSPI-029), [`GRPR-QSPI-003`](spec.md#GRPR-QSPI-003) | `sw_qspi_mem` | ✅ done (local, 16 Dec 2026) |
 | []{#V-QSPI-CHK-016}`V-QSPI-CHK-016` | Sim | Firmware brings the PSRAM model up into QPI and writes and reads it back through pads 8–14 | [`GRPR-QSPI-003`](spec.md#GRPR-QSPI-003), [`GRPR-QSPI-006`](spec.md#GRPR-QSPI-006), [`GRPR-QSPI-004`](spec.md#GRPR-QSPI-004) | `sw_qspi` | ✅ done (job 10387) |
 | []{#V-QSPI-CHK-017}`V-QSPI-CHK-017` | Formal | The block's AHB-Lite responses inside `periph_ss`, for any legal manager | [`GRPR-QSPI-001`](spec.md#GRPR-QSPI-001) | `periph_ss.sby` `soc_waived` | ✅ done (bounded) |
 | []{#V-QSPI-CHK-018}`V-QSPI-CHK-018` | Sim | Single-bit and quad reads of a N25Q032A model on `CE_N[1]` | [`GRPR-QSPI-002`](spec.md#GRPR-QSPI-002) | new test with a NOR model | ⬜ planned |
@@ -65,6 +75,7 @@ above, and their numbers are not reused.
 
 ```bash
 fusesoc run --no-export ahb_qspi_directed
+make formal FORMAL_TASKS='qspi/ahb_qspi.sby:prove qspi/ahb_qspi.sby:tcem'
 FW_TEST=qspi fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
 ```
 

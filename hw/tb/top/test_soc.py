@@ -145,10 +145,14 @@ class PadModel:
     async def _run(self):
         while True:
             await RisingEdge(self.dut.clk)
-            oe = int(self.dut.gpio_oe.value)
-            ie = int(self.dut.gpio_ie.value)
-            out = int(self.dut.gpio_out.value)
-            self.dut.gpio_in.value = ie & ((out & oe) | (self.drive & ~oe)) & PAD_MASK
+            self.apply_now()
+
+    def apply_now(self):
+        """Update gpio_in now rather than at the next clock edge."""
+        oe = int(self.dut.gpio_oe.value)
+        ie = int(self.dut.gpio_ie.value)
+        out = int(self.dut.gpio_out.value)
+        self.dut.gpio_in.value = ie & ((out & oe) | (self.drive & ~oe)) & PAD_MASK
 
     def set_pads(self, value, mask=PAD_MASK):
         """Drive `value` onto the pads selected by `mask`."""
@@ -1349,8 +1353,11 @@ async def drive_qspi_mem(dut, pads, uart):
         assert word(addr) == value, (
             f"PSRAM 0x{addr:06x} holds 0x{word(addr):08x}, expected 0x{value:08x}")
 
+    # QPI only (tCEM): Enter Quad Mode once, then Fast Read Quad and Write.
+    assert psram.transactions[0]["opcode"] == 0x35, "first command is not Enter Quad Mode"
+    assert psram.device.qpi_mode
     opcodes = sorted({t["opcode"] for t in psram.transactions})
-    assert set(opcodes) <= {APS_OP_READ, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    assert set(opcodes) <= {0x35, 0xEB, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
     log.info("QSPI window: %d PSRAM transactions over %d CS# windows, %d SCK cycles; opcodes %s",
              len(psram.transactions), psram.cs_windows, psram.sck_cycles,
              " ".join(f"0x{o:02x}" for o in opcodes))

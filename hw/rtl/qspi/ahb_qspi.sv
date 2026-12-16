@@ -6,8 +6,24 @@
 //   0x08 STATUS
 //   0x0C ADDR
 //   0x10 DATA
+//   0x14 MEMCFG   memory-window target and read dummy cycles
 //
 // CMD supplies an arbitrary opcode. DIR controls only the DATA phase direction
+//
+// Error model:
+//   - An access the block cannot perform gets the two-cycle AHB ERROR: a
+//     malformed register access, and a memory-window access that is
+//     misaligned, writes the NOR, is past the NOR, or that CTRL/MEMCFG does
+//     not allow (see MEM_START). Window errors also set a STATUS flag.
+//   - A refused START is answered OKAY: it sets CFG_ERR, WRITE_BLOCKED or
+//     ADDR_ERR, raises the error interrupt if enabled, and leaves CMD unchanged.
+//
+// tCEM: the APS6404L may hold CE# low for at most tCEM = 8 us (80 HCLK at
+// 10 MHz) so that it can refresh. So every PSRAM command runs at CLKDIV 0,
+// and one with an address or data phase also has to be QPI with at most
+// PSRAM_MAX_DUMMY wait cycles; anything else is refused. A single-bit 32-bit
+// read would be 64 SCK (12.8 us at CLKDIV 0), a QPI read at CLKDIV 1 is
+// 88 HCLK, and even a bare opcode at CLKDIV 4 is 80 HCLK.
 
 module ahb_qspi #(
   parameter int ADDR_WIDTH = 12,
@@ -17,7 +33,11 @@ module ahb_qspi #(
   // CE# and starts a new transaction. The APS6404L allows CE# low for at most
   // tCEM = 8 us so that it can refresh: 48 cycles at 10 MHz plus one further
   // quad word at CLKDIV 0 (16 cycles) stays inside 80 cycles.
-  parameter int STREAM_MAX_CYCLES = 48
+  parameter int STREAM_MAX_CYCLES = 48,
+  // Most wait cycles a PSRAM transfer may use and still meet tCEM at CLKDIV 0
+  // (the tcem formal task proves the bound). The APS6404L needs 6 for 0xEB
+  // and 4 for 0x0B in QPI mode.
+  parameter int PSRAM_MAX_DUMMY = 8
 ) (
   input  logic                  HCLK,
   input  logic                  HRESETn,
@@ -62,6 +82,28 @@ module ahb_qspi #(
   localparam logic [2:0] REG_STATUS = 3'd2; // 0x08
   localparam logic [2:0] REG_ADDR   = 3'd3; // 0x0C
   localparam logic [2:0] REG_DATA   = 3'd4; // 0x10
+  localparam logic [2:0] REG_MEMCFG = 3'd5; // 0x14
+
+  // MEMCFG reset value: the window reaches the PSRAM, and a QPI read (0xEB)
+  // waits the APS6404L's 6 cycles.
+  localparam logic [7:0] MEMCFG_DUMMY_RESET = 8'd6;
+
+  // N25Q032A commands that are allowed while CTRL.FLASH_WRITE_EN is clear:
+  // reads, ID and status/register reads, write disable and reset. Anything
+  // else (program, erase, register writes, write enable, OTP, lock) is refused
+  // with WRITE_BLOCKED, as is any NOR command with a writing data phase.
+  function automatic logic nor_read_only_opcode(input logic [7:0] op);
+    unique case (op)
+      8'h03, 8'h0B, 8'h3B, 8'hBB, 8'h6B, 8'hEB,   // READ, FAST_READ, dual/quad variants
+      8'h9E, 8'h9F, 8'hAF, 8'h5A,                 // RDID, MIORDID, RDSFDP
+      8'h05, 8'h70, 8'h85, 8'h65, 8'hB5,          // RDSR, RFSR, RDVCR, RDVECR, RDNVCR
+      8'h4B, 8'hE8,                               // ROTP, RDLR
+      8'h04, 8'h66, 8'h99:                        // WRDI, RSTEN, RST
+        nor_read_only_opcode = 1'b1;
+      default:
+        nor_read_only_opcode = 1'b0;
+    endcase
+  endfunction
 
   localparam logic [7:0] MEM_READ_OPCODE = 8'h03;
   localparam logic [7:0] MEM_QUAD_READ_OPCODE = 8'hEB;
@@ -127,6 +169,12 @@ module ahb_qspi #(
   logic [23:0] address_reg;
   logic [31:0] data_reg;
 
+  // MEMCFG
+  // [0]     TARGET, 0=PSRAM, 1=NOR, for memory-window accesses
+  // [15:8]  DUMMY, wait cycles of a QPI window read (single-bit reads use 0x03, no wait)
+  logic       memcfg_target;
+  logic [7:0] memcfg_dummy;
+
   // STATUS
   logic status_init_done;
   logic status_done;
@@ -181,6 +229,14 @@ module ahb_qspi #(
   logic        manual_core_start;
   logic        mapped_core_start;
   logic        core_busy;
+  // The engine reports busy only from the cycle after it sees start. A start
+  // pulse already issued counts as busy too, so nothing else is accepted (or
+  // launched) into the gap between the pulse and core_busy.
+  logic        engine_busy;
+  // Who started the transfer now in the engine: 1 = memory window, 0 = CMD
+  // register. Completion (DONE, RX_VALID, DATA) is credited by this, not by
+  // whether a window access happens to be pending when the transfer ends.
+  logic        owner_mapped;
   logic        core_done;
   logic        core_rx_valid;
   logic [31:0] core_read_data;
@@ -208,6 +264,10 @@ module ahb_qspi #(
   logic start_addr_en;
   logic start_data_en;
   logic start_target;
+  logic [7:0] start_dummy;
+  logic [7:0] start_opcode;
+  logic start_rejected;
+  logic psram_init_reset;
   logic start_blocked_flash;
   logic start_bad_address;
   logic start_bad_mode;
@@ -220,8 +280,11 @@ module ahb_qspi #(
   logic mem_request;
   logic mem_active;
   logic mem_bad_access;
-  logic mem_nor_write;
-  logic mem_nor_addr_error;
+  logic mem_cfg_error;
+  logic mem_start_write_blocked;
+  logic mem_start_addr_error;
+  logic mem_start_error;
+  logic mem_continue_ok;
   logic mem_sequential;
   logic [22:0] mem_next_address;
   logic [7:0]  stream_cycles;
@@ -235,32 +298,57 @@ module ahb_qspi #(
 
   assign mem_request        = HMEMSEL && HREADYIN && HTRANS[1];
   assign mem_active         = mem_state != MEM_IDLE;
+  assign engine_busy        = core_busy || manual_core_start || mapped_core_start;
   assign mem_bad_access = mem_request && ((HSIZE > 3'b010) || ((HSIZE == 3'b001) && HMEMADDR[0]) || ((HSIZE == 3'b010) && (HMEMADDR[1:0] != 2'b00)));
-  assign mem_nor_write      = mem_request && HWRITE && cmd_target;
-  assign mem_nor_addr_error = mem_request && cmd_target && HMEMADDR[22];
+
+  // Checks against CTRL and MEMCFG, made in MEM_START rather than in the
+  // address phase: a CTRL or MEMCFG write's data phase can share a cycle with
+  // the window's address phase, and that write comes first in program order.
+  // By MEM_START it has landed, and the stalled window access keeps anything
+  // else off the bus. A failing check is refused like a misaligned access:
+  // AHB ERROR plus a STATUS flag.
+  //  - CFG_ERR: SPI mode 1 or 2 (only modes 0 and 3, as for a manual START),
+  //    or a PSRAM access outside the tCEM policy (QPI, CLKDIV 0, read wait
+  //    cycles at most PSRAM_MAX_DUMMY).
+  //  - WRITE_BLOCKED: a write to the NOR (the window never writes the NOR).
+  //  - ADDR_ERR: a NOR address past 4 MiB (HMEMADDR[22]).
+  assign mem_cfg_error = (mem_state == MEM_START) &&
+                         ((ctrl_cpha != ctrl_cpol) ||
+                          (!memcfg_target && (!ctrl_quad_mode || (ctrl_clkdiv != 8'h00) ||
+                                              (!mem_write && (memcfg_dummy > 8'(PSRAM_MAX_DUMMY))))));
+  assign mem_start_write_blocked = (mem_state == MEM_START) && !mem_cfg_error && memcfg_target && mem_write;
+  assign mem_start_addr_error    = (mem_state == MEM_START) && !mem_cfg_error && !mem_start_write_blocked &&
+                                   memcfg_target && mem_address[22];
+  assign mem_start_error         = mem_cfg_error || mem_start_write_blocked || mem_start_addr_error;
+
+  // A request in MEM_STREAM_READY follows the previous window data phase
+  // directly, so MEMCFG cannot have changed in between; these checks may use
+  // it in the address phase. A request that does not continue restarts
+  // through MEM_START and is checked there.
+  assign mem_continue_ok = !(memcfg_target && (HWRITE || HMEMADDR[22])) && (memcfg_target == mem_target);
 
   assign stream_expired = stream_cycles >= 8'(STREAM_MAX_CYCLES);
-  assign mem_sequential = mem_request && !mem_bad_access && !mem_nor_write && !mem_nor_addr_error && !stream_expired && (HMEMADDR == mem_next_address) && (HWRITE == mem_write) && (cmd_target == mem_target);
+  assign mem_sequential = mem_request && !mem_bad_access && mem_continue_ok && !stream_expired && (HMEMADDR == mem_next_address) && (HWRITE == mem_write);
 
   assign mem_next_address = mem_address + ((mem_size == 3'b000) ? 23'd1 : (mem_size == 3'b001) ? 23'd2 : 23'd4);
 
   assign core_start = manual_core_start || mapped_core_start;
 
-  assign core_dir               = mem_active ? !mem_write : cmd_dir;
-  assign core_addr_en           = mem_active ? 1'b1 : cmd_addr_en;
-  assign core_data_en           = mem_active ? 1'b1 : cmd_data_en;
-  assign core_target            = mem_active ? mem_target : cmd_target;
-  assign core_dummy             = mem_active ? ((mem_write || !ctrl_quad_mode) ? 8'h00 : cmd_dummy) : cmd_dummy;
-  assign core_opcode            = mem_active ? (mem_write ? MEM_WRITE_OPCODE : (ctrl_quad_mode ? MEM_QUAD_READ_OPCODE : MEM_READ_OPCODE)) : cmd_opcode;
-  assign core_address           = mem_active ? {1'b0, mem_address} : address_reg;
-  assign core_write_data        = mem_active ? mem_write_data : data_reg;
-  assign core_data_bytes        = mem_active ? ((mem_size == 3'b000) ? 3'd1 : (mem_size == 3'b001) ? 3'd2 : 3'd4) : 3'd4;
+  assign core_dir               = mapped_core_start ? !mem_write : cmd_dir;
+  assign core_addr_en           = mapped_core_start ? 1'b1 : cmd_addr_en;
+  assign core_data_en           = mapped_core_start ? 1'b1 : cmd_data_en;
+  assign core_target            = mapped_core_start ? mem_target : cmd_target;
+  assign core_dummy             = mapped_core_start ? ((mem_write || !ctrl_quad_mode) ? 8'h00 : memcfg_dummy) : cmd_dummy;
+  assign core_opcode            = mapped_core_start ? (mem_write ? MEM_WRITE_OPCODE : (ctrl_quad_mode ? MEM_QUAD_READ_OPCODE : MEM_READ_OPCODE)) : cmd_opcode;
+  assign core_address           = mapped_core_start ? {1'b0, mem_address} : address_reg;
+  assign core_write_data        = mapped_core_start ? mem_write_data : data_reg;
+  assign core_data_bytes        = mapped_core_start ? ((mem_size == 3'b000) ? 3'd1 : (mem_size == 3'b001) ? 3'd2 : 3'd4) : 3'd4;
   // The continuation is consumed in MEM_CONTINUE, the streamed transfer's data
   // phase, when the bus already carries the next address phase. Its size and
   // byte lane therefore come from mem_size / mem_address, registered from its
   // own address phase in MEM_STREAM_READY, never from HSIZE / HMEMADDR.
   assign core_stream_data_bytes = (mem_size == 3'b000) ? 3'd1 : (mem_size == 3'b001) ? 3'd2 : 3'd4;
-  assign core_stream_enable     = mem_active;
+  assign core_stream_enable     = mapped_core_start;
   assign core_stream_next       = mem_state == MEM_CONTINUE;
   assign core_stream_stop       = (mem_state == MEM_STOP) || (mem_state == MEM_RESTART_STOP);
   assign core_stream_write_data = mapped_write_payload(HWDATA, mem_address[1:0], mem_size);
@@ -299,8 +387,8 @@ module ahb_qspi #(
       end
     endcase
 
-    // Five implemented registers inside the local 4 KiB peripheral window.
-    if ((HADDR[11:5] != 7'h00) || (HADDR[4:2] > REG_DATA)) transfer_valid = 1'b0;
+    // Six implemented registers inside the local 4 KiB peripheral window.
+    if ((HADDR[11:5] != 7'h00) || (HADDR[4:2] > REG_MEMCFG)) transfer_valid = 1'b0;
   end
 
   always_ff @(posedge HCLK or negedge HRESETn) begin
@@ -325,27 +413,46 @@ module ahb_qspi #(
   assign start_addr_en = byte_select_r[0] ? HWDATA[2] : cmd_addr_en;
   assign start_data_en = byte_select_r[0] ? HWDATA[3] : cmd_data_en;
   assign start_target  = byte_select_r[0] ? HWDATA[4] : cmd_target;
+  assign start_dummy   = byte_select_r[1] ? HWDATA[15:8]  : cmd_dummy;
+  assign start_opcode  = byte_select_r[2] ? HWDATA[23:16] : cmd_opcode;
 
   assign start_requested = write_pending && !access_error_r && (register_r == REG_CMD) && byte_select_r[0] && HWDATA[0];
-  assign start_busy_error = start_requested && core_busy;
+  assign start_busy_error = start_requested && engine_busy;
 
   // Only SPI modes 0 and 3 are supported:
   //   CPOL=0 CPHA=0
   //   CPOL=1 CPHA=1
-  assign start_bad_mode = start_requested && !core_busy && (ctrl_cpha != ctrl_cpol);
+  // tCEM policy (see the top of the file): every PSRAM command runs at
+  // CLKDIV 0; one with an address or data phase also needs QPI and at most
+  // PSRAM_MAX_DUMMY wait cycles. Bare opcodes (0x35 enter QPI, 0x66/0x99
+  // reset, 0xF5 exit QPI) may be single-bit.
+  assign start_bad_mode = start_requested && !engine_busy &&
+                          ((ctrl_cpha != ctrl_cpol) ||
+                           (!start_target &&
+                            ((ctrl_clkdiv != 8'h00) ||
+                             ((start_addr_en || start_data_en) && !ctrl_quad_mode) ||
+                             (start_data_en && (start_dummy > 8'(PSRAM_MAX_DUMMY))))));
 
   // APS6404L uses a 23-bit address.
-  assign start_bad_address = start_requested && !core_busy && start_addr_en && !start_target && address_reg[23];
+  assign start_bad_address = start_requested && !engine_busy && start_addr_en && !start_target && address_reg[23];
 
-  // NOR write-directed transactions require FLASH_WRITE_EN.
-  // DIR is only the DATA direction. It does not select an opcode.
-  assign start_blocked_flash = start_requested && !core_busy && start_target && start_data_en && !start_dir && !ctrl_flash_write_en;
+  // Without FLASH_WRITE_EN, a NOR command may only be one of the read-only
+  // opcodes, and may not have a writing data phase. DIR is only the DATA
+  // direction: an erase (0x20, 0xD8, 0xC7) has no data phase at all, so the
+  // opcode has to be checked too.
+  assign start_blocked_flash = start_requested && !engine_busy && start_target && !ctrl_flash_write_en &&
+                               ((start_data_en && !start_dir) || !nor_read_only_opcode(start_opcode));
 
-  assign ctrl_write_while_busy = write_pending && !access_error_r && (register_r == REG_CTRL) && core_busy;
-  assign cfg_error_event       = ctrl_write_while_busy || start_busy_error || start_bad_mode || mem_bad_access;
-  assign write_blocked_event   = start_blocked_flash || mem_nor_write;
-  assign addr_error_event      = start_bad_address || mem_nor_addr_error;
-  assign start_accepted        = start_requested && !core_busy && !start_bad_mode && !start_bad_address && !start_blocked_flash;
+  assign ctrl_write_while_busy = write_pending && !access_error_r && (register_r == REG_CTRL) && engine_busy;
+  assign cfg_error_event       = ctrl_write_while_busy || start_busy_error || start_bad_mode || mem_bad_access || mem_cfg_error;
+  assign write_blocked_event   = start_blocked_flash || mem_start_write_blocked;
+  assign addr_error_event      = start_bad_address || mem_start_addr_error;
+  assign start_accepted        = start_requested && !engine_busy && !start_bad_mode && !start_bad_address && !start_blocked_flash;
+  assign start_rejected        = start_requested && !start_accepted;
+
+  // A PSRAM reset (0x99) or Exit Quad Mode (0xF5) takes the device back to
+  // SPI mode, so the QPI initialisation has to be done again.
+  assign psram_init_reset = start_accepted && !start_target && ((start_opcode == 8'h99) || (start_opcode == 8'hF5));
 
   // --- AHB Write Logic -------------------------------------------------------
 
@@ -368,6 +475,9 @@ module ahb_qspi #(
 
       address_reg         <= 24'h000000;
       data_reg            <= 32'h0000_0000;
+
+      memcfg_target       <= 1'b0;
+      memcfg_dummy        <= MEMCFG_DUMMY_RESET;
 
       status_init_done     <= 1'b0;
       status_done          <= 1'b0;
@@ -396,7 +506,7 @@ module ahb_qspi #(
         unique case (register_r)
           REG_CTRL: begin
             // CTRL writes while BUSY are ignored.
-            if (!core_busy) begin
+            if (!engine_busy) begin
               if (byte_select_r[0]) begin
                 ctrl_cpha           <= HWDATA[0];
                 ctrl_cpol           <= HWDATA[1];
@@ -411,10 +521,11 @@ module ahb_qspi #(
           end
 
           REG_CMD: begin
-            // START while BUSY rejects the entire CMD write. Descriptor-only
-            // writes while BUSY remain permitted because the core latches the
-            // active transaction descriptor at START.
-            if (!start_busy_error) begin
+            // A refused START (busy, bad mode, bad address, blocked NOR
+            // command) leaves CMD unchanged. Descriptor-only writes while
+            // BUSY remain permitted because the core latches the active
+            // transaction descriptor at START.
+            if (!start_rejected) begin
               if (byte_select_r[0]) begin
                 cmd_dir     <= HWDATA[1];
                 cmd_addr_en <= HWDATA[2];
@@ -430,10 +541,21 @@ module ahb_qspi #(
               manual_core_start <= 1'b1;
 
               // CPU-driven APS6404L single-bit SPI -> QPI initialisation.
-              if ((init_state == INIT_WAIT_QPI_CMD) && !ctrl_quad_mode && !start_target && !start_addr_en && !start_data_en && (byte_select_r[2] ? (HWDATA[23:16] == 8'h35) : (cmd_opcode == 8'h35))) begin
+              if ((init_state == INIT_WAIT_QPI_CMD) && !ctrl_quad_mode && !start_target && !start_addr_en && !start_data_en && (start_opcode == 8'h35)) begin
                 init_cmd_in_flight <= 1'b1;
               end
             end
+
+            if (psram_init_reset) begin
+              init_cmd_in_flight <= 1'b0;
+              init_state         <= INIT_WAIT_QPI_CMD;
+              status_init_done   <= 1'b0;
+            end
+          end
+
+          REG_MEMCFG: begin
+            if (byte_select_r[0]) memcfg_target <= HWDATA[0];
+            if (byte_select_r[1]) memcfg_dummy  <= HWDATA[15:8];
           end
 
           REG_ADDR: begin
@@ -455,17 +577,19 @@ module ahb_qspi #(
         endcase
       end
 
-      if (core_done && !mem_active) begin
+      if (core_done && !owner_mapped) begin
         status_done <= 1'b1;
 
-        if (init_cmd_in_flight) begin
+        // A PSRAM reset accepted in the cycle the 0x35 completes comes after
+        // it, so it wins.
+        if (init_cmd_in_flight && !psram_init_reset) begin
           init_cmd_in_flight <= 1'b0;
           init_state         <= INIT_COMPLETE;
           status_init_done   <= 1'b1;
         end
       end
 
-      if (core_rx_valid && !mem_active) begin
+      if (core_rx_valid && !owner_mapped) begin
         status_rx_valid <= 1'b1;
 
         // Retain the shared DATA-register behaviour: completed RX replaces
@@ -506,12 +630,11 @@ module ahb_qspi #(
       unique case (mem_state)
         MEM_IDLE: begin
           if (mem_request) begin
-            if (mem_bad_access || mem_nor_write || mem_nor_addr_error) begin
+            if (mem_bad_access) begin
               mem_error_pending <= 1'b1;
             end else begin
               mem_address <= HMEMADDR;
               mem_write   <= HWRITE;
-              mem_target  <= cmd_target;
               mem_size    <= HSIZE;
               mem_state   <= MEM_START;
             end
@@ -519,7 +642,12 @@ module ahb_qspi #(
         end
 
         MEM_START: begin
-          if (!core_busy) begin
+          mem_target <= memcfg_target;
+          if (mem_start_error) begin
+            mem_error_pending <= 1'b1;
+            mem_state         <= MEM_IDLE;
+          // Wait for the engine, including a manual START already issued to it.
+          end else if (!engine_busy) begin
             if (mem_write) mem_write_data <= mapped_write_payload(HWDATA, mem_address[1:0], mem_size);
             mapped_core_start <= 1'b1;
             mem_state <= MEM_WAIT_WORD;
@@ -536,7 +664,7 @@ module ahb_qspi #(
 
         MEM_STREAM_READY: begin
           if (mem_request) begin
-            if (mem_bad_access || mem_nor_write || mem_nor_addr_error) begin
+            if (mem_bad_access) begin
               mem_error_pending <= 1'b1;
               mem_state <= MEM_STOP;
             end else if (mem_sequential) begin
@@ -546,7 +674,6 @@ module ahb_qspi #(
             end else begin
               mem_address <= HMEMADDR;
               mem_write   <= HWRITE;
-              mem_target  <= cmd_target;
               mem_state   <= MEM_RESTART_STOP;
               mem_size    <= HSIZE;
             end
@@ -561,13 +688,12 @@ module ahb_qspi #(
 
         MEM_STOP: begin
           if (mem_request) begin
-            if (mem_bad_access || mem_nor_write || mem_nor_addr_error) begin
+            if (mem_bad_access) begin
               mem_error_pending <= 1'b1;
               if (core_done) mem_state <= MEM_IDLE;
             end else begin
               mem_address <= HMEMADDR;
               mem_write   <= HWRITE;
-              mem_target  <= cmd_target;
               mem_state   <= core_done ? MEM_START : MEM_RESTART_STOP;
               mem_size    <= HSIZE;
             end
@@ -614,7 +740,7 @@ module ahb_qspi #(
         end
 
         REG_STATUS: begin
-          HRDATA[0] = core_busy;
+          HRDATA[0] = engine_busy;
           HRDATA[1] = status_init_done;
           HRDATA[2] = status_done;
           HRDATA[3] = status_rx_valid;
@@ -625,6 +751,10 @@ module ahb_qspi #(
 
         REG_ADDR: HRDATA[23:0] = address_reg;
         REG_DATA: HRDATA[31:0] = data_reg;
+        REG_MEMCFG: begin
+          HRDATA[0]    = memcfg_target;
+          HRDATA[15:8] = memcfg_dummy;
+        end
         default:  HRDATA = '0;
       endcase
     end
@@ -675,11 +805,16 @@ module ahb_qspi #(
     .qspi_sio_oe  (qspi_sio_oe)
   );
 
+  always_ff @(posedge HCLK or negedge HRESETn) begin
+    if (!HRESETn)                      owner_mapped <= 1'b0;
+    else if (core_start && !core_busy) owner_mapped <= mapped_core_start;
+  end
+
   // --- AHB-Lite ERROR response ---------------------------------------------
   // Cycle 1: HRESP = 1, HREADYOUT = 0
   // Cycle 2: HRESP = 1, HREADYOUT = 1
 
-  assign error_first_cycle = !error_second_cycle && (((write_pending || read_pending) && access_error_r) || start_blocked_flash || mem_error_pending);
+  assign error_first_cycle = !error_second_cycle && (((write_pending || read_pending) && access_error_r) || mem_error_pending);
 
   always_ff @(posedge HCLK or negedge HRESETn) begin
     if (!HRESETn) error_second_cycle <= 1'b0;

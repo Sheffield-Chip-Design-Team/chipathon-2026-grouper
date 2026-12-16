@@ -44,13 +44,17 @@ SPI_M_PADS_MASK = (
     | (1 << PIN_SPI_M_MISO)
 )
 
-# The QSPI controller's pads (hw/rtl/io_ss.sv) in single-bit SPI mode: it drives
-# SIO0 and samples SIO1. CE#0 selects the PSRAM.
+# The QSPI controller's pads (hw/rtl/io_ss.sv). In single-bit SPI mode it
+# drives SIO0 and samples SIO1; once the device is in QPI mode all four SIO
+# pads carry data. CE#0 selects the PSRAM.
 PIN_QSPI_SCK = 8
 PIN_QSPI_CE_N0 = 9
 PIN_QSPI_SIO0 = 11
 PIN_QSPI_SIO1 = 12
-QSPI_SPI_PINS = dict(ss=PIN_QSPI_CE_N0, sck=PIN_QSPI_SCK, mosi=PIN_QSPI_SIO0, miso=PIN_QSPI_SIO1)
+PIN_QSPI_SIO2 = 13
+PIN_QSPI_SIO3 = 14
+QSPI_SPI_PINS = dict(ss=PIN_QSPI_CE_N0, sck=PIN_QSPI_SCK, mosi=PIN_QSPI_SIO0, miso=PIN_QSPI_SIO1,
+                     sio=(PIN_QSPI_SIO0, PIN_QSPI_SIO1, PIN_QSPI_SIO2, PIN_QSPI_SIO3))
 
 
 class PsramPadSlave:
@@ -61,8 +65,11 @@ class PsramPadSlave:
     """
 
     def __init__(self, dut, pads, cpol=0, device=None, ss=PIN_SPI_M_SS, sck=PIN_SPI_M_SCK,
-                 mosi=PIN_SPI_M_MOSI, miso=PIN_SPI_M_MISO):
+                 mosi=PIN_SPI_M_MOSI, miso=PIN_SPI_M_MISO, sio=None):
         self.dut = dut
+        # SIO0..SIO3 pads, for a device that enters QPI mode; None if the
+        # bus is single-bit only (the SPI master).
+        self.pins_sio = sio
         self.pads = pads
         self.cpol = cpol
         self.pin_ss, self.pin_sck, self.pin_mosi, self.pin_miso = ss, sck, mosi, miso
@@ -102,6 +109,15 @@ class PsramPadSlave:
     def _drive_miso(self, bit):
         self.pads.set_pads(bit << self.pin_miso, 1 << self.pin_miso)
 
+    def _sio_in(self):
+        out = int(self.dut.gpio_out.value)
+        return sum(((out >> pin) & 1) << i for i, pin in enumerate(self.pins_sio))
+
+    def _drive_sio(self, nibble):
+        mask = sum(1 << pin for pin in self.pins_sio)
+        value = sum(((nibble >> i) & 1) << pin for i, pin in enumerate(self.pins_sio))
+        self.pads.set_pads(value, mask)
+
     async def _run(self):
         dut = self.dut
 
@@ -112,6 +128,7 @@ class PsramPadSlave:
         prev_sck = self._pad_out(self.pin_sck)
         prev_mosi = self._pad_out(self.pin_mosi)
         prev_csn = self._pad_out(self.pin_ss)
+        prev_sio = self._sio_in() if self.pins_sio else 0
         cs_was_high = True
 
         # The sampling edge takes SCK to its active level: rising for mode 0
@@ -128,10 +145,11 @@ class PsramPadSlave:
             sck = self._pad_out(self.pin_sck)
             mosi = self._pad_out(self.pin_mosi)
             csn = self._pad_out(self.pin_ss)
+            sio = self._sio_in() if self.pins_sio else 0
 
             if not selected:
                 # Pads not yet in alternate-function mode - nothing to do.
-                prev_sck, prev_mosi, prev_csn = sck, mosi, csn
+                prev_sck, prev_mosi, prev_csn, prev_sio = sck, mosi, csn, sio
                 continue
 
             sampling = (sck == active) and (prev_sck != active)
@@ -146,13 +164,31 @@ class PsramPadSlave:
                     self.cs_windows += 1
 
                 self.sck_cycles += 1
-                self.device.feed_bit(prev_mosi)
-                self._drive_miso(self.device.miso)
+                if self.pins_sio and self.device.qpi_mode:
+                    self.device.feed_nibble(prev_sio)
+                    out = 0
+                    for bit in self.device._out_bits[:4]:
+                        out = (out << 1) | bit
+                    out <<= 4 - min(4, len(self.device._out_bits))
+                    self._drive_sio(out if self.device._phase == "data_out" else 0)
+                    # This loop sees the sampling edge one HCLK late (the
+                    # falling edge at CLKDIV 0), and PadModel would add another
+                    # HCLK: a whole SCK period that the real device's tCO does
+                    # not have. Put the nibble on the pads now, so it is
+                    # launched at the falling edge, as the device does.
+                    if hasattr(self.pads, "apply_now"):
+                        self.pads.apply_now()
+                else:
+                    self.device.feed_bit(prev_mosi)
+                    self._drive_miso(self.device.miso)
 
             if csn == 1 and not cs_was_high:
                 # CS# has gone high: end the transaction and park SO low.
                 cs_was_high = True
                 self.device.cs_high()
-                self._drive_miso(0)
+                if self.pins_sio:
+                    self._drive_sio(0)
+                else:
+                    self._drive_miso(0)
 
-            prev_sck, prev_mosi, prev_csn = sck, mosi, csn
+            prev_sck, prev_mosi, prev_csn, prev_sio = sck, mosi, csn, sio

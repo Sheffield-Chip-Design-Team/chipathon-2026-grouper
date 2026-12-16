@@ -4,8 +4,17 @@
 #include "qspi.h"
 
 
+// CTRL writes and STARTs are refused (CFG_ERR) while the engine is busy, and
+// it stays busy for a few cycles after a memory-window access returns
+// (FINISH, then the chip-select high time). Wait for it first.
+static void qspi_wait_idle(void) {
+    while (g_rd32(QSPI_STATUS_ADDR) & 1u) { }
+}
+
 void qspi_config(uint8_t clkdiv, bool quad_mode, bool mode3) {
     qspi_ctrl_t ctrl = {0};
+
+    qspi_wait_idle();
 
     // The RTL supports SPI mode 0 and mode 3 only.
     if (mode3) {
@@ -39,6 +48,8 @@ bool qspi_command(
     uint32_t timeout_cycles
 ) {
     qspi_cmd_t cmd = {0};
+
+    qspi_wait_idle();
 
     // Clear sticky completion/error status from any previous command.
     g_wr32(

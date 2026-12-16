@@ -19,16 +19,20 @@ https://www.pjrc.com/store/APS6404L_3SQR.pdf:
   Section 8.6  "All Reads & Writes must be completed by raising CE# high
                immediately afterwards" - checked by check_termination().
 
-Deliberately not modelled: QPI mode ('h35 is accepted and recorded but the
-model keeps decoding single-bit, because the SPI master cannot drive four
-lines and would never get a sane reply anyway), the quad commands ('hEB /
-'h38, whose data phases are quad even when the command is serial), Wrap 32
-('hC0 toggles the recorded state only), drive strength, and every AC timing
-parameter. This is a protocol model, not a timing model.
+QPI mode (section 9): after 'h35 every phase is four bits per SCK, opcode
+and address included. feed_nibble() drives the model in that mode; it
+decodes Read 'h0B (4 wait cycles), Fast Read Quad 'hEB (6 wait cycles), and
+Write 'h02 / Quad Write 'h38. 'hF5 returns to SPI mode.
+
+Deliberately not modelled: the SPI-mode quad commands ('hEB / 'h38 sent
+serially, whose data phases are quad), Wrap 32 ('hC0 toggles the recorded
+state only), drive strength, and every AC timing parameter, tCEM included.
+This is a protocol model, not a timing model.
 
 The class is transport-agnostic on purpose: it decodes a bit at a time
-through feed_bit(), so the same model serves the block-level TB (wired to
-the DUT's own SPI pins) and the top-level TB (wired to GPIO pads 4-7).
+through feed_bit() (or a nibble at a time through feed_nibble() in QPI
+mode), so the same model serves the block-level TB (wired to the DUT's own
+SPI pins) and the top-level TB (wired to GPIO pads).
 """
 
 import logging
@@ -54,6 +58,9 @@ OP_READ_ID = 0x9F     # Read ID           addr, 0 wait, serial data out
 
 # Wait cycles between address and data, per the section 8.5 table.
 FAST_READ_WAIT = 8
+# QPI mode (section 9 truth table): Fast Read 'h0B and Fast Read Quad 'hEB.
+QPI_FAST_READ_WAIT = 4
+QPI_FAST_READ_QUAD_WAIT = 6
 
 # Datasheet section 8.1: 8M x 8. Address phase is 24 bits; A[22:0] select.
 DENSITY = 8 * 1024 * 1024
@@ -155,6 +162,31 @@ class APS6404L:
         self._refill_output()
         return presented
 
+    def feed_nibble(self, sio):
+        """QPI mode: consume one SCK cycle of SIO[3:0], MSB-first nibbles.
+
+        Returns the nibble the device was driving for this cycle, as
+        feed_bit() does for SO. Wait cycles count SCK cycles, not bits.
+        """
+        presented = 0
+        for _ in range(4):
+            presented = (presented << 1) | self.miso
+            if self._out_bits:
+                self._out_bits.pop(0)
+                if not self._out_bits and self._pending_read is not None:
+                    self._data_read.append(self._pending_read)
+                    self._pending_read = None
+
+        if self._phase == "wait":
+            self._wait_left -= 1
+            if self._wait_left <= 0:
+                self._phase = "data_out"
+        else:
+            for shift in (3, 2, 1, 0):
+                self._sample((sio >> shift) & 1)
+        self._refill_output()
+        return presented
+
     def cs_high(self):
         """CS# deasserted: finish the transaction and go to standby."""
         if self._opcode is not None:
@@ -200,8 +232,16 @@ class APS6404L:
         """Route on the opcode, per the section 8.5 truth table."""
         op = self._opcode
 
-        if op in (OP_READ, OP_FAST_READ, OP_WRITE, OP_READ_ID,
-                  OP_QUAD_WRITE, OP_FAST_READ_QUAD):
+        if self.qpi_mode and op in (OP_FAST_READ, OP_FAST_READ_QUAD, OP_WRITE, OP_QUAD_WRITE):
+            self._phase = "addr"
+
+        elif self.qpi_mode and op in (OP_READ, OP_READ_ID):
+            # Section 9: no 'h03 or 'h9F in QPI mode.
+            log.warning("%s: opcode 0x%02x is not a QPI command", self.name, op)
+            self._phase = "ignore"
+
+        elif op in (OP_READ, OP_FAST_READ, OP_WRITE, OP_READ_ID,
+                    OP_QUAD_WRITE, OP_FAST_READ_QUAD):
             self._phase = "addr"
 
         elif op == OP_ENTER_QPI:
@@ -238,6 +278,14 @@ class APS6404L:
 
     def _after_address(self):
         op = self._opcode
+
+        if self.qpi_mode:
+            if op in (OP_WRITE, OP_QUAD_WRITE):
+                self._phase = "data_in"
+            else:
+                self._wait_left = QPI_FAST_READ_QUAD_WAIT if op == OP_FAST_READ_QUAD else QPI_FAST_READ_WAIT
+                self._phase = "wait"
+            return
 
         if op == OP_WRITE:
             self._phase = "data_in"
