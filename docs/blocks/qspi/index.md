@@ -58,8 +58,9 @@ before it on the bus has landed.
 
 ## Running code and debugging
 
-Hazard3 has one bus port, so instruction fetches reach the window like loads and stores, and code copied into the
-PSRAM runs from there once firmware has done the bring-up below (the boot ROM does not). Fetches are word reads;
+Hazard3 has one bus port, so instruction fetches reach the window like loads and stores, and code in the PSRAM runs
+from there once the PSRAM is in QPI mode. A whole image can boot from the PSRAM with the unchanged ROM: the host sets
+up the QSPI through the bootloader ([Booting from the PSRAM](../../software/bootloader.md#booting-from-the-psram)). Fetches are word reads;
 sequential ones stream, and any jump or data access between them starts a new transaction. There is no instruction
 cache and no `fence.i` (Hazard3 is built without Zifencei); the prefetch buffer is discarded on the jump, so code can
 be called straight after it is copied. `sw/tests/test_qspi_xip.c` runs a routine from the PSRAM that loops, stores to

@@ -478,6 +478,19 @@ targets:
     coverage_scope: full
     fw_test: ""
 
+  # The unmodified ROM bootloader boots an image linked for the PSRAM: QSPI
+  # bring-up and the load go through its 'W' command, then a jump stub in RAM.
+  - name: sw_psram_boot
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: psram_boot
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "stdlib_mem"
+
   # The same peripheral firmware on the reduced GROUPER_LITE hardware (the build
   # that is currently hardened - see librelane/classic/config_slim.yaml). The
   # gate-level versions of these run in sim-ci.yml's `gls` job.

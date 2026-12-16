@@ -269,3 +269,93 @@ def format_diff(sent, got, addr=RAM_BASE, context=4):
         f"  wrote  {format_words(sent[start:end], window_addr)}\n"
         f"  read   {format_words(got[start:end], window_addr)}"
     )
+
+
+# --------------------------------------------------------------------------
+# Booting an image from the PSRAM
+# --------------------------------------------------------------------------
+#
+# The boot ROM knows nothing about the QSPI, and the PSRAM is volatile, so an
+# image linked for the PSRAM (build_fw.sh --link psram, sw/boot/psram.ld) is
+# booted with the bootloader's own commands, no ROM change:
+#
+#   1. psram_bringup(): 'W' writes that route pads 8-14 to the QSPI, bypass
+#      the SIO input synchronisers, send Enter Quad Mode (0x35) to the PSRAM in
+#      single-bit mode and switch the controller to QPI at CLKDIV 0;
+#   2. a 'R' of QSPI STATUS, checked by psram_status_ok();
+#   3. the image written into the window at QSPI_MEM_BASE;
+#   4. jump_stub() written at RAM word 0 (RAM_BASE before the bank switch);
+#   5. 'B'. The CPU restarts in RAM at 0, takes the jump and fetches reset_vec
+#      from the window. The bank switch resets only the CPU, so the GPIO and
+#      QSPI set-up survive it.
+#
+# The steps need no waiting on the host side: the 0x35 takes 16 SCK (1.6 us at
+# CLKDIV 0) and the next command is at least 13 bytes behind it on the UART.
+
+GPIO_BASE = 0x8000_4000
+GPIO_ALTSEL = GPIO_BASE + 0x0C
+GPIO_SYNC_EN_N = GPIO_BASE + 0x14
+GPIO_IE = GPIO_BASE + 0x18
+
+QSPI_BASE = 0x8000_5000
+QSPI_CTRL = QSPI_BASE + 0x00
+QSPI_CMD = QSPI_BASE + 0x04
+QSPI_STATUS = QSPI_BASE + 0x08
+
+QSPI_MEM_BASE = 0x8002_0000
+QSPI_MEM_SIZE = 8 * 1024 * 1024
+
+QSPI_PIN_SCK, QSPI_PIN_CE_N0 = 8, 9
+QSPI_PIN_SIO = (11, 12, 13, 14)
+QSPI_SIO_MASK = sum(1 << pin for pin in QSPI_PIN_SIO)
+QSPI_PSRAM_PADS = (1 << QSPI_PIN_SCK) | (1 << QSPI_PIN_CE_N0) | QSPI_SIO_MASK
+
+QSPI_CTRL_QUAD = 1 << 2
+QSPI_CMD_START = 1 << 0
+QSPI_STATUS_BUSY = 1 << 0
+QSPI_STATUS_INIT_DONE = 1 << 1
+QSPI_STATUS_ERRORS = 0b111 << 4         # CFG_ERR, WRITE_BLOCKED, ADDR_ERR
+PSRAM_ENTER_QUAD = 0x35
+
+# RAM bytes sw/boot/psram.ld leaves for the jump stub (RAM ORIGIN 0x10).
+RAM_STUB_BYTES = 16
+
+
+def psram_bringup():
+    """The 'W' writes that put the QSPI and the PSRAM into QPI mode, as
+    (address, [words]) pairs in order."""
+    return [
+        (GPIO_ALTSEL, [QSPI_PSRAM_PADS]),
+        (GPIO_IE, [QSPI_SIO_MASK]),
+        (GPIO_SYNC_EN_N, [QSPI_SIO_MASK]),
+        (QSPI_CTRL, [0]),                                       # single-bit, CLKDIV 0, mode 0
+        (QSPI_CMD, [(PSRAM_ENTER_QUAD << 16) | QSPI_CMD_START]),  # bare 0x35 to the PSRAM
+        (QSPI_CTRL, [QSPI_CTRL_QUAD]),                          # QPI from here on
+    ]
+
+
+def psram_status_ok(status):
+    """None if QSPI STATUS after psram_bringup() is as expected, else why not."""
+    if status & QSPI_STATUS_BUSY:
+        return f"QSPI still busy (STATUS {status:#x})"
+    if not status & QSPI_STATUS_INIT_DONE:
+        return f"PSRAM did not take Enter Quad Mode (STATUS {status:#x}, INIT_DONE clear)"
+    if status & QSPI_STATUS_ERRORS:
+        return f"QSPI reported an error (STATUS {status:#x})"
+    return None
+
+
+def jump_stub(entry=QSPI_MEM_BASE):
+    """RAM words that jump to `entry`: lui t0, entry[31:12]; jr t0."""
+    if entry & 0xFFF:
+        raise BootloaderError(f"entry {entry:#x} is not 4 KiB aligned")
+    lui_t0 = (entry & 0xFFFF_F000) | (5 << 7) | 0x37
+    jr_t0 = (5 << 15) | 0x67
+    return [lui_t0, jr_t0]
+
+
+def check_psram_image(words):
+    """Reject an image that does not fit the 8 MiB window."""
+    if len(words) * WORD_BYTES > QSPI_MEM_SIZE:
+        raise BootloaderError(
+            f"image is {len(words) * WORD_BYTES} bytes; the PSRAM window holds {QSPI_MEM_SIZE}")

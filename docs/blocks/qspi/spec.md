@@ -46,6 +46,7 @@ Block requirements for `hw/rtl/qspi/ahb_qspi.sv` and `qspi.sv`. See [how it work
 | []{#GRPR-QSPI-030}`GRPR-QSPI-030` | In single-bit mode `SIO2` and `SIO3` (WP# and HOLD#) shall be driven high while a chip select is low, and released with it. | [`V-QSPI-DIR-013`](verification.md#V-QSPI-DIR-013), [`V-QSPI-FV-001`](verification.md#V-QSPI-FV-001) |
 | []{#GRPR-QSPI-031}`GRPR-QSPI-031` | Hazard3 shall be able to execute code from the PSRAM through the memory window once it is in QPI mode. | [`V-QSPI-CHK-023`](verification.md#V-QSPI-CHK-023) |
 | []{#GRPR-QSPI-032}`GRPR-QSPI-032` | The debugger shall be able to read and write the memory window through System Bus Access with the hart running or halted, and a refused window access shall be reported as `sberror`. | [`V-QSPI-CHK-024`](verification.md#V-QSPI-CHK-024) |
+| []{#GRPR-QSPI-033}`GRPR-QSPI-033` | An image linked for the PSRAM shall boot through the unmodified ROM bootloader, with the QSPI set up by the host over the bootloader's UART protocol. | [`V-QSPI-CHK-025`](verification.md#V-QSPI-CHK-025) |
 
 ## Clock, reset and CDC
 

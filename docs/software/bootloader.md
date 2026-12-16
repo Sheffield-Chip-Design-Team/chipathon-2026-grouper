@@ -22,6 +22,27 @@ at address 0, now in the RAM image. See [cpu_ss](../blocks/cpu_ss/index.md) for 
 
 `hw/tb/top/test_soc.py` plays the host in simulation: it loads `sw/build/firmware.hex` this way in every firmware leg.
 
+## Booting from the PSRAM
+
+An image bigger than the 8 KiB RAM can run from the 8 MiB PSRAM behind the [QSPI](../blocks/qspi/index.md) window,
+with the same ROM. `sw/scripts/build_fw.sh --link psram` links code and read-only data at the window
+(`0x8002_0000`, `sw/boot/psram.ld`); `.data` is copied into RAM at start-up, and `.bss` and the stack stay in RAM. The
+PSRAM is volatile and the ROM does not drive the QSPI, so the host prepares everything with `W`:
+
+1. route pads 8–14 to the QSPI, enable the SIO inputs and bypass their synchronisers (GPIO `ALTSEL`, `IE`,
+   `SYNC_EN_N`);
+2. `CTRL` = 0, then `CMD` = Enter Quad Mode (`0x35`) to the PSRAM, then `CTRL.QUAD_MODE` = 1, and `R` of `STATUS`
+   to check `INIT_DONE`;
+3. the image into the window;
+4. `lui t0, 0x80020; jr t0` at RAM word 0, which `psram.ld` leaves free;
+5. `B`. The bank switch resets only the CPU, so the QSPI set-up survives it; the CPU starts at RAM 0 and jumps to
+   `reset_vec` in the PSRAM.
+
+`hw/tb/tb_utils/bootloader.py` (`psram_bringup()`, `jump_stub()`) holds the sequence for both hosts:
+`sw/scripts/load_fw.py --psram` on a board, and the `psram_boot` target of `grouper_soc_directed` (CI leg
+`sw_psram_boot`) in simulation, where `stdlib_mem` runs from the PSRAM model. Every instruction fetch is a QPI read
+of about 44 cycles, fewer when sequential fetches stream, so code in the PSRAM runs several times slower than from RAM.
+
 ::: {.callout-warning}
 `sw/boot/boot.hex` is a committed build output and can lag the source (issue #50). The ROM build defines
 `ROM_INIT_CONST`, so the image is fixed at synthesis: rebuild it with `sw/scripts/build_bootloader.sh` before

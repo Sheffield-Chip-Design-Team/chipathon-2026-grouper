@@ -1196,7 +1196,7 @@ async def test_preloaded_boot(dut):
         raise
 
 
-@soc_test(skip=not ROM_IS_BOOTLOADER or RAM_PRELOAD)
+@soc_test(skip=not ROM_IS_BOOTLOADER or RAM_PRELOAD or os.path.exists("psram_boot.txt"))
 async def test_bootloader_load(dut):
     """The ROM bootloader loads an image into RAM over the UART and runs it.
 
@@ -1223,7 +1223,73 @@ async def test_bootloader_load(dut):
     await score_firmware(dut, pads, uart)
 
 
-@soc_test(skip=FW_TEST in DRIVEN_FW or ROM_IS_BOOTLOADER)
+# The psram_boot target drops psram_boot.txt in the work root: the image is
+# linked for the PSRAM (build_fw.sh --link psram) and booted from there.
+PSRAM_BOOT = os.path.exists("psram_boot.txt")
+
+
+async def psram_boot(dut, uart, image="firmware.bin"):
+    """Boot a PSRAM-linked image through the unmodified ROM bootloader.
+
+    See "Booting an image from the PSRAM" in hw/tb/tb_utils/bootloader.py: the
+    host brings the QSPI and PSRAM up with 'W' writes, loads the image into the
+    window (each word a real QPI write to the PSRAM model), writes a jump to the
+    window at RAM word 0 and sends 'B'. Returns the image's word count.
+    """
+    for addr, words in bootloader.psram_bringup():
+        await bootloader_write(dut, uart, addr, words, verify=False)
+    uart.drain_bytes()
+    with uart.binary_mode():
+        await uart_rx_send_bytes(dut, bootloader.frame_read(bootloader.QSPI_STATUS, 1))
+        raw = await uart.recv_bytes(bootloader.read_response_len(1))
+    status = bootloader.parse_words(raw, 1)[0]
+    complaint = bootloader.psram_status_ok(status)
+    assert complaint is None, complaint
+    log.info("PSRAM in QPI mode (QSPI STATUS %#x)", status)
+
+    words = bootloader.image_words(image)
+    bootloader.check_psram_image(words)
+    log.info("loading %s: %d bytes into the PSRAM window at %#010x",
+             image, len(words) * bootloader.WORD_BYTES, bootloader.QSPI_MEM_BASE)
+    for start, chunk in bootloader.chunks(words, LOAD_CHUNK_WORDS):
+        await bootloader_write(
+            dut, uart, bootloader.QSPI_MEM_BASE + start * bootloader.WORD_BYTES, chunk)
+    await bootloader_write(dut, uart, bootloader.RAM_BASE, bootloader.jump_stub())
+    await bootloader_boot(dut)
+    return len(words)
+
+
+@soc_test(skip=not (ROM_IS_BOOTLOADER and PSRAM_BOOT))
+async def test_psram_boot(dut):
+    """An image linked for the PSRAM boots from it, with the ROM unchanged.
+
+    The `psram_boot` target. The image's own checks run with its code and
+    read-only data fetched from the PSRAM model through the QSPI window; this
+    also checks on the device side that the CPU fetched from where the image
+    was loaded, starting at reset_vec.
+    """
+    pads, uart = await bring_up(dut)
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await uart.wait_for(bootloader.GREETING)
+
+    words = await psram_boot(dut, uart)
+    loaded = len(psram.transactions)
+    await expect_test_result(uart, FW_TEST or "firmware")
+    psram.stop()
+    psram.device.check_termination()
+
+    after = psram.transactions[loaded:]
+    fetches = [t for t in after if t["opcode"] == PSRAM_FAST_READ_QUAD]
+    assert fetches, "nothing was read from the PSRAM after the bank switch"
+    assert fetches[0]["address"] == 0, (
+        f"first fetch after the bank switch was at {fetches[0]['address']:#x}, not reset_vec")
+    top = words * bootloader.WORD_BYTES
+    assert all(t["address"] < top for t in fetches), "fetch outside the loaded image"
+    assert {t["opcode"] for t in after} <= {PSRAM_FAST_READ_QUAD}, "the image wrote to the PSRAM"
+    log.info("PSRAM boot: %d reads from the PSRAM after the bank switch", len(fetches))
+
+
+@soc_test(skip=FW_TEST in DRIVEN_FW or ROM_IS_BOOTLOADER or PSRAM_BOOT)
 async def test_firmware_runs(dut):
     """Any self-checking firmware reaches TEST_RESULT: PASS.
 

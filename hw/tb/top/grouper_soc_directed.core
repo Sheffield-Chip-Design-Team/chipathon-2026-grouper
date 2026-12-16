@@ -53,6 +53,12 @@ scripts:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/hazard3/build.sh"']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
+  # psram_boot: the image linked for the PSRAM, and the marker that makes
+  # test_soc.py boot it from there (test_psram_boot).
+  build_fw_psram:
+    cmd: [bash, -c, '"FW_TEST=$${FW_TEST:-stdlib_mem} exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link psram --baud $${FW_BAUD:-625000}"']
+  mark_psram_boot:
+    cmd: [bash, -c, '"echo 1 > psram_boot.txt"']
   # For boot_gl: the ROM bootloader at the 19200 the netlist's ROM is built
   # with, then uart_baud.txt put back to the image's rate (build_bootloader.sh
   # overwrites it), which test_chip_core_gl_fw switches to after the bank switch.
@@ -134,6 +140,21 @@ targets:
     toplevel: grouper_soc_top
     hooks:
       pre_build: [build_fw_ram, build_bootloader, mark_preload]
+
+  psram_boot:
+    description: The unmodified ROM bootloader boots an image linked for the PSRAM, loaded through the QSPI window.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_soc
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+    toplevel: grouper_soc_top
+    hooks:
+      pre_build: [build_fw_psram, build_bootloader, mark_psram_boot]
 
   hazard3:
     description: Hazard3 trial - boot over UART, then halt and inspect over JTAG.
