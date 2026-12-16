@@ -1,0 +1,78 @@
+{
+  "profile": "s8",
+  "origin_main": "a2069aa",
+  "placement_job": 10560,
+  "raw_exit": 2,
+  "last_stage": "44-misc-reportmanufacturability",
+  "sink": [
+    "gf180mcu_fd_sc_mcu7t5v0__clkbuf_8"
+  ],
+  "dummy_instances": 0,
+  "guard_checks": [
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 259,
+      "phase": "before_drt",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 344,
+      "phase": "after_detailed_route_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 354,
+      "phase": "after_detailed_route_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 355,
+      "phase": "after_detailed_route_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 355,
+      "phase": "final_detailed_route",
+      "unsafe": 0
+    },
+    {
+      "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+      "count": 28,
+      "phase": "before_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+      "count": 259,
+      "phase": "after_global_route_antenna_repair",
+      "unsafe": 0
+    }
+  ],
+  "metrics": {
+    "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 133,
+    "timing__hold__ws__corner:nom_tt_025C_3v30": -0.5641087756582263,
+    "timing__setup__ws__corner:nom_tt_025C_3v30": 26.604237788018228,
+    "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 2,
+    "timing__hold__ws__corner:min_ff_n40C_3v60": -0.40837379078668073,
+    "timing__setup__ws__corner:min_ff_n40C_3v60": 27.94728438885385,
+    "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2347,
+    "timing__hold__ws__corner:max_ss_125C_3v00": -1.0500329791758791,
+    "timing__setup__ws__corner:max_ss_125C_3v00": -22.03786726595027,
+    "design__instance__area__stdcell": 816127,
+    "design__instance__utilization": 0.816219,
+    "design__instance__utilization__stdcell": 0.637683,
+    "antenna__violating__nets": 3,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0
+  },
+  "ss8": {
+    "timing__hold__ws__corner:max_ss_125C_3v00": -1.0500329791758791,
+    "timing__setup__ws__corner:max_ss_125C_3v00": 2.96213906232115
+  },
+  "job": 10564
+}

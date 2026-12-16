@@ -1,0 +1,12 @@
+{
+  "source_archive_sha256": "4a0cfb51d13e80795f158f0357af67205bed820418e35039a0683e4ad4be3457",
+  "seed_path": "librelane/classic/runs/main_lessons_placement/08-openroad-detailedplacement/state_out.json",
+  "origin_main": "a2069aa",
+  "implementation_commit": "d6e7c71",
+  "placement_job": 10560,
+  "jobs": {
+    "baseline": 10566,
+    "s8": 10564,
+    "s4": 10565
+  }
+}

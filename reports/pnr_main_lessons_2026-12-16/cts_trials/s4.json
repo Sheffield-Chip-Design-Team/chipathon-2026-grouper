@@ -1,0 +1,72 @@
+{
+  "profile": "s4",
+  "origin_main": "a2069aa",
+  "placement_job": 10560,
+  "raw_exit": 2,
+  "last_stage": "44-misc-reportmanufacturability",
+  "sink": [
+    "gf180mcu_fd_sc_mcu7t5v0__clkbuf_4"
+  ],
+  "dummy_instances": 0,
+  "guard_checks": [
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 273,
+      "phase": "before_drt",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 345,
+      "phase": "after_detailed_route_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 347,
+      "phase": "after_detailed_route_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "12-openroad-detailedrouting",
+      "count": 347,
+      "phase": "final_detailed_route",
+      "unsafe": 0
+    },
+    {
+      "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+      "count": 28,
+      "phase": "before_antenna_repair",
+      "unsafe": 0
+    },
+    {
+      "stage": "09-openroad-repairantennas/1-openroad-diodeinsertion",
+      "count": 273,
+      "phase": "after_global_route_antenna_repair",
+      "unsafe": 0
+    }
+  ],
+  "metrics": {
+    "design__max_slew_violation__count__corner:nom_tt_025C_3v30": 200,
+    "timing__hold__ws__corner:nom_tt_025C_3v30": -1.5479848951932782,
+    "timing__setup__ws__corner:nom_tt_025C_3v30": 26.228293168608797,
+    "design__max_slew_violation__count__corner:min_ff_n40C_3v60": 15,
+    "timing__hold__ws__corner:min_ff_n40C_3v60": -0.9305831923997683,
+    "timing__setup__ws__corner:min_ff_n40C_3v60": 27.756887351994777,
+    "design__max_slew_violation__count__corner:max_ss_125C_3v00": 2415,
+    "timing__hold__ws__corner:max_ss_125C_3v00": -3.083743125915171,
+    "timing__setup__ws__corner:max_ss_125C_3v00": -24.47677685371446,
+    "design__instance__area__stdcell": 825586,
+    "design__instance__utilization": 0.819968,
+    "design__instance__utilization__stdcell": 0.645074,
+    "antenna__violating__nets": 0,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0
+  },
+  "ss8": {
+    "timing__hold__ws__corner:max_ss_125C_3v00": -3.083743125915171,
+    "timing__setup__ws__corner:max_ss_125C_3v00": 0.5232294745569627
+  },
+  "job": 10565
+}

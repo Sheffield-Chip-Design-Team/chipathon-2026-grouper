@@ -17,3 +17,7 @@ The production changes are the geometry-driven diode/PDN placement guard, instal
 The new current-main validation ends at placement. No new routed layout or signed-off replacement for final/ is claimed. Correcting the intended 5% timing derates tightens timing and requires new closure, rather than upgrading the historical pass. The experimental layouts retain hold and transition violations, and s4 retains one antenna violation. KLayout DRC was skipped/unavailable in the historical runs.
 
 The archived metrics and placement proof separate these scopes. Inputs and job outputs are retained in NFS projects grouper-main-lessons-20261216, grouper-diode-guard-20261216 and grouper-ss-audit-20261216.
+
+## Subsequent optimization trials
+
+Both opt-in profiles are implemented and full-flow tested in commit d6e7c71, with a matched baseline under the same corrected margins. See [CTS trial results](cts_trials/README.md). These later measurements extend the placement-only validation above; they still require hold ECOs before a new final layout can be selected.
