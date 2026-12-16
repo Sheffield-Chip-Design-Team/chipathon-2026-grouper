@@ -223,9 +223,9 @@ ring-to-strap junctions (72 via4 cuts each) are well inside theirs.
 
 ## 4. Open items
 
-1. Confirm chip-level metal fill with the organisers (section 2.1). Issue draft: `issues/metal_fill.md`.
+1. Confirm chip-level metal fill with the organisers (section 2.1). Issue #58 (`issues/metal_fill.md`).
 2. Decide on the supply-entry EM finding (section 2.3): waive it for bench use, or change the layout. Issue
-   draft: `issues/em_supply_entry.md`. A Metal5 stripe alone fixes VDD but leaves VSS at 1.06×
+   #57 (`issues/em_supply_entry.md`). A Metal5 stripe alone fixes VDD but leaves VSS at 1.06×
    (`hw/pd/checks/em_entry_fix.py`).
 3. Merge PR #55 (gpio_echo).
 4. Bring the JTAG load and the spi_m race fix to `main`, so the CI `gls *` jobs fit in 6 hours.
