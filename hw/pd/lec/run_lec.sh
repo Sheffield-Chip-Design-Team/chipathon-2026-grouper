@@ -30,16 +30,23 @@ for f in "$LIB" "$SLANG_PLUGIN" "$SYN_DIR/$TOP.nl.v" "$R/final/nl/$TOP.nl.v"; do
 done
 [ -x "$YOSYS_ABC" ] || { echo "yosys-abc not found (set YOSYS_ABC)" >&2; exit 2; }
 cd "$W"
+# Start clean: a stale BLIF from an earlier run must never reach cec.
+rm -f ./*.blif step1.txt step2.txt
 cp "$SYN_DIR/$TOP.nl.v" synth.nl.v
 
 flat() {   # cut netlist -> flattened AND graph (constants written out, not -impltf)
   "$YOSYS" -q -p "read_liberty -ignore_miss_func $LIB; read_verilog -sv $1.v; hierarchy -top $TOP; flatten; opt_clean; techmap; opt -fast; abc -g AND; opt_clean; write_blif $2.blif"
 }
 cec() { "$YOSYS_ABC" -c "cec $1.blif $2.blif" | grep -E 'equivalent|EQUIVALENT'; }
+both() {   # flatten two cut netlists in parallel; fail if either does (a bare wait would not)
+  flat "$1" "$2" & local a=$!; flat "$3" "$4" & local b=$!
+  wait $a || { echo "yosys failed on $1" >&2; exit 1; }
+  wait $b || { echo "yosys failed on $3" >&2; exit 1; }
+}
 
 echo "== 1. final/nl vs fresh synthesis"
 python3 "$D/build_lec.py" synth.nl.v "$R/final/nl/$TOP.nl.v" "$W" $TOP
-flat gold_cut gold & flat gate_cut gate & wait
+both gold_cut gold gate_cut gate
 cec gold gate | tee step1.txt
 
 echo "== 2. fresh synthesis vs independent RTL reference"
@@ -74,7 +81,7 @@ cut_rtl() { python3 "$D/build_lec_rtl.py" ref_rtl.v synth.nl.v "$W" $TOP; }
 for it in 1 2 3 4 5 6 7 8; do
   EXTRA_PAIRS=pairs.txt SIG_MODE=1 cut_rtl > /dev/null
   [ -s unpaired.txt ] || break
-  flat ref_cut ref_sig & flat impl_cut impl_sig & wait
+  both ref_cut ref_sig impl_cut impl_sig
   python3 "$D/sig_pair.py" impl_sig.blif ref_sig.blif unpaired.txt > sig.log
   n=$(head -1 sig.log | grep -oE 'pairs: [0-9]+' | grep -oE '[0-9]+')
   echo "  signature round $it: $n new pairs"
@@ -97,7 +104,7 @@ while IFS=$'\t' read -r tag inst; do
 done < unpaired.txt
 
 CONST0=$CONST0 EXTRA_PAIRS=pairs_all.txt cut_rtl | grep -vE 'by register' | tee pairing.txt
-flat ref_cut ref & flat impl_cut impl & wait
+both ref_cut ref impl_cut impl
 cec ref impl | tee step2.txt
 
 grep -q 'are equivalent' step1.txt && grep -q 'are equivalent' step2.txt && echo "LEC PASS" || { echo "LEC FAIL"; exit 1; }

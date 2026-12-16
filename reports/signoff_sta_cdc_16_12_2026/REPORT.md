@@ -12,8 +12,11 @@ CDC_NEGATIVE=1 python3 hw/pd/checks/cdc.py final/nl/grouper_soc_chip_core.nl.v  
 ## 1. Timing margin under on-chip variation (OpenROAD STA)
 
 **Correction to the earlier sign-off list:** sign-off already applies a ±5% derate. `TIME_DERATING_CONSTRAINT` puts
-`set_timing_derate -early 0.95 / -late 1.05` in the SDC (`final/sdc` lines 515–516). The baseline reproduces the
-sign-off numbers exactly. Each row below is a separate OpenROAD run, with the derate replacing the SDC's 5%.
+`set_timing_derate -early 0.95 / -late 1.05` in the SDC (`final/sdc` lines 515–516). The baseline reproduces
+sign-off's max_ss setup (+0.155 ns) and all three hold figures exactly. At nom_tt and min_ff the setup worst slack
+here (+24.0 / +26.4 ns) is below sign-off's (+26.4 / +27.8 ns), because this run includes the `asynchronous` path
+group: the worst path is a reset recovery check, `u_cpu_rst_sync` to `muldiv`. That's a wider check, not a
+different result. Each row below is a separate OpenROAD run, with the derate replacing the SDC's 5%.
 
 | Derate | max_ss setup WNS | max_ss violators | min_ff hold WNS | min_ff violators | nom_tt hold WNS |
 |---|---|---|---|---|---|

@@ -187,12 +187,12 @@ def main():
         if n not in rename: og[(module_of(n), base(gseq[n]))].append(n)
     for n in tseq:
         if n not in used: ot[(module_of(n), base(tseq[n]))].append(n)
-    paired = 0
+    by_order = set()
     for k in set(og) | set(ot):                    # 3) by order within module + type
         a, b = sorted(og[k], key=num), sorted(ot[k], key=num)
         if len(a) != len(b): print("UNEVEN", k, len(a), len(b), a[:2], b[:2]); continue
         for x, y in zip(a, b):
-            rename[x] = y; paired += 1
+            rename[x] = y; by_order.add(x)
     # Clock gates: CTS renames their Q nets, so pair each by the flops it clocks
     # (following buffers in the gate netlist).
     def icg_sig(cells, flop_id):
@@ -230,7 +230,12 @@ def main():
     open(f'{outdir}/gate_cut.v', 'w').write(cut(tl, tc, {}, ids, top))
     open(f'{outdir}/state_map.txt', 'w').write(
         '\n'.join(f'{ids[y]} {y} <= {x} ({gseq[x]} / {tseq[y]})' for x, y in sorted(rename.items(), key=lambda kv: ids[kv[1]])))
-    print(f'state elements: {len(tseq)} ({len(tseq) - paired} by Q net or name, {paired} by order; all cell types match)')
+    # Clock gates were re-paired above, whatever step 1-3 gave them.
+    n_icg = len(g_icg) - len(unpaired)
+    n_order = len([x for x in by_order if 'icgtp' not in gseq[x]])
+    print(f'state elements: {len(tseq)} ({len(tseq) - n_icg - n_order} by Q net or name, '
+          f'{n_order} by order within module and cell type, {n_icg} clock gates by the flops they clock; '
+          f'all cell types match)')
 
 
 if __name__ == '__main__':

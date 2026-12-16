@@ -157,8 +157,10 @@ the finger zone through the ring's two Metal4 branches, each with a 3.35 mA DC l
 Even an even split of 7.5 mA (3.75 mA per branch) is over the limit. The via stacks (752 cuts) and the
 ring-to-strap junctions (72 via4 cuts each) are well inside theirs.
 
-- **Risk.** This is a formal violation of the DC EM rule. The rule targets a 10-year life at high temperature,
-  so the practical risk for room-temperature bench bring-up is negligible.
+- **Risk.** This is a formal violation of the DC EM rule. The techlef gives the limit without its basis, but
+  foundry EM limits are normally set for a long lifetime at an elevated junction temperature, and EM lifetime
+  falls steeply with temperature and current density. So a 1.3–1.6× overload at room temperature is a small
+  practical risk for bench bring-up; it is not a lifetime guarantee.
 - **Fix, if wanted.** Widen the west Metal4 ring, or add a Metal5 strap through the finger zone. Both are layout
   changes, and both mean a PnR/ECO rerun.
 

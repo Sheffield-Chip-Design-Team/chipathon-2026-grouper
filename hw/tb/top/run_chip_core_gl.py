@@ -149,7 +149,8 @@ def main():
             r"\\(\S+)(?=\s)", lambda m: re.sub(r"[.\[\]]", "_", "\\" + m[1]),
             args.netlist.read_text()))
         sources[3] = netlist
-        scope = "gl_jtag_top.u_core" if args.jtag else TOP
+        # The netlist's instance path: under a wrapper it is <wrapper>.u_core.
+        scope = "gl_jtag_top.u_core" if args.jtag else "gl_fw_top.u_core" if args.fw else TOP
         top = build / "gl_sdf.v"
         top.write_text(f'module gl_sdf; initial $sdf_annotate("{sdf}", {scope}); endmodule\n')
         sources.append(top)

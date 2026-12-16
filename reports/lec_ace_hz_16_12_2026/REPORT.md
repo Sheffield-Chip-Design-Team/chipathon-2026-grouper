@@ -12,7 +12,7 @@ Netlist under test: `final/nl/grouper_soc_chip_core.nl.v` (hzfix signoff, after 
 
 Together: the netlist going to the fab implements the RTL on `main`, as the slang frontend reads it.
 
-Reproduce (about 3 minutes on a laptop):
+Reproduce (about 2 minutes on a laptop; rerun 2026-12-16 after the review fixes, still `LEC PASS`):
 
 ```bash
 cd librelane/classic && SYNTH_ONLY=1 LL=librelane-3.1 ./pnr_slim.sh config_ace_hz.yaml eqsyn && cd ../..
@@ -29,13 +29,16 @@ Scripts are in `hw/pd/lec/`: `build_lec.py` (step 1 cut), `build_lec_rtl.py` (st
 Both steps are combinational checks. Each netlist is cut at its state elements (flops, clock gates, the eight SRAM macros). Every state element's outputs become shared inputs, and its inputs (D, CLK, RN/SETN, and the macro pins) become compared outputs. Both sides are flattened over the liberty cell functions (`tt_025C_3v30`) and compared with ABC `cec`.
 
 - **Pairing, step 1.** All 3,006 state elements are paired, and every pair has the same cell type, so reset polarity and value match.
-  - 2,964 pair by Q net name, looking through PnR's output and max-cap buffers.
+  - 2,940 flops and macros pair by Q net or instance name, looking through PnR's output and max-cap buffers.
+    `build_lec.py` can also pair leftovers by order within a module and cell type; for this netlist none needed it.
+    (An earlier version of its summary line counted clock gates as "by order", printing 2,964 / 42.)
   - The 66 clock gates pair by the exact set of flops each one clocks, traced through the CTS buffers.
   - The CLK pins are compared too, so every flop is confirmed to be clocked by the corresponding gate.
 - **Pairing, step 2.**
   - LibreLane's 65 inserted clock gates are folded back into enables: `D' = (E | TE) ? D : Q`.
   - Flops pair by Q net and alias groups. Leftovers pair by random-simulation signatures of their D functions (iterated), and the last 14 by reading the RTL (`hw/pd/lec/manual_pairs_ace_hz.txt`).
-  - A wrong pairing can only make the check fail, never pass.
+  - A wrong pairing can only make the check fail, never pass: if every paired next-state function and every output
+    match under the mapping, the two machines are equivalent from matching reset states, however the pairs were found.
 - **One flop removed by synthesis.** Hazard3 `frontend.fetch_addr[0]` is kept by the reference and removed by LibreLane (`opt_dff -sat`).
   - Proved here with Yosys `sat`: it resets to 0, and its next state is 0 whenever it is 0, so it is 0 in every reachable state.
   - It is then tied to 0 in the reference. `run_lec.sh` does this for any leftover zero-reset flop, and only if the proof succeeds.

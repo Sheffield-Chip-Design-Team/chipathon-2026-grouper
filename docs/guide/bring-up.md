@@ -76,9 +76,26 @@ fabric and the UART, all at once.
 
 [The protocol](../software/bootloader.md) can read any address. Do these three checks:
 
-- `R 0x00000000 4` returns the first ROM words `40001197 80018193 40002117 fe810113` (`sw/boot/boot.hex`).
-- Write and read back a pattern across all 8 KiB at `0x4000_0000`. That address is the RAM before the bank switch, and
-  the range covers both banks and every byte lane.
+`R`, `W` and `B` are **binary**: one command byte, then 4-byte big-endian fields (`R addr count`, `W addr count
+words…`). Do not type them in a terminal. The bootloader would read the ASCII as a huge address and count, and
+stream garbage until reset; a stray `B` reboots into whatever is in RAM. Use Python:
+
+```python
+import serial, struct
+s = serial.Serial("/dev/ttyUSB0", 19231, timeout=30)   # 8 KiB each way is ~4 s at this baud
+s.write(b"R" + struct.pack(">II", 0x0, 4)); print(s.read(16).hex(" ", 4))
+
+# RAM: every word except the top 16 bytes, which hold the bootloader's own stack
+n = (0x2000 - 16) // 4
+words = [(0xA5A5A5A5 ^ (i * 0x01010101)) & 0xFFFFFFFF for i in range(n)]
+data = b"".join(struct.pack(">I", w) for w in words)
+s.write(b"W" + struct.pack(">II", 0x4000_0000, n) + data)
+s.write(b"R" + struct.pack(">II", 0x4000_0000, n)); assert s.read(4 * n) == data
+```
+
+- The ROM read returns the first words `40001197 80018193 40002117 fe810113` (`sw/boot/boot.hex`).
+- The RAM pattern covers 0x4000_0000–0x4000_1fef: both banks and every byte lane. That is the RAM before the bank
+  switch. Leave 0x4000_1ff0–0x4000_1fff alone while the bootloader runs.
 - Try a few addresses with walking ones and zeros.
 
 `load_fw.py` reads back every block it writes, so step 6 repeats this check for each image it loads.
