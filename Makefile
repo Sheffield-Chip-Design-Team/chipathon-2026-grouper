@@ -204,7 +204,8 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     soc/periph_ss.sby:soc_waived \
                     soc/periph_ss.sby:soc \
                     soc/periph_ss.sby:bmc \
-                    soc/periph_ss.sby:cover
+                    soc/periph_ss.sby:cover \
+                    soc/periph_ss.sby:qmem
 FORMAL_KNOWN_FAIL =
 
 # sby resolves [files] against its working directory, so each task runs from
