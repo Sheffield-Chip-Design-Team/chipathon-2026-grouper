@@ -1303,12 +1303,23 @@ async def drive_gpio_patterns(dut, pads, uart):
     await expect_test_result(uart, "gpio_echo")
 
 
+async def qspi_capture(coro, what, timeout_ms=SIM_TIMEOUT_MS):
+    try:
+        return await with_timeout(coro, timeout_ms, "ms")
+    except SimTimeoutError:
+        raise AssertionError(f"no QSPI traffic for {what} within {timeout_ms} ms "
+                             f"(was the driver started after the firmware sent it?)") from None
+
+
 async def drive_qspi(dut, uart):
     """Verify CPU-driven QSPI traffic reaches the external pads."""
 
     # First transaction from test_qspi.c:
     # bare 0x35 command in single-bit SPI mode.
-    opcode = await capture_single_spi_byte(dut)
+    # Bounded: a driver started after the firmware's first transaction would
+    # otherwise wait for a chip select that never comes, forever (a gate-level
+    # run once sat 13 hours past the firmware's own PASS).
+    opcode = await qspi_capture(capture_single_spi_byte(dut), "the single-bit 0x35 command")
 
     log.info(
         "QSPI single-bit command: 0x%02x",
@@ -1319,10 +1330,7 @@ async def drive_qspi(dut, uart):
 
     # Second transaction:
     # A5 + 123456 + C3 in quad mode.
-    groups = await capture_quad_transaction(
-        dut,
-        groups=10,
-    )
+    groups = await qspi_capture(capture_quad_transaction(dut, groups=10), "the quad A5 transaction")
 
     log.info(
         "QSPI quad groups: %s",

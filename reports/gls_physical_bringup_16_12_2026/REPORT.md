@@ -78,7 +78,8 @@ Results (flops start at 0, 6 in parallel, 19–95 min each):
 
 | Test | Netlist | Note |
 |---|---|---|
-| hello_world, uart_echo, uart_irq, gpio_regs, rom_oob, fibonnaci, qspi (8/8), stdlib_fmt_conv, stdlib_fmt_width, stdlib_mem, stdlib_str, stdlib_strtoul | pass | |
+| hello_world, uart_echo, uart_irq, gpio_regs, rom_oob, fibonnaci, stdlib_fmt_conv, stdlib_fmt_width, stdlib_mem, stdlib_str, stdlib_strtoul | pass | |
+| qspi | 8/8, pads checked | rerun after the race fix (10 min): pads show the 0x35 single-bit command and the quad `a5 123456 c3`. The first run hit the same race, so its pad checker missed the first command and waited 13 h with no timeout after the firmware's own PASS. The QSPI captures now time out |
 | spi_m | 9/9 | after the race fix below; 6/9 before it |
 | reset_inflight | 5/5 | same race; 4/5 before the fix |
 | gpio_echo | 5/6 | the synchronised read-back straight after a write; PR #55 fixes the test. Same on RTL |
@@ -86,7 +87,7 @@ Results (flops start at 0, 6 in parallel, 19–95 min each):
 | busfault_repro | hangs after `b = cdefgfg` | scratch repro, left out of CI on purpose; fails the same way on RTL. Deleted |
 
 **The spi_m race.** `test_chip_core_gl_fw` waited for the `TEST_BEGIN` line before starting the test driver. For
-spi_m and reset_inflight, that driver is what starts the APS6404L model. The firmware sends Reset Enable (0x66) and
+spi_m and reset_inflight, that driver is what starts the APS6404L model; for qspi, it is the pad checker. The firmware sends Reset Enable (0x66) and
 Reset (0x99) straight after printing the line, before the UART monitor has the whole line. So the model joined
 mid-command: it decoded opcode 0x50 and missed the write and the read, and the reads came back 0 and 0xff. The
 driver now starts before the `TEST_BEGIN` wait, as `test_soc`'s own tests do. On RTL, spi_m now passes 9/9 (the
