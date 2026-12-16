@@ -38,3 +38,6 @@ hw/formal/gpio/ahb_gpio_ctrl/
 hw/formal/interconnect/interconnect_ss/
 hw/formal/cpu/cpu_ss/
 hw/formal/soc/periph_ss/
+
+# Derived by pnr_cts_trial.sh from the current ACE base config.
+/librelane/classic/config_cts_trial_*.yaml

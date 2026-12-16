@@ -16,7 +16,11 @@ cd librelane/classic
 # copy of librelane's cts.tcl to hand every ICG Q net to CTS via -clk_nets.
 PKG=/usr/local/lib/python3.12/dist-packages/librelane
 mkdir -p $WORK/pylib && cp -a $PKG $WORK/pylib/ || exit 1
-python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl || exit 1
+CTS_PATCH_ARGS=()
+if [ "${GROUPER_CTS_NO_DUMMY_LOADS:-0}" = 1 ]; then
+    CTS_PATCH_ARGS+=(--no-dummy-loads)
+fi
+python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl "${CTS_PATCH_ARGS[@]}" || exit 1
 # Reserve Metal2 power-stripe placement keepouts before diode insertion.
 python3 scripts/patch_diode_pdn_guard.py $WORK/pylib/librelane/scripts/openroad || exit 1
 export PYTHONPATH=$WORK/pylib:${PYTHONPATH:-}

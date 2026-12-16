@@ -30,3 +30,18 @@ Correcting this adds the intended margin; it does not relax the SS corner. On th
 The original sweep project is `/srv/eda/designs/timothyn-dev/grouper-cts-overnight-20261216` (prior candidates 10512 and 10514). Diode-guard reruns are jobs 10548 and 10549 in project `grouper-diode-guard-20261216`. The known-short regression is job 10547; the idempotent guard rejects ANTENNA_295 and 12 other potentially unsafe diode pins in the old failing ODB. Split-speed and margin diagnostics are job 10558 in project `grouper-ss-audit-20261216`.
 
 Current main changes the template path to the organisers' `A12_ACE.def`. A semantic comparison against the old placeholder finds the same 240 pins, directions, nets and geometry; only pin ordering differs. Current-main placement validation re-applies the current template from a pre-template state and uses the corrected SDC. This is a placement preflight, not a new full-flow timing/LVS signoff. See the associated report for the job and outcome.
+
+## Run either current-main CTS profile
+
+Within a scheduler job using the chipathon26 image:
+
+```sh
+bash librelane/classic/pnr_cts_trial.sh s8 ace_hz_cts_s8
+bash librelane/classic/pnr_cts_trial.sh s4 ace_hz_cts_s4
+```
+
+Each command generates an ignored `config_cts_trial_*.yaml` beside the current `config_ace_hz.yaml`, preserving its `dir::` paths and overriding only sink max-cap derate, sink clustering size and diameter. `s8` uses 5 / 40 / 120; `s4` uses 100 / 40 / 120. The wrapper sets `GROUPER_CTS_NO_DUMMY_LOADS=1`, so both profiles explicitly disable dummy clock loads in the private CTS script while retaining gated-clock tree discovery and the diode guard. Calling the normal wrapper without this switch retains main's existing dummy-load policy.
+
+`PREPARE_ONLY=1` generates a profile for inspection without running synthesis or PNR. A read-only `/foss/designs` source is copied to `/foss/runs` first. Generated configs should be regenerated after changes to the base config rather than edited or committed as independent floorplans. The profile wrapper runs the normal synthesis/tie-off/PNR sequence; use scheduler CPU limits/LibreLane `--jobs` consistent with the job allocation.
+
+The profile mechanism is opt-in: the default ACE config, committed final views and default clock requirements are retained. Jobs 10564 / 10565 validate these profiles from the shared current-main detailed placement of job 10560, with corrected 0.95 / 1.05 timing derates. Their results are recorded separately from the earlier unity-derate trials.

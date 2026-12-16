@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""Patch LibreLane's cts.tcl so TritonCTS also builds a tree on each ICG's Q net.
+"""Patch a private LibreLane CTS script for gated clocks and optional no-dummy trials."""
+import argparse
+from pathlib import Path
 
-usage: patch_cts_icg.py path/to/scripts/openroad/cts.tcl   (idempotent)
-"""
-import sys
-p = sys.argv[1]
-s = open(p).read()
-if "icg_clk_nets" in s:
-    print("patch_cts_icg: already patched"); sys.exit(0)
-anchor = "log_cmd clock_tree_synthesis {*}$arg_list"
-assert s.count(anchor) == 1, "anchor not found in cts.tcl"
-inject = '''# --- patch_cts_icg.py: give every ICG output net its own clock tree
+ICG_INJECTION = r'''# --- patch_cts_icg.py: give every ICG output net its own clock tree
 set icg_clk_nets [list]
 foreach inst [[ord::get_db_block] getInsts] {
     if { [string match "*__icgtp_*" [[$inst getMaster] getName]] } {
@@ -28,9 +21,31 @@ foreach clk [all_clocks] {
     }
 }
 if { [llength $icg_clk_nets] > 0 } {
-    puts "\\[INFO\\] CTS: adding [llength $icg_clk_nets] extra clock nets to -clk_nets"
+    puts "\[INFO\] CTS: adding [llength $icg_clk_nets] extra clock nets to -clk_nets"
     lappend arg_list -clk_nets [concat [list $::env(CLOCK_NET)] $icg_clk_nets]
 }
 '''
-open(p, "w").write(s.replace(anchor, inject + anchor))
-print("patch_cts_icg: patched", p)
+ANCHOR = 'log_cmd clock_tree_synthesis {*}$arg_list'
+
+
+def patch(path: Path, no_dummy_loads: bool = False) -> None:
+    text = path.read_text()
+    if text.count(ANCHOR) != 1:
+        raise RuntimeError(f'{path}: expected one CTS invocation')
+    if 'icg_clk_nets' not in text:
+        text = text.replace(ANCHOR, ICG_INJECTION + ANCHOR)
+    if no_dummy_loads and 'lappend arg_list -dont_use_dummy_load' not in text:
+        text = text.replace(ANCHOR,
+            '# grouper: no dummy loads for an explicit CTS trial\n'
+            'puts "\\[INFO\\] CTS: dummy clock loads disabled"\n'
+            'lappend arg_list -dont_use_dummy_load\n' + ANCHOR)
+    path.write_text(text)
+    print(f'patch_cts_icg: gated clock trees enabled; no_dummy_loads={no_dummy_loads}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('path', type=Path)
+    parser.add_argument('--no-dummy-loads', action='store_true')
+    args = parser.parse_args()
+    patch(args.path, args.no_dummy_loads)
