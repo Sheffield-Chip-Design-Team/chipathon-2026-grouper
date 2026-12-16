@@ -48,7 +48,7 @@ from hw.tb.models.aps6404l import (
     OP_RESET_EN as APS_OP_RESET_EN,
     OP_WRITE as APS_OP_WRITE,
 )
-from hw.tb.models.spi_psram_pads import PsramPadSlave
+from hw.tb.models.spi_psram_pads import QSPI_SPI_PINS, PsramPadSlave
 from hw.tb.tb_utils import bootloader
 from hw.tb.top import trace_decode
 
@@ -1327,6 +1327,35 @@ async def drive_qspi(dut, uart):
     await uart.wait_for("QSPI_TRANSACTION_DONE")
     await expect_test_result(uart, "qspi")
 
+async def drive_qspi_mem(dut, pads, uart):
+    """sw/tests/test_qspi_mem.c: the CPU reaches an APS6404L only through the QSPI memory window.
+
+    The firmware checks its own read-back; this checks the device side, so a
+    controller that read back what it wrote while putting it at the wrong
+    PSRAM address, or in the wrong byte order, still fails.
+    """
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await uart.wait_for("QSPI_MEM_DONE")
+    await expect_test_result(uart, "qspi_mem")
+    psram.stop()
+    psram.device.check_termination()
+
+    mem = psram.device.memory
+    def word(addr):
+        return int.from_bytes(bytes(mem.get(addr + i, 0) for i in range(4)), "little")
+    expected = {0x100 + 4 * i: 0xA5000000 | (i * 0x00010203) for i in range(4)}
+    expected.update({0x200: 0x44332211, 0x204: 0xCAFEBEEF, 0x7FFFFC: 0x5A5A1234})
+    for addr, value in expected.items():
+        assert word(addr) == value, (
+            f"PSRAM 0x{addr:06x} holds 0x{word(addr):08x}, expected 0x{value:08x}")
+
+    opcodes = sorted({t["opcode"] for t in psram.transactions})
+    assert set(opcodes) <= {APS_OP_READ, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    log.info("QSPI window: %d PSRAM transactions over %d CS# windows, %d SCK cycles; opcodes %s",
+             len(psram.transactions), psram.cs_windows, psram.sck_cycles,
+             " ".join(f"0x{o:02x}" for o in opcodes))
+
+
 async def drive_spi_m(dut, pads, uart):
     """Run sw/tests/test_spi_m.c against an APS6404L model on the pads.
 
@@ -1475,6 +1504,8 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_gpio_patterns(dut, pads, uart)
     elif FW_TEST == "qspi":
         await drive_qspi(dut, uart)
+    elif FW_TEST == "qspi_mem":
+        await drive_qspi_mem(dut, pads, uart)
     elif FW_TEST == "spi_m":
         await drive_spi_m(dut, pads, uart)
     elif FW_TEST == "reset_inflight":

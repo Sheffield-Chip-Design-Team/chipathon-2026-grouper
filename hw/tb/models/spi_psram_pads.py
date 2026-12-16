@@ -44,6 +44,14 @@ SPI_M_PADS_MASK = (
     | (1 << PIN_SPI_M_MISO)
 )
 
+# The QSPI controller's pads (hw/rtl/io_ss.sv) in single-bit SPI mode: it drives
+# SIO0 and samples SIO1. CE#0 selects the PSRAM.
+PIN_QSPI_SCK = 8
+PIN_QSPI_CE_N0 = 9
+PIN_QSPI_SIO0 = 11
+PIN_QSPI_SIO1 = 12
+QSPI_SPI_PINS = dict(ss=PIN_QSPI_CE_N0, sck=PIN_QSPI_SCK, mosi=PIN_QSPI_SIO0, miso=PIN_QSPI_SIO1)
+
 
 class PsramPadSlave:
     """Drive an APS6404L from the SoC's GPIO pads.
@@ -52,10 +60,12 @@ class PsramPadSlave:
     its set_pads() so the pad cell stays the single owner of gpio_in.
     """
 
-    def __init__(self, dut, pads, cpol=0, device=None):
+    def __init__(self, dut, pads, cpol=0, device=None, ss=PIN_SPI_M_SS, sck=PIN_SPI_M_SCK,
+                 mosi=PIN_SPI_M_MOSI, miso=PIN_SPI_M_MISO):
         self.dut = dut
         self.pads = pads
         self.cpol = cpol
+        self.pin_ss, self.pin_sck, self.pin_mosi, self.pin_miso = ss, sck, mosi, miso
         self.device = device if device is not None else APS6404L()
         self._task = None
 
@@ -90,7 +100,7 @@ class PsramPadSlave:
         return (int(self.dut.gpio_oe.value) >> pin) & 1
 
     def _drive_miso(self, bit):
-        self.pads.set_pads(bit << PIN_SPI_M_MISO, 1 << PIN_SPI_M_MISO)
+        self.pads.set_pads(bit << self.pin_miso, 1 << self.pin_miso)
 
     async def _run(self):
         dut = self.dut
@@ -99,9 +109,9 @@ class PsramPadSlave:
         # section 8.4). Until io_ss hands the pads over, gpio_oe is low and
         # the model simply sees no edges.
         await RisingEdge(dut.clk)
-        prev_sck = self._pad_out(PIN_SPI_M_SCK)
-        prev_mosi = self._pad_out(PIN_SPI_M_MOSI)
-        prev_csn = self._pad_out(PIN_SPI_M_SS)
+        prev_sck = self._pad_out(self.pin_sck)
+        prev_mosi = self._pad_out(self.pin_mosi)
+        prev_csn = self._pad_out(self.pin_ss)
         cs_was_high = True
 
         # The sampling edge takes SCK to its active level: rising for mode 0
@@ -114,10 +124,10 @@ class PsramPadSlave:
 
             # Read the values the wires held during the cycle just ending,
             # before this edge's non-blocking updates land.
-            selected = self._pad_oe(PIN_SPI_M_SS)
-            sck = self._pad_out(PIN_SPI_M_SCK)
-            mosi = self._pad_out(PIN_SPI_M_MOSI)
-            csn = self._pad_out(PIN_SPI_M_SS)
+            selected = self._pad_oe(self.pin_ss)
+            sck = self._pad_out(self.pin_sck)
+            mosi = self._pad_out(self.pin_mosi)
+            csn = self._pad_out(self.pin_ss)
 
             if not selected:
                 # Pads not yet in alternate-function mode - nothing to do.

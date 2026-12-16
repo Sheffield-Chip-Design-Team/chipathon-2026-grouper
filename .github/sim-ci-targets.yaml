@@ -402,6 +402,17 @@ targets:
     coverage_scope: full
     fw_test: "qspi"
 
+  - name: sw_qspi_mem
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_mem"
+
   # A bank switch with a SPI master word store in flight (#44): cpu_ss must
   # hold the CPU reset until the store completes. Round 2 of the firmware
   # sends what the store pushed to the APS6404L model and reads it back;
