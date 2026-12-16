@@ -1,10 +1,10 @@
-spec_blob_sha: 9935ebfd2896c134c7c151399087587d6bee1d62
-source_info: /data/A12/info.yaml
-source_template: /int/chipathon2026-system/padring_template.cfg
+spec_blob_sha: 781c8681fb7ed87259f9f2f0781f88d103ddd308
+source_info: /foss/runs/orgcheck/data/A12/info.yaml
+source_template: /foss/runs/orgcheck/integ/chipathon2026-system/padring_template.cfg
 block: ACE
 team_code: A12_ACE
 design_name: A12_ACE_padring
-pin_count: 22
+pin_count: 30
 user_slot_count: 32
 pads:
 - pin_index: 0
@@ -139,38 +139,54 @@ pads:
   instance: N06
   io_type: bidirectional
   cell: gf180mcu_fd_io__bi_t
-- slot: N07
+- pin_index: 22
+  pin_name: gpio_16
+  slot: N07
   instance: N07
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N08
+  io_type: bidirectional
+  cell: gf180mcu_fd_io__bi_t
+- pin_index: 23
+  pin_name: gpio_17
+  slot: N08
   instance: N08
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N09
+  io_type: bidirectional
+  cell: gf180mcu_fd_io__bi_t
+- pin_index: 24
+  pin_name: gpio_18
+  slot: N09
   instance: N09
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N10
+  io_type: bidirectional
+  cell: gf180mcu_fd_io__bi_t
+- pin_index: 25
+  pin_name: gpio_19
+  slot: N10
   instance: N10
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N11
+  io_type: bidirectional
+  cell: gf180mcu_fd_io__bi_t
+- pin_index: 26
+  pin_name: jtag_tck
+  slot: N11
   instance: N11
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N12
+  io_type: input_cmos
+  cell: gf180mcu_fd_io__in_c
+- pin_index: 27
+  pin_name: jtag_tms
+  slot: N12
   instance: N12
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N13
+  io_type: input_cmos
+  cell: gf180mcu_fd_io__in_c
+- pin_index: 28
+  pin_name: jtag_tdi
+  slot: N13
   instance: N13
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
-- slot: N14
+  io_type: input_cmos
+  cell: gf180mcu_fd_io__in_c
+- pin_index: 29
+  pin_name: jtag_tdo
+  slot: N14
   instance: N14
-  generated: true
-  cell: gf180mcu_fd_io__asig_5p0
+  io_type: bidirectional
+  cell: gf180mcu_fd_io__bi_t
 - slot: N15
   instance: N15
   generated: true
@@ -185,4 +201,4 @@ breaks:
   before_slot: W07
 - instance: BRK_AFTER_ACE
   reason: project_boundary
-  after_slot: N06
+  after_slot: N14

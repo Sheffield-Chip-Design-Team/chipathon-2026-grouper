@@ -154,7 +154,7 @@ macro with the LibreLane classic flow:
 ```
 make clone-pdk
 make classic                          # config_slim.yaml, the current hardened build
-make classic CONFIG=config_ace2.yaml  # the same design on the ACE2 slot floorplan
+make classic CONFIG=config_ace_hz.yaml  # the taped-out ACE slot build (Hazard3)
 make classic CONFIG=config.yaml       # the full (non-lite) build
 make classic-synth                    # synthesis only
 ```

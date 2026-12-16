@@ -125,7 +125,7 @@ report-stub-ge: ## Report achieved GE of the sized stubs in a classic run
 # Run inside nix-shell. pnr_slim.sh does synthesis, the clock-gate fix-ups and
 # then place-and-route, so don't call librelane on these configs directly.
 CONFIG ?= config_slim.yaml
-# Run tag: config_slim.yaml -> slim, config_ace2.yaml -> ace2, config.yaml -> full
+# Run tag: config_slim.yaml -> slim, config_ace_hz.yaml -> ace_hz, config.yaml -> full
 TAG ?= $(if $(filter config.yaml,$(CONFIG)),full,$(CONFIG:config_%.yaml=%))
 CLASSIC_ENV = PDK_ROOT=$(PDK_ROOT)
 CLASSIC_OPEN = cd librelane/classic && librelane $(CONFIG) --pdk gf180mcuD --pdk-root $(PDK_ROOT) --manual-pdk --run-tag $(TAG)

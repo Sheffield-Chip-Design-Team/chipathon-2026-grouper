@@ -28,9 +28,9 @@ firmware selects alternate functions itself.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
 - PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then
   the ECO chain and `librelane/classic/eco/signoff_eco.sh` (see
-  `reports/ace_hz_int_15_12_2026/NOTES.md`), then the PDN bridges. The pin template
-  from `hw/pd/integration/A12/make_ace_hz_def.py` is identical to the organisers'
-  ACE DEF.
+  `reports/ace_hz_hzfix_15_12_2026/NOTES.md`), then the PDN bridges. The pin template
+  is the organisers' ACE DEF, `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`,
+  generated from `info.yaml` by `chipathon2026-integration`.
 - Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
   and inspects the CPU over JTAG.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
@@ -132,7 +132,7 @@ grep -E '_eirq|_estack' sw/build/firmware.map     # stack = _estack - _eirq
 
 ```bash
 make clone-pdk       # fetches wafer-space/gf180mcu into ./gf180mcu (not present by default)
-make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace2.yaml | config.yaml
+make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace_hz.yaml (tapeout) | config.yaml
 make classic-synth / classic-openroad / classic-klayout
 make lint / tb-top / sim-soc FW_TEST=... / test-block BLOCK=... / test-blocks   # fusesoc
 make chip            # padring (chip_top) flow, SLOT=1x1; synthesis verified, PnR not yet run
@@ -195,7 +195,7 @@ Adding a peripheral means a slave port on `ahb_interconnect_ss` (`SLOT_*` localp
 - `hw/rtl/common/` holds reusable building blocks (`clk_div`, `clk_gate`, `clk_out`, `sync`, `pulse_sync`, `small_sync_fifo`, `shift_reg`, `downcounter`) shared across peripherals.
 - `ip/picorv32/` is the team's fork (`Sheffield-Chip-Design-Team/picorv32`), a submodule, and the single source of CPU RTL for **both** flows: FuseSoC resolves `yosys:cpu_ip:picorv32:1.0.0` from `ip/picorv32/picorv32.core` by recursive scan, and the LibreLane configs list `dir::../../ip/picorv32/picorv32.v` directly. Nothing under `librelane/` may reference `fusesoc_libraries/` — that is gitignored tool cache, so a path into it is unpinned and absent on a fresh clone.
 - `hw/pd/` holds the physical-design wrappers: `grouper_soc_chip_core.sv`, `grouper_soc_chip_top.sv`, `slot_defines.svh`, `grouper_soc.sdc`, and `wrappers/sram1024x8_wrapper.sv`.
-- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow; `config_slim.yaml` is 1675×1110, `config_ace2.yaml` is the 2235×2235 ACE2 slot with pins from `hw/pd/integration/A12/`; signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
+- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow; `config_slim.yaml` is 1675×1110, `config_ace_hz.yaml` is the taped-out 1620×1620 ACE slot build with pins from `hw/pd/integration/A12/project_defs/ACE/`; signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
 - **The `DRY_RUN` define** (`librelane/classic/dry_run_config.yaml` only) builds a PnR-only variant that omits the SRAM macros entirely: `ahb_ram.sv` becomes counters on the address and data lines, `ahb_rom.sv` shrinks to 64 bytes holding the `sw/dry_run/rom_boot.S` stub, and `ahb_spi_s` is replaced by `ahb_stub_slave`. It characterises area/congestion/timing before the hardened RAM lands — it is not functional, and nothing in simulation should ever define it. That config carries its own `dry_run.sdc` (constraining `chip_core`'s ports, not `chip_top`'s `*_PAD` ones) and `dry_run_pdn_cfg.tcl` (no `sram_grid`).
 
 ### Outstanding RAM work

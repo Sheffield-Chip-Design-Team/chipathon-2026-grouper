@@ -38,7 +38,7 @@ foreach lib $::env(ECO_LIBS) { read_liberty -corner $corner $lib }
 read_db $::env(ECO_IN_ODB)
 read_sdc $::env(ECO_SDC)
 # The resolved SDC drops set_max_capacitance; the source SDC sets it from
-# MAX_CAPACITANCE_CONSTRAINT (0.2 in config_ace_hz_*).
+# MAX_CAPACITANCE_CONSTRAINT (0.2 in config_ace_hz.yaml).
 set_max_capacitance [env_or ECO_MAX_CAP 0.2] [current_design]
 set_propagated_clock [all_clocks]
 

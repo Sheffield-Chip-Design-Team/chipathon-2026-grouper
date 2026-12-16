@@ -1,7 +1,7 @@
 #!/bin/bash
 # Synth (with ICG inference) -> tie ICG TE low -> resume through global route (CTS included).
 set -uo pipefail
-CFG=${1:-config_slim.yaml}; TAG=${2:-slim}   # e.g. pnr_slim.sh config_ace2.yaml ace2
+CFG=${1:-config_slim.yaml}; TAG=${2:-slim}   # e.g. pnr_slim.sh config_ace_hz.yaml ace_hz
 export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
 SRC=${SRC:-$(cd "$(dirname "$0")/../.." && pwd)}
 # /foss/designs is read-only inside the scheduler's container, so build from a copy there.
