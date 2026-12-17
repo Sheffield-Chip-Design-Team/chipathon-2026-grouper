@@ -517,13 +517,14 @@ PDN_CFG: dir::/pdn_cfg.tcl
 #   perturbation to global placement -- density or pin order -- tips it.
 #   Back to 68, the only value with a verified clean signoff (job 4851).
 #
-#   68->62 for ace_hz_qspi3 (17 Dec 2026). At 68 the ACE build ends at 86.9 %
-#   utilisation with no free sites near the remaining max_ss slew/cap nets:
-#   a slew/cap ECO on ace_hz_qspi2 could place only 53 of 178 changes without
-#   moving existing cells (reports/ace_hz_qspi2_17_12_2026/NOTES.md). The rows
-#   above are from the 1650x1100 floorplan; the antenna cost of the extra wire
-#   is handled by the antenna ECO in the chain.
-PL_TARGET_DENSITY_PCT: 62
+#   68->62->65 for ace_hz_qspi3 (17 Dec 2026). At 68 the ACE build ends at
+#   86.9 % utilisation with no free sites near the remaining max_ss slew/cap
+#   nets: a slew/cap ECO on ace_hz_qspi2 could place only 53 of 178 changes
+#   without moving existing cells (reports/ace_hz_qspi2_17_12_2026/NOTES.md).
+#   62 (with a 0.2 pF CTS target) failed post-GRT legalisation (DPL-0033 at
+#   86.5 %) and found no fewer slew/cap violations than 68 (756/434 vs 737/414).
+#   65 with the old CTS settings is the in-between try.
+PL_TARGET_DENSITY_PCT: 65
 MAX_FANOUT_CONSTRAINT: 32   # was 16. 232 nets exceed fanout 16, and the worst
                             # setup path in job 4315 WAS a fanout tree:
                             # u_grouper_soc_top.rst_n_sync has 996 loads and
@@ -602,13 +603,12 @@ CTS_DELAY_BUFFER_DERATE_PCT: 100
 CTS_BALANCE_LEVELS: true
 CTS_CLK_MAX_WIRE_LENGTH: 0
 CTS_DISTANCE_BETWEEN_BUFFERS: 0
-# Smaller sink clusters and a 0.2 pF cap target (ace_hz_qspi3, 17 Dec 2026):
-# at 20 / 60 um with no CTS max-cap, 83 clock buffers ended over the design's
-# 0.2 pF limit (worst 0.83 pF), waived by the SDC policy; an ECO cannot split
-# them afterwards for lack of room. Was 20 / 60.
-CTS_SINK_CLUSTERING_SIZE: 12
-CTS_SINK_CLUSTERING_MAX_DIAMETER: 40
-CTS_MAX_CAP: 0.2
+# 12 / 40 um with CTS_MAX_CAP 0.2 was tried on 17 Dec 2026 (ace_hz_qspi3):
+# it added 114 clock buffers (771 vs 657) and the post-GRT repair then failed
+# to legalise (DPL-0033). Clock buffers over the 0.2 pF design limit stay
+# waived by the SDC policy of 14 Dec.
+CTS_SINK_CLUSTERING_SIZE: 20
+CTS_SINK_CLUSTERING_MAX_DIAMETER: 60
 CTS_APPLY_NDR: none
 
 CTS_CLK_BUFFERS:
