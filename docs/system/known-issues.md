@@ -71,8 +71,9 @@ None in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m
 Firmware on the current driver (`sw/src/drivers/spi_m/`: mode 0, `CLKDIV` 1, command-first descriptors, the
 TX FIFO primed before START and exactly `len` bytes pushed, `TXN_COMPLETE` awaited before the next `CMD`)
 avoids all of them on silicon. It clears `IRQ_STATUS` at the start of every call, which is also why the SoC
-test never saw 039's spurious `UNDERRUN`. The layout in `final/` predates the fixes until the
-re-hardened build replaces it.
+test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds the re-hardened
+`ace_hz_qspi4_signoff` layout, which includes all of these fixes (`reports/ace_hz_qspi4_17_12_2026/NOTES.md`);
+`final/` on `main` (the hzfix layout) predates them.
 
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
