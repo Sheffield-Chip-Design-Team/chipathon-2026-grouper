@@ -1001,6 +1001,43 @@ async def test_memory_mapped_psram_sequential_writes_stream(dut):
     await wait_ce(dut, 0b11)
 
 @cocotb.test(timeout_time=5, timeout_unit="ms")
+async def test_memory_mapped_no_stream_across_top(dut):
+    """The window address wraps from 0x7F_FFFF to 0, but a PSRAM burst past its
+    last address is not specified (APS6404L Rev 2.3, A[22:0] only): a write at
+    the top word followed by one at 0 must run as two transfers, each with its
+    own address, never as one stream on to device address 0x80_0000."""
+    cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
+    await reset_dut(dut)
+
+    await write_reg(dut, REG_CTRL, CTRL_QUAD_MODE | (0 << CTRL_CLKDIV_SHIFT))
+    await write_reg(dut, REG_MEMCFG, make_memcfg(dummy=0))
+
+    top_address = 0x7FFFFC
+    first_value = 0x0BADF00D
+    second_value = 0xC0FFEE11
+
+    async def capture_two_transfers():
+        first = await capture_tx_groups(dut, 16, quad=True, ce_value=0b10)
+        await wait_ce(dut, 0b11)
+        second = await capture_tx_groups(dut, 16, quad=True, ce_value=0b10)
+        return first, second
+
+    monitor = cocotb.start_soon(capture_two_transfers())
+
+    await mapped_write_pair(dut, top_address, first_value, 0x000000, second_value)
+
+    first, second = await monitor
+
+    assert groups_to_int(first[:2], 4) == 0x02
+    assert groups_to_int(first[2:8], 4) == top_address
+    assert groups_to_int(first[8:16], 4) == ahb_word_to_wire(first_value)
+    assert groups_to_int(second[:2], 4) == 0x02
+    assert groups_to_int(second[2:8], 4) == 0x000000
+    assert groups_to_int(second[8:16], 4) == ahb_word_to_wire(second_value)
+
+    await wait_ce(dut, 0b11)
+
+@cocotb.test(timeout_time=5, timeout_unit="ms")
 async def test_memory_mapped_nor_sequential_reads_stream(dut):
     cocotb.start_soon(Clock(dut.HCLK, HCLK_PERIOD_NS, unit="ns").start())
     await reset_dut(dut)

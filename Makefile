@@ -210,7 +210,9 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     qspi/ahb_qspi.sby:generic \
                     qspi/ahb_qspi.sby:tcem \
                     qspi/ahb_qspi.sby:live \
-                    qspi/ahb_qspi.sby:cover
+                    qspi/ahb_qspi.sby:cover \
+                    qspi/ahb_qspi.sby:data \
+                    qspi/ahb_qspi.sby:datacover
 FORMAL_KNOWN_FAIL =
 
 # sby resolves [files] against its working directory, so each task runs from

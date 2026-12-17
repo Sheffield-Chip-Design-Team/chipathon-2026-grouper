@@ -328,7 +328,12 @@ module ahb_qspi #(
   assign mem_continue_ok = !(memcfg_target && (HWRITE || HMEMADDR[22])) && (memcfg_target == mem_target);
 
   assign stream_expired = stream_cycles >= 8'(STREAM_MAX_CYCLES);
-  assign mem_sequential = mem_request && !mem_bad_access && mem_continue_ok && !stream_expired && (HMEMADDR == mem_next_address) && (HWRITE == mem_write);
+  // Not across the top of the window: mem_next_address wraps from 0x7F_FFFF
+  // to 0, but the APS6404L datasheet (Rev 2.3) does not say what a burst
+  // does past its last address (A[22:0]), so an access at 0 starts a new
+  // transfer with its own address.
+  assign mem_sequential = mem_request && !mem_bad_access && mem_continue_ok && !stream_expired && (HMEMADDR == mem_next_address) &&
+                          (HMEMADDR != 23'h000000) && (HWRITE == mem_write);
 
   assign mem_next_address = mem_address + ((mem_size == 3'b000) ? 23'd1 : (mem_size == 3'b001) ? 23'd2 : 23'd4);
 

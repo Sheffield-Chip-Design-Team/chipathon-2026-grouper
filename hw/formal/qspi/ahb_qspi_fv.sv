@@ -166,7 +166,10 @@ module ahb_qspi_fv (
     .MAX_WAIT_STATES   (LIVE_MAX_WAIT)
   ) u_pc (
     .HCLK, .HRESETn, .HCLKEN(1'b1), .HSELx(HSEL || HMEMSEL),
-    .HADDR, .HTRANS, .HWRITE, .HSIZE, .HBURST, .HPROT, .HMASTLOCK,
+    // A window transfer is addressed by HMEMADDR (HADDR less the window
+    // base in the SoC, so the low bits agree): the checker's byte-lane and
+    // hold rules must see that address, not the register bus's.
+    .HADDR(HMEMSEL ? HMEMADDR[11:0] : HADDR), .HTRANS, .HWRITE, .HSIZE, .HBURST, .HPROT, .HMASTLOCK,
     .HWDATA, .HRDATA,
     .HREADY(HREADYIN), .HREADYOUT, .HRESP
   );
@@ -329,6 +332,153 @@ module ahb_qspi_fv (
 `endif
   end
 
+`ifdef DATA
+  // ---- Window data integrity (task data) -------------------------------------
+  //
+  // A device-side decoder follows every transfer the memory window starts
+  // (h_manual low): it samples SIO on each rising SCK edge with CE# low, as
+  // the PSRAM and the NOR do in modes 0 and 3, and splits the bits into
+  // opcode, 24-bit address, wait cycles and data bytes. The width is the mode
+  // latched at START (QSPI_OE_MODE proves the pins follow it). The wait count
+  // is MEMCFG.DUMMY for a QPI 0xEB read and 0 otherwise; read data is any
+  // value (qspi_sio_i is free), taken as the controller sees it on the same
+  // edge. Against the AHB data phase being served:
+  //   QSPI_DATA_OPCODE    0x02 for a write; 0xEB (QPI) or 0x03 (single-bit)
+  //                       for a read
+  //   QSPI_DATA_ADDR      the address sent is the HMEMADDR of the access
+  //   QSPI_DATA_IN_RANGE  every data byte on the wire is a byte of the access
+  //                       in its data phase (none extra, none of another
+  //                       access, none past the top of the array), in the
+  //                       access's direction
+  //   QSPI_DATA_WRITE     each written byte equals HWDATA in that byte's lane
+  //   QSPI_DATA_COMPLETE  an OKAY response comes only after every byte of the
+  //                       access has crossed the wire
+  //   QSPI_DATA_READ      HRDATA carries each byte read, in its own lane
+  //   QSPI_DATA_WHOLE_BYTES  CE# never rises part-way through a data byte
+  // Streams are covered: the decoder's byte address runs on across words, and
+  // each word is checked against its own data phase. No data byte goes past
+  // the top of the 8 MiB array (device address bit 23 stays 0): the APS6404L
+  // datasheet does not say what a burst does there, so the window must not
+  // stream from 0x7F_FFFF to 0x00_0000.
+
+  logic        d_win, d_write;
+  logic [22:0] d_addr;
+  logic [2:0]  d_size;
+  always @(posedge HCLK)
+    if (!HRESETn) d_win <= 1'b0;
+    else if (HREADYIN) begin
+      d_win   <= HMEMSEL && HTRANS[1];
+      d_addr  <= HMEMADDR;
+      d_size  <= HSIZE;
+      d_write <= HWRITE;
+    end
+  wire [22:0] d_bytes = (d_size == 3'd0) ? 23'd1 : (d_size == 3'd1) ? 23'd2 : 23'd4;
+  wire [3:0]  d_lanes = (d_size == 3'd0) ? (4'b0001 << d_addr[1:0]) :
+                        (d_size == 3'd1) ? (d_addr[1] ? 4'b1100 : 4'b0011) : 4'b1111;
+
+  logic       sck_q, ce_low_q;
+  logic [3:0] sio_o_q, sio_i_q;
+  always @(posedge HCLK) begin
+    sck_q    <= qspi_sck_o;
+    ce_low_q <= ce_low;
+    sio_o_q  <= qspi_sio_o;
+    sio_i_q  <= qspi_sio_i;
+  end
+  wire rise  = ce_low && ce_low_q && qspi_sck_o && !sck_q;
+  wire dv_on = ce_low && !h_manual;
+
+  localparam logic [1:0] DV_CMD = 2'd0, DV_ADDR = 2'd1, DV_WAIT = 2'd2, DV_DATA = 2'd3;
+  logic [1:0]  dv_st;
+  logic [5:0]  dv_cnt;
+  logic [7:0]  dv_op, dv_wait, dv_dummy;
+  logic [23:0] dv_addr;
+  logic [7:0]  dv_byte;
+  logic [3:0]  dv_bits;
+  always @(posedge HCLK)
+    if (HRESETn && dut.mapped_core_start) dv_dummy <= dut.memcfg_dummy;
+
+  wire [3:0]  dv_w       = q_quad ? 4'd4 : 4'd1;
+  wire [7:0]  dv_op_n    = q_quad ? {dv_op[3:0], sio_o_q} : {dv_op[6:0], sio_o_q[0]};
+  wire [23:0] dv_addr_n  = q_quad ? {dv_addr[19:0], sio_o_q} : {dv_addr[22:0], sio_o_q[0]};
+  wire        dv_wr      = dv_op == 8'h02;
+  wire [3:0]  dv_nib     = dv_wr ? sio_o_q : sio_i_q;
+  wire [7:0]  dv_byte_n  = q_quad ? {dv_byte[3:0], dv_nib} : {dv_byte[6:0], dv_wr ? sio_o_q[0] : sio_i_q[1]};
+  wire        cmd_end    = rise && dv_on && dv_st == DV_CMD  && dv_cnt == (q_quad ? 6'd1 : 6'd7);
+  wire        addr_end   = rise && dv_on && dv_st == DV_ADDR && dv_cnt == (q_quad ? 6'd5 : 6'd23);
+  wire        byte_end   = rise && dv_on && dv_st == DV_DATA && (dv_bits + dv_w == 4'd8);
+  wire [22:0] byte_off   = dv_addr[22:0] - d_addr;
+  wire [1:0]  byte_lane  = dv_addr[1:0];
+
+  always @(posedge HCLK)
+    if (!HRESETn || !dv_on) begin
+      dv_st <= DV_CMD; dv_cnt <= 6'd0; dv_bits <= 4'd0; dv_op <= 8'h00;
+    end else if (rise) begin
+      if (dv_st == DV_CMD) begin
+        dv_op  <= dv_op_n;
+        dv_cnt <= cmd_end ? 6'd0 : dv_cnt + 6'd1;
+        if (cmd_end) dv_st <= DV_ADDR;
+      end else if (dv_st == DV_ADDR) begin
+        dv_addr <= dv_addr_n;
+        dv_cnt  <= addr_end ? 6'd0 : dv_cnt + 6'd1;
+        if (addr_end) begin
+          dv_wait <= (q_quad && dv_op == 8'hEB) ? dv_dummy : 8'd0;
+          dv_st   <= ((q_quad && dv_op == 8'hEB) && dv_dummy != 8'd0) ? DV_WAIT : DV_DATA;
+        end
+      end else if (dv_st == DV_WAIT) begin
+        dv_wait <= dv_wait - 8'd1;
+        if (dv_wait == 8'd1) dv_st <= DV_DATA;
+      end else begin
+        dv_byte <= dv_byte_n;
+        dv_bits <= byte_end ? 4'd0 : dv_bits + dv_w;
+        if (byte_end) dv_addr <= dv_addr + 24'd1;
+      end
+    end
+
+  // Bytes of the current data phase seen on the wire, and the read ones.
+  logic [3:0]  seen;
+  logic [31:0] rec;
+  always @(posedge HCLK)
+    if (!HRESETn || HREADYIN) seen <= 4'b0000;
+    else if (byte_end) begin
+      // Lane by lane: a variable-index write leaves 'x' fill bits that the
+      // abc flow rejects.
+      for (int l = 0; l < 4; l++)
+        if (byte_lane == 2'(l)) begin
+          seen[l]         <= 1'b1;
+          rec[8*l +: 8]   <= dv_byte_n;
+        end
+    end
+
+  wire done_ok = d_win && dp_ours && HREADYOUT && !HRESP;
+
+  // The current data phase is served by continuing a stream.
+  logic d_streamed;
+  always @(posedge HCLK)
+    if (!HRESETn || HREADYIN) d_streamed <= 1'b0;
+    else if (continuing)      d_streamed <= 1'b1;
+
+  always @(posedge HCLK) if (init_done && HRESETn) begin
+    QSPI_DATA_OPCODE:   assert (!cmd_end || (d_win && dv_op_n == (d_write ? 8'h02 : (q_quad ? 8'hEB : 8'h03))));
+    QSPI_DATA_ADDR:     assert (!addr_end || (d_win && dv_addr_n == {1'b0, d_addr}));
+    QSPI_DATA_IN_RANGE: assert (!byte_end || (d_win && d_write == dv_wr && !dv_addr[23] && byte_off < d_bytes));
+    QSPI_DATA_WRITE:    assert (!(byte_end && dv_wr) || dv_byte_n == 8'(HWDATA >> {byte_lane, 3'b000}));
+    QSPI_DATA_COMPLETE: assert (!done_ok || (seen & d_lanes) == d_lanes);
+    QSPI_DATA_READ:     assert (!(done_ok && !d_write) ||
+                                (((HRDATA ^ rec) & {{8{d_lanes[3]}}, {8{d_lanes[2]}}, {8{d_lanes[1]}}, {8{d_lanes[0]}}}) == 32'h0));
+    QSPI_DATA_WHOLE_BYTES: assert (!(ce_low_q && !ce_low && !h_manual && dv_st == DV_DATA) || dv_bits == 4'd0);
+  end
+
+  always @(posedge HCLK) if (init_done && HRESETn) begin
+    COVER_DATA_QPI_READ_WORD:  cover (done_ok && !d_write && d_size == 3'd2 && q_quad);
+    COVER_DATA_STREAM_READ:    cover (done_ok && !d_write && d_streamed);
+    COVER_DATA_STREAM_WRITE:   cover (done_ok && d_write && d_streamed);
+    COVER_DATA_BYTE_WRITE:     cover (done_ok && d_write && d_size == 3'd0 && d_addr[1:0] == 2'd3);
+    COVER_DATA_HALF_READ:      cover (done_ok && !d_write && d_size == 3'd1 && d_addr[1]);
+    COVER_DATA_NOR_SPI_READ:   cover (done_ok && !d_write && !q_quad);
+  end
+`endif
+
 endmodule
+
 
 `default_nettype wire

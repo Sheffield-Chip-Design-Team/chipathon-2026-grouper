@@ -362,8 +362,11 @@ class APS6404L:
     def _advance(self, address):
         """Step the burst cursor, honouring the current wrap setting.
 
-        Section 8.2: Linear Burst crosses the 1K page boundary continuously;
-        Wrap 32 wraps within CA[4:0] and never crosses a page.
+        Section 8.2: Linear Burst crosses the 1K page boundary continuously
+        (once per burst, at 84 MHz or below); Wrap 32 wraps within CA[4:0]
+        and never crosses a page. The wrap from the last address to 0 is this
+        model's assumption: the datasheet (Rev 2.3) does not say what a burst
+        does past A[22:0], and the controller never streams across it.
         """
         if self.wrap32:
             base = address & ~(WRAP32_SIZE - 1)

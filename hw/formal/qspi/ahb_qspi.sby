@@ -15,6 +15,10 @@
 #           INIT_DONE set and cleared, a blocked NOR command, a window NOR
 #           read, a single-bit NOR read, a mode-3 write, a long single-bit
 #           NOR transfer and a long PSRAM transfer.
+# data    - window data integrity against a device-side decoder of the serial
+#           bus: opcode, address, every data byte and its lane, completeness.
+# datacover - reachability of the data checks (word, half-word, byte, stream,
+#           single-bit NOR read).
 
 [tasks]
 prove
@@ -22,6 +26,8 @@ generic
 tcem
 live
 cover
+data
+datacover
 
 [options]
 prove:   mode prove
@@ -30,6 +36,9 @@ tcem:    mode prove
 live:    mode prove
 cover:   mode cover
 cover:   depth 160
+data:    mode prove
+datacover: mode cover
+datacover: depth 120
 
 [engines]
 prove:   abc pdr
@@ -37,6 +46,8 @@ generic: abc pdr
 tcem:    abc pdr
 live:    abc pdr
 cover:   smtbmc bitwuzla
+data:    abc pdr
+datacover: smtbmc bitwuzla
 
 [script]
 prove:   read_slang -DFORMAL ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
@@ -44,6 +55,8 @@ generic: read_slang -DFORMAL -DANY_MANAGER ahb_qspi.sv qspi.sv ahb_lite_pc.sv ah
 tcem:    read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 live:    read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 cover:   read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+data:    read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+datacover: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 prep -top ahb_qspi_fv
 
 [files]
