@@ -198,7 +198,7 @@ which names the test or check and its status.
 | [`GRPR-SPIM-012`](../blocks/spi_m/spec.md#GRPR-SPIM-012) | covered | [`V-SPIM-STM-001`](../blocks/spi_m/verification.md#V-SPIM-STM-001) |
 | [`GRPR-SPIM-013`](../blocks/spi_m/spec.md#GRPR-SPIM-013) | covered | [`V-SPIM-CHK-007`](../blocks/spi_m/verification.md#V-SPIM-CHK-007), [`V-SPIM-CHK-008`](../blocks/spi_m/verification.md#V-SPIM-CHK-008) |
 | [`GRPR-SPIM-015`](../blocks/spi_m/spec.md#GRPR-SPIM-015) | waived | — |
-| [`GRPR-SPIM-016`](../blocks/spi_m/spec.md#GRPR-SPIM-016) | covered | [`V-SPIM-CHK-005`](../blocks/spi_m/verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](../blocks/spi_m/verification.md#V-SPIM-CHK-013) |
+| [`GRPR-SPIM-016`](../blocks/spi_m/spec.md#GRPR-SPIM-016) | covered | [`V-SPIM-CHK-005`](../blocks/spi_m/verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](../blocks/spi_m/verification.md#V-SPIM-CHK-013), [`V-SPIM-CHK-019`](../blocks/spi_m/verification.md#V-SPIM-CHK-019) |
 | [`GRPR-SPIM-018`](../blocks/spi_m/spec.md#GRPR-SPIM-018) | covered | [`V-SPIM-CHK-009`](../blocks/spi_m/verification.md#V-SPIM-CHK-009) |
 | [`GRPR-SPIM-019`](../blocks/spi_m/spec.md#GRPR-SPIM-019) | covered | [`V-SPIM-CHK-009`](../blocks/spi_m/verification.md#V-SPIM-CHK-009) |
 | [`GRPR-SPIM-020`](../blocks/spi_m/spec.md#GRPR-SPIM-020) | covered | [`V-SPIM-CHK-006`](../blocks/spi_m/verification.md#V-SPIM-CHK-006) |

@@ -411,6 +411,60 @@ async def test_illegal_mode_error_response(dut):
 
 
 @spi_m_test()
+async def test_ctrl_mode_check_is_registered(dut):
+    """The CPOL/CPHA check on a CTRL lane-0 write sits behind one wait state.
+
+    GRPR-SPIM-016's compare used to run on HWDATA combinationally in the data
+    phase and drive HREADYOUT/HRESP, so the CPU's write data looped straight
+    back into its own HREADY in one cycle (a critical path at max_ss). Now the
+    first data-phase cycle of a lane-0 CTRL write holds HREADYOUT low and
+    registers the compare; the response comes from the register:
+
+      legal pair:   1 wait state, then OKAY, and the write lands;
+      illegal pair: 1 wait state, then the 2-cycle ERROR, nothing lands.
+
+    A CTRL write that does not touch lane 0 is checked to stay zero-wait.
+    """
+    await init_test(dut)
+
+    cycles = []          # (HREADYOUT, HRESP) on each falling edge of a write
+
+    async def sample():
+        while True:
+            await FallingEdge(dut.HCLK)
+            cycles.append((int(dut.HREADYOUT.value), int(dut.HRESP.value)))
+
+    async def write(addr, value, size=HSIZE_WORD):
+        cycles.clear()
+        mon = cocotb.start_soon(sample())
+        hresp = await ahb_write(dut, addr, value, size=size)
+        mon.kill()
+        waits = sum(1 for r, e in cycles if r == 0 and e == 0)
+        errs = sum(1 for _, e in cycles if e == 1)
+        return hresp, waits, errs
+
+    hresp, waits, errs = await write(CTRL, ctrl_word(cpol=1, cpha=1, clk_div=0x21, enable=1))
+    assert hresp == 0 and errs == 0, "legal CTRL write errored"
+    assert waits == 1, "legal lane-0 CTRL write took %d wait states, expected 1" % waits
+    before, _ = await ahb_read(dut, CTRL)
+    assert before & 0x3 == 0x3 and (before >> 8) & 0xFF == 0x21, "legal CTRL write did not land"
+
+    hresp, waits, errs = await write(CTRL, ctrl_word(cpol=0, cpha=1, clk_div=0x77, enable=1))
+    assert hresp == 1, "illegal CPOL/CPHA pair did not produce HRESP"
+    assert waits == 1, "illegal lane-0 CTRL write took %d plain wait states, expected 1" % waits
+    assert errs == 2, "ERROR response lasted %d cycles, expected 2" % errs
+    after, _ = await ahb_read(dut, CTRL)
+    assert after == before, "illegal CTRL write changed CTRL (%#x -> %#x)" % (before, after)
+
+    # CLKDIV only (lane 1): no mode check, no wait state.
+    hresp, waits, errs = await write(CTRL + 1, 0x09 << 8, size=HSIZE_BYTE)   # lane 1 data on HWDATA[15:8]
+    assert hresp == 0 and errs == 0, "CLKDIV byte write errored"
+    assert waits == 0, "lane-1 CTRL write took %d wait states, expected none" % waits
+    clk, _ = await ahb_read(dut, CTRL)
+    assert (clk >> 8) & 0xFF == 0x09, "CLKDIV byte write did not land"
+
+
+@spi_m_test()
 async def test_status_write_error(dut):
     """STATUS is read-only: a write must error."""
     await init_test(dut)

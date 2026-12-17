@@ -141,6 +141,12 @@ module ahb_spi_m #(
   logic                       flush_rx;
 
   logic                       cfg_error_access;
+  // CPOL/CPHA check on a CTRL lane-0 write, registered behind one wait state
+  // so HWDATA never reaches HREADYOUT combinationally (Tim's timing review).
+  logic                       ctrl_wr0;       // data phase of a CTRL write to lane 0
+  logic                       cfg_stall;      // its first cycle: hold the bus
+  logic                       cfg_wait_r;     // its second cycle: respond
+  logic                       cfg_bad_r;      // CPOL != CPHA, sampled in the first
   logic                       err_second_cycle;
 
   logic                       data_write;
@@ -183,7 +189,7 @@ module ahb_spi_m #(
       rx_pop_valid   <= '0;
       word_address_r <= '0;
       byte_select_r  <= '0;
-    end else if (push_stall) begin
+    end else if (push_stall || cfg_stall) begin
       // Hold the data phase. HREADYOUT is low, so the master is still
       // presenting this transfer and must not have its control signals
       // overwritten by the address phase of the next one. Everything below is
@@ -281,7 +287,11 @@ module ahb_spi_m #(
             // (GRPR-SPIM-022), whichever lanes it covers. So is a write to
             // lane 0 with an illegal CPOL/CPHA pair (GRPR-SPIM-016); that one
             // also gets the ERROR response, and none of its lanes land.
-            if (spi_busy || (byte_select_r[0] && (HWDATA[0] != HWDATA[1]))) begin
+            // A lane-0 write takes one wait state (cfg_stall) and lands, or
+            // is refused, in its second cycle, from the registered check.
+            if (cfg_stall) begin
+              // first cycle: nothing lands yet
+            end else if (spi_busy || (byte_select_r[0] && cfg_bad_r)) begin
               int_cfg_err <= 1'b1;
             end else begin
               if (byte_select_r[0]) begin
@@ -597,9 +607,26 @@ module ahb_spi_m #(
                           ((write_enable || read_enable_r) &&
                            (word_address_r > ADDR_SPI_M_MAX));
 
-  // Illegal CPOL/CPHA pair -- GRPR-SPIM-016.
-  assign cfg_error_access = write_enable && (word_address_r == ADDR_CTRL) &&
-                            byte_select_r[0] && (HWDATA[0] != HWDATA[1]);
+  // Illegal CPOL/CPHA pair -- GRPR-SPIM-016. The compare on HWDATA is
+  // registered in a wait state (cfg_stall) and the response comes from the
+  // register in the next cycle, so HREADYOUT/HRESP depend on flops only: no
+  // combinational path from the CPU's write data back into its own HREADY.
+  // HWDATA is held through wait states (AHB-Lite), so cfg_bad_r is still the
+  // value that cycle's commit would see.
+  assign ctrl_wr0  = write_enable && (word_address_r == ADDR_CTRL) && byte_select_r[0];
+  assign cfg_stall = ctrl_wr0 && !cfg_wait_r;
+
+  always_ff @(posedge HCLK, negedge HRESETn) begin
+    if (!HRESETn) begin
+      cfg_wait_r <= 1'b0;
+      cfg_bad_r  <= 1'b0;
+    end else begin
+      cfg_wait_r <= cfg_stall;
+      if (cfg_stall) cfg_bad_r <= (HWDATA[0] != HWDATA[1]);
+    end
+  end
+
+  assign cfg_error_access = ctrl_wr0 && cfg_wait_r && cfg_bad_r;
 
 //------------------------------------------------------
 // AHB error response
@@ -625,6 +652,8 @@ module ahb_spi_m #(
   // from an out-of-range address or an illegal CPOL/CPHA pair, neither of
   // which is a DATA write - so this is ordering for safety, not a real
   // conflict.
-  assign HREADYOUT = err_second_cycle ? 1'b1 : (~err_req && ~push_stall);
+  // cfg_stall is the CTRL lane-0 wait state; it cannot coincide with a DATA
+  // push (different register) or with err_req (that comes a cycle later).
+  assign HREADYOUT = err_second_cycle ? 1'b1 : (~err_req && ~push_stall && ~cfg_stall);
 
 endmodule

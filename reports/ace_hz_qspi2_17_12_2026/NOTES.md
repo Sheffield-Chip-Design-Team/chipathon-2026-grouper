@@ -54,3 +54,25 @@ LibreLane exits 2 only on the carried route-DRC count.
   hold/setup stay clean; otherwise the alternative is a CTS rerun with `CTS_MAX_CAP`.
 
 Then antenna ECO, sign-off 2, PDN bridges, KLayout full deck and density.
+
+## Timing review: HWDATA -> HREADYOUT (17 Dec 2026)
+
+Tim flagged write-data paths into `HREADYOUT` in the SPI master and QSPI.
+On `ace_hz_qspi2_signoff`:
+
+- SPI master: present. The illegal CPOL/CPHA check (`HWDATA[0] != HWDATA[1]`,
+  GRPR-SPIM-016) drove `err_req` and so `HREADYOUT`/`HRESP` combinationally.
+  Its `HREADYOUT` cone was 139 gates reaching 12 Hazard3 core flops through
+  `spi_m_HWDATA[1]`. Worst max_ss path: core flop (15.5 ns) -> HWDATA (31.2) ->
+  `spi_m_HREADYOUT` (35.6) -> HREADY buffer (38.7) -> Hazard3 CSR flop (99.1),
+  slack +9.22 ns against a worst of +7.97 ns.
+- QSPI: absent. `HREADYOUT` comes from 8 QSPI flops only (16 gates); worst path
+  through it +23.1 ns.
+
+Fixed in RTL after this sign-off: a `CTRL` write covering lane 0 now takes one
+wait state, the compare is registered, and the response comes from the register
+(`ahb_spi_m.sv`, `cfg_stall`/`cfg_wait_r`/`cfg_bad_r`). Yosys on the block:
+`HWDATA` in the `HREADYOUT` cone before, not after. `ahb_spi_m_directed` 28/28
+including the new `test_ctrl_mode_check_is_registered` (fails on the old RTL),
+`sw_spi_m` 9/9, `periph_ss` formal soc/soc_waived/bmc/cover/qmem pass. The RTL
+change means this sign-off is superseded: synthesis and PnR have to be rerun.

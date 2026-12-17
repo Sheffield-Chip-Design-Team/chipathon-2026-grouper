@@ -60,7 +60,7 @@ TODO
 | []{#GRPR-SPIM-010}`GRPR-SPIM-010` | SCK shall be generated from the system clock by a programmable divider: SCK = f<sub>clk</sub> / (2 × (`CTRL.CLKDIV` + 1)). | [`V-SPIM-CHK-007`](verification.md#V-SPIM-CHK-007) |
 | []{#GRPR-SPIM-011}`GRPR-SPIM-011` | Configurable shift-register width. *Retired: the design fixed the width at 8 bits ([`GRPR-SPIM-019`](#GRPR-SPIM-019)); to be confirmed with the block owner.* | Retired |
 | []{#GRPR-SPIM-012}`GRPR-SPIM-012` | Clock divider ratio, `CPOL`, and `CPHA` shall all be programmable over the AHB bus. | [`V-SPIM-STM-001`](verification.md#V-SPIM-STM-001) |
-| []{#GRPR-SPIM-016}`GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013) |
+| []{#GRPR-SPIM-016}`GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response. The check is registered: a `CTRL` write that covers lane 0 takes one wait state, then completes with OKAY or the ERROR, so `HWDATA` has no combinational path to `HREADYOUT`/`HRESP`. A `CTRL` write that does not cover lane 0 takes none | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013), [`V-SPIM-CHK-019`](verification.md#V-SPIM-CHK-019) |
 | []{#GRPR-SPIM-023}`GRPR-SPIM-023` | `FIFO_DEPTH` shall be parameterisable up to 8 entries. | [`V-SPIM-COV-002`](verification.md#V-SPIM-COV-002), [`V-SPIM-STM-008`](verification.md#V-SPIM-STM-008) |
 
 ## IOs and External Interfaces
@@ -112,6 +112,14 @@ so firmware must set ENABLE before the first transfer.
 Writing CTRL while STATUS.BUSY = 1 is ignored and sets `IRQ_STATUS.CFG_ERR`.
 CPOL and CPHA must be written equal — only modes 0 and 3 are supported, and an
 unequal pair is rejected with a two-cycle AHB ERROR response ([`GRPR-SPIM-016`](#GRPR-SPIM-016)).
+
+The mode check is registered rather than decoded from `HWDATA` in the data phase:
+a `CTRL` write covering lane 0 (CPHA, CPOL, ENABLE) holds `HREADYOUT` low for one
+cycle while the CPOL/CPHA compare is captured, then completes with OKAY (the write
+lands) or the two-cycle ERROR (nothing lands). The combinational version put the
+CPU's write data on a path straight back into its own `HREADY`, which was one of
+the longest paths at the slow corner. Writes to lanes 1-3 only (CLKDIV, the
+interrupt enables) take no wait state.
 
 ## CMD — 0x04
 
