@@ -128,13 +128,16 @@ def cmd_word(opcode=0, cmd_en=1, addr_en=0, addr_bytes=0, data_en=0,
 class SpiMonitor:
     """Wire-level SPI slave model and monitor.
 
-    Samples MOSI and drives MISO on the SCK edges implied by CPOL/CPHA:
+    Samples MOSI and drives MISO on the SCK edges implied by CPOL/CPHA,
+    as the SPI modes define them:
 
-        mode 0 (CPOL=0, CPHA=0): sample on rising, launch on falling
-        mode 3 (CPOL=1, CPHA=1): sample on rising, launch on falling
+        CPHA=0: sample on the leading edge (idle -> active), launch on the
+                trailing edge; the first bit is set up when CS_N falls.
+        CPHA=1: launch on the leading edge, sample on the trailing edge.
 
-    In both supported modes the sampling edge is the rising one; they differ
-    in the idle level of SCK and hence in which physical edge comes first.
+    So modes 0 and 3 both sample on the rising edge. Until 17 Dec 2026 this
+    model sampled on the leading edge whatever CPHA was, which is mode 2 for
+    CPOL=1, and so agreed with an RTL that got CPHA=1 wrong (SPIM-ISSUE-036).
 
     Records:
       bits         every sampled MOSI bit for the whole CS_N-low window
@@ -203,10 +206,13 @@ class SpiMonitor:
             mosi = int(dut.spi_m_mosi_o.value)
             csn = int(dut.spi_m_cs_n_o.value)
 
-            # The sampling edge drives SCK to its active level: rising when
-            # CPOL=0, falling when CPOL=1.
-            active = 0 if self.cpol else 1
-            sampled = (sck == active) and (prev_sck != active)
+            # CPHA=0 samples on the leading edge (SCK leaves its idle level),
+            # CPHA=1 on the trailing edge (SCK returns to it).
+            idle = self.cpol
+            if self.cpha:
+                sampled = (sck == idle) and (prev_sck != idle)
+            else:
+                sampled = (sck != idle) and (prev_sck == idle)
 
             if sampled and prev_csn == 0:
                 if self._cs_was_high:
@@ -236,20 +242,25 @@ class SpiMonitor:
         dut = self.dut
         if not self._miso_bits:
             return
-        # A slave launches MISO on the edge the master does NOT sample on, so
-        # the bit is stable across the master's sampling edge.
-        launch = 1 if self.cpol else 0
+        # A slave launches MISO on the edge it does not sample on: the
+        # trailing edge in CPHA=0 (first bit set up at CS_N fall), the
+        # leading edge in CPHA=1 (first bit on the first leading edge).
+        idle = self.cpol
         while True:
             await FallingEdge(dut.spi_m_cs_n_o)
-            self._miso_index = 0
-            dut.spi_m_miso_i.value = self._miso_bits[0]
+            self._miso_index = -1 if self.cpha else 0
+            dut.spi_m_miso_i.value = 0 if self.cpha else self._miso_bits[0]
             prev_sck = int(dut.spi_m_sck_o.value)
             while int(dut.spi_m_cs_n_o.value) == 0:
                 await RisingEdge(dut.HCLK)
                 sck = int(dut.spi_m_sck_o.value)
-                if (sck == launch) and (prev_sck != launch):
+                if self.cpha:
+                    launch = (sck != idle) and (prev_sck == idle)
+                else:
+                    launch = (sck == idle) and (prev_sck != idle)
+                if launch:
                     self._miso_index += 1
-                    if self._miso_index < len(self._miso_bits):
+                    if 0 <= self._miso_index < len(self._miso_bits):
                         dut.spi_m_miso_i.value = self._miso_bits[self._miso_index]
                 prev_sck = sck
 

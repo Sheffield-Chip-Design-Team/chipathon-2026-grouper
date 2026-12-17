@@ -27,6 +27,7 @@ import logging
 import os
 
 import cocotb
+import cocotb.simulator
 import cocotb.utils
 from cocotb.clock import Clock
 from cocotb.queue import Queue, QueueEmpty
@@ -88,6 +89,38 @@ RX_BAUD = TX_BAUD
 
 TX_BIT_PS = round(1e12 / TX_BAUD)
 RX_BIT_PS = round(1e12 / RX_BAUD)
+
+
+def rom_baud():
+    """The baud the ROM bootloader talks at, if it differs from the image's.
+
+    publish_layout_rom.sh publishes the layout's ROM image, built for 19200,
+    and says so in rom_baud.txt; the image after the bank switch runs at
+    uart_baud.txt's rate. Without the file the two are the same.
+    """
+    try:
+        with open("rom_baud.txt") as handle:
+            return int(handle.readline().strip())
+    except (FileNotFoundError, ValueError):
+        return TX_BAUD
+
+
+ROM_BAUD = rom_baud()
+
+
+def set_uart_baud(baud, tx=True, rx=True):
+    """Retime the TB's UART (tx: the monitor on uart_tx, rx: the driver on
+    uart_rx). The bit period is a whole, even number of simulator steps, so
+    the monitor's half-bit wait is whole too."""
+    global TX_BIT_PS, RX_BIT_PS
+    step_ps = round(10 ** (cocotb.simulator.get_precision() + 12)) * 2
+    period = max(1, round(1e12 / baud / step_ps)) * step_ps
+    if tx:
+        TX_BIT_PS = period
+    if rx:
+        RX_BIT_PS = period
+    log.info("TB baud%s -> %d (bit period %d ps)",
+             "" if tx and rx else " (tx)" if tx else " (rx)", baud, period)
 
 NUM_GPIO = 20
 PAD_MASK = (1 << NUM_GPIO) - 1
@@ -1163,6 +1196,10 @@ async def test_preloaded_boot(dut):
     ~18 minutes of wall clock for a few seconds, at the cost of not exercising
     the bootloader's 'W' path, which the `boot` target still covers.
     """
+    if ROM_BAUD != TX_BAUD:
+        # The layout's ROM image (publish_layout_rom.sh): talk to it at its
+        # own rate, and switch to the image's at the bank switch.
+        set_uart_baud(ROM_BAUD)
     pads, uart = await bring_up(dut)
     watch_bus_error(dut)
     if os.environ.get("WAVE_WINDOW", "") not in ("", "0"):
@@ -1204,7 +1241,13 @@ async def test_preloaded_boot(dut):
     log.info("preload confirmed through the CPU read path (%d words)", probe)
 
    # log_cpu_state(dut, "before bank switch")
-    await bootloader_boot(dut)
+    if ROM_BAUD != TX_BAUD:
+        # The image can start sending before the 'B' stop bit ends, so the
+        # monitor moves to its rate as soon as the DUT has sampled that bit.
+        await bootloader_boot(dut, on_sampled=lambda: set_uart_baud(TX_BAUD, rx=False))
+        set_uart_baud(TX_BAUD, tx=False)
+    else:
+        await bootloader_boot(dut)
 
     # Debug the bank switch
     await trace_memory_select(dut, cycles=48)

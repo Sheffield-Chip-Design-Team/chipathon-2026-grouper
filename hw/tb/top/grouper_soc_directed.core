@@ -51,6 +51,10 @@ scripts:
     cmd: [bash, -c, '"FW_LITE=1 FW_TEST=$${FW_TEST:-fibonnaci} exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/build_fw.sh --link ram --baud $${FW_BAUD:-625000}"']
   build_smoke:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/hazard3/build.sh"']
+  # The ROM image that is in the layout (sw/boot/boot.hex, 19200 baud), not a
+  # rebuild. See publish_layout_rom.sh; the rebuilt_rom target rebuilds it.
+  publish_layout_rom:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/publish_layout_rom.sh"']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
   # psram_boot: the image linked for the PSRAM, and the marker that makes
@@ -122,7 +126,29 @@ targets:
   # cannot find the arrays. Removing it fails the test with exactly that
   # message out of ram_lane_arrays().
   default:
-    description: The ROM bootloader boots a RAM-linked image preloaded into the SRAM macros.
+    description: The layout ROM image boots a RAM-linked image preloaded into the SRAM macros.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_soc
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+        - --trace
+        - --coverage
+        - --public-flat-rw
+      run_options:
+        - --trace
+    toplevel: grouper_soc_top
+    hooks:
+      pre_build: [build_fw_ram, publish_layout_rom, mark_preload]
+
+  # As default, but with the ROM bootloader rebuilt from source at FW_BAUD
+  # (625000) instead of the layout image: for work on the bootloader.
+  rebuilt_rom:
+    description: As default, with the ROM bootloader rebuilt from source.
     filesets: [rtl]
     flow: sim
     flow_options:

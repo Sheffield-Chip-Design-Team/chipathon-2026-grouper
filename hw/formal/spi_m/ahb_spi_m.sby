@@ -20,7 +20,7 @@ generic: mode prove
 cover: mode cover
 soc: depth 16
 generic: depth 16
-cover: depth 40
+cover: depth 70
 multiclock on
 
 [engines]

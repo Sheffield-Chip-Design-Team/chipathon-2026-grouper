@@ -650,20 +650,23 @@ async def test_data_store_cross(dut):
 
 async def _wire_timing(dut, configs, payload):
     """Run a write in each (mode, CLKDIV) and return the wire-timing
-    violations as (kind, message). kind is "034" or "035" for the two open
-    issues (SPIM-ISSUE-034/035), "" for anything else.
+    violations as messages.
 
     Pins are sampled once per HCLK (mid-cycle), so every figure is in HCLKs.
-    Criteria, each at least one HCLK (100 ns at 10 MHz; a PL022 slave
-    synchronises SCK and CS_N through two clk_peri flops, 16 ns at 125 MHz):
-      * MOSI set up before, and held after, every sampling (rising) edge;
-      * CS_N low before the first SCK edge and high only after the last
-        sampling edge, and never pulsed inside a transfer;
+    A half SCK period is CLKDIV + 1 HCLKs. Criteria:
+      * the bytes a slave samples on the rising edges (modes 0 and 3 both
+        sample there) are the opcode and the payload;
+      * MOSI set up before, and held after, every sampling edge for at least
+        a half period (SPIM-ISSUE-034/036);
+      * CS_N low at least a half period before the first SCK edge
+        (SPIM-ISSUE-025), and high at least a half period after the last
+        sampling edge (SPIM-ISSUE-035); never pulsed inside a transfer;
       * SCK at CPOL while CS_N is high; 8 SCK cycles per byte.
     """
     bad = []
     for mode, clk_div in configs:
         pol = 1 if mode == 3 else 0
+        half = clk_div + 1
         await configure(dut, cpol=pol, cpha=pol, clk_div=clk_div)
         await push_tx(dut, payload)
         samples = []
@@ -687,82 +690,79 @@ async def _wire_timing(dut, configs, payload):
         tag = "mode %d, CLKDIV %d" % (mode, clk_div)
         sel = [i for i, (cs, _, _) in enumerate(samples) if cs == 0]
         if not sel:
-            bad.append(("", "%s: CS_N never fell" % tag))
+            bad.append("%s: CS_N never fell" % tag)
             continue
         first, last = sel[0], sel[-1]
         if sel != list(range(first, last + 1)):
-            bad.append(("", "%s: CS_N pulsed inside a transfer" % tag))
+            bad.append("%s: CS_N pulsed inside a transfer" % tag)
         if any(cs and sck != pol for cs, sck, _ in samples):
-            bad.append(("", "%s: SCK left CPOL while deselected" % tag))
+            bad.append("%s: SCK left CPOL while deselected" % tag)
         # Up to and including the sample where CS_N rises: an SCK edge there
         # happened on the same HCLK edge as the deselect.
         edges = [i for i in range(first + 1, last + 2) if samples[i][1] != samples[i - 1][1]]
         rises = [e for e in edges if samples[e][1] == 1]
         if len(edges) != 2 * 8 * (1 + len(payload)):
-            bad.append(("", "%s: %d SCK edges, expected %d" % (tag, len(edges), 2 * 8 * (1 + len(payload)))))
+            bad.append("%s: %d SCK edges, expected %d" % (tag, len(edges), 2 * 8 * (1 + len(payload))))
             continue
-        if edges[0] - first < 1:
-            bad.append(("", "%s: CS_N fell on the first SCK edge" % tag))
-        if rises[-1] > last:
-            bad.append(("035" if mode == 3 else "",
-                        "%s: the last sampling edge is on the HCLK edge CS_N rises" % tag))
+        bits = [samples[e - 1][2] for e in rises]
+        got = [int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8)]
+        if got != [OP_SPI_WRITE] + list(payload):
+            bad.append("%s: slave sampled %s, sent %s" % (
+                tag, [hex(x) for x in got], [hex(x) for x in [OP_SPI_WRITE] + list(payload)]))
+        if edges[0] - first < half:
+            bad.append("%s: CS_N setup %d HCLK, want >= %d" % (tag, edges[0] - first, half))
+        if last + 1 - rises[-1] < half:
+            bad.append("%s: CS_N hold after the last sampling edge %d HCLK, want >= %d"
+                       % (tag, last + 1 - rises[-1], half))
+        changes = [i for i in range(first, last + 2) if samples[i][2] != samples[i - 1][2]]
         for n, e in enumerate(rises):
-            # Both pins change only on HCLK edges. samples[e] is the first
-            # with SCK high; MOSI in samples[e - 1] has been there at least a
-            # whole HCLK (setup). If samples[e] differs, MOSI changed on the
-            # sampling edge itself: zero setup or zero hold, a race.
-            if e <= last and samples[e][2] != samples[e - 1][2]:
-                known = clk_div == 0 and n % 8 == (7 if mode == 0 else 6)
-                bad.append(("034" if known else "",
-                            "%s: MOSI changed with sampling edge %d (bit %d of byte %d)"
-                            % (tag, n, n % 8, n // 8)))
+            # samples[e] is the first with SCK high. A change at index c means
+            # MOSI took its new value on the HCLK edge before samples[c].
+            setup = e - max([c for c in changes if c < e] or [first])
+            hold = min([c for c in changes if c >= e] or [last + 1]) - e
+            if setup < half or hold < half:
+                bad.append("%s: sampling edge %d (bit %d of byte %d): MOSI setup %d, hold %d HCLK, want >= %d"
+                           % (tag, n, n % 8, n // 8, setup, hold, half))
     return bad
 
 
 @spi_m_test()
 async def test_rp2040_wire_timing(dut):
-    """V-SPIM-CHK-003: the wire timing an RP2040 (PL022) SPI slave needs, in
-    modes 0 and 3 at CLKDIV 0, 1 and 7 (criteria in _wire_timing).
-
-    The two open issues are logged, not failed, here; each has its own
-    expect_fail test below. Not met by design: in mode 0 a PL022 slave needs
-    CS_N pulsed high between frames, and this master holds CS_N low for a
-    whole transfer, so multi-byte transfers to an RP2040 slave need mode 3.
+    """V-SPIM-CHK-003: the wire timing an SPI slave such as an RP2040 (PL022)
+    needs, in modes 0 and 3 at CLKDIV 0, 1 and 7 (criteria in _wire_timing).
+    Not met by design: in mode 0 a PL022 slave needs CS_N pulsed high between
+    frames, and this master holds CS_N low for a whole transfer, so
+    multi-byte transfers to an RP2040 slave need mode 3.
     """
     await init_test(dut)
     payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
     bad = await _wire_timing(dut, [(m, d) for m in (0, 3) for d in (0, 1, 7)], payload)
-    for kind, msg in bad:
-        log.warning("%s%s", "SPIM-ISSUE-%s (open): " % kind if kind else "", msg)
-    other = [msg for kind, msg in bad if not kind]
-    assert not other, "%d wire-timing violations; first: %s" % (len(other), other[0])
-
-
-async def _expect_clean(dut, configs, kind):
-    await init_test(dut)
-    payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
-    bad = [msg for k, msg in await _wire_timing(dut, configs, payload) if k == kind]
     for msg in bad:
         log.warning(msg)
-    assert not bad, "SPIM-ISSUE-%s: %d violations; first: %s" % (kind, len(bad), bad[0])
+    assert not bad, "%d wire-timing violations; first: %s" % (len(bad), bad[0])
 
 
-@spi_m_test(expect_fail=True)
+@spi_m_test()
 async def test_mode0_div0_byte_hold(dut):
-    """SPIM-ISSUE-034 (open): at CLKDIV 0, MOSI changes on a sampling edge
-    once per byte (mode 0: the next byte's MSB on the edge sampling the LSB;
-    mode 3: the LSB on the edge sampling bit 6). Fails until the RTL is
-    fixed; then it passes, which cocotb reports as a failure, so this cannot
-    go stale."""
-    await _expect_clean(dut, [(0, 0), (3, 0)], "034")
+    """SPIM-ISSUE-034 (fixed 17 Dec 2026): at CLKDIV 0, MOSI changed on a
+    sampling edge once per byte. Every bit now has a half period (one HCLK)
+    of setup and hold, byte boundaries included."""
+    await init_test(dut)
+    payload = [0x01, 0x80, 0x7F, 0xFE][:fifo_depth(dut)]
+    bad = await _wire_timing(dut, [(0, 0), (3, 0)], payload)
+    assert not bad, "%d violations; first: %s" % (len(bad), bad[0])
 
 
-@spi_m_test(expect_fail=True)
+@spi_m_test()
 async def test_mode3_last_edge_at_deselect(dut):
-    """SPIM-ISSUE-035 (open): in mode 3 the SCK rise that samples the last
-    bit comes one HCLK after that bit is launched, on the same HCLK edge as
-    CS_N rises. Fails until the RTL is fixed (see test_mode0_div0_byte_hold)."""
-    await _expect_clean(dut, [(3, 0), (3, 1), (3, 7)], "035")
+    """SPIM-ISSUE-035/036 (fixed 17 Dec 2026): in mode 3 the last sampling
+    edge came on the HCLK edge CS_N rose, and every bit was presented a bit
+    early for a trailing-edge slave. Now the slave sees the right bytes and
+    CS_N rises a half period after the last sampling edge."""
+    await init_test(dut)
+    payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
+    bad = await _wire_timing(dut, [(3, 0), (3, 1), (3, 7)], payload)
+    assert not bad, "%d violations; first: %s" % (len(bad), bad[0])
 
 
 @spi_m_test()

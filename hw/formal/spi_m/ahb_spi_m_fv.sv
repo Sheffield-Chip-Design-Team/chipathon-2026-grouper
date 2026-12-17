@@ -14,6 +14,9 @@
 //        - an OKAY write lands on the lanes it covers unless the block is
 //          BUSY; an ERROR write changes nothing;
 //        - a CTRL read returns the model.
+//   3. SPI wire timing in modes 0 and 3: MOSI changes only on a falling SCK
+//      edge while selected; SCK runs only while selected and otherwise sits
+//      at CPOL; CS_N rises only after SCK has been still for two cycles.
 //      Back-to-back transfers are whatever the free manager issues, so a
 //      write pipelined behind a CTRL write, or behind its ERROR, is covered.
 //
@@ -231,6 +234,52 @@ module ahb_spi_m_fv (
     end
   end
 
+  // ---- SPI wire timing (modes 0 and 3, the only legal pairs) ----------------
+  // Both modes sample MOSI on the rising SCK edge, so a slave sees half a
+  // period of setup and hold exactly when MOSI changes only on falling edges
+  // while selected (SPIM-ISSUE-034/036). CS_N may not fall or rise on an SCK
+  // edge, and rises only after SCK has been idle for a half period or more
+  // (SPIM-ISSUE-025/035). Each pin's previous values are kept per HCLK cycle;
+  // wire_hist counts cycles since reset was last asserted.
+
+  logic       sck_q, sck_q2, mosi_q, csn_q, cpol_q;
+  logic [1:0] wire_hist;
+  always @(posedge HCLK or negedge HRESETn) begin
+    if (!HRESETn) wire_hist <= 2'd0;
+    else if (wire_hist != 2'd3) wire_hist <= wire_hist + 2'd1;
+  end
+  // Rising SCK edges in the current CS_N-low window (for the covers).
+  logic [3:0] rises_q;
+  always @(posedge HCLK or negedge HRESETn) begin
+    if (!HRESETn) rises_q <= 4'd0;
+    else if (spi_m_cs_n_o) rises_q <= 4'd0;
+    else if (spi_m_sck_o && !sck_q && rises_q != 4'd15) rises_q <= rises_q + 4'd1;
+  end
+  always @(posedge HCLK) begin
+    sck_q  <= spi_m_sck_o;  sck_q2 <= sck_q;
+    mosi_q <= spi_m_mosi_o; csn_q  <= spi_m_cs_n_o;
+    cpol_q <= dut.ctrl_cpol;
+  end
+
+  always @(*) begin
+    if (init_done && HRESETn) begin
+      // Only equal pairs are ever accepted (carries the wire induction).
+      SPIM_INV_MODE: assert (dut.ctrl_cpol == dut.ctrl_cpha);
+    end
+    if (init_done && HRESETn && wire_hist >= 2'd2) begin
+      if (!spi_m_cs_n_o && !csn_q && spi_m_mosi_o != mosi_q)
+        SPIM_WIRE_MOSI_ON_FALL: assert (sck_q && !spi_m_sck_o);
+      // While deselected SCK only follows a CPOL write to the new idle level.
+      if (spi_m_sck_o != sck_q)
+        SPIM_WIRE_SCK_SELECTED: assert ((!spi_m_cs_n_o && !csn_q) ||
+                                        (spi_m_cs_n_o && csn_q && spi_m_sck_o == cpol_q));
+      if (spi_m_cs_n_o && csn_q)
+        SPIM_WIRE_SCK_IDLE: assert (spi_m_sck_o == cpol_q);
+      if (spi_m_cs_n_o && !csn_q && wire_hist == 2'd3)
+        SPIM_WIRE_CS_HOLD: assert (spi_m_sck_o == sck_q && sck_q == sck_q2);
+    end
+  end
+
   // ---- Covers -----------------------------------------------------------------
 
   // Two lane-0 CTRL writes back to back, the second issued in the cycle the
@@ -255,6 +304,10 @@ module ahb_spi_m_fv (
       SPIM_COVER_ERR_THEN_AP:  cover (err_then_ap);
       SPIM_COVER_ILLEGAL_PAIR: cover (ctrl_wr && dp_lanes[0] && dp_cyc == 3'd2);
       SPIM_COVER_BUSY_REFUSED: cover (ctrl_wr && HREADYIN && !HRESP && dut.spi_busy);
+      // A transfer runs to the end in each mode (CS_N rises after SCK ran).
+      // A whole byte (8 rising SCK edges) ends with CS_N rising, in each mode.
+      SPIM_COVER_BYTE_MODE0:   cover (spi_m_cs_n_o && !csn_q && !dut.ctrl_cpol && rises_q >= 4'd8);
+      SPIM_COVER_BYTE_MODE3:   cover (spi_m_cs_n_o && !csn_q &&  dut.ctrl_cpol && rises_q >= 4'd8);
     end
   end
 
