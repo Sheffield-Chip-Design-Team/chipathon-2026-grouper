@@ -19,11 +19,15 @@ earlier one.
 | 3.3 V USB-UART that takes any baud rate (FTDI, CP2102N) | `uart_tx` (out), `uart_rx` (in) | 8N1. The baud follows the clock. |
 | JTAG adapter, for example an FT2232H | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
-| Later: APS6404L PSRAM on `gpio_4`–`gpio_7`, QSPI flash on `gpio_8`–`gpio_14` | | SPI master and QSPI tests. |
+| Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
+| Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
 | Bench supply with a current readout | `VDD`, `VSS` | |
 
 Every GPIO register resets to 0, so after reset every GPIO pad has its output and its input buffer off. Nothing drives
-the GPIO pads until firmware enables them.
+the GPIO pads until firmware enables them. So fit pull-ups on the QSPI chip selects, `gpio_9` and `gpio_10`: the
+APS6404L needs CE# high from power-up (datasheet section 8.4), and a NOR whose select floats could drive the SIO lines
+while the PSRAM is read. Firmware should route `gpio_10` to the QSPI even when only the PSRAM is used, so that the
+controller holds it high.
 
 ## Clock and baud
 
@@ -163,7 +167,8 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 3. `gpio_regs`; `gpio_echo` (loop `gpio_n` to `gpio_m` on the board)
 4. `stdlib_*`, `fibonnaci` (the M extension)
 5. `spi_m` (PSRAM on pads 4–7)
-6. `qspi` (flash on pads 8–14)
+6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14). On a build with the QSPI memory window (`work/qspi-tapeout`), then
+   `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
 
 ## When a step fails
 
