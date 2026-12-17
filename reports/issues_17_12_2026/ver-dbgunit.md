@@ -11,4 +11,4 @@ The `debug_unit` target of `grouper_soc_directed`, its cocotb suite `test_debug.
 
 ## Closing comment
 
-Done in <COMMIT-B>: the three files and the target moved to `docs/archive/debug_unit/src/` (with a README on how to revive them), references in `.github/sim-ci-targets.yaml` and CLAUDE.md updated. The commented-out `debug_bring_up` CI leg is labelled as archived.
+Done in fe67ecb: the three files and the target moved to `docs/archive/debug_unit/src/` (with a README on how to revive them), references in `.github/sim-ci-targets.yaml` and CLAUDE.md updated. The commented-out `debug_bring_up` CI leg is labelled as archived.

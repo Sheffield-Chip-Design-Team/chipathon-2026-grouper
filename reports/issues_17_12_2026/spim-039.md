@@ -17,6 +17,6 @@ The SoC test (`sw/tests/test_spi_m.c`) checks that no error bit is set, but the 
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. `tx_underrun` now also requires the TX FIFO to be empty with no read in flight (`tx_stall && !tx_hold_valid && tx_empty && !fifo_read_r`).
+Fixed in fe67ecb. `tx_underrun` now also requires the TX FIFO to be empty with no read in flight (`tx_stall && !tx_hold_valid && tx_empty && !fifo_read_r`).
 
 Verification: `test_first_phase_not_cmd` checks that queued writes leave `UNDERRUN` clear and that a write which waited for its bytes sets it. A mutant restoring the old definition fails (`IRQ_STATUS` 0x3).

@@ -11,6 +11,6 @@ Labels: enhancement
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. New `test_registers_through_io_ss`: every register resets to 0 and reads back what was written; each pad-control register reaches its pin; byte and halfword writes touch only their lanes (every register × size, twice, shuffled); `RO_MASK` holds `GPIO_OUT` bits; `GPIO_IN` reads the pads; writes to `GPIO_IN` and to reserved offsets ERROR and change nothing; reserved offsets read 0 with OKAY.
+Fixed in fe67ecb. New `test_registers_through_io_ss`: every register resets to 0 and reads back what was written; each pad-control register reaches its pin; byte and halfword writes touch only their lanes (every register × size, twice, shuffled); `RO_MASK` holds `GPIO_OUT` bits; `GPIO_IN` reads the pads; writes to `GPIO_IN` and to reserved offsets ERROR and change nothing; reserved offsets read 0 with OKAY.
 
 Coverage now line 95.3%, toggle 75.9%, branch 100%, expression 95%. A mutant swapping `gpio_pu`/`gpio_pd` in `io_ss.sv` is caught. Floors raised in `.github/coverage-floors.yaml`.

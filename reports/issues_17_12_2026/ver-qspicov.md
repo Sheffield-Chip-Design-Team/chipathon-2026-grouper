@@ -11,7 +11,7 @@ The `stream`, `cross`, `n25q` and `aperture` targets were built without `--cover
 
 ## Closing comment
 
-Fixed in <COMMIT-B>: `--coverage` on all four, and floors one point under the measured values:
+Fixed in fe67ecb: `--coverage` on all four, and floors one point under the measured values:
 
 | leg | line | toggle | branch | expr |
 |---|---|---|---|---|

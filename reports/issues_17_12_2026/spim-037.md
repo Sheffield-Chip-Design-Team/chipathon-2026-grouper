@@ -16,7 +16,7 @@ The TX FIFO's read data is registered, so a one-entry holding register (`tx_hold
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. If the data phase is entered with `tx_hold` empty, the entry load is skipped (`load_pending`) and done as soon as the byte arrives (`late_load`). SCK stays stopped with `CS_N` low meanwhile, and the divider restarts from the late load (`sck_restart`), so the first bit still gets a half period of setup.
+Fixed in fe67ecb. If the data phase is entered with `tx_hold` empty, the entry load is skipped (`load_pending`) and done as soon as the byte arrives (`late_load`). SCK stays stopped with `CS_N` low meanwhile, and the divider restarts from the late load (`sck_restart`), so the first bit still gets a half period of setup.
 
 Verification:
 - `test_first_phase_not_cmd`: data-only writes in modes 0/3 at `CLKDIV` 0/1 under the full wire-timing checks, plus a command-first write whose bytes are pushed after the command phase. Fails on the old RTL (`00 C3 5A 81`), passes on the new.

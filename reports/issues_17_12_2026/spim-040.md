@@ -16,7 +16,7 @@ The current driver waits for `TXN_COMPLETE` and never issues two START stores ba
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. `xfer_busy = spi_busy || spi_start` drives `STATUS.BUSY` and the refusal (with `CFG_ERR`) of `CTRL` and `CMD` writes.
+Fixed in fe67ecb. `xfer_busy = spi_busy || spi_start` drives `STATUS.BUSY` and the refusal (with `CFG_ERR`) of `CTRL` and `CMD` writes.
 
 Verification:
 - `test_cmd_store_behind_start`: two pipelined `CMD` stores send only the first (old RTL: `A1` followed by eight more bytes), `CFG_ERR` is set, `CMD` reads back the first descriptor, and a `STATUS` read in the START cycle reports `BUSY`.

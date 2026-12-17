@@ -17,6 +17,6 @@ The driver pushes exactly the write's length and flushes before reads, so it doe
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. `data_load` only fires in write data phases.
+Fixed in fe67ecb. `data_load` only fires in write data phases.
 
 Verification: `test_read_keeps_queued_tx_byte` (hangs on the old logic, passes on the new).

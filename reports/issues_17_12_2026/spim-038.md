@@ -14,6 +14,6 @@ On START, `addr_shift` is left-aligned from `ADDR` on the same clock edge that t
 
 ## Closing comment
 
-Fixed in <COMMIT-B>. On entry to the address phase straight from IDLE, the first byte is taken from `ADDR` itself (`addr[8*addr_bytes +: 8]`).
+Fixed in fe67ecb. On entry to the address phase straight from IDLE, the first byte is taken from `ADDR` itself (`addr[8*addr_bytes +: 8]`).
 
 Verification: the address-only case of `test_first_phase_not_cmd`, modes 0 and 3.
