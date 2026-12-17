@@ -9,6 +9,8 @@
 # target one part of the block each, so their figures are lower by design.
 # Updated 2026-12-17 after the SPI master fixes (SPIM-ISSUE-034..041) and the
 # io_ss register test. The top-level legs have no floors yet.
+# Floors gate CI, which runs Verilator 5.048 (.github/verilator-version); newer
+# Verilator counts expression coverage differently, so take expr floors from CI.
 #
 #   leg: {category: minimum percent}   categories: line toggle branch expr
 
@@ -39,9 +41,9 @@ floors:
   ahb_uart_directed: {line: 92, toggle: 87, branch: 96, expr: 91}
   # measured: line 83.8, toggle 66.6, branch 85.2, expr 79.5
   ahb_uart_mdv: {line: 78, toggle: 61, branch: 80, expr: 74}
-  # measured: line 95.3, toggle 75.9, branch 100.0, expr 95.0
-  io_ss_directed: {line: 94, toggle: 74, branch: 99, expr: 94}
-  # measured: line 83.3, toggle 100.0, branch 66.7, expr 94.7
-  ram_ss_directed: {line: 82, toggle: 99, branch: 65, expr: 93}
+  # measured: line 95.3, toggle 75.9, branch 100.0, expr 95.0 (Verilator 5.054); expr 90.0 in CI (5.048)
+  io_ss_directed: {line: 94, toggle: 74, branch: 99, expr: 89}
+  # measured: line 83.3, toggle 100.0, branch 66.7, expr 94.7 (Verilator 5.054); expr 66.7 in CI (5.048)
+  ram_ss_directed: {line: 82, toggle: 99, branch: 65, expr: 65}
   # measured: line 90.9, toggle 98.1, branch 100.0, expr 100.0
   reset_controller_directed: {line: 89, toggle: 97, branch: 99, expr: 99}
