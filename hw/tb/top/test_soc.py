@@ -1042,7 +1042,37 @@ async def bring_up(dut):
     uart = UartMonitor(dut)
     uart.start()
 
+    if FW_TEST == "bus_fault":
+        dut._fabric_errors = FabricErrorMonitor(dut)
+        dut._fabric_errors.start()
+
     return pads, uart
+
+
+class FabricErrorMonitor:
+    """Every ERROR response on periph_ss's manager port, with the HREADY,
+    HRESP and HRDATA of each data-phase cycle (sampled mid-cycle)."""
+
+    def __init__(self, dut):
+        self.p = dut.u_grouper_soc_dig_ss.u_periph_ss
+        self.errors = []      # (addr, write, [(hready, hresp, hrdata), ...])
+
+    def start(self):
+        cocotb.start_soon(self._run())
+
+    async def _run(self):
+        p, dp, cycles = self.p, None, []
+        while True:
+            await FallingEdge(p.HCLK)
+            ready = int(p.HREADY.value)
+            if dp is not None:
+                cycles.append((ready, int(p.HRESP.value), int(p.HRDATA.value)))
+                if ready:
+                    if any(c[1] for c in cycles):
+                        self.errors.append((dp[0], dp[1], cycles))
+                    dp, cycles = None, []
+            if ready and (int(p.HTRANS.value) & 2):
+                dp, cycles = (int(p.HADDR.value), int(p.HWRITE.value)), []
 
 
 async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
@@ -1058,7 +1088,8 @@ async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
 # Firmware that needs the testbench to do something - drive a console, stream
 # GPIO - has its own test below. Everything else only has to run to completion.
 FW_TEST = os.environ.get("FW_TEST", "")
-DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight", "rom_oob")
+DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight", "rom_oob", "bus_fault",
+             "gpio_sync")
 
 # Whether the ROM holds the bootloader rather than an application image, which
 # is what the `boot` target builds. The file's presence and content is the
@@ -1678,7 +1709,14 @@ async def drive_rom_oob(dut, uart):
     """
     import zlib
 
-    with open("boot.hex") as handle:
+    # RTL runs get boot.hex in the work root from the build_bootloader hook.
+    # A gate-level run has none: its ROM is the image hardened into the
+    # netlist, which is the committed sw/boot/boot.hex (#50).
+    path = "boot.hex"
+    if not os.path.exists(path):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                            "sw", "boot", "boot.hex")
+    with open(path) as handle:
         image = [int(line, 16) for line in handle if line.strip()]
     assert len(image) < ROM_WINDOW_WORDS, (
         f"the image fills the ROM window ({len(image)} words): nothing to test"
@@ -1693,6 +1731,79 @@ async def drive_rom_oob(dut, uart):
         f"ROM window CRC {got:08x}, expected {expected:08x}: the {len(image)}-word "
         f"image followed by {ROM_WINDOW_WORDS - len(image)} zero words"
     )
+
+
+async def drive_bus_fault(dut, uart):
+    """sw/tests/test_bus_fault.c (V-IC-CHK-006): the firmware sees the access
+    faults; here the bus must show the two-cycle ERROR with HRDATA = 0xBAADBEEF
+    (GRPR-IC-004/005), and nothing else may error."""
+    await expect_test_result(uart, "bus_fault")
+    errors = dut._fabric_errors.errors
+    got = [(a, w) for a, w, _ in errors]
+    assert got == [(0x8000_7000, 0), (0x8000_8000, 1)], (
+        f"ERROR responses at {[(hex(a), w) for a, w in got]}, expected a read of "
+        f"0x80007000 and a write of 0x80008000"
+    )
+    for addr, write, cycles in errors:
+        shape = [(r, e) for r, e, _ in cycles]
+        assert shape == [(0, 1), (1, 1)], (
+            f"{addr:#x}: data phase {shape}, expected the two-cycle ERROR [(0, 1), (1, 1)]"
+        )
+        if not write:
+            data = [d for _, _, d in cycles]
+            assert all(d == 0xBAAD_BEEF for d in data), (
+                f"{addr:#x}: HRDATA {[hex(d) for d in data]} in the ERROR, expected 0xbaadbeef"
+            )
+
+
+async def drive_gpio_sync(dut, pads, uart):
+    """sw/tests/test_gpio_sync.c: V-GPIO-STM-001/CHK-001, V-CRG-CHK-005.
+
+    Each change is made at a random point in the clock period (never on an
+    edge) and timed at gpio_in_dig, the value GPIO_IN reads (it is
+    combinational from there to HRDATA). A bypassed pad (0-3) must show it
+    before the next clock edge; a synchronised one (15-18) must not show it
+    after the first edge and must show it after the second.
+    """
+    import random
+
+    rng = random.Random(1217)
+    bypass, synced = list(range(0, 4)), list(range(15, 19))
+    await uart.wait_for("gpio_sync: ready")
+    await ClockCycles(dut.clk, 4)
+    phases = set()
+    for n in range(64):
+        pad = (bypass + synced)[n % 8]
+        await RisingEdge(dut.clk)
+        period_ps = int(CLK_PERIOD_NS * 1000)
+        frac = rng.randint(1, period_ps // 100 - 1) * 100        # 100 ps grid (sim precision), never on an edge
+        phases.add(frac * 10 // period_ps)                      # tenth of the period
+        await Timer(frac, unit="ps")
+        new = 1 - ((int(dut.gpio_in.value) >> pad) & 1)
+        pads.set_pads(new << pad, 1 << pad)
+        pads.apply_now()
+        await Timer(100, unit="ps")
+        seen = []
+        for _ in range(3):
+            seen.append((int(dut.gpio_in_dig.value) >> pad) & 1)
+            await RisingEdge(dut.clk)
+            await Timer(100, unit="ps")
+        seen.append((int(dut.gpio_in_dig.value) >> pad) & 1)
+        # seen[k]: after k clock edges
+        if pad in bypass:
+            assert seen[0] == new, f"pad {pad} (bypassed): GPIO_IN did not follow at once ({seen})"
+        else:
+            assert seen[:2] == [1 - new, 1 - new] and seen[2] == new, (
+                f"pad {pad} (synchronised): GPIO_IN after 0/1/2/3 edges {seen}, expected the "
+                f"new value {new} from the second edge"
+            )
+    assert len(phases) >= 8, f"changes landed in only {len(phases)} tenths of the clock period"
+    # Park the pattern the firmware checks.
+    pads.set_pads(0xA | (0x5 << 15), 0xF | (0xF << 15))
+    pads.apply_now()
+    await ClockCycles(dut.clk, 4)
+    await uart_rx_send_str(dut, "x")
+    await expect_test_result(uart, "gpio_sync")
 
 
 async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
@@ -1730,6 +1841,10 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_reset_inflight(dut, pads, uart)
     elif FW_TEST == "rom_oob":
         await drive_rom_oob(dut, uart)
+    elif FW_TEST == "bus_fault":
+        await drive_bus_fault(dut, uart)
+    elif FW_TEST == "gpio_sync":
+        await drive_gpio_sync(dut, pads, uart)
     else:
         await expect_test_result(uart, FW_TEST or "firmware", timeout_ms=timeout_ms)
 

@@ -212,8 +212,17 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     qspi/ahb_qspi.sby:live \
                     qspi/ahb_qspi.sby:cover \
                     qspi/ahb_qspi.sby:data \
-                    qspi/ahb_qspi.sby:datacover
+                    qspi/ahb_qspi.sby:datacover \
+                    spi_m/ahb_spi_m.sby:soc \
+                    spi_m/ahb_spi_m.sby:generic \
+                    spi_m/ahb_spi_m.sby:cover
 FORMAL_KNOWN_FAIL =
+
+# The subset CI runs on every push (sim-ci.yml's formal job): every task that
+# finishes in about 5 minutes on one core. Left out: qspi tcem (~40 min),
+# live and data (hours); run those with `make formal` or formal_job.sh.
+FORMAL_CI_TASKS   = $(filter-out qspi/ahb_qspi.sby:tcem qspi/ahb_qspi.sby:live \
+                                 qspi/ahb_qspi.sby:data,$(FORMAL_TASKS))
 
 # sby resolves [files] against its working directory, so each task runs from
 # its .sby's own directory.
@@ -228,6 +237,11 @@ endef
 formal: ## Run the formal checks that must pass (sby on PATH)
 	@fail=0; for t in $(FORMAL_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
 .PHONY: formal
+
+formal-ci: ## The fast formal subset CI runs, plus the HREADYOUT cone check
+	@fail=0; $(MAKEFILE_DIR)/hw/formal/hready_cone.sh || fail=1; \
+	  for t in $(FORMAL_CI_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
+.PHONY: formal-ci
 
 formal-all: formal ## Also run the formal tasks that track open findings (expected to fail)
 	@for t in $(FORMAL_KNOWN_FAIL); do ( $(run_sby) ) || true; done

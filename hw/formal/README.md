@@ -10,6 +10,7 @@ source ~/Documents/EDAs/env.sh     # sby, yosys with read_slang, bitwuzla
 make formal                        # every check; all must pass
 make formal-all                    # also the tasks that track open findings (none now)
 make formal-isa                    # riscv-formal on Hazard3 (long; JOBS=N)
+make formal-ci                     # what CI runs: hready_cone.sh + every task under ~5 min
 sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc     # one task, from its directory
 ```
 
@@ -141,7 +142,9 @@ subordinate ports of one manager. Read data and SIO inputs are free.
 | `prove` | prove (`abc pdr`) | Hazard3-style manager. Bus: one CE# at a time; no SIO driven while deselected or in dummy/read phases; OE only 0000, 1100, 1101, 1111 and matching the mode; WP#/HOLD# high through single-bit transfers. SCK quiet while deselected and at CPOL when CE# moves; modes 0 and 3 only; TX stable at the sample edge. PSRAM policy (CLKDIV 0, QPI for address/data, ≤ 8 wait cycles); NOR protection (read-only opcode set unless `FLASH_WRITE_EN`, no window writes). Register path: a START is never dropped or doubled, a manual START runs its own descriptor and gets its own DONE (owner bit), a refused START gets OKAY and leaves CMD unchanged, CTRL stable while busy, `INIT_DONE` cleared by 0x99/0xF5. Window: streams are sequential, target and wait cycles come from `MEMCFG` | **pass** (unbounded) |
 | `generic` | prove | `prove` against any legal AHB-Lite manager (BUSY, bursts) | **pass** (unbounded) |
 | `tcem` | prove | `prove` plus CE#[0] low for at most 80 cycles (tCEM at 10 MHz) | **pass** (unbounded, 39 min) |
-| `live` | prove | `prove` at CLKDIV 0 with `CMD.DUMMY` and `MEMCFG.DUMMY` ≤ 8 assumed: no transfer waits more than 400 cycles (`RECS_MAX_WAIT`) | LIVE_STATUS |
+| `live` | prove | `prove` at CLKDIV 0 with `CMD.DUMMY` and `MEMCFG.DUMMY` ≤ 8 assumed: no transfer waits more than 400 cycles (`RECS_MAX_WAIT`) | **open**: PDR did not converge; no counterexample within 126 cycles (7 h, 2026-12-17) |
+| `data` | prove | window data integrity against a device-side decoder of the serial bus: opcode, address, every data byte and its lane, completeness | **open**: PDR did not converge; no counterexample within 46 cycles (7 h, 2026-12-17) |
+| `datacover` | cover | reachability for `data` | **pass** |
 | `cover` | cover 160 | a stream, a quad read, a window error, INIT_DONE, a mode 3 write, a single-bit NOR read, a blocked NOR command, a NOR window read, INIT_DONE cleared, a long single-bit NOR transfer, a PSRAM transfer of ≥ 60 cycles | **pass** (11/11) |
 
 ### QSPI mutation checks (16 Dec 2026)
@@ -168,6 +171,44 @@ with a bounded run (`smtbmc`, depth 60, TCEM properties on).
 | `STREAM_unlimited` | `STREAM_MAX_CYCLES` 255 (no tCEM cut) | `QSPI_TCEM`, step 87 (depth 130) | `test_memory_mapped_stream_respects_tcem` |
 
 The round-1 mutants (the original RTL against the F1/F2 and F3 properties) fail at steps 4, 14 and 8.
+
+## SPI master: `spi_m/ahb_spi_m.sby`
+
+`ahb_spi_m_fv.sv` checks the block's AHB face after the HREADYOUT fix
+(`bfa680e`: a CTRL write whose data is illegal is answered with a registered
+wait state, not a combinational HWDATA→HREADYOUT path). Multiclock, with the
+inputs held while HCLK is low; `ahb_lite_pc` with `MAX_WAIT_STATES` 4.
+
+Two assumptions are the harness's own, because `ahb_lite_pc` does not supply
+them in multiclock: write data holds through wait states **on the active byte
+lanes only** (an all-lane hold hid a counterexample), and `HREADYIN` follows
+`HREADYOUT` during this slave's data phase.
+
+| Task | Mode | Checks | Result |
+|---|---|---|---|
+| `soc` | prove, depth 16 | CTRL against a reference model (`SPIM_CTRL_MODEL`); an illegal CTRL write waits exactly one cycle then errors in two (`L0_WAIT`, `L0_ERR2`); a legal one never waits (`NO_L0_ZERO_WAIT`); bounded waits (`L0_BOUND`); `CTRL_READ`; no HWDATA term in HREADYOUT/HRESP (`NO_WDATA_PATH`) | **pass** (unbounded) |
+| `generic` | prove, depth 16 | as `soc`, any legal AHB-Lite manager | **pass** (unbounded) |
+| `cover` | cover 40 | back-to-back CTRL writes, an address phase in an ERROR's second cycle, an illegal pair, a write refused while busy | **pass** (4/4) |
+
+Mutants (2026-12-17), one RTL change each:
+
+| Mutant | Caught by |
+|---|---|
+| combinational legality check (the pre-`bfa680e` path) | `L0_WAIT`, `NO_WDATA_PATH` |
+| pipelined address phase not held through the wait | `L0_RESP` |
+| CTRL committed in the first cycle | `SPIM_CTRL_MODEL` |
+| wait state sticky | `L0_WAIT` |
+| busy check removed | `SPIM_CTRL_MODEL`, step 13 (why the depth is 16, not 12) |
+| legality checked every cycle | not caught: equivalent under the lane-hold rule |
+| stall on any lane, not just lane 0 | `NO_L0_ZERO_WAIT` |
+
+### HREADYOUT cone check: `hready_cone.sh`
+
+A structural companion to `NO_WDATA_PATH`: yosys walks the input cone of
+`HREADYOUT` and `HRESP` in `ahb_spi_m` and `ahb_qspi`, stopping at flops and
+latches, and fails if `HWDATA` is in it. It passes on the current RTL and fails
+on the pre-`bfa680e` SPI master. Needs `yosys` with the slang plugin
+(`YOSYS=`, `SLANG_PLUGIN=` override).
 
 ## Findings
 

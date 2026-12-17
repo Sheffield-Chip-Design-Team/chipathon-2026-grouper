@@ -1,0 +1,53 @@
+# Formal proof of ahb_spi_m: AHB-Lite protocol + the CTRL register and the
+# registered CPOL/CPHA check (one wait state on a lane-0 CTRL write).
+#
+#   sby -f hw/formal/spi_m/ahb_spi_m.sby            # every task
+#   sby -f hw/formal/spi_m/ahb_spi_m.sby soc        # one task
+#
+# soc      - prove; the manager is what cpu_ss issues (IDLE/NONSEQ, SINGLE).
+# generic  - prove; any legal AHB-Lite manager (bursts, BUSY, locked).
+# cover    - the back-to-back CTRL writes, a transfer behind an ERROR, and the
+#            illegal-pair ERROR are all reachable.
+
+[tasks]
+soc
+generic
+cover
+
+[options]
+soc: mode prove
+generic: mode prove
+cover: mode cover
+soc: depth 16
+generic: depth 16
+cover: depth 40
+multiclock on
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -formal fv_clk.v
+soc:     read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv sync.sv pulse_sync.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv ahb_lite_pc.sv ahb_spi_m_fv.sv --top ahb_spi_m_fv --extern-modules
+generic: read_slang -DFORMAL ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv sync.sv pulse_sync.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv ahb_lite_pc.sv ahb_spi_m_fv.sv --top ahb_spi_m_fv --extern-modules
+cover:   read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div.sv clk_div_prog.sv clk_gate.sv clk_out.sv sync.sv pulse_sync.sv spi_m_tx.sv spi_m_rx.sv spi_m_core.sv ahb_spi_m.sv ahb_lite_pc.sv ahb_spi_m_fv.sv --top ahb_spi_m_fv --extern-modules
+prep -top ahb_spi_m_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../rtl/common/small_sync_fifo.sv
+../../rtl/common/shift_reg.sv
+../../rtl/common/downcounter.sv
+../../rtl/common/clk_div.sv
+../../rtl/common/clk_div_prog.sv
+../../rtl/common/clk_gate.sv
+../../rtl/common/clk_out.sv
+../../rtl/common/sync.sv
+../../rtl/common/pulse_sync.sv
+../../rtl/spi_m/spi_m_tx.sv
+../../rtl/spi_m/spi_m_rx.sv
+../../rtl/spi_m/spi_m_core.sv
+../../rtl/spi_m/ahb_spi_m.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+../soc/fv_clk.v
+ahb_spi_m_fv.sv

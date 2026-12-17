@@ -16,6 +16,7 @@ import logging
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import (
+    ClockCycles,
     FallingEdge,
     RisingEdge,
     SimTimeoutError,
@@ -23,6 +24,7 @@ from cocotb.triggers import (
     with_timeout,
 )
 
+from hw.tb.tb_utils.coverage import Cross
 from hw.tb.tb_utils.ahb_utils import (
     HSIZE_BYTE,
     HSIZE_HALF,
@@ -38,6 +40,8 @@ from hw.tb.spi_m.spi_m_utils import (
     IRQ_EN,
     IRQ_STATUS,
     IRQ_CFG_ERR,
+    ST_TX_FULL,
+    fifo_depth,
     IRQ_OVERFLOW,
     IRQ_OVERRUN,
     IRQ_UNDERFLOW,
@@ -294,10 +298,12 @@ async def test_tx_overrun(dut):
     await init_test(dut)
     await configure(dut)
 
-    # FIFO_DEPTH is 4; the fifth push overruns.
-    await push_tx(dut, [0x11, 0x22, 0x33, 0x44])
+    # FIFO_DEPTH pushes fill it; the next one overruns.
+    depth = fifo_depth(dut)
+    await push_tx(dut, [0x11 * (i + 1) for i in range(depth)])
     status, _ = await ahb_read(dut, STATUS)
-    assert not (status & ST_TX_EMPTY), "TX FIFO still reads empty after 4 pushes"
+    assert not (status & ST_TX_EMPTY), "TX FIFO still reads empty after %d pushes" % depth
+    assert status & ST_TX_FULL, "TX FIFO not full after %d pushes" % depth
 
     # A push to a full TX FIFO is an AHB access error, so it sets OVERFLOW
     # (bit 5), not the in-transfer OVERRUN (bit 2) -- SPIM-SPEC-001.
@@ -331,8 +337,8 @@ async def test_word_push_meets_full_fifo(dut):
     """
     cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, unit="ns").start())
     word = [0xAA, 0xBB, 0xCC, 0xDD]
-    fill = [0x11, 0x22, 0x33, 0x44]
     outcomes = {}
+    fill = [0x11 * (i + 1) for i in range(fifo_depth(dut))]
 
     # One byte on the wire is 8 SCK periods of 2 * (TEST_CLKDIV + 1) HCLKs.
     byte_hclks = 8 * 2 * (TEST_CLKDIV + 1)
@@ -389,8 +395,10 @@ async def test_word_push_meets_full_fifo(dut):
 
     log.info("(overflow, word bytes sent) -> offsets: %s", outcomes)
     # The sweep has to have reached both sides of the boundary to mean much.
+    # Below FIFO_DEPTH 4 a word never fits whole, so every offset drops lanes.
     assert any(o for o, _ in outcomes), "no offset met a full FIFO"
-    assert any(not o for o, _ in outcomes), "every offset met a full FIFO"
+    if len(fill) >= len(word):
+        assert any(not o for o, _ in outcomes), "every offset met a full FIFO"
 
 
 @spi_m_test()
@@ -462,6 +470,299 @@ async def test_ctrl_mode_check_is_registered(dut):
     assert waits == 0, "lane-1 CTRL write took %d wait states, expected none" % waits
     clk, _ = await ahb_read(dut, CTRL)
     assert (clk >> 8) & 0xFF == 0x09, "CLKDIV byte write did not land"
+
+
+async def ahb_pipeline(dut, xfers):
+    """Pipelined AHB-Lite master: each address phase is issued in the cycle the
+    previous transfer completes, with no idle cycle between them, including in
+    the second cycle of an ERROR response (the master keeps its next transfer).
+
+    xfers: list of (write, addr, data, size). Returns, per transfer,
+    (hresp, plain_waits, error_cycles, rdata).
+    """
+    n = len(xfers)
+
+    def drive_ap(i):
+        if i < n:
+            write, addr, _, size = xfers[i]
+            dut.HADDR.value = addr
+            dut.HSIZE.value = size
+            dut.HWRITE.value = write
+            dut.HTRANS.value = 0b10          # NONSEQ
+            dut.HSEL.value = 1
+        else:
+            dut.HTRANS.value = 0b00          # IDLE
+            dut.HSEL.value = 0
+            dut.HWRITE.value = 0
+
+    results = []
+    await RisingEdge(dut.HCLK)
+    drive_ap(0)
+    dut.HREADYIN.value = 1
+    ap, dp, cycles, rdata = 0, None, [], None
+    while True:
+        await FallingEdge(dut.HCLK)
+        ready = int(dut.HREADYOUT.value) if dp is not None else 1
+        resp = int(dut.HRESP.value) if dp is not None else 0
+        dut.HREADYIN.value = ready
+        if dp is not None:
+            cycles.append((ready, resp))
+            if ready:
+                rdata = int(dut.HRDATA.value)
+        await RisingEdge(dut.HCLK)
+        if not ready:
+            continue
+        if dp is not None:
+            results.append((int(any(e for _, e in cycles)),
+                            sum(1 for r, e in cycles if r == 0 and e == 0),
+                            sum(e for _, e in cycles), rdata))
+        if ap >= n:
+            break
+        dp, ap, cycles, rdata = ap, ap + 1, [], None
+        drive_ap(ap)
+        if xfers[dp][0]:
+            dut.HWDATA.value = xfers[dp][2]
+    dut.HREADYIN.value = 1
+    return results
+
+
+@spi_m_test()
+async def test_ctrl_writes_back_to_back(dut):
+    """Lane-0 CTRL writes and the transfers right behind them, with no idle cycles.
+
+    The registered CPOL/CPHA check (GRPR-SPIM-016) holds the pipeline register
+    for one wait state. Back to back, the second write's address phase is taken
+    in the cycle the first completes, so it must still get its own wait state
+    and land; a transfer issued in an ERROR's second cycle must complete
+    normally; and a read straight after a write must see it.
+    """
+    await init_test(dut)
+    W, R = 1, 0
+    a = ctrl_word(cpol=0, cpha=0, clk_div=0x21, enable=1)
+    b = ctrl_word(cpol=1, cpha=1, clk_div=0x33, enable=1)
+    bad = ctrl_word(cpol=1, cpha=0, clk_div=0x77, enable=0)
+
+    res = await ahb_pipeline(dut, [
+        (W, CTRL, a, HSIZE_WORD),
+        (R, CTRL, 0, HSIZE_WORD),               # the first write landed
+        (W, CTRL, b, HSIZE_WORD),
+        (R, CTRL, 0, HSIZE_WORD),
+        (W, CTRL, bad, HSIZE_WORD),
+        (W, CTRL + 1, 0x09 << 8, HSIZE_BYTE),   # issued in the ERROR's second cycle
+        (R, CTRL, 0, HSIZE_WORD),
+    ])
+    (r_a, r_rd0, r_b, r_rd1, r_bad, r_div, r_rd2) = res
+
+    assert r_a[:3] == (0, 1, 0), "first CTRL write: hresp/waits/errs %s, expected (0, 1, 0)" % (r_a[:3],)
+    assert r_rd0[:3] == (0, 0, 0) and r_rd0[3] == a, "CTRL read %#x (resp %s) after the first write, expected %#x" % (r_rd0[3], r_rd0[:3], a)
+    assert r_b[:3] == (0, 1, 0), "back-to-back CTRL write: hresp/waits/errs %s, expected (0, 1, 0)" % (r_b[:3],)
+    assert r_rd1[:3] == (0, 0, 0), "CTRL read after the writes waited or errored: %s" % (r_rd1[:3],)
+    assert r_rd1[3] == b, "CTRL read %#x straight after the writes, expected the second %#x" % (r_rd1[3], b)
+    assert r_bad[:3] == (1, 1, 2), "illegal CTRL write: hresp/waits/errs %s, expected (1, 1, 2)" % (r_bad[:3],)
+    assert r_div[:3] == (0, 0, 0), "CLKDIV write behind the ERROR: hresp/waits/errs %s, expected (0, 0, 0)" % (r_div[:3],)
+    exp = (b & ~0xFF00) | (0x09 << 8)
+    assert r_rd2[3] == exp, "CTRL %#x after the refused write and the CLKDIV write, expected %#x" % (r_rd2[3], exp)
+
+
+@spi_m_test()
+async def test_push_stall_then_error(dut):
+    """V-SPIM-CHK-013: a stalled DATA store with an erroring transfer issued in
+    the cycle it completes. The store keeps its wait states; the ERROR is the
+    full two-cycle response with HREADYOUT high in the second cycle; and the
+    transfer behind the ERROR completes normally.
+
+    ahb_pipeline() only counts a transfer complete on a cycle with HREADYOUT
+    high, so an ERROR whose second cycle stalled would show as a third error
+    cycle, not as (1, 0, 2).
+    """
+    await init_test(dut)
+    await configure(dut)
+    W, R = 1, 0
+    depth = fifo_depth(dut)
+    fit = min(4, depth)
+    await push_tx(dut, [0x11] * (depth - fit))      # the word store fills it
+    res = await ahb_pipeline(dut, [
+        (W, DATA, 0xDDCCBBAA, HSIZE_WORD),     # stalls one cycle per extra lane
+        (W, STATUS, 0, HSIZE_WORD),             # STATUS is read-only: ERROR
+        (R, STATUS, 0, HSIZE_WORD),
+        (W, DATA, 0x5A, HSIZE_BYTE),            # FIFO now full: drops, no stall
+        (R, 0x1C, 0, HSIZE_WORD),               # past the last register: ERROR
+        (R, IRQ_STATUS, 0, HSIZE_WORD),
+    ])
+    store, err, st, store2, err2, irq = res
+    exp_waits = fit - 1 if fit == 4 else fit
+    assert store[:3] == (0, exp_waits, 0), "word store: %s, expected (0, %d, 0)" % (store[:3], exp_waits)
+    assert err[:3] == (1, 0, 2), "STATUS write behind the stall: %s, expected (1, 0, 2)" % (err[:3],)
+    assert st[:3] == (0, 0, 0), "STATUS read behind the ERROR: %s" % (st[:3],)
+    assert st[3] & ST_TX_FULL, "STATUS %#x: TX not full after the word store" % st[3]
+    assert store2[:3] == (0, 0, 0), "byte store into a full FIFO: %s, expected (0, 0, 0)" % (store2[:3],)
+    assert err2[:3] == (1, 0, 2), "out-of-range read: %s, expected (1, 0, 2)" % (err2[:3],)
+    assert irq[3] & IRQ_OVERFLOW, "IRQ_STATUS %#x: OVERFLOW not set by the dropped byte" % irq[3]
+
+
+@spi_m_test()
+async def test_data_store_cross(dut):
+    """V-SPIM-COV-005: every DATA store size and offset against every TX FIFO
+    occupancy, 0 to FIFO_DEPTH. Each store queues min(lanes, room) bytes, low
+    lane first, with lanes - 1 wait states if they all fit and one per byte
+    queued if not; OVERFLOW is set exactly when lanes were dropped. The bytes
+    are checked on the wire, and every bin of the cross must be hit.
+    """
+    await init_test(dut)
+    depth = fifo_depth(dut)
+    stores = [(HSIZE_BYTE, o) for o in range(4)] + [(HSIZE_HALF, 0), (HSIZE_HALF, 2), (HSIZE_WORD, 0)]
+    cross = Cross("spi_m DATA store", size=["byte", "half", "word"], offset=range(4),
+                  occupancy=range(depth + 1),
+                  legal=lambda size, offset, occupancy:
+                      offset % {"byte": 1, "half": 2, "word": 4}[size] == 0)
+    names = {HSIZE_BYTE: "byte", HSIZE_HALF: "half", HSIZE_WORD: "word"}
+    lanes_of = {HSIZE_BYTE: 1, HSIZE_HALF: 2, HSIZE_WORD: 4}
+    W = 1
+
+    for occ in range(depth + 1):
+        for size, off in stores:
+            await reset_dut(dut)
+            await configure(dut)
+            fill = [0x10 + i for i in range(occ)]
+            await push_tx(dut, fill)
+            word = 0xD4C3B2A1
+            n = lanes_of[size]
+            lanes = [(word >> (8 * (off + i))) & 0xFF for i in range(n)]
+            pushed = min(n, depth - occ)
+            (res,) = await ahb_pipeline(dut, [(W, DATA + off, word, size)])
+            exp_waits = n - 1 if pushed == n else pushed
+            tag = "%s at +%d, occupancy %d" % (names[size], off, occ)
+            assert res[:3] == (0, exp_waits, 0), "%s: %s, expected (0, %d, 0)" % (tag, res[:3], exp_waits)
+            irq, _ = await ahb_read(dut, IRQ_STATUS)
+            assert bool(irq & IRQ_OVERFLOW) == (pushed < n), "%s: OVERFLOW %s" % (tag, bool(irq & IRQ_OVERFLOW))
+
+            sent = occ + pushed
+            if sent:
+                monitor = SpiMonitor(dut).start()
+                await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=sent))
+                await wait_not_busy(dut, ahb_read)
+                await Timer(200, unit="ns")
+                monitor.stop()
+                expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE] + fill + lanes[:pushed], tag)
+            cross.sample(size=names[size], offset=off, occupancy=occ)
+    cross.check()
+
+
+async def _wire_timing(dut, configs, payload):
+    """Run a write in each (mode, CLKDIV) and return the wire-timing
+    violations as (kind, message). kind is "034" or "035" for the two open
+    issues (SPIM-ISSUE-034/035), "" for anything else.
+
+    Pins are sampled once per HCLK (mid-cycle), so every figure is in HCLKs.
+    Criteria, each at least one HCLK (100 ns at 10 MHz; a PL022 slave
+    synchronises SCK and CS_N through two clk_peri flops, 16 ns at 125 MHz):
+      * MOSI set up before, and held after, every sampling (rising) edge;
+      * CS_N low before the first SCK edge and high only after the last
+        sampling edge, and never pulsed inside a transfer;
+      * SCK at CPOL while CS_N is high; 8 SCK cycles per byte.
+    """
+    bad = []
+    for mode, clk_div in configs:
+        pol = 1 if mode == 3 else 0
+        await configure(dut, cpol=pol, cpha=pol, clk_div=clk_div)
+        await push_tx(dut, payload)
+        samples = []
+        done = False
+
+        async def sample():
+            while not done:
+                await FallingEdge(dut.HCLK)
+                samples.append((int(dut.spi_m_cs_n_o.value), int(dut.spi_m_sck_o.value),
+                                int(dut.spi_m_mosi_o.value)))
+
+        task = cocotb.start_soon(sample())
+        await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1,
+                                           data_len=len(payload)))
+        await wait_not_busy(dut, ahb_read)
+        await ClockCycles(dut.HCLK, 8)
+        done = True
+        await ClockCycles(dut.HCLK, 2)
+        task.cancel()
+
+        tag = "mode %d, CLKDIV %d" % (mode, clk_div)
+        sel = [i for i, (cs, _, _) in enumerate(samples) if cs == 0]
+        if not sel:
+            bad.append(("", "%s: CS_N never fell" % tag))
+            continue
+        first, last = sel[0], sel[-1]
+        if sel != list(range(first, last + 1)):
+            bad.append(("", "%s: CS_N pulsed inside a transfer" % tag))
+        if any(cs and sck != pol for cs, sck, _ in samples):
+            bad.append(("", "%s: SCK left CPOL while deselected" % tag))
+        # Up to and including the sample where CS_N rises: an SCK edge there
+        # happened on the same HCLK edge as the deselect.
+        edges = [i for i in range(first + 1, last + 2) if samples[i][1] != samples[i - 1][1]]
+        rises = [e for e in edges if samples[e][1] == 1]
+        if len(edges) != 2 * 8 * (1 + len(payload)):
+            bad.append(("", "%s: %d SCK edges, expected %d" % (tag, len(edges), 2 * 8 * (1 + len(payload)))))
+            continue
+        if edges[0] - first < 1:
+            bad.append(("", "%s: CS_N fell on the first SCK edge" % tag))
+        if rises[-1] > last:
+            bad.append(("035" if mode == 3 else "",
+                        "%s: the last sampling edge is on the HCLK edge CS_N rises" % tag))
+        for n, e in enumerate(rises):
+            # Both pins change only on HCLK edges. samples[e] is the first
+            # with SCK high; MOSI in samples[e - 1] has been there at least a
+            # whole HCLK (setup). If samples[e] differs, MOSI changed on the
+            # sampling edge itself: zero setup or zero hold, a race.
+            if e <= last and samples[e][2] != samples[e - 1][2]:
+                known = clk_div == 0 and n % 8 == (7 if mode == 0 else 6)
+                bad.append(("034" if known else "",
+                            "%s: MOSI changed with sampling edge %d (bit %d of byte %d)"
+                            % (tag, n, n % 8, n // 8)))
+    return bad
+
+
+@spi_m_test()
+async def test_rp2040_wire_timing(dut):
+    """V-SPIM-CHK-003: the wire timing an RP2040 (PL022) SPI slave needs, in
+    modes 0 and 3 at CLKDIV 0, 1 and 7 (criteria in _wire_timing).
+
+    The two open issues are logged, not failed, here; each has its own
+    expect_fail test below. Not met by design: in mode 0 a PL022 slave needs
+    CS_N pulsed high between frames, and this master holds CS_N low for a
+    whole transfer, so multi-byte transfers to an RP2040 slave need mode 3.
+    """
+    await init_test(dut)
+    payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
+    bad = await _wire_timing(dut, [(m, d) for m in (0, 3) for d in (0, 1, 7)], payload)
+    for kind, msg in bad:
+        log.warning("%s%s", "SPIM-ISSUE-%s (open): " % kind if kind else "", msg)
+    other = [msg for kind, msg in bad if not kind]
+    assert not other, "%d wire-timing violations; first: %s" % (len(other), other[0])
+
+
+async def _expect_clean(dut, configs, kind):
+    await init_test(dut)
+    payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
+    bad = [msg for k, msg in await _wire_timing(dut, configs, payload) if k == kind]
+    for msg in bad:
+        log.warning(msg)
+    assert not bad, "SPIM-ISSUE-%s: %d violations; first: %s" % (kind, len(bad), bad[0])
+
+
+@spi_m_test(expect_fail=True)
+async def test_mode0_div0_byte_hold(dut):
+    """SPIM-ISSUE-034 (open): at CLKDIV 0, MOSI changes on a sampling edge
+    once per byte (mode 0: the next byte's MSB on the edge sampling the LSB;
+    mode 3: the LSB on the edge sampling bit 6). Fails until the RTL is
+    fixed; then it passes, which cocotb reports as a failure, so this cannot
+    go stale."""
+    await _expect_clean(dut, [(0, 0), (3, 0)], "034")
+
+
+@spi_m_test(expect_fail=True)
+async def test_mode3_last_edge_at_deselect(dut):
+    """SPIM-ISSUE-035 (open): in mode 3 the SCK rise that samples the last
+    bit comes one HCLK after that bit is launched, on the same HCLK edge as
+    CS_N rises. Fails until the RTL is fixed (see test_mode0_div0_byte_hold)."""
+    await _expect_clean(dut, [(3, 0), (3, 1), (3, 7)], "035")
 
 
 @spi_m_test()
@@ -579,7 +880,7 @@ async def test_spi_write(dut):
     await configure(dut)
 
     spi_addr = 0x0012_3456
-    payload = [0xDE, 0xAD, 0xBE]
+    payload = [0xDE, 0xAD, 0xBE][:fifo_depth(dut)]
 
     monitor = SpiMonitor(dut).start()
 
@@ -659,7 +960,7 @@ async def test_spi_read(dut):
     spi_addr = 0x0000_1234
     # The slave model shifts these out from the first SCK edge; the command
     # and address phases consume the first 4 bytes, so pad them.
-    read_data = [0x55, 0x66, 0x77]
+    read_data = [0x55, 0x66, 0x77][:fifo_depth(dut)]
     miso_stream = [0x00, 0x00, 0x00, 0x00] + read_data
 
     monitor = SpiMonitor(dut, miso_data=miso_stream).start()
@@ -681,9 +982,9 @@ async def test_spi_read(dut):
     got_mosi = monitor.mosi_bytes[:len(expected_mosi)]
     expect_bytes(got_mosi, expected_mosi, "SPI_READ MOSI stream")
 
-    # Total SCK: 1 opcode + 3 address + 3 data bytes.
-    assert monitor.sck_cycles == 8 * 7, \
-        "SPI_READ used %d SCK cycles, expected 56" % monitor.sck_cycles
+    # Total SCK: 1 opcode + 3 address + the data bytes.
+    assert monitor.sck_cycles == 8 * (4 + len(read_data)), \
+        "SPI_READ used %d SCK cycles, expected %d" % (monitor.sck_cycles, 8 * (4 + len(read_data)))
 
     # The RX FIFO holds exactly the data-phase bytes.
     received = []
@@ -821,26 +1122,31 @@ async def test_addr_bytes_widths(dut):
 
 @spi_m_test()
 async def test_clkdiv_ratio(dut):
-    """GRPR-SPIM-010: SCK period is 2 * (CLKDIV + 1) system clocks."""
+    """GRPR-SPIM-010/013: SCK period is 2 * (CLKDIV + 1) system clocks with a
+    50 % duty cycle, at the fastest (0), a middle (3) and the slowest (255)
+    divider (V-SPIM-CHK-008)."""
     await init_test(dut)
 
-    clk_div = 3
-    await configure(dut, clk_div=clk_div)
+    for clk_div in (0, 3, 255):
+        await configure(dut, clk_div=clk_div)
+        await ahb_write(dut, CMD, cmd_word(opcode=0x9F, cmd_en=1, data_en=0))
 
-    await ahb_write(dut, CMD, cmd_word(opcode=0x9F, cmd_en=1, data_en=0))
+        # Time a rising edge, the falling edge after it and the next rising edge.
+        await RisingEdge(dut.spi_m_sck_o)
+        start = cocotb.utils.get_sim_time(unit="ns")
+        await FallingEdge(dut.spi_m_sck_o)
+        high = cocotb.utils.get_sim_time(unit="ns") - start
+        await RisingEdge(dut.spi_m_sck_o)
+        period = cocotb.utils.get_sim_time(unit="ns") - start
 
-    # Time two consecutive rising SCK edges.
-    await RisingEdge(dut.spi_m_sck_o)
-    start = cocotb.utils.get_sim_time(unit="ns")
-    await RisingEdge(dut.spi_m_sck_o)
-    period = cocotb.utils.get_sim_time(unit="ns") - start
+        expected = 2 * (clk_div + 1) * CLK_PERIOD_NS
+        assert period == expected, \
+            "SCK period %d ns, expected %d ns for CLKDIV=%d" % (
+                period, expected, clk_div)
+        assert high == expected // 2, \
+            "SCK high for %d of %d ns at CLKDIV=%d" % (high, period, clk_div)
 
-    expected = 2 * (clk_div + 1) * CLK_PERIOD_NS
-    assert period == expected, \
-        "SCK period %d ns, expected %d ns for CLKDIV=%d" % (
-            period, expected, clk_div)
-
-    await wait_not_busy(dut, ahb_read)
+        await wait_not_busy(dut, ahb_read, timeout_cycles=40000)
 
 
 @spi_m_test()
@@ -853,16 +1159,17 @@ async def test_tx_fifo_stall(dut):
     await init_test(dut)
     await configure(dut)
 
-    payload = [0x10, 0x20, 0x30, 0x40, 0x50, 0x60]   # 6 bytes, FIFO holds 4
+    depth = fifo_depth(dut)
+    payload = [0x10 * (i + 1) for i in range(depth + 2)]   # two more than the FIFO holds
     monitor = SpiMonitor(dut).start()
 
-    await push_tx(dut, payload[:4])
+    await push_tx(dut, payload[:depth])
     await ahb_write(dut, CMD, cmd_word(
         opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=len(payload),
     ))
 
     # Feed the rest once the FIFO has drained a little.
-    for byte in payload[4:]:
+    for byte in payload[depth:]:
         for _ in range(2000):
             status, _ = await ahb_read(dut, STATUS)
             if status & ST_TX_EMPTY:
@@ -899,6 +1206,7 @@ async def test_word_push_wait_states(dut):
     await configure(dut)
 
     payload = [0xAA, 0xBB, 0xCC, 0xDD]      # sent low lane first
+    fit = min(4, fifo_depth(dut))           # FIFO_DEPTH 2 takes two lanes
     monitor = SpiMonitor(dut).start()
 
     # Count wait states across the word store: HREADYOUT low on a falling edge
@@ -923,12 +1231,14 @@ async def test_word_push_wait_states(dut):
     counter.kill()
 
     # Four lanes, one per cycle: the first retires the transfer, so three
-    # wait states. Zero would mean the stall never happened.
-    assert waits == 3, \
-        "word DATA store took %d wait states, expected 3" % waits
+    # wait states. Zero would mean the stall never happened. With FIFO_DEPTH
+    # 2, two lanes land and the cycle that finds the FIFO full ends it.
+    expected_waits = 3 if fit == 4 else fit
+    assert waits == expected_waits, \
+        "word DATA store took %d wait states, expected %d" % (waits, expected_waits)
 
     await ahb_write(dut, CMD, cmd_word(
-        opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=len(payload),
+        opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=fit,
     ))
 
     await wait_not_busy(dut, ahb_read)
@@ -936,13 +1246,14 @@ async def test_word_push_wait_states(dut):
     monitor.stop()
 
     # All four bytes, in lane order, from the one store.
-    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE] + payload,
+    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE] + payload[:fit],
                  "word-push MOSI stream")
 
-    # The stall is flow control, not an error: nothing was dropped.
+    # The stall is flow control, not an error: nothing was dropped, unless
+    # the FIFO is too small for the word.
     irq, _ = await ahb_read(dut, IRQ_STATUS)
-    assert not (irq & IRQ_OVERFLOW), \
-        "OVERFLOW set on a word push that fit in the FIFO"
+    assert bool(irq & IRQ_OVERFLOW) == (fit < 4), \
+        "OVERFLOW %s on a word push into a %d-entry FIFO" % (bool(irq & IRQ_OVERFLOW), fifo_depth(dut))
 
 
 @spi_m_test()
@@ -1047,7 +1358,7 @@ async def test_disable_mid_transfer_completes(dut):
     await init_test(dut)
     await configure(dut)
 
-    payload = [0xDE, 0xAD, 0xBE]
+    payload = [0xDE, 0xAD, 0xBE][:fifo_depth(dut)]
     monitor = SpiMonitor(dut).start()
 
     await ahb_write(dut, ADDR, 0x0012_3456)

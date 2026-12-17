@@ -243,7 +243,7 @@ which names the test or check and its status.
 | [`GRPR-UART-027`](../blocks/uart/spec.md#GRPR-UART-027) | covered | [`V-UART-DIR-002`](../blocks/uart/verification.md#V-UART-DIR-002), [`V-UART-STM-001`](../blocks/uart/verification.md#V-UART-STM-001) |
 | [`GRPR-UART-028`](../blocks/uart/spec.md#GRPR-UART-028) | covered | [`V-UART-CHK-016`](../blocks/uart/verification.md#V-UART-CHK-016), [`V-UART-DIR-028`](../blocks/uart/verification.md#V-UART-DIR-028), [`V-UART-DIR-029`](../blocks/uart/verification.md#V-UART-DIR-029) |
 | [`GRPR-UART-029`](../blocks/uart/spec.md#GRPR-UART-029) | covered | [`V-UART-CHK-005`](../blocks/uart/verification.md#V-UART-CHK-005), [`V-UART-DIR-014`](../blocks/uart/verification.md#V-UART-DIR-014) |
-| [`GRPR-UART-030`](../blocks/uart/spec.md#GRPR-UART-030) | covered | [`V-UART-CHK-019`](../blocks/uart/verification.md#V-UART-CHK-019), [`V-UART-CHK-020`](../blocks/uart/verification.md#V-UART-CHK-020), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
+| [`GRPR-UART-030`](../blocks/uart/spec.md#GRPR-UART-030) | covered | [`V-UART-CHK-019`](../blocks/uart/verification.md#V-UART-CHK-019), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
 | [`GRPR-UART-031`](../blocks/uart/spec.md#GRPR-UART-031) | covered | [`V-UART-COV-005`](../blocks/uart/verification.md#V-UART-COV-005), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
 
 ## debug_unit (archive)

@@ -177,9 +177,33 @@ def apply_coverage_scope(full_breakdown: dict | None, coverage_scope: str) -> di
     return result
 
 
+def load_floors(path: Path | None, target: str) -> dict:
+    """This target's entry in .github/coverage-floors.yaml: {category: pct}.
+    A target with no entry has no floors."""
+    if not path or not path.is_file():
+        return {}
+    import yaml
+    data = yaml.safe_load(path.read_text()) or {}
+    return dict((data.get("floors") or {}).get(target) or {})
+
+
+def coverage_below_floors(coverage: dict, floors: dict | None) -> list:
+    """One message per category under its floor. A floor on a category the
+    run did not report (no coverage.dat, or suppressed by the scope) is a
+    failure too: the gate must not pass because the data went missing."""
+    out = []
+    for cat, floor in (floors or {}).items():
+        v = coverage.get(cat)
+        if not isinstance(v, dict):
+            out.append(f"{cat}: no data, floor {floor}%")
+        elif v["pct"] + 1e-9 < floor:
+            out.append(f"{cat}: {v['pct']:.2f}% is below the floor {floor}%")
+    return out
+
+
 def write_metrics(
     target: str, kind: str, tests: list, coverage_dat: Path | None, coverage_scope: str, out_dir: Path,
-    group: str = "directed_tb", fail_ok: bool = False,
+    group: str = "directed_tb", fail_ok: bool = False, floors: dict | None = None,
 ) -> int:
     """Write metrics-<target>.json and return the process exit code to use
     (0 unless a test actually failed). Shared by report_target's own CLI
@@ -193,6 +217,7 @@ def write_metrics(
 
     full_breakdown = coverage_breakdown(coverage_dat) if coverage_dat and coverage_scope != "none" else None
     coverage = apply_coverage_scope(full_breakdown, coverage_scope)
+    below = coverage_below_floors(coverage, floors)
 
     tests_total = len(tests)
     tests_passed = sum(1 for t in tests if t["passed"])
@@ -212,6 +237,8 @@ def write_metrics(
         "tests_skipped": tests_skipped,
         "pass_rate": (tests_passed / tests_run) if tests_run else None,
         "coverage": coverage,
+        "coverage_floors": floors or {},
+        "coverage_below_floor": below,
         "sim_time_ns_total": sum(t["sim_time_ns"] or 0 for t in tests) or None,
         "wall_time_s_total": sum(t["wall_time_s"] or 0 for t in tests) or None,
         "tests": tests,
@@ -226,7 +253,9 @@ def write_metrics(
     skip_summary = f" ({tests_skipped} skipped)" if tests_skipped else ""
     print(f"Wrote {out_file}: {tests_passed}/{tests_run} passed{skip_summary}{cov_summary}")
 
-    if tests_failed:
+    for msg in below:
+        print(f"error: {target} coverage {msg}", file=sys.stderr)
+    if tests_failed or below:
         return 1
     if not tests_run:
         print(f"error: {target} ran no tests at all ({tests_total} skipped)", file=sys.stderr)

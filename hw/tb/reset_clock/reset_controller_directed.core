@@ -1,0 +1,26 @@
+CAPI=2:
+
+name: sharc:common_ip:reset_controller_directed:0.0.1
+description: Directed cocotb test of reset_controller (V-CRG-CHK-002)
+
+filesets:
+  rtl:
+    depend:
+      - sharc:common_ip:common:0.0.1
+
+targets:
+  default:
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.reset_clock.test_reset_controller
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-LATCH
+        - --sv
+        - --trace
+        - --coverage
+      run_options:
+        - --trace
+    filesets: [rtl]
+    toplevel: reset_controller

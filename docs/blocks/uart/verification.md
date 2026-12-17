@@ -253,7 +253,7 @@ Per the Schematic Review's block-level testbench diagram: **UART VIP (active) �
 | []{#V-UART-CHK-017}`V-UART-CHK-017` | Analysis | The block runs from `HCLK` (part of it through a `clk_gate` of `HCLK`); `uart_rx` is the only asynchronous input and enters through `sync` | [`GRPR-UART-012`](spec.md#GRPR-UART-012), [`GRPR-UART-009`](spec.md#GRPR-UART-009) | Inspection of `hw/rtl/uart/`; formal `periph_ss` (multiclock only for the gate) (ANALYSIS) |
 | []{#V-UART-CHK-018}`V-UART-CHK-018` | Analysis | Every flop resets on `HRESETn`, asserted asynchronously; release is synchronous through the SoC reset controller | [`GRPR-UART-013`](spec.md#GRPR-UART-013) | Inspection; SoC [reset sequencing](../reset_clock/index.md) (ANALYSIS) |
 | []{#V-UART-CHK-019}`V-UART-CHK-019` | Sim | Firmware enables `irq[0]` through `meiea`; four bytes sent by the testbench arrive through the trap handler, not by polling | [`GRPR-UART-030`](spec.md#GRPR-UART-030) | `sw_uart_irq` (`sw/tests/test_uart_irq.c`), job 10387 |
-| []{#V-UART-CHK-020}`V-UART-CHK-020` | Sim | `rx_pending` follows RX-FIFO-not-empty; `error_pending` sets on a frame error and clears on a `STATUS` read | [`GRPR-UART-030`](spec.md#GRPR-UART-030) | new directed test in `test_uart.py` (⬜ planned) |
+| []{#V-UART-CHK-020}`V-UART-CHK-020` | Sim | `rx_pending` follows RX-FIFO-not-empty; `error_pending` sets on a frame error and clears on a `STATUS` read | `hw/tb/uart/test_uart.py::test_pending_levels` | ✅ done (local run 2026-12-17) |
 
 ## Testscases
 

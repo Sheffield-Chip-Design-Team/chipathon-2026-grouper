@@ -1,0 +1,37 @@
+# Coverage floors (a ratchet) for CI legs, read by .github/scripts/ci/run_target.py.
+# A leg below any of its floors fails, even if every test passed. A floor on a
+# category the leg does not report (no coverage.dat) fails too.
+#
+# Set 2026-12-17 from a local run of each leg: one point under the measured
+# value (five for ahb_uart_mdv, which reseeds every run). Raise a floor when
+# coverage improves; lower one only with a reason in the commit message.
+# Legs built without --coverage (qspi stream/aperture/cross/n25q) and the
+# top-level legs have no floors yet.
+#
+#   leg: {category: minimum percent}   categories: line toggle branch expr
+
+floors:
+  # measured: line 95.0, toggle 91.7, branch 100.0, expr 100.0
+  ahb_gpio_ctrl_directed: {line: 94, toggle: 90, branch: 99, expr: 99}
+  # measured: line 92.1, toggle 92.4, branch 92.5, expr 96.9
+  ahb_qspi_directed: {line: 91, toggle: 91, branch: 91, expr: 95}
+  # measured: line 88.6, toggle 89.9, branch 91.5, expr 95.9
+  ahb_spi_m_depth2: {line: 87, toggle: 88, branch: 90, expr: 94}
+  # measured: line 88.6, toggle 90.7, branch 91.5, expr 95.6
+  ahb_spi_m_depth8: {line: 87, toggle: 89, branch: 90, expr: 94}
+  # measured: line 88.6, toggle 89.9, branch 91.5, expr 95.6
+  ahb_spi_m_directed: {line: 87, toggle: 88, branch: 90, expr: 94}
+  # measured: line 76.0, toggle 48.8, branch 75.0, expr 72.4
+  ahb_spi_s_debug_port: {line: 75, toggle: 47, branch: 74, expr: 71}
+  # measured: line 74.4, toggle 54.8, branch 76.2, expr 82.7
+  ahb_spi_s_directed: {line: 73, toggle: 53, branch: 75, expr: 81}
+  # measured: line 93.8, toggle 88.5, branch 97.5, expr 92.6
+  ahb_uart_directed: {line: 92, toggle: 87, branch: 96, expr: 91}
+  # measured: line 83.8, toggle 66.6, branch 85.2, expr 79.5
+  ahb_uart_mdv: {line: 78, toggle: 61, branch: 80, expr: 74}
+  # measured: line 44.2, toggle 43.9, branch 81.2, expr 70.0
+  io_ss_directed: {line: 43, toggle: 42, branch: 80, expr: 69}
+  # measured: line 83.3, toggle 100.0, branch 66.7, expr 94.7
+  ram_ss_directed: {line: 82, toggle: 99, branch: 65, expr: 93}
+  # measured: line 90.9, toggle 98.1, branch 100.0, expr 100.0
+  reset_controller_directed: {line: 89, toggle: 97, branch: 99, expr: 99}

@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from report_target import (
+    load_floors,
     COVERAGE_SCOPES,
     FAILED,
     GROUPS,
@@ -96,6 +97,10 @@ def main():
                           "string, not a flag, so the workflow can pass matrix.fail_ok straight "
                           "through.")
     ap.add_argument("--out-dir", required=True, type=Path)
+    ap.add_argument("--coverage-floors", type=Path,
+                     default=Path(__file__).resolve().parents[2] / "coverage-floors.yaml",
+                     help="YAML of per-target coverage floors (a ratchet); a target below "
+                          "any of its floors fails")
     args = ap.parse_args()
 
     if args.kind == "log-grep" and not args.success_pattern:
@@ -136,6 +141,7 @@ def main():
     return write_metrics(
         args.name, args.kind, tests, coverage_dat, args.coverage_scope, args.out_dir,
         group=args.group, fail_ok=args.fail_ok.strip().lower() == "true",
+        floors=load_floors(args.coverage_floors, args.name),
     )
 
 

@@ -75,6 +75,14 @@ OP_FAST_WRITE = 0x38
 FAST_READ_DUMMY = 8
 
 
+def fifo_depth(dut):
+    """The DUT's FIFO_DEPTH parameter (the depth2/depth8 targets override it)."""
+    try:
+        return int(dut.FIFO_DEPTH.value)
+    except AttributeError:
+        return 4
+
+
 def ctrl_word(cpol=0, cpha=0, clk_div=1, enable=1, ie_complete=0, ie_err=0):
     """Build a CTRL value. CPOL and CPHA must match (mode 0 or 3 only)."""
     value = (clk_div & 0xFF) << CTRL_CLKDIV_SHIFT

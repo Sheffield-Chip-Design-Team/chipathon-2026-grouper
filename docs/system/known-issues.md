@@ -57,6 +57,14 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 
 ## Open
 
+| Issue | Block | Summary | Firmware |
+| --- | --- | --- | --- |
+| SPIM-ISSUE-034 | spi_m | At `CLKDIV` = 0, MOSI changes on a sampling edge once per byte: in mode 0 the next byte's MSB is driven on the rising edge that samples the LSB; in mode 3 the LSB is driven on the edge that samples bit 6. Mode 0 at `CLKDIV` = 0 also launches each bit only 1 HCLK before its sampling edge. | Use `CLKDIV` ≥ 1 (the drivers use 1). Pinned by `test_mode0_div0_byte_hold` (expect_fail). |
+| SPIM-ISSUE-035 | spi_m | In mode 3 the SCK rise that samples the last bit comes on the same HCLK edge as `CS_N` rises, for every `CLKDIV`. | Use mode 0 (the drivers do). Pinned by `test_mode3_last_edge_at_deselect` (expect_fail). |
+
+Both were found on 2026-12-17 by `test_rp2040_wire_timing` ([`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003)); details in
+`hw/rtl/spi_m/spi_m_bugs.md`. The RTL is unchanged: a fix means re-hardening.
+
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);

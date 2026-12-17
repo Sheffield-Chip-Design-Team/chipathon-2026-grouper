@@ -104,5 +104,94 @@ matters if the value is ever given as an integer. Effect on this layout
 - Sign-off run: `build/pnr_qspi3/signoff-ace_hz_qspi3_signoff/grouper/librelane/classic/runs/ace_hz_qspi3_signoff/final`
 - Bridged GDS: `build/pnr_qspi3/out/bridges/grouper_soc_chip_core.gds`
 
-Still to do on this layout: LEC of the netlist against the RTL, firmware GLS
-(with `qspi_mem`, `qspi_xip`, `psram_boot`), physical checks as for `hzfix`.
+`final/` now holds this layout (flow views from the sign-off run, `final/gds`
+the bridged GDS, sha256 `026f22f7…`; ROM image md5 `5c4d4f24…`, as committed).
+
+LEC of the netlist against the RTL: PASS. Physical checks as for `hzfix` are
+still to do on this layout.
+
+## Gate-level simulation
+
+On the sign-off netlist, zero-delay unless noted, firmware loaded over JTAG
+(the loader from `work/lec-check`, merged in a scratch worktree):
+
+| Run | Flops at power-up | Result |
+|---|---|---|
+| boot (pads, ROM greeting, RAM round trip) | random | 4/4 pass |
+| JTAG (halt, inspect, debug resets, `dmihardreset`) | random | 3/3 pass |
+| `hello_world`, `uart_echo`, `uart_irq`, `gpio_regs` | 0 | 4/4 pass |
+| `fibonnaci`, `stdlib_fmt_conv`, `stdlib_fmt_width` | 0 | 3/3 pass |
+| `rom_oob` | 0 | pass (rerun after the testbench fix below; the netlist ROM's CRC matches the committed image) |
+| `stdlib_mem`, `stdlib_str`, `stdlib_strtoul` | 0 | 3/3 pass |
+| `qspi`, `qspi_mem`, `qspi_xip` | 0 | 3/3 pass |
+| `spi_m`, `reset_inflight`, `gpio_echo` | 0 | 3/3 pass |
+| boot with max_ss SDF / min_ff SDF | random | still running at the time of writing: past the ROM greeting, no failure so far |
+
+Every `sw/tests` image except `debug_heartbeat` (picorv32 only), `qspi_dbg`,
+`qspi_bench`, `bus_fault` and `gpio_sync` was run. `psram_boot` was not run at
+gate level.
+
+## Verification review follow-up (17 Dec 2026)
+
+An adversarial review of the verification found eight gaps. What was done
+about each:
+
+1. **Planned rows.** All 18 rows marked planned are closed or downgraded with
+   a reason. New tests: SPI master wire timing, a push stall followed by an
+   ERROR, the DATA store cross and the FIFO depths 2/8; `test_bus_fault.c`
+   (`V-IC-CHK-006`); `test_gpio_sync.c` with `drive_gpio_sync()` (random input
+   phases against the synchronisers and their bypass); the UART pending levels;
+   block benches for `reset_controller`, `io_ss` and `ram_ss`; a N25Q032A model
+   and its single/quad read test; the QSPI section-1a cross
+   (`test_qspi_cross.py`: 128 command bins checked on the wire, mode × CLKDIV,
+   every refusal reason alone and together, W1C against DONE). Each new test was
+   run against an RTL mutant and failed. `V-SPIM-CHK-003` stays partial: see
+   2 below.
+2. **New RTL findings, RTL unchanged.** SPIM-ISSUE-034: at `CLKDIV` 0 MOSI
+   changes on a sampling edge once per byte. SPIM-ISSUE-035: in mode 3 the last
+   sampling edge coincides with CS_N rising. The firmware uses mode 0 at
+   `CLKDIV` 1 and is not affected. Both are pinned by expect_fail tests.
+   Fixing them means re-hardening.
+3. **CI legs.** Ten new legs: `ahb_qspi_cross`, `ahb_qspi_n25q`,
+   `ahb_spi_m_depth2/8`, `reset_controller_directed`, `io_ss_directed`,
+   `ram_ss_directed`, `sw_bus_fault`, `sw_gpio_sync`, `sw_hello_world`.
+   `debug_heartbeat` has none: it needs the picorv32 debug unit.
+4. **fail_ok legs.** None left. `ahb_uart_mdv` failed about one seed in twenty
+   because the random-baud picker allowed 8 Mbaud, which the divider runs 22 %
+   slow at 100 MHz. The picker now drops rates more than 2 % off, and 20/20
+   seeds pass. `ahb_spi_s_directed` passes 25/25.
+5. **Formal and the cone check in CI.** New `formal` job: oss-cad-suite
+   2026-12-16, `make formal-ci` (`hready_cone.sh` plus every task under about
+   5 min). The SPI master harness is now in `FORMAL_TASKS`. Locally `make formal-ci` passes: the cone check on both blocks and 23/23 tasks (28 min serial).
+6. **Coverage gate.** `.github/coverage-floors.yaml` sets per-leg floors one
+   point under a measured baseline for the 12 block legs that collect coverage.
+   `run_target.py` fails a leg below a floor, or one with a floor but no data.
+   Functional coverage is the `Cross` collectors in the new tests, each of
+   which fails on a hole.
+7. **Bounded CPU/SoC proofs.** Induction was tried on `cpu_ss` and
+   `periph_ss`. On `cpu_ss` the data-phase and checker-history invariants make
+   `LOCAL_OKAY` inductive, but the counterexample moves on to the bank register
+   and the peripheral write-data hold, and `periph_ss` fails the same way. Full
+   induction is open. The invariants are kept, are true, and pass in the
+   bounded tasks; `cpu_ss` also passes BMC at depth 40, twice the CI bound
+   (`full` 19 min, `no_reset` 15 min). The QSPI `live` and `data` proofs did not converge in
+   7 h: no counterexample within 126 and 46 cycles.
+8. **GLS in CI** gains `qspi`, `qspi_mem`, `qspi_xip`, `uart_irq`, `rom_oob`
+   and `reset_inflight`. This branch's runner loads over the UART (hours per
+   image), so they have not been run with it. The JTAG loader would cover
+   every image.
+
+Also:
+
+- **V-ROM-CHK-002.** The committed ROM image cannot be rebuilt in CI. It came
+  from GCC 16.1.0 on the cluster, one `andi` shorter than the pinned GCC
+  14.2.0-3 build of the same source. `check_boot_rom.sh` (CI job `boot-rom`)
+  therefore pins both hashes in `sw/boot/boot.ref`. One side effect: RTL
+  simulations run the GCC 14 image, not the silicon one, while GLS runs the
+  silicon image.
+- **`drive_rom_oob` at gate level** read `boot.hex` from the run directory,
+  which only the RTL flow provides, so it crashed. It now falls back to the
+  committed image (the netlist's).
+
+Not verified: none of the CI changes has run on GitHub (no push), and the
+oss-cad-suite download URL and the Linux xPack's ROM hash are untested.
