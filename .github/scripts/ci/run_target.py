@@ -105,6 +105,12 @@ def main():
 
     root = work_root(args.core, args.fusesoc_target)
     log_file = args.out_dir / f"{date_prefix}-{args.name}.log"
+    # Legs that share a core and target share this work root. Remove the last
+    # run's results and coverage first: otherwise a build that fails before cocotb runs
+    # leaves them in place, and this leg is scored on another leg's tests.
+    # (Each GitHub job is a fresh checkout; this matters for local runs.)
+    for stale in ("results.xml", "coverage.dat"):
+        (root / stale).unlink(missing_ok=True)
     exit_code = run_fusesoc(args.core, args.fusesoc_target, args.fusesoc_args, log_file)
 
     results_xml = root / "results.xml"

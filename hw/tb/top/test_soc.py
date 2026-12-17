@@ -1461,11 +1461,19 @@ async def drive_qspi_xip(dut, pads, uart):
     least one fetch transaction streamed more than one word.
     """
     xip_offset, xip_end = 0x1000, 0x1000 + 0x100
-    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS)
+    # Warm start: the PSRAM is still in QPI from before a reset that did not
+    # power it down. qspi_psram_enter_qpi() has to exit QPI (0xF5, decoded as
+    # a QPI command) before the single-bit 0x35, and the rest then runs as
+    # from cold. The other QSPI legs start the PSRAM in SPI mode.
+    psram.device.qpi_mode = True
+    psram.start()
     line = await uart.wait_for("xip:")
     log.info("%s", line.strip())
     await uart.wait_for("QSPI_XIP_DONE")
     await expect_test_result(uart, "qspi_xip")
+    first = [t["opcode"] for t in psram.transactions[:2]]
+    assert first == [0xF5, 0x35], f"warm start: first PSRAM commands {[hex(o) for o in first]}, not Exit then Enter Quad Mode"
     psram.stop()
     psram.device.check_termination()
 
@@ -1475,7 +1483,7 @@ async def drive_qspi_xip(dut, pads, uart):
     longest = max(len(t["read"]) for t in fetches)
     assert longest > 4, f"no streamed fetch: longest fetch read {longest} bytes"
     opcodes = {t["opcode"] for t in psram.transactions}
-    assert opcodes <= {0x35, PSRAM_FAST_READ_QUAD, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    assert opcodes <= {0xF5, 0x35, PSRAM_FAST_READ_QUAD, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
     log.info("QSPI XIP: %d fetch transactions from the routine, longest %d bytes",
              len(fetches), longest)
 

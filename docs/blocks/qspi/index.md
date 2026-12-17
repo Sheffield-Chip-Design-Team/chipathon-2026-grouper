@@ -122,7 +122,20 @@ cycles after a window access returns (FINISH, then the chip-select high time). T
 The APS6404L powers up in single-bit SPI mode. Firmware sends the bare opcode `0x35` (Enter Quad Mode) to the PSRAM
 with `QUAD_MODE` = 0 and `CLKDIV` = 0, and no address or data. When that transaction completes, `STATUS.INIT_DONE` sets and firmware
 switches to `QUAD_MODE` = 1. A later Reset (`0x99`) or Exit Quad Mode (`0xF5`) to the PSRAM returns the device to SPI
-mode and clears `INIT_DONE`. `sw/tests/test_qspi.c` and `sw/tests/test_qspi_mem.c` follow this sequence.
+mode and clears `INIT_DONE`.
+
+A reset of the SoC does not reset the PSRAM: after the reset pin, a debugger reset or a reload through the bootloader
+with the board still powered, it is still in QPI. There the single-bit `0x35` arrives as a 4-bit command (`0xCC`,
+`0xCE`, `0xEC` or `0xEE`, as SIO2/3 are driven high), which the device happens to ignore, and `INIT_DONE` would set
+anyway. So bring-up first sends Exit Quad Mode in QPI (`QUAD_MODE` = 1, bare `0xF5`): a PSRAM in QPI leaves it, and one
+in SPI mode sees two clocks of it and ignores them. The driver's `qspi_psram_enter_qpi()` does the whole sequence, and
+the `qspi_*` firmware tests and the bootloader's PSRAM boot (`psram_bringup()` in `hw/tb/tb_utils/bootloader.py`) use
+it. `sw_qspi_xip` starts the PSRAM model in QPI to cover this.
+
+Board: every GPIO pad resets to an input, so nothing drives either chip select until firmware hands pads 8–14 to the
+QSPI. Fit pull-ups on pads 9 (`CE_N[0]`, PSRAM) and 10 (`CE_N[1]`, NOR): the APS6404L needs CE# high from power-up
+(datasheet section 8.4), and a floating NOR select could let the NOR drive SIO during PSRAM reads. Firmware routes
+pad 10 to the QSPI even when only the PSRAM is used, so the controller then holds it high.
 
 ## Registers
 

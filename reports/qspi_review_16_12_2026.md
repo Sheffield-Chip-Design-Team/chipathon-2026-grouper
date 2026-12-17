@@ -234,7 +234,22 @@ minimums at any CLKDIV. Reads at CLKDIV below about 2 need the input synchronise
 integrity is left to simulation: `test_qspi_stream.py`, `qspi_mem`), the register reset
 values and read-back, and the IRQ.
 
-## Execution speed from the PSRAM (measured, not changed)
+## Adversarial review, round 3 (17 Dec 2026)
+
+Of the RTL as it would tape out (the round-2 fixes included), its decode in `interconnect_ss`, the SIO constraints,
+the driver, `psram.ld`, the PSRAM bring-up and `load_fw.py`. No RTL defect found. Four findings outside it, all fixed:
+
+| # | Severity | Finding | Fix | Check |
+|---|---|---|---|---|
+| R3-1 | Medium | CE#1 (pad 10) left floating: only `test_qspi.c` routed it to the QSPI; the ROM bring-up (`psram_bringup()`, `load_fw.py --psram`) and the `qspi_mem`/`xip`/`dbg`/`bench` tests did not. A NOR on the board could be selected and drive SIO during PSRAM reads. Both selects also float from reset. | Pad 10 is routed in every bring-up; board pull-ups on pads 9 and 10 are documented (block page, bring-up guide). | `sw_qspi_*`, `sw_psram_boot` |
+| R3-2 | Low-Medium | Bring-up assumed the PSRAM was in SPI mode. After a reset that keeps it powered it is in QPI, and the single-bit `0x35` arrives as `0xCC`/`0xCE`/`0xEC`/`0xEE`, ignored only because none is a command; `INIT_DONE` set regardless. | Exit Quad Mode (`0xF5`) is sent in QPI first: `qspi_psram_enter_qpi()` in the driver, `psram_bringup()` for the bootloader. | `sw_qspi_xip` starts the PSRAM model in QPI and requires `0xF5` then `0x35` |
+| R3-3 | Low | The bring-up guide said "QSPI flash on `gpio_8`–`gpio_14`"; `CE_N[0]` is the PSRAM, `CE_N[1]` an optional NOR, in this and the signed-off build. | Guide corrected (`work/lec-check`, local commit `19dd647`). | – |
+| R3-4 | Low | `run_target.py` scored a cocotb leg from `results.xml` in a work root shared with other legs, so a firmware build failure passed on the previous leg's results (GitHub jobs are fresh checkouts; local runs were affected). | Stale `results.xml` and `coverage.dat` are removed before each run. | A leg with a missing firmware now reports 0/1, exit 1 |
+
+Checked and found sound: the window FSM against concurrent manual commands, stream continuation rules, the two-cycle
+error response, NOR write protection, page crossing (Linear Burst crosses the 1 KiB page), the window decode, the SCK
+generated clock and SIO capture window, the loader's verify path, and the JTAG DTM reset (asynchronous on silicon).
+
 
 `sw/tests/test_qspi_bench.c` (CI leg `sw_qspi_bench`) copies the same position-independent
 routines to RAM and to the PSRAM and times them with `mcycle`. Cycles, top-level RTL simulation,

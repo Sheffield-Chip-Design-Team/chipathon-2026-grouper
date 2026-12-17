@@ -82,3 +82,13 @@ bool qspi_command(
 
     return true;
 }
+
+
+bool qspi_psram_enter_qpi(void) {
+    qspi_config(0, true, false);
+    if (!qspi_command(0xF5, false, false, 0, false, 0, false, 0, 1000)) return false;
+    qspi_config(0, false, false);
+    if (!qspi_command(0x35, false, false, 0, false, 0, false, 0, 1000)) return false;
+    qspi_config(0, true, false);
+    return true;
+}

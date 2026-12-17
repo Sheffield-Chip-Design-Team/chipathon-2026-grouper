@@ -80,6 +80,13 @@ qspi_status_t qspi_status(void);
 // data points to the 32-bit word to transmit when read=false.
 // For a read, the received 32-bit word is written back through data.
 // Returns false if the transaction does not complete before timeout_cycles.
+// Put an APS6404L on CE#0 into QPI mode and leave the controller in QPI,
+// mode 0, CLKDIV 0. Exits QPI first (0xF5 sent in QPI): a reset that does not
+// power the PSRAM down leaves it in QPI, where the single-bit 0x35 would arrive
+// as a 4-bit command. A device already in SPI mode sees two SCK of the 0xF5
+// and ignores it. False if either command is refused or times out.
+bool qspi_psram_enter_qpi(void);
+
 bool qspi_command(
     uint8_t opcode,
     bool read,

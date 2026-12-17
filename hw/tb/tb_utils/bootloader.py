@@ -305,10 +305,12 @@ QSPI_STATUS = QSPI_BASE + 0x08
 QSPI_MEM_BASE = 0x8002_0000
 QSPI_MEM_SIZE = 8 * 1024 * 1024
 
-QSPI_PIN_SCK, QSPI_PIN_CE_N0 = 8, 9
+QSPI_PIN_SCK, QSPI_PIN_CE_N0, QSPI_PIN_CE_N1 = 8, 9, 10
 QSPI_PIN_SIO = (11, 12, 13, 14)
 QSPI_SIO_MASK = sum(1 << pin for pin in QSPI_PIN_SIO)
-QSPI_PSRAM_PADS = (1 << QSPI_PIN_SCK) | (1 << QSPI_PIN_CE_N0) | QSPI_SIO_MASK
+# CE#1 as well: the QSPI holds it high, so a NOR on the board stays deselected
+# instead of floating while the PSRAM is in use.
+QSPI_PSRAM_PADS = (1 << QSPI_PIN_SCK) | (1 << QSPI_PIN_CE_N0) | (1 << QSPI_PIN_CE_N1) | QSPI_SIO_MASK
 
 QSPI_CTRL_QUAD = 1 << 2
 QSPI_CMD_START = 1 << 0
@@ -316,6 +318,7 @@ QSPI_STATUS_BUSY = 1 << 0
 QSPI_STATUS_INIT_DONE = 1 << 1
 QSPI_STATUS_ERRORS = 0b111 << 4         # CFG_ERR, WRITE_BLOCKED, ADDR_ERR
 PSRAM_ENTER_QUAD = 0x35
+PSRAM_EXIT_QUAD = 0xF5
 
 # RAM bytes sw/boot/psram.ld leaves for the jump stub (RAM ORIGIN 0x10).
 RAM_STUB_BYTES = 16
@@ -323,11 +326,19 @@ RAM_STUB_BYTES = 16
 
 def psram_bringup():
     """The 'W' writes that put the QSPI and the PSRAM into QPI mode, as
-    (address, [words]) pairs in order."""
+    (address, [words]) pairs in order.
+
+    Exit Quad Mode is sent in QPI first: a reset that does not power the
+    PSRAM down leaves it in QPI, where the single-bit 0x35 would arrive as a
+    4-bit command. A PSRAM already in SPI mode sees two SCK of the 0xF5 and
+    ignores it. Each 'W' takes far longer over the UART than either command,
+    so neither CTRL write lands while the engine is busy."""
     return [
         (GPIO_ALTSEL, [QSPI_PSRAM_PADS]),
         (GPIO_IE, [QSPI_SIO_MASK]),
         (GPIO_SYNC_EN_N, [QSPI_SIO_MASK]),
+        (QSPI_CTRL, [QSPI_CTRL_QUAD]),                          # QPI, CLKDIV 0, mode 0
+        (QSPI_CMD, [(PSRAM_EXIT_QUAD << 16) | QSPI_CMD_START]),   # bare 0xF5 to the PSRAM
         (QSPI_CTRL, [0]),                                       # single-bit, CLKDIV 0, mode 0
         (QSPI_CMD, [(PSRAM_ENTER_QUAD << 16) | QSPI_CMD_START]),  # bare 0x35 to the PSRAM
         (QSPI_CTRL, [QSPI_CTRL_QUAD]),                          # QPI from here on

@@ -29,10 +29,12 @@ with the same ROM. `sw/scripts/build_fw.sh --link psram` links code and read-onl
 (`0x8002_0000`, `sw/boot/psram.ld`); `.data` is copied into RAM at start-up, and `.bss` and the stack stay in RAM. The
 PSRAM is volatile and the ROM does not drive the QSPI, so the host prepares everything with `W`:
 
-1. route pads 8–14 to the QSPI, enable the SIO inputs and bypass their synchronisers (GPIO `ALTSEL`, `IE`,
+1. route pads 8–14 to the QSPI (CE#1 on pad 10 too, so the QSPI holds a NOR's chip select high), enable the SIO inputs and bypass their synchronisers (GPIO `ALTSEL`, `IE`,
    `SYNC_EN_N`);
-2. `CTRL` = 0, then `CMD` = Enter Quad Mode (`0x35`) to the PSRAM, then `CTRL.QUAD_MODE` = 1, and `R` of `STATUS`
-   to check `INIT_DONE`;
+2. `CTRL.QUAD_MODE` = 1 and `CMD` = Exit Quad Mode (`0xF5`), then `CTRL` = 0 and `CMD` = Enter Quad Mode (`0x35`),
+   then `CTRL.QUAD_MODE` = 1 again, and `R` of `STATUS` to check `INIT_DONE`. The `0xF5` matters after a reset that
+   did not power the PSRAM down: it is still in QPI, where the single-bit `0x35` would arrive as a 4-bit command. A
+   PSRAM in SPI mode sees two clocks of the `0xF5` and ignores it;
 3. the image into the window;
 4. `lui t0, 0x80020; jr t0` at RAM word 0, which `psram.ld` leaves free;
 5. `B`. The bank switch resets only the CPU, so the QSPI set-up survives it; the CPU starts at RAM 0 and jumps to

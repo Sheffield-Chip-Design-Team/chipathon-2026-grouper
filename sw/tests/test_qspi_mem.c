@@ -23,7 +23,10 @@
 #define QSPI_SIO_PADS ( \
     (1u << GPIO_PIN_QSPI_SIO0) | (1u << GPIO_PIN_QSPI_SIO1) | \
     (1u << GPIO_PIN_QSPI_SIO2) | (1u << GPIO_PIN_QSPI_SIO3) )
-#define QSPI_PADS ((1u << GPIO_PIN_QSPI_SCK) | (1u << GPIO_PIN_QSPI_CE_N0) | QSPI_SIO_PADS)
+// CE#1 too: the controller holds it high, so a NOR on the board stays
+// deselected rather than floating.
+#define QSPI_PADS ((1u << GPIO_PIN_QSPI_SCK) | (1u << GPIO_PIN_QSPI_CE_N0) | \
+                   (1u << GPIO_PIN_QSPI_CE_N1) | QSPI_SIO_PADS)
 
 #define TOP_WORD ((AHB_QSPI_MEM_SIZE - 4) / 4)
 
@@ -43,11 +46,8 @@ int main(void) {
     // comes back shifted. The bypassed path is timed in the SDC.
     g_wr32(GPIO_SYNC_EN_N_ADDR, QSPI_SIO_PADS);
 
-    // Enter Quad Mode: a bare opcode, which single-bit mode still allows for
-    // the PSRAM. Then QPI, mode 0.
-    qspi_config(0, false, false);
-    G_CHECK(qspi_command(0x35, false, false, 0, false, 0, false, 0, 1000));
-    qspi_config(0, true, false);
+    // Exit QPI (if a warm reset left the PSRAM there), then Enter Quad Mode.
+    G_CHECK(qspi_psram_enter_qpi());
     // MEMCFG resets to the PSRAM with 6 wait cycles, what 0xEB needs.
     G_CHECK(g_rd32(QSPI_MEMCFG_ADDR) == QSPI_MEMCFG(0, 6));
 

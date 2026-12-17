@@ -32,7 +32,10 @@
 #define QSPI_SIO_PADS ( \
     (1u << GPIO_PIN_QSPI_SIO0) | (1u << GPIO_PIN_QSPI_SIO1) | \
     (1u << GPIO_PIN_QSPI_SIO2) | (1u << GPIO_PIN_QSPI_SIO3) )
-#define QSPI_PADS ((1u << GPIO_PIN_QSPI_SCK) | (1u << GPIO_PIN_QSPI_CE_N0) | QSPI_SIO_PADS)
+// CE#1 too: the controller holds it high, so a NOR on the board stays
+// deselected rather than floating.
+#define QSPI_PADS ((1u << GPIO_PIN_QSPI_SCK) | (1u << GPIO_PIN_QSPI_CE_N0) | \
+                   (1u << GPIO_PIN_QSPI_CE_N1) | QSPI_SIO_PADS)
 
 #define XIP_OFFSET  0x1000u           // byte offset of the routine in the PSRAM
 #define DATA_OFFSET 0x2000u           // a word the routine loads
@@ -108,9 +111,8 @@ int main(void) {
     gpio_set_altsel(QSPI_PADS);
     gpio_set_ie(QSPI_SIO_PADS);
     g_wr32(GPIO_SYNC_EN_N_ADDR, QSPI_SIO_PADS);
-    qspi_config(0, false, false);
-    G_CHECK(qspi_command(0x35, false, false, 0, false, 0, false, 0, 1000));
-    qspi_config(0, true, false);
+    // Exit QPI (if a warm reset left the PSRAM there), then Enter Quad Mode.
+    G_CHECK(qspi_psram_enter_qpi());
 
     // Copy the routine and check the copy.
     uint32_t words = (uint32_t)(xip_end - xip_begin);
