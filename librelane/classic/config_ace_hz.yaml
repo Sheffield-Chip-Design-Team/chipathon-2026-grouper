@@ -523,8 +523,11 @@ PDN_CFG: dir::/pdn_cfg.tcl
 #   without moving existing cells (reports/ace_hz_qspi2_17_12_2026/NOTES.md).
 #   62 (with a 0.2 pF CTS target) failed post-GRT legalisation (DPL-0033 at
 #   86.5 %) and found no fewer slew/cap violations than 68 (756/434 vs 737/414).
-#   65 with the old CTS settings is the in-between try.
-PL_TARGET_DENSITY_PCT: 65
+#   65 with the old CTS settings also failed there (7 overlaps at 86.2 %).
+#   Global placement raises 62, 65 and 68 alike to a uniform 0.72 (GPL-0302:
+#   "too low for the available free area"), so on this die the knob has no
+#   effect below 72; back to the signed-off 68.
+PL_TARGET_DENSITY_PCT: 68
 MAX_FANOUT_CONSTRAINT: 32   # was 16. 232 nets exceed fanout 16, and the worst
                             # setup path in job 4315 WAS a fanout tree:
                             # u_grouper_soc_top.rst_n_sync has 996 loads and
