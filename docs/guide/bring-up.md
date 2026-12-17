@@ -1,0 +1,211 @@
+---
+title: "Bench bring-up"
+---
+
+How to bring up a GrouperSoC die on the bench. Each step depends only on the ones before it. If a step fails, the
+table at the end says which part of the chip is suspect. Everything here has been run against the RTL model
+(`fusesoc run --target=bringup sharc:soc_ip:grouper_soc_directed`, [below](#rehearse-it-in-simulation)).
+
+Check first which layout was fabricated: `ace_hz_hzfix_signoff` (`final/` on `main`) or the earlier
+`ace_hz_int_signoff`. [Known issues](../system/known-issues.md) lists what firmware has to do differently on the
+earlier one.
+
+## What you need
+
+| Item | Pads | Notes |
+| --- | --- | --- |
+| Clock source, 10 MHz or slower | `clk` (Schmitt input) | See [clock and baud](#clock-and-baud). |
+| Reset push button, active low | `rst_n` (Schmitt input) | Asynchronous. The release is sequenced on chip. |
+| 3.3 V USB-UART that takes any baud rate (FTDI, CP2102N) | `uart_tx` (out), `uart_rx` (in) | 8N1. The baud follows the clock. |
+| JTAG adapter, for example an FT2232H | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
+| Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
+| Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
+| Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
+| Bench supply with a current readout | `VDD`, `VSS` | |
+
+Every GPIO register resets to 0, so after reset every GPIO pad has its output and its input buffer off. Nothing drives
+the GPIO pads until firmware enables them. So fit pull-ups on the QSPI chip selects, `gpio_9` and `gpio_10`: the
+APS6404L needs CE# high from power-up (datasheet section 8.4), and a NOR whose select floats could drive the SIO lines
+while the PSRAM is read. Firmware should route `gpio_10` to the QSPI even when only the PSRAM is used, so that the
+controller holds it high.
+
+## Clock and baud
+
+The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, so **baud = f<sub>clk</sub> / 520**.
+
+| f<sub>clk</sub> | Baud to set on the host | Notes |
+| --- | --- | --- |
+| 10 MHz | 19231 | Sign-off frequency. Most adapters accept 19200 (0.16% off). |
+| 9.8304 MHz | 18905 | Crystal value |
+| 8 MHz | 15385 | First fallback |
+| 4 MHz | 7692 | |
+| 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
+
+- **Setup.** 10 MHz is the limit at the slow corner (125 °C, 3.0 V), with +0.155 ns of slack and sign-off's ±5%
+  derate. At typical silicon (25 °C, 3.3 V) there is 24 ns of slack. Setup failures go away when the clock is slowed
+  (`reports/signoff_sta_cdc_16_12_2026/REPORT.md`).
+- **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner,
+  and at the fast corner it fails only with an extra 10% derate. If a chip misbehaves the same way at every frequency,
+  suspect hold (or a fault) rather than setup.
+- **JTAG.** Keep TCK at or below f<sub>clk</sub>/10. `grouper.cfg` uses 1 MHz; lower it with the clock
+  (`-c "set ::GROUPER_TCK_KHZ 400"` before `-f grouper.cfg`). Never go above 10 MHz, whatever the core clock:
+  sign-off timed `jtag_tck` as a 100 ns clock.
+
+## Steps
+
+### 1. Power, then the current in reset
+
+Hold `rst_n` low and apply power. In reset the reset controller stops the SoC clock, so the current is leakage plus
+the pads and the ungated clock root: tens of µA in the core. Then release reset. At 10 MHz, the model with default
+switching activity gives about 25 mW (7.5 mA) at typical silicon and 29 mW at the fast corner, pads excluded. Several
+times that, or a current that does not change when reset is released, means stop and look for a short.
+
+### 2. Clock and reset
+
+Probe `clk` at the pad. On release, the controller restarts the clock 8 cycles after the synchronised reset. Nothing
+can be seen of this from outside, except that step 3 works.
+
+### 3. Boot banner: the first sign of life
+
+`uart_tx` idles high from reset. About 2 ms after `rst_n` rises, the bootloader prints `hi\n`:
+
+```bash
+python3 -m serial.tools.miniterm /dev/ttyUSB0 19231
+```
+
+Send a newline: it is echoed back. This proves the clock, the reset sequence, the CPU fetching from the ROM, the AHB
+fabric and the UART, all at once.
+
+### 4. ROM and RAM through the bootloader
+
+[The protocol](../software/bootloader.md) can read any address. Do these three checks:
+
+`R`, `W` and `B` are **binary**: one command byte, then 4-byte big-endian fields (`R addr count`, `W addr count
+words…`). Do not type them in a terminal. The bootloader would read the ASCII as a huge address and count, and
+stream garbage until reset; a stray `B` reboots into whatever is in RAM. Use Python:
+
+```python
+import serial, struct
+s = serial.Serial("/dev/ttyUSB0", 19231, timeout=30)   # 8 KiB each way is ~4 s at this baud
+s.write(b"R" + struct.pack(">II", 0x0, 4)); print(s.read(16).hex(" ", 4))
+
+# RAM: every word except the top 16 bytes, which hold the bootloader's own stack
+n = (0x2000 - 16) // 4
+words = [(0xA5A5A5A5 ^ (i * 0x01010101)) & 0xFFFFFFFF for i in range(n)]
+data = b"".join(struct.pack(">I", w) for w in words)
+s.write(b"W" + struct.pack(">II", 0x4000_0000, n) + data)
+s.write(b"R" + struct.pack(">II", 0x4000_0000, n)); assert s.read(4 * n) == data
+```
+
+- The ROM read returns the first words `40001197 80018193 40002117 fe810113` (`sw/boot/boot.hex`).
+- The RAM pattern covers 0x4000_0000–0x4000_1fef: both banks and every byte lane. That is the RAM before the bank
+  switch. Leave 0x4000_1ff0–0x4000_1fff alone while the bootloader runs.
+- Try a few addresses with walking ones and zeros.
+
+`load_fw.py` reads back every block it writes, so step 6 repeats this check for each image it loads.
+
+### 5. JTAG
+
+The TAP is held in reset with the SoC, so JTAG works only once `rst_n` is high. It doesn't need the CPU to be running.
+
+```bash
+openocd -f interface/ftdi/<adapter>.cfg -f sw/bringup/openocd/grouper.cfg \
+    -c init -c "scan_chain" -c halt -c "reg pc" -c "mdw 0x0 4" -c resume -c shutdown
+```
+
+Expected:
+
+- `scan_chain` shows IDCODE `0x00000067`, with an IR length of 5.
+- `halt` succeeds, and `pc` is in the ROM (0x0–0x3ff) while the bootloader waits.
+- `mdw 0x0 4` shows the same words as step 4. Memory goes through the debug module's system bus access, which works
+  without halting.
+
+If the IDCODE reads back as all ones or all zeros, check TDO, the adapter's I/O voltage and TCK speed. Reading the
+IDCODE involves only the TAP, so it works even with a dead CPU.
+
+There is no SRST pin. OpenOCD's `reset` uses the debug module's ndmreset, which resets the CPU but keeps the bank
+switch and the peripherals. So after a bank switch, `reset` restarts the image in RAM, not the bootloader; pulse
+`rst_n` to get back to the bootloader.
+
+**GDB.** With OpenOCD running (leave out the `shutdown`), attach from another terminal:
+
+```bash
+riscv-none-elf-gdb sw/bringup/build/first_light.elf -ex "target extended-remote :3333"
+```
+
+`load`, breakpoints (software, in RAM; five hardware triggers are also available), `stepi`, and register and
+memory reads all work. OpenOCD leaves the hart halted when GDB detaches, which looks like a dead chip. `grouper.cfg`
+asks it to resume on detach, but that is untested; to be sure, run `monitor resume` before `detach`, as
+`test_bringup.gdb` does against the RTL.
+
+### 6. `first_light`
+
+```bash
+sw/bringup/build.sh
+python sw/scripts/load_fw.py --port /dev/ttyUSB0 --baud 19231 sw/bringup/build/first_light.bin
+```
+
+The program is 120 bytes. It uses no stack and no data, only the UART and the GPIO block.
+
+- It prints `UP`.
+- It turns on every GPIO output, with `gpio_n` = bit n+5 of `mcycle`. So `gpio_n` runs at
+  f<sub>clk</sub>/2<sup>n+6</sup>:
+  - `gpio_0` reads f<sub>clk</sub>/64, 156.25 kHz at 10 MHz, on a frequency counter. This measures the core clock
+    from inside the chip. A single period jitters by one loop pass; the average is exact.
+  - `gpio_19` blinks an LED at about 0.3 Hz.
+- It echoes every byte it receives.
+
+A wrong `gpio_0` frequency means the clock reaching the core is not the clock you think it is.
+
+### 7. Firmware tests
+
+Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <the baud in use>`, then load it with
+`load_fw.py`. Run them in this order, each needing only what the earlier ones proved:
+
+1. `hello_world`
+2. `uart_echo`, `uart_irq` (interrupts)
+3. `gpio_regs`; `gpio_echo` (loop `gpio_n` to `gpio_m` on the board)
+4. `stdlib_*`, `fibonnaci` (the M extension)
+5. `spi_m` (PSRAM on pads 4–7)
+6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14). On a build with the QSPI memory window (`work/qspi-tapeout`), then
+   `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
+
+## When a step fails
+
+| Symptom | Suspect | Next check |
+| --- | --- | --- |
+| Current large and the same in and out of reset | Short or a pad-ring fault | Thermal camera, pad by pad |
+| `uart_tx` not high after reset | Pad ring or UART pad wiring | Probe the pad. Try JTAG (step 5): it needs only the TAP. |
+| `uart_tx` high, no `hi` | Clock, reset sequence, CPU or ROM | JTAG `halt`; `reg pc`. Try a slower clock. |
+| Garbled characters | Baud ≠ f<sub>clk</sub>/520 | Measure `clk`; set the host baud from the table |
+| `hi` but RAM read-back differs | SRAM macro or `ram_ss` | Narrow it to a bank (`0x4000_0000` vs `0x4000_1000`) and a byte lane |
+| IDCODE wrong | TDO pad, adapter I/O voltage, TCK too fast | `adapter speed 100` |
+| `halt` times out, IDCODE right | DMI crossing into the 10 MHz domain | Slower TCK; `dtmcs` read via `riscv dmi_read` |
+| Works at 4 MHz, not at 10 MHz | Setup | Find the highest clean frequency; compare with STA's 10 MHz |
+| Wrong at every frequency | Hold, or a fault | JTAG system-bus reads of peripheral registers to narrow it to a block |
+
+## Rehearse it in simulation
+
+`hw/tb/top/test_bringup.py` runs on the RTL:
+
+- `guide_rw` runs the step-4 Python snippet from this page, unedited, against the ROM bootloader. Keep that snippet
+  runnable: the test extracts it from here.
+- `first_light` is loaded the way `load_fw.py` does it. The test checks the banner, the `gpio_0` and `gpio_3`
+  frequencies and the echo.
+- `openocd` runs real OpenOCD with `sw/bringup/openocd/grouper.cfg` against the model, through
+  `hw/tb/tb_utils/remote_bitbang.py` (`sim.cfg`). It runs examine, halt, a register read, a memory read and write over
+  the system bus, and resume. It is skipped if `openocd` is not on PATH.
+
+```bash
+FUSESOC_REPO_ROOT=$PWD PYTHONPATH=$PWD CROSS=riscv-none-elf- \
+    fusesoc --cores-root . run --no-export --target=bringup sharc:soc_ip:grouper_soc_directed
+git checkout -- sw/boot    # the build_bootloader hook rewrites the committed ROM image for 625000 baud
+```
+
+`run_chip_core_gl.py --jtag` runs the same debug operations on the gate-level netlist (`test_hazard3_gl.py`):
+zero-delay, or with `--sdf`. These run on the ROM bootloader, so no image is loaded at the ROM's 19200 baud. The
+operations are halt, a GPR read, a CSR read through the program buffer, system-bus access to both RAM banks and to
+GPIO, hart reset, ndmreset and dmihardreset.
+
+Hazard3's abstract commands reach GPRs only. CSRs such as `dpc` go through the program buffer (`Jtag.read_csr`). A
+CSR abstract command fails with `cmderr` 2 and leaves `data0` unchanged.

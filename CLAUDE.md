@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**The design is Hazard3, not picorv32.** `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
+**The design is Hazard3, not picorv32.** On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
+SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`). `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
 layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
 The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
 `work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
@@ -28,14 +29,30 @@ firmware selects alternate functions itself.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
 - PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then
   the ECO chain and `librelane/classic/eco/signoff_eco.sh` (see
-  `reports/ace_hz_int_15_12_2026/NOTES.md`), then the PDN bridges. The pin template
-  from `hw/pd/integration/A12/make_ace_hz_def.py` is identical to the organisers'
-  ACE DEF.
+  `reports/ace_hz_hzfix_15_12_2026/NOTES.md`), then the PDN bridges. The pin template
+  is the organisers' ACE DEF, `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`,
+  generated from `info.yaml` by `chipathon2026-integration`.
 - Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
   and inspects the CPU over JTAG.
+- The `default` target of `grouper_soc_directed` simulates the committed boot ROM
+  (`sw/boot/boot.hex`, the image in the layout, checked by `check_mask_rom.sh`;
+  hook `publish_layout_rom.sh`, ROM UART at 19200 baud). `rebuilt_rom` recompiles
+  the bootloader instead, in its own work root: one work root fed two ROM sizes
+  keeps the old model and `$readmemh` fails.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
   after any synthesis change: DRC, LVS and timing were once all clean on a netlist
   that did not boot.
+- Logic equivalence of `final/nl` against the RTL: `hw/pd/lec/run_lec.sh` (after a
+  `SYNTH_ONLY=1` `pnr_slim.sh` run tagged `eqsyn`); see `reports/lec_ace_hz_16_12_2026/REPORT.md`.
+  Rerun it after any ECO.
+- Timing margin under extra OCV derate, constraint coverage, every flop's clock/reset
+  source and the `clk`/`jtag_tck` crossings: `hw/pd/checks/run_sta_derate.sh` and
+  `hw/pd/checks/run_rst_clk_cdc.sh`; see `reports/signoff_sta_cdc_16_12_2026/REPORT.md`.
+  Sign-off already carries a 5% derate (`TIME_DERATING_CONSTRAINT`).
+- Gate-level JTAG (`run_chip_core_gl.py --jtag`, `test_hazard3_gl`), the JTAG image load in
+  `test_chip_core_gl_fw`, metal fill, power and EM, and the bring-up pack (`docs/guide/bring-up.md`,
+  `sw/bringup/`, the `bringup` target): see `reports/gls_physical_bringup_16_12_2026/REPORT.md`.
+  Hazard3's abstract commands reach GPRs only; read CSRs with `Jtag.read_csr` (program buffer).
 
 ## Commands
 
@@ -88,7 +105,7 @@ fusesoc run ahb_qspi_directed
 fusesoc run ahb_spi_s_directed
 ```
 
-`.github/sim-ci-targets.yaml` is the authoritative matrix — it lists every core/target CI runs and which legs are `fail_ok: true` (currently `ahb_uart_mdv` and `ahb_spi_s_directed`). Add a new block's legs there.
+`.github/sim-ci-targets.yaml` is the authoritative matrix — it lists every core/target CI runs and which legs are `fail_ok: true` (none since 2026-12-17). Add a new block's legs there.
 
 `hw/dv/` holds the pyuvm layer: reusable UVCs (`hw/dv/uvc/{ahb3lite,uart,gpio}`) and the `hw/dv/ahb_uart/` suite. `hw/tb/` holds the lighter directed cocotb tests plus shared helpers in `hw/tb/tb_utils/`.
 
@@ -132,7 +149,7 @@ grep -E '_eirq|_estack' sw/build/firmware.map     # stack = _estack - _eirq
 
 ```bash
 make clone-pdk       # fetches wafer-space/gf180mcu into ./gf180mcu (not present by default)
-make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace2.yaml | config.yaml
+make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace_hz.yaml (tapeout) | config.yaml
 make classic-synth / classic-openroad / classic-klayout
 make lint / tb-top / sim-soc FW_TEST=... / test-block BLOCK=... / test-blocks   # fusesoc
 make chip            # padring (chip_top) flow, SLOT=1x1; synthesis verified, PnR not yet run
@@ -195,7 +212,7 @@ Adding a peripheral means a slave port on `ahb_interconnect_ss` (`SLOT_*` localp
 - `hw/rtl/common/` holds reusable building blocks (`clk_div`, `clk_gate`, `clk_out`, `sync`, `pulse_sync`, `small_sync_fifo`, `shift_reg`, `downcounter`) shared across peripherals.
 - `ip/picorv32/` is the team's fork (`Sheffield-Chip-Design-Team/picorv32`), a submodule, and the single source of CPU RTL for **both** flows: FuseSoC resolves `yosys:cpu_ip:picorv32:1.0.0` from `ip/picorv32/picorv32.core` by recursive scan, and the LibreLane configs list `dir::../../ip/picorv32/picorv32.v` directly. Nothing under `librelane/` may reference `fusesoc_libraries/` — that is gitignored tool cache, so a path into it is unpinned and absent on a fresh clone.
 - `hw/pd/` holds the physical-design wrappers: `grouper_soc_chip_core.sv`, `grouper_soc_chip_top.sv`, `slot_defines.svh`, `grouper_soc.sdc`, and `wrappers/sram1024x8_wrapper.sv`.
-- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow; `config_slim.yaml` is 1675×1110, `config_ace2.yaml` is the 2235×2235 ACE2 slot with pins from `hw/pd/integration/A12/`; signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
+- `librelane/classic/` hardens `grouper_soc_chip_core` (macro flow; `config_slim.yaml` is 1675×1110, `config_ace_hz.yaml` is the taped-out 1620×1620 ACE slot build with pins from `hw/pd/integration/A12/project_defs/ACE/`; signs off at 3.3 V across `nom_tt_025C_3v30` / `min_ff_n40C_3v60` / `max_ss_125C_3v00`); `librelane/chip/` is the `chip_top` padring flow with per-slot configs. `final/` holds the last run's saved views (`nl`, `pnl`, `sdf`, `lib`, `spef`, `gds`, …).
 - **The `DRY_RUN` define** (`librelane/classic/dry_run_config.yaml` only) builds a PnR-only variant that omits the SRAM macros entirely: `ahb_ram.sv` becomes counters on the address and data lines, `ahb_rom.sv` shrinks to 64 bytes holding the `sw/dry_run/rom_boot.S` stub, and `ahb_spi_s` is replaced by `ahb_stub_slave`. It characterises area/congestion/timing before the hardened RAM lands — it is not functional, and nothing in simulation should ever define it. That config carries its own `dry_run.sdc` (constraining `chip_core`'s ports, not `chip_top`'s `*_PAD` ones) and `dry_run_pdn_cfg.tcl` (no `sram_grid`).
 
 ### Outstanding RAM work
@@ -306,7 +323,7 @@ Verification after each RTL step:
   The command exits 1 anyway because of an edalize lint-only crash.
 - After step 3, run `block-regression` for uart, spi_s and spi_m.
 - Run `grouper_soc_directed` with `FW_TEST` set to each of `uart_echo`, `gpio_regs`, `spi_m`,
-  `qspi`, `stdlib_*` and `debug_heartbeat`.
+  `qspi` and `stdlib_*` (`debug_heartbeat` is archived in `docs/archive/debug_unit/src/`).
   `gpio_regs` already fails 13/14 on the ALTSEL reset value before any of this; that is not
   caused by this work.
 - For PnR, compare against step 1: cell area, `dffrnq`/`dffq` counts, per-corner hold/setup,

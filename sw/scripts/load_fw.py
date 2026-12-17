@@ -17,6 +17,15 @@ testbench (hw/tb/top/test_soc.py) so the simulated and the real load cannot
 drift apart. Importing it needs the repo installed, which `pip install -e .`
 in the project README already does.
 
+An image linked for the PSRAM (build_fw.sh --link psram) is booted with
+--psram: the loader puts the QSPI and the PSRAM into QPI mode through the
+bootloader's 'W' command, writes the image into the QSPI window, writes a jump
+to it at RAM word 0 and then sends 'B'. The ROM needs no change; see "Booting
+an image from the PSRAM" in hw/tb/tb_utils/bootloader.py.
+
+    FW_TEST=stdlib_mem sw/scripts/build_fw.sh --link psram
+    python sw/scripts/load_fw.py --port /dev/ttyUSB0 --psram sw/build/firmware.bin
+
 Baud must match what the bootloader in the ROM was built with - 19200 unless
 it was built with --baud. build_bootloader.sh records the value it used in
 sw/build/boot/uart_baud.txt.
@@ -173,6 +182,9 @@ def main(argv=None):
                         help=f"must match the ROM's UART_BAUD_RATE (default {DEFAULT_BAUD})")
     parser.add_argument("--addr", type=lambda s: int(s, 0), default=bootloader.RAM_BASE,
                         help="load address, default %(default)#010x (RAM_BASE)")
+    parser.add_argument("--psram", action="store_true",
+                        help="boot a PSRAM-linked image (build_fw.sh --link psram) "
+                             "from the QSPI window; --addr is ignored")
     parser.add_argument("--no-verify", action="store_true",
                         help="skip the readback. Faster, and worth exactly what it costs")
     parser.add_argument("--no-boot", action="store_true",
@@ -189,7 +201,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     words = bootloader.image_words(args.image)
-    bootloader.check_image(words, args.addr)
+    if args.psram:
+        bootloader.check_psram_image(words)
+        args.addr = bootloader.QSPI_MEM_BASE
+    else:
+        bootloader.check_image(words, args.addr)
 
     link = open_port(args.port, args.baud, args.timeout)
 
@@ -199,8 +215,23 @@ def main(argv=None):
         print(f"loading {args.image}: {len(words) * bootloader.WORD_BYTES} bytes "
               f"to {args.addr:#010x}")
 
+    if args.psram:
+        for addr, value in bootloader.psram_bringup():
+            link.write(bootloader.frame_write(addr, value))
+        link.flush()
+        status = read_back(link, bootloader.QSPI_STATUS, 1)[0]
+        complaint = bootloader.psram_status_ok(status)
+        if complaint:
+            raise SystemExit(f"PSRAM bring-up failed: {complaint}")
+        if not args.quiet:
+            print(f"PSRAM in QPI mode (QSPI STATUS {status:#x})")
+
     load(link, words, args.addr, verify=not args.no_verify, quiet=args.quiet,
          dump=args.dump)
+
+    if args.psram:
+        load(link, bootloader.jump_stub(), bootloader.RAM_BASE,
+             verify=not args.no_verify, quiet=True, dump=False)
 
     if args.no_boot:
         if not args.quiet:
@@ -208,7 +239,7 @@ def main(argv=None):
         return 0
 
     if not args.quiet:
-        print("bank switch: rebooting into RAM")
+        print("bank switch: rebooting into RAM" + (", then the PSRAM" if args.psram else ""))
     link.write(bootloader.frame_boot())
     link.flush()
 

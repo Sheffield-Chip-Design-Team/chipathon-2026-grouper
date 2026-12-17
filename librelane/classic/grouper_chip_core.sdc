@@ -152,7 +152,53 @@ set_false_path -from [get_ports {gpio_1_IN gpio_15_IN}]
 # violation that repair_timing cannot close (job 9541 stalled on
 # u_uart_rx.u_sync._0_/D). False path, not multicycle: there is no edge
 # relationship to relax. The sync's stage1 -> stage2 path stays timed.
-set_false_path -from [get_ports {uart_rx gpio_*_IN}]
+#
+# Except the QSPI SIO pads (gpio_11..14 = SIO0..SIO3, hw/rtl/io_ss.sv). To read
+# the PSRAM at CLKDIV 0, as the tCEM policy requires (hw/rtl/qspi/ahb_qspi.sv),
+# firmware bypasses their synchronisers (gpio_sync_en_n), so read data goes
+# from the pad straight into the engine's rx_shift. That is a synchronous,
+# source-synchronous path, not an async one: SCK (gpio_8) falls on HCLK edge
+# T, the PSRAM launches the next data on that falling edge, and the engine
+# samples it on edge T+1 (the rising SCK edge). So it is timed.
+#
+# SCK is described as a clock generated on its pad, HCLK/2 (the CLKDIV 0 rate;
+# slower CLKDIVs only add margin), so STA includes the SCK launch inside
+# chip_core: clock insertion, clk->Q and the route through io_ss to the port.
+# The SIO input delays are then the part outside chip_core, relative to SCK's
+# falling edge:
+#   max: output pad 10 + board 1 + APS6404L tCLQV 7 + board 1 + input pad 3
+#        = 22 ns, rounded up to 30.
+#   min: output pad 2 + device output hold 1 + input pad 1 = 4, rounded down to 2.
+# The pad delays are estimates for the GF180 bidirectional pad at 3.3 V; replace
+# them with the padring's characterised numbers when known. This also times
+# the port -> first synchroniser flop leg of these four pads, which closes
+# trivially at 10 MHz. SCK keeps its own output delay check as an output.
+set qspi_sio_in_ports [get_ports {gpio_11_IN gpio_12_IN gpio_13_IN gpio_14_IN}]
+set async_in_ports [get_ports uart_rx]
+for {set i 0} {$i < 20} {incr i} {
+    if {$i >= 11 && $i <= 14} { continue }
+    set port [get_ports -quiet gpio_${i}_IN]
+    if { [llength $port] > 0 } { set async_in_ports [concat $async_in_ports $port] }
+}
+set_false_path -from $async_in_ports
+create_generated_clock -name qspi_sck -source [get_ports $clock_port] -divide_by 2 [get_ports gpio_8_OUT]
+set_input_delay -max 30 -clock qspi_sck -clock_fall $qspi_sio_in_ports
+set_input_delay -min 2  -clock qspi_sck -clock_fall $qspi_sio_in_ports
+# Only the engine's receive flops and the pad synchronisers sample SIO in step
+# with SCK. Anything else that sees a bypassed SIO pad (a GPIO_IN read by the
+# CPU) samples it asynchronously, like any other GPIO input, so those
+# endpoints stay false paths.
+set sio_async_endpoints {}
+foreach reg [all_registers] {
+    set name [get_full_name $reg]
+    if { ![string match {*u_periph_ss.u_qspi.*} $name] && ![string match {*gen_gpio_sync*} $name] } {
+        lappend sio_async_endpoints $reg
+    }
+}
+if { [llength $sio_async_endpoints] > 0 } {
+    set_false_path -from $qspi_sio_in_ports -to $sio_async_endpoints
+}
+set_false_path -from $qspi_sio_in_ports -to [all_outputs]
 
 # ---------------------------------------------------------------------------
 # Multicycle: global reset tree

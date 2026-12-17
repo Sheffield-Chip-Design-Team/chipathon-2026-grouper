@@ -1,7 +1,7 @@
 #!/bin/bash
 # Synth (with ICG inference) -> tie ICG TE low -> resume through global route (CTS included).
 set -uo pipefail
-CFG=${1:-config_slim.yaml}; TAG=${2:-slim}   # e.g. pnr_slim.sh config_ace2.yaml ace2
+CFG=${1:-config_slim.yaml}; TAG=${2:-slim}   # e.g. pnr_slim.sh config_ace_hz.yaml ace_hz
 export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
 SRC=${SRC:-$(cd "$(dirname "$0")/../.." && pwd)}
 # /foss/designs is read-only inside the scheduler's container, so build from a copy there.
@@ -16,7 +16,12 @@ fi
 cd $REPO || exit 1
 grep -q SYNTH_CLOCKGATE_MIN_WIDTH librelane/classic/$CFG || { echo "stale tree"; exit 1; }
 grep -q GROUPER_LITE hw/pd/grouper_soc_chip_core.sv || { echo "guard: GROUPER_LITE gating missing"; exit 1; }
-grep -q "set_false_path -from \[get_ports {uart_rx gpio_\*_IN}\]" librelane/classic/grouper_chip_core.sdc || { echo "guard: uart_rx false path missing"; exit 1; }
+# uart_rx and the GPIO inputs are async (false path); since the QSPI build the
+# SIO pads gpio_11..14 are timed against the generated SCK instead, so the SDC
+# builds the async list in a loop rather than one get_ports line.
+grep -q "set async_in_ports \[get_ports uart_rx\]" librelane/classic/grouper_chip_core.sdc &&
+  grep -q "set_false_path -from \$async_in_ports" librelane/classic/grouper_chip_core.sdc ||
+  { echo "guard: uart_rx/GPIO false path missing"; exit 1; }
 # Harden the committed boot ROM image. Rebuilding it here used the machine's own
 # compiler (cluster GCC 16.1.0 vs the pinned xPack 14.2.0), so the mask ROM drifted
 # from sw/boot/ (#50, twice). REBUILD_ROM=1 rebuilds it; commit the result.

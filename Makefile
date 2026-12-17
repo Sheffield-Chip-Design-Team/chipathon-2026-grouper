@@ -125,7 +125,7 @@ report-stub-ge: ## Report achieved GE of the sized stubs in a classic run
 # Run inside nix-shell. pnr_slim.sh does synthesis, the clock-gate fix-ups and
 # then place-and-route, so don't call librelane on these configs directly.
 CONFIG ?= config_slim.yaml
-# Run tag: config_slim.yaml -> slim, config_ace2.yaml -> ace2, config.yaml -> full
+# Run tag: config_slim.yaml -> slim, config_ace_hz.yaml -> ace_hz, config.yaml -> full
 TAG ?= $(if $(filter config.yaml,$(CONFIG)),full,$(CONFIG:config_%.yaml=%))
 CLASSIC_ENV = PDK_ROOT=$(PDK_ROOT)
 CLASSIC_OPEN = cd librelane/classic && librelane $(CONFIG) --pdk gf180mcuD --pdk-root $(PDK_ROOT) --manual-pdk --run-tag $(TAG)
@@ -204,8 +204,31 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     soc/periph_ss.sby:soc_waived \
                     soc/periph_ss.sby:soc \
                     soc/periph_ss.sby:bmc \
-                    soc/periph_ss.sby:cover
+                    soc/periph_ss.sby:cover \
+                    soc/periph_ss.sby:qmem \
+                    qspi/ahb_qspi.sby:prove \
+                    qspi/ahb_qspi.sby:generic \
+                    qspi/ahb_qspi.sby:tcem \
+                    qspi/ahb_qspi.sby:live \
+                    qspi/ahb_qspi.sby:cover \
+                    qspi/ahb_qspi.sby:data \
+                    qspi/ahb_qspi.sby:datacover \
+                    spi_m/ahb_spi_m.sby:soc \
+                    spi_m/ahb_spi_m.sby:generic \
+                    spi_m/ahb_spi_m.sby:cover
 FORMAL_KNOWN_FAIL =
+
+# Bounded versions of what is still open unbounded, at fixed depths (hours):
+# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`.
+FORMAL_DEEP_TASKS = cpu/cpu_ss.sby:deep \
+                    qspi/ahb_qspi.sby:live_bmc \
+                    qspi/ahb_qspi.sby:data_bmc
+
+# The subset CI runs on every push (sim-ci.yml's formal job): every task that
+# finishes in about 5 minutes on one core. Left out: qspi tcem (~40 min),
+# live and data (hours); run those with `make formal` or formal_job.sh.
+FORMAL_CI_TASKS   = $(filter-out qspi/ahb_qspi.sby:tcem qspi/ahb_qspi.sby:live \
+                                 qspi/ahb_qspi.sby:data,$(FORMAL_TASKS))
 
 # sby resolves [files] against its working directory, so each task runs from
 # its .sby's own directory.
@@ -220,6 +243,15 @@ endef
 formal: ## Run the formal checks that must pass (sby on PATH)
 	@fail=0; for t in $(FORMAL_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
 .PHONY: formal
+
+formal-ci: ## The fast formal subset CI runs, plus the HREADYOUT cone check
+	@fail=0; $(MAKEFILE_DIR)/hw/formal/hready_cone.sh || fail=1; \
+	  for t in $(FORMAL_CI_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
+.PHONY: formal-ci
+
+formal-deep: ## The slow bounded tasks (FORMAL_DEEP_TASKS)
+	@fail=0; for t in $(FORMAL_DEEP_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
+.PHONY: formal-deep
 
 formal-all: formal ## Also run the formal tasks that track open findings (expected to fail)
 	@for t in $(FORMAL_KNOWN_FAIL); do ( $(run_sby) ) || true; done

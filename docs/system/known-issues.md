@@ -57,9 +57,27 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 
 ## Open
 
+None in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m_bugs.md` has the details):
+
+- SPIM-ISSUE-034/035/036: MOSI hold at `CLKDIV` 0, the mode-3 last edge at deselect, and CPHA=1 bits one edge
+  early (found by `test_rp2040_wire_timing`, [`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003)).
+- SPIM-ISSUE-037/038: a transfer without a command phase sent `0x00` first (data-first: every byte one place
+  late; address-first: the first address byte).
+- SPIM-ISSUE-039: `UNDERRUN` set by every write of three bytes or more.
+- SPIM-ISSUE-040: a `CMD`/`CTRL` store in the cycle after START rewrote the starting transfer, and `BUSY`
+  read 0 in that cycle.
+- SPIM-ISSUE-041: a read consumed a TX byte queued for a later write, which then hung.
+
+Firmware on the current driver (`sw/src/drivers/spi_m/`: mode 0, `CLKDIV` 1, command-first descriptors, the
+TX FIFO primed before START and exactly `len` bytes pushed, `TXN_COMPLETE` awaited before the next `CMD`)
+avoids all of them on silicon. It clears `IRQ_STATUS` at the start of every call, which is also why the SoC
+test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds the re-hardened
+`ace_hz_qspi4_signoff` layout, which includes all of these fixes (`reports/ace_hz_qspi4_17_12_2026/NOTES.md`);
+`final/` on `main` (the hzfix layout) predates them.
+
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
-`project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to `A12_ACE_hz_placeholder.def`;
+`project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
 (`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`).
 

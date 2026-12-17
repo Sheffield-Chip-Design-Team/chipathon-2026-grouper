@@ -4,17 +4,31 @@
 //
 // Timing model
 // ------------
-// spi_clk_en pulses once per SCK *half* period; spi_sck toggles on it. Two
-// derived pulses name the edges:
+// spi_clk_en pulses once per SCK *half* period; spi_sck toggles on it. Each
+// SCK period is a leading edge (idle -> active) then a trailing edge
+// (active -> idle). Two pulses name the clock edge that makes each one:
 //
-//   sck_launch  - the edge that changes MOSI   (leading edge  in CPHA=0,
-//                                               trailing edge in CPHA=1)
-//   sck_sample  - the edge the slave samples on (the other one)
+//   sck_launch (lead_tick)  - this clock edge drives SCK's leading edge
+//   sck_sample (trail_tick) - this clock edge drives SCK's trailing edge
 //
-// A bit is only retired on sck_sample, so every byte occupies exactly 8 full
-// SCK periods (GRPR-SPIM-016) and a phase ends only after the final bit's
-// sampling edge (GRPR-SPIM-014). All phase counters advance on sck_sample and
-// nothing advances on the bare system clock.
+// Every bit retires on its period's trailing edge, in both modes: the phase
+// counters advance there and the master captures MISO there. A slave in
+// CPHA=0 launches MISO on the trailing edge, so the capture sees the bit it
+// held through the period; in CPHA=1 it launched on the leading edge, half a
+// period earlier. Every byte occupies exactly 8 SCK periods (GRPR-SPIM-016)
+// and a phase ends only after its final trailing edge (GRPR-SPIM-014).
+//
+// MOSI is registered and changes only together with an SCK edge, half a
+// period away from the edge the slave samples on (SPIM-ISSUE-034/036):
+//
+//   CPHA=0  slave samples on the leading edge; MOSI changes on the trailing
+//           edge, and the first bit of a phase is set up when it starts.
+//   CPHA=1  slave samples on the trailing edge; MOSI changes on the leading
+//           edge.
+//
+// The divider is held while idle, so CS_N falls a half period before the
+// first SCK edge, and ST_HOLD keeps CS_N low for a half period after the last
+// one (SPIM-ISSUE-025/035).
 
 module spi_m_tx #(
   parameter int DATA_WIDTH = 8,
@@ -52,6 +66,8 @@ module spi_m_tx #(
   output logic                    data_phase,
   output logic                    sck_sample,
   output logic                    sck_launch,
+  output logic                    sck_active,   // SCK is running (divider free to count)
+  output logic                    sck_restart,  // hold the divider: the first data bit was just loaded late
 
   input  logic                    flush_tx_fifo,
   input  logic [DATA_WIDTH-1:0]   tx_data,
@@ -74,6 +90,7 @@ module spi_m_tx #(
     ST_ADDR,
     ST_DUMMY,
     ST_DATA,
+    ST_HOLD,      // CS_N hold: SCK idle for a half period after the last edge
     ST_DONE
   } e_state;
 
@@ -102,8 +119,12 @@ module spi_m_tx #(
 
 
   logic                    sck_tick;
-  logic                    edge_to_active;   // this tick drives SCK idle -> active
-  logic                    edge_to_idle;     // this tick drives SCK active -> idle
+  logic                    lead_tick;        // this tick drives SCK idle -> active
+  logic                    trail_tick;       // this tick drives SCK active -> idle
+  logic                    shifting;         // CMD, ADDR or DATA
+  logic                    tx_drive;         // MOSI carries data this period
+  logic                    tx_bit;
+  logic                    mosi_q;           // CPHA=1: MOSI, updated on leading edges
 
 
   // Load on entry to a shifting phase, and between bytes of ADDR/DATA.
@@ -116,46 +137,40 @@ module spi_m_tx #(
   logic                    tx_hold_valid;
   logic                    fifo_read_r;
 
+  // A write data phase entered before its first byte reached tx_hold.
+  logic                    load_pending;
+  logic                    late_load;
+
 
   // ---------------------------------------------------------------------------
   // SCK generation
   // ---------------------------------------------------------------------------
-  // The divider free-runs, so hold SCK at its idle level and swallow ticks
-  // while idle; the first toggle after CS_N falls is then a full half period
-  // after the transfer starts, giving deterministic CS setup (SPIM-ISSUE-025).
+  // SCK runs only in the four phases. The divider (spi_m_core) is held while
+  // the core is idle and starts counting when a transfer starts, so the first
+  // edge is a full half period after CS_N falls (SPIM-ISSUE-025).
+
+  assign shifting   = (state == ST_CMD) || (state == ST_ADDR) || (state == ST_DATA);
+  assign sck_active = shifting || (state == ST_DUMMY) || (state == ST_HOLD);
 
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       spi_sck <= 1'b0;
-    end else if (state == ST_IDLE || state == ST_DONE) begin
+    end else if (!shifting && (state != ST_DUMMY)) begin
       spi_sck <= cpol;
-    end else if (spi_clk_en && !tx_stall) begin
+    end else if (sck_tick) begin
       spi_sck <= ~spi_sck;
     end
   end
 
-  // Which physical edge is which, per CPHA. In mode 0 (CPHA=0) MOSI is
-  // launched on the trailing edge (back to idle) and sampled on the leading
-  // edge; in mode 3 (CPHA=1) it is the other way round.
-  //
-  // spi_sck is registered, so on the tick that toggles it the OLD level is
-  // still visible here. The tick that drives SCK to its active level is
-  // therefore the one seen while spi_sck still reads the idle level (cpol),
-  // and the pulse lands on the clock edge that performs the transition.
+  // spi_sck is registered, so on the tick that toggles it the old level is
+  // still visible: the tick seen while SCK is idle makes the leading edge.
+  assign sck_tick   = spi_clk_en && !tx_stall && (shifting || state == ST_DUMMY);
+  assign lead_tick  = sck_tick && (spi_sck == cpol);
+  assign trail_tick = sck_tick && (spi_sck != cpol);
 
-  assign sck_tick       = spi_clk_en && !tx_stall &&
-                          (state != ST_IDLE) && (state != ST_DONE);
-
-  // These pulse in the cycle where SCK *holds* the named level, one system
-  // clock after the edge that produced it. Sampling is therefore aligned with
-  // the level a slave sees, not with the transition itself.
-  assign edge_to_active = sck_tick && (spi_sck != cpol);
-  assign edge_to_idle   = sck_tick && (spi_sck == cpol);
-
-  assign sck_sample = cpha ? edge_to_idle   : edge_to_active;
-  assign sck_launch = cpha ? edge_to_active : edge_to_idle;
-
-  assign advance = sck_sample && (state != ST_IDLE) && (state != ST_DONE);
+  assign sck_launch = lead_tick;
+  assign sck_sample = trail_tick;
+  assign advance    = trail_tick;
 
   // ---------------------------------------------------------------------------
   // TX FIFO
@@ -220,9 +235,33 @@ module spi_m_tx #(
   // Only stall when a byte is genuinely still needed. Once the final byte has
   // been loaded into the shift register the holding register is legitimately
   // empty, and stalling there would hang the last byte of every transfer.
-  assign tx_stall    = (state == ST_DATA) && !dir && !tx_hold_valid &&
-                       (data_count != data_len);
-  assign tx_underrun = tx_stall;
+  //
+  // load_pending: a write data phase was entered while tx_hold was empty
+  // (always so for a data-only descriptor, whose refill cannot start before
+  // START, and for a byte pushed after the previous phase ended). The entry
+  // load is then skipped and done late, as soon as the byte arrives
+  // (late_load); SCK stays stopped until then, and the divider restarts from
+  // the load so the first bit still gets a half period of setup. Without this
+  // the entry load took the empty register: the transfer sent 0x00 first and
+  // every byte one place late (one-byte transfers sent only the 0x00).
+  assign late_load   = load_pending && tx_hold_valid;
+  assign tx_stall    = (state == ST_DATA) && !dir &&
+                       (load_pending || (!tx_hold_valid && (data_count != data_len)));
+  assign sck_restart = load_pending;
+  // UNDERRUN means a byte is needed and the TX FIFO has none on its way: not
+  // the two-cycle refill of tx_hold after every load, while the FIFO has data.
+  assign tx_underrun = tx_stall && !tx_hold_valid && tx_empty && !fifo_read_r;
+
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      load_pending <= 1'b0;
+    else if (state == ST_IDLE && !start)
+      load_pending <= 1'b0;
+    else if (enter_data && !dir && !tx_hold_valid)
+      load_pending <= 1'b1;
+    else if (late_load)
+      load_pending <= 1'b0;
+  end
 
   // ---------------------------------------------------------------------------
   // Shift register and bit counter
@@ -231,9 +270,9 @@ module spi_m_tx #(
   shift_reg #(
     .WIDTH          (DATA_WIDTH),
     .LSB_FIRST      (0),          // SPI is MSB first -- GRPR-SPIM-003
-    // Combinational output: the loaded MSB reaches MOSI in the same cycle as
-    // the load, so the first bit is stable before the first sampling edge.
-    .REGISTERED_OUT (0)
+    // Registered output: the bit to send changes on the clock edge that
+    // loads or shifts, which is the edge that makes an SCK transition.
+    .REGISTERED_OUT (1)
   ) u_shift_reg (
     .clk        (clk),
     .rst_n      (rst_n),
@@ -247,12 +286,9 @@ module spi_m_tx #(
     .out        (shift_out)
   );
 
-  // The load presents bit 7 on MOSI, so the first launch edge of a byte must
-  // not shift -- it would consume that bit before the slave ever sampled it.
-  // Shifting starts once the first bit has been sampled, i.e. from
-  // bit_count != 0, and stops after the last bit is retired.
-  assign shift_bit = sck_launch && (bit_count != '0) &&
-                     (state == ST_CMD || state == ST_ADDR || state == ST_DATA);
+  // Move to the next bit as each one retires. After the last bit of a byte
+  // the next byte (or phase) is loaded instead, by shift_load.
+  assign shift_bit = advance && shifting && !last_bit;
 
   assign last_bit = (bit_count == SHIFT_CTR_W'(DATA_WIDTH - 1));
 
@@ -261,7 +297,7 @@ module spi_m_tx #(
       bit_count <= '0;
     else if (shift_load)
       bit_count <= '0;
-    else if (advance && (state == ST_CMD || state == ST_ADDR || state == ST_DATA))
+    else if (advance && shifting)
       bit_count <= last_bit ? '0 : (bit_count + 1'b1);
   end
 
@@ -274,8 +310,11 @@ module spi_m_tx #(
     unique case (next_state)
       ST_CMD:  shift_data = opcode;
       // At a mid-phase byte boundary addr_shift has not yet shifted (it does
-      // so on this same clock edge), so take the next byte directly.
-      ST_ADDR: shift_data = next_byte ? addr_shift[23:16] : addr_shift[31:24];
+      // so on this same clock edge), so take the next byte directly. Entered
+      // straight from IDLE (no command phase), addr_shift is being aligned on
+      // this same edge too, so take the first byte from addr itself.
+      ST_ADDR: shift_data = (state == ST_IDLE) ? addr[8*addr_bytes +: 8] :
+                            next_byte          ? addr_shift[23:16] : addr_shift[31:24];
       ST_DATA: shift_data = tx_hold;
       default: shift_data = '0;
     endcase
@@ -290,10 +329,14 @@ module spi_m_tx #(
                      ((state == ST_ADDR && (addr_count != {1'b0, addr_bytes})) ||
                       (state == ST_DATA && (data_count != data_len)));
 
-  assign shift_load = enter_cmd || enter_addr || enter_data || next_byte;
+  assign shift_load = enter_cmd || enter_addr || enter_data || next_byte || late_load;
 
-  // The loads that consume a byte from the TX FIFO.
-  assign data_load  = enter_data || (next_byte && (state == ST_DATA));
+  // The loads that consume a byte from the TX FIFO: write data phases only.
+  // An entry load with tx_hold empty consumes nothing; late_load takes the
+  // byte instead. A read must not consume a byte prefetched for a later
+  // write (SPIM-ISSUE-041: it was dropped, and that write then hung).
+  assign data_load  = !dir && ((enter_data && tx_hold_valid) ||
+                               (next_byte && (state == ST_DATA)) || late_load);
 
   // ---------------------------------------------------------------------------
   // Phase sequencer
@@ -315,13 +358,13 @@ module spi_m_tx #(
     if (addr_en)             return ST_ADDR;
     else if (dummy_cycles != 0) return ST_DUMMY;
     else if (data_en)        return ST_DATA;
-    else                     return ST_DONE;
+    else                     return ST_HOLD;
   endfunction
 
   function automatic e_state after_addr();
     if (dummy_cycles != 0)   return ST_DUMMY;
     else if (data_en)        return ST_DATA;
-    else                     return ST_DONE;
+    else                     return ST_HOLD;
   endfunction
 
   always_comb begin : next_state_logic
@@ -342,9 +385,13 @@ module spi_m_tx #(
       ST_ADDR:  if (advance && phase_last) next_state = after_addr();
 
       // Dummy cycles are counted in whole SCK periods (SPIM-ISSUE-006).
-      ST_DUMMY: if (advance && phase_last) next_state = data_en ? ST_DATA : ST_DONE;
+      ST_DUMMY: if (advance && phase_last) next_state = data_en ? ST_DATA : ST_HOLD;
 
-      ST_DATA:  if (advance && phase_last) next_state = ST_DONE;
+      ST_DATA:  if (advance && phase_last) next_state = ST_HOLD;
+
+      // SCK is idle; CS_N stays low until the next divider tick, a half
+      // period after the last trailing edge.
+      ST_HOLD:  if (spi_clk_en) next_state = ST_DONE;
 
       ST_DONE:  next_state = ST_IDLE;
 
@@ -401,11 +448,24 @@ module spi_m_tx #(
   
   // Drive MOSI only while actually transmitting; hold low during a read data
   // phase and the dummy phase (SPIM-ISSUE-009).
-  assign spi_mosi = (state == ST_CMD || state == ST_ADDR ||
-                     (state == ST_DATA && !dir)) ? shift_out : 1'b0;
+  assign tx_drive = (state == ST_CMD) || (state == ST_ADDR) ||
+                    ((state == ST_DATA) && !dir);
+  assign tx_bit   = tx_drive && shift_out;
 
-  // CS_N covers the whole transfer including ST_DONE, which gives one SCK
-  // half period of hold after the last sampling edge (SPIM-ISSUE-025).
+  // CPHA=1: the slave samples on the trailing edge, where tx_bit changes, so
+  // MOSI takes the bit half a period earlier, on the leading edge.
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      mosi_q <= 1'b0;
+    else if (state == ST_IDLE)
+      mosi_q <= 1'b0;
+    else if (lead_tick)
+      mosi_q <= tx_bit;
+  end
+
+  assign spi_mosi = cpha ? mosi_q : tx_bit;
+
+  // CS_N covers the whole transfer, ST_HOLD and ST_DONE included.
   assign spi_cs_n = (state == ST_IDLE);
 
   assign busy       = (state != ST_IDLE);

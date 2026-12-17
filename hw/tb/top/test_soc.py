@@ -27,6 +27,7 @@ import logging
 import os
 
 import cocotb
+import cocotb.simulator
 import cocotb.utils
 from cocotb.clock import Clock
 from cocotb.queue import Queue, QueueEmpty
@@ -48,8 +49,9 @@ from hw.tb.models.aps6404l import (
     OP_RESET_EN as APS_OP_RESET_EN,
     OP_WRITE as APS_OP_WRITE,
 )
-from hw.tb.models.spi_psram_pads import PsramPadSlave
+from hw.tb.models.spi_psram_pads import QSPI_SPI_PINS, PsramPadSlave
 from hw.tb.tb_utils import bootloader
+from hw.tb.tb_utils.jtag import ALLRUNNING, Jtag
 from hw.tb.top import trace_decode
 
 log = logging.getLogger("cocotb.soc_tb")
@@ -87,6 +89,38 @@ RX_BAUD = TX_BAUD
 
 TX_BIT_PS = round(1e12 / TX_BAUD)
 RX_BIT_PS = round(1e12 / RX_BAUD)
+
+
+def rom_baud():
+    """The baud the ROM bootloader talks at, if it differs from the image's.
+
+    publish_layout_rom.sh publishes the layout's ROM image, built for 19200,
+    and says so in rom_baud.txt; the image after the bank switch runs at
+    uart_baud.txt's rate. Without the file the two are the same.
+    """
+    try:
+        with open("rom_baud.txt") as handle:
+            return int(handle.readline().strip())
+    except (FileNotFoundError, ValueError):
+        return TX_BAUD
+
+
+ROM_BAUD = rom_baud()
+
+
+def set_uart_baud(baud, tx=True, rx=True):
+    """Retime the TB's UART (tx: the monitor on uart_tx, rx: the driver on
+    uart_rx). The bit period is a whole, even number of simulator steps, so
+    the monitor's half-bit wait is whole too."""
+    global TX_BIT_PS, RX_BIT_PS
+    step_ps = round(10 ** (cocotb.simulator.get_precision() + 12)) * 2
+    period = max(1, round(1e12 / baud / step_ps)) * step_ps
+    if tx:
+        TX_BIT_PS = period
+    if rx:
+        RX_BIT_PS = period
+    log.info("TB baud%s -> %d (bit period %d ps)",
+             "" if tx and rx else " (tx)" if tx else " (rx)", baud, period)
 
 NUM_GPIO = 20
 PAD_MASK = (1 << NUM_GPIO) - 1
@@ -145,10 +179,14 @@ class PadModel:
     async def _run(self):
         while True:
             await RisingEdge(self.dut.clk)
-            oe = int(self.dut.gpio_oe.value)
-            ie = int(self.dut.gpio_ie.value)
-            out = int(self.dut.gpio_out.value)
-            self.dut.gpio_in.value = ie & ((out & oe) | (self.drive & ~oe)) & PAD_MASK
+            self.apply_now()
+
+    def apply_now(self):
+        """Update gpio_in now rather than at the next clock edge."""
+        oe = int(self.dut.gpio_oe.value)
+        ie = int(self.dut.gpio_ie.value)
+        out = int(self.dut.gpio_out.value)
+        self.dut.gpio_in.value = ie & ((out & oe) | (self.drive & ~oe)) & PAD_MASK
 
     def set_pads(self, value, mask=PAD_MASK):
         """Drive `value` onto the pads selected by `mask`."""
@@ -1009,10 +1047,23 @@ async def bring_up(dut):
     dut.uart_rx.value = 1
     dut.gpio_in.value = 0
 
+    dut.jtag_tms.value = 1
+    dut.jtag_tdi.value = 0
+    dut.jtag_tck.value = 0
+
     dut.async_rst_n.value = 1
     await Timer(1, unit="ns")
     dut.async_rst_n.value = 0
-    await Timer(123, unit="ns")
+    # Give TCK edges while reset is held. The JTAG DTM resets asynchronously
+    # from HRESETn, but in simulation its TCK-domain flops only take that reset
+    # on an edge, and without one the first DMI access reports busy
+    # (drive_qspi_dbg). test_hazard3.py's boot() does the same.
+    for _ in range(4):
+        await Timer(10, unit="ns")
+        dut.jtag_tck.value = 1
+        await Timer(10, unit="ns")
+        dut.jtag_tck.value = 0
+    await Timer(43, unit="ns")
     await RisingEdge(dut.clk)
     dut.async_rst_n.value = 1
     await RisingEdge(dut.clk)
@@ -1024,7 +1075,37 @@ async def bring_up(dut):
     uart = UartMonitor(dut)
     uart.start()
 
+    if FW_TEST == "bus_fault":
+        dut._fabric_errors = FabricErrorMonitor(dut)
+        dut._fabric_errors.start()
+
     return pads, uart
+
+
+class FabricErrorMonitor:
+    """Every ERROR response on periph_ss's manager port, with the HREADY,
+    HRESP and HRDATA of each data-phase cycle (sampled mid-cycle)."""
+
+    def __init__(self, dut):
+        self.p = dut.u_grouper_soc_dig_ss.u_periph_ss
+        self.errors = []      # (addr, write, [(hready, hresp, hrdata), ...])
+
+    def start(self):
+        cocotb.start_soon(self._run())
+
+    async def _run(self):
+        p, dp, cycles = self.p, None, []
+        while True:
+            await FallingEdge(p.HCLK)
+            ready = int(p.HREADY.value)
+            if dp is not None:
+                cycles.append((ready, int(p.HRESP.value), int(p.HRDATA.value)))
+                if ready:
+                    if any(c[1] for c in cycles):
+                        self.errors.append((dp[0], dp[1], cycles))
+                    dp, cycles = None, []
+            if ready and (int(p.HTRANS.value) & 2):
+                dp, cycles = (int(p.HADDR.value), int(p.HWRITE.value)), []
 
 
 async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
@@ -1040,7 +1121,8 @@ async def expect_test_result(uart, name, timeout_ms=SIM_TIMEOUT_MS):
 # Firmware that needs the testbench to do something - drive a console, stream
 # GPIO - has its own test below. Everything else only has to run to completion.
 FW_TEST = os.environ.get("FW_TEST", "")
-DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight", "rom_oob")
+DRIVEN_FW = ("uart_echo", "gpio_echo", "qspi", "spi_m", "reset_inflight", "rom_oob", "bus_fault",
+             "gpio_sync")
 
 # Whether the ROM holds the bootloader rather than an application image, which
 # is what the `boot` target builds. The file's presence and content is the
@@ -1114,6 +1196,10 @@ async def test_preloaded_boot(dut):
     ~18 minutes of wall clock for a few seconds, at the cost of not exercising
     the bootloader's 'W' path, which the `boot` target still covers.
     """
+    if ROM_BAUD != TX_BAUD:
+        # The layout's ROM image (publish_layout_rom.sh): talk to it at its
+        # own rate, and switch to the image's at the bank switch.
+        set_uart_baud(ROM_BAUD)
     pads, uart = await bring_up(dut)
     watch_bus_error(dut)
     if os.environ.get("WAVE_WINDOW", "") not in ("", "0"):
@@ -1155,7 +1241,13 @@ async def test_preloaded_boot(dut):
     log.info("preload confirmed through the CPU read path (%d words)", probe)
 
    # log_cpu_state(dut, "before bank switch")
-    await bootloader_boot(dut)
+    if ROM_BAUD != TX_BAUD:
+        # The image can start sending before the 'B' stop bit ends, so the
+        # monitor moves to its rate as soon as the DUT has sampled that bit.
+        await bootloader_boot(dut, on_sampled=lambda: set_uart_baud(TX_BAUD, rx=False))
+        set_uart_baud(TX_BAUD, tx=False)
+    else:
+        await bootloader_boot(dut)
 
     # Debug the bank switch
     await trace_memory_select(dut, cycles=48)
@@ -1178,7 +1270,7 @@ async def test_preloaded_boot(dut):
         raise
 
 
-@soc_test(skip=not ROM_IS_BOOTLOADER or RAM_PRELOAD)
+@soc_test(skip=not ROM_IS_BOOTLOADER or RAM_PRELOAD or os.path.exists("psram_boot.txt"))
 async def test_bootloader_load(dut):
     """The ROM bootloader loads an image into RAM over the UART and runs it.
 
@@ -1205,7 +1297,73 @@ async def test_bootloader_load(dut):
     await score_firmware(dut, pads, uart)
 
 
-@soc_test(skip=FW_TEST in DRIVEN_FW or ROM_IS_BOOTLOADER)
+# The psram_boot target drops psram_boot.txt in the work root: the image is
+# linked for the PSRAM (build_fw.sh --link psram) and booted from there.
+PSRAM_BOOT = os.path.exists("psram_boot.txt")
+
+
+async def psram_boot(dut, uart, image="firmware.bin"):
+    """Boot a PSRAM-linked image through the unmodified ROM bootloader.
+
+    See "Booting an image from the PSRAM" in hw/tb/tb_utils/bootloader.py: the
+    host brings the QSPI and PSRAM up with 'W' writes, loads the image into the
+    window (each word a real QPI write to the PSRAM model), writes a jump to the
+    window at RAM word 0 and sends 'B'. Returns the image's word count.
+    """
+    for addr, words in bootloader.psram_bringup():
+        await bootloader_write(dut, uart, addr, words, verify=False)
+    uart.drain_bytes()
+    with uart.binary_mode():
+        await uart_rx_send_bytes(dut, bootloader.frame_read(bootloader.QSPI_STATUS, 1))
+        raw = await uart.recv_bytes(bootloader.read_response_len(1))
+    status = bootloader.parse_words(raw, 1)[0]
+    complaint = bootloader.psram_status_ok(status)
+    assert complaint is None, complaint
+    log.info("PSRAM in QPI mode (QSPI STATUS %#x)", status)
+
+    words = bootloader.image_words(image)
+    bootloader.check_psram_image(words)
+    log.info("loading %s: %d bytes into the PSRAM window at %#010x",
+             image, len(words) * bootloader.WORD_BYTES, bootloader.QSPI_MEM_BASE)
+    for start, chunk in bootloader.chunks(words, LOAD_CHUNK_WORDS):
+        await bootloader_write(
+            dut, uart, bootloader.QSPI_MEM_BASE + start * bootloader.WORD_BYTES, chunk)
+    await bootloader_write(dut, uart, bootloader.RAM_BASE, bootloader.jump_stub())
+    await bootloader_boot(dut)
+    return len(words)
+
+
+@soc_test(skip=not (ROM_IS_BOOTLOADER and PSRAM_BOOT))
+async def test_psram_boot(dut):
+    """An image linked for the PSRAM boots from it, with the ROM unchanged.
+
+    The `psram_boot` target. The image's own checks run with its code and
+    read-only data fetched from the PSRAM model through the QSPI window; this
+    also checks on the device side that the CPU fetched from where the image
+    was loaded, starting at reset_vec.
+    """
+    pads, uart = await bring_up(dut)
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await uart.wait_for(bootloader.GREETING)
+
+    words = await psram_boot(dut, uart)
+    loaded = len(psram.transactions)
+    await expect_test_result(uart, FW_TEST or "firmware")
+    psram.stop()
+    psram.device.check_termination()
+
+    after = psram.transactions[loaded:]
+    fetches = [t for t in after if t["opcode"] == PSRAM_FAST_READ_QUAD]
+    assert fetches, "nothing was read from the PSRAM after the bank switch"
+    assert fetches[0]["address"] == 0, (
+        f"first fetch after the bank switch was at {fetches[0]['address']:#x}, not reset_vec")
+    top = words * bootloader.WORD_BYTES
+    assert all(t["address"] < top for t in fetches), "fetch outside the loaded image"
+    assert {t["opcode"] for t in after} <= {PSRAM_FAST_READ_QUAD}, "the image wrote to the PSRAM"
+    log.info("PSRAM boot: %d reads from the PSRAM after the bank switch", len(fetches))
+
+
+@soc_test(skip=FW_TEST in DRIVEN_FW or ROM_IS_BOOTLOADER or PSRAM_BOOT)
 async def test_firmware_runs(dut):
     """Any self-checking firmware reaches TEST_RESULT: PASS.
 
@@ -1303,46 +1461,198 @@ async def drive_gpio_patterns(dut, pads, uart):
     await expect_test_result(uart, "gpio_echo")
 
 
+async def qspi_capture(coro, what, timeout_ms=SIM_TIMEOUT_MS):
+    try:
+        return await with_timeout(coro, timeout_ms, "ms")
+    except SimTimeoutError:
+        raise AssertionError(f"no QSPI traffic for {what} within {timeout_ms} ms "
+                             f"(was the driver started after the firmware sent it?)") from None
+
+
 async def drive_qspi(dut, uart):
     """Verify CPU-driven QSPI traffic reaches the external pads."""
 
-    # First transaction from test_qspi.c:
-    # bare 0x35 command in single-bit SPI mode.
-    opcode = await capture_single_spi_byte(dut)
-
-    log.info(
-        "QSPI single-bit command: 0x%02x",
-        opcode,
-    )
-
+    # First transaction from test_qspi.c: bare 0x35 command in single-bit SPI mode.
+    # Bounded: a driver started after the firmware's first transaction would
+    # otherwise wait for a chip select that never comes, forever (a gate-level
+    # run once sat 13 hours past the firmware's own PASS).
+    opcode = await qspi_capture(capture_single_spi_byte(dut), "the single-bit 0x35 command")
+    log.info("QSPI single-bit command: 0x%02x", opcode)
     assert opcode == 0x35
 
-    # Second transaction:
-    # A5 + 123456 + C3 in quad mode.
-    groups = await capture_quad_transaction(
-        dut,
-        groups=10,
-    )
-
-    log.info(
-        "QSPI quad groups: %s",
-        " ".join(f"{x:x}" for x in groups),
-    )
+    # Second transaction: A5 + 123456 + 11223344 in quad mode.
+    # AHB byte lane 0 is the lowest addressed byte, so the QSPI wire bytes are
+    # 44 33 22 11 while each byte remains MSB-first on SIO[3:0].
+    groups = await qspi_capture(capture_quad_transaction(dut, groups=16), "the quad A5 transaction")
+    log.info("QSPI quad groups: %s", " ".join(f"{x:x}" for x in groups))
 
     expected = [
-        0xA, 0x5,              # opcode A5
-        0x1, 0x2, 0x3,
-        0x4, 0x5, 0x6,        # address 123456
-        0xC, 0x3,              # data C3
+        0xA, 0x5,                                # opcode A5
+        0x1, 0x2, 0x3, 0x4, 0x5, 0x6,          # address 123456
+        0x4, 0x4, 0x3, 0x3, 0x2, 0x2, 0x1, 0x1,  # data 11223344 -> 44 33 22 11
     ]
 
-    assert groups == expected, (
-        f"QSPI transaction mismatch: "
-        f"got {groups}, expected {expected}"
-    )
+    assert groups == expected, f"QSPI transaction mismatch: got {groups}, expected {expected}"
 
     await uart.wait_for("QSPI_TRANSACTION_DONE")
     await expect_test_result(uart, "qspi")
+
+async def drive_qspi_mem(dut, pads, uart):
+    """sw/tests/test_qspi_mem.c: the CPU reaches an APS6404L only through the QSPI memory window.
+
+    The firmware checks its own read-back; this checks the device side, so a
+    controller that read back what it wrote while putting it at the wrong
+    PSRAM address, or in the wrong byte order, still fails.
+    """
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await uart.wait_for("QSPI_MEM_DONE")
+    await expect_test_result(uart, "qspi_mem")
+    psram.stop()
+    psram.device.check_termination()
+
+    mem = psram.device.memory
+    def word(addr):
+        return int.from_bytes(bytes(mem.get(addr + i, 0) for i in range(4)), "little")
+    expected = {0x100 + 4 * i: 0xA5000000 | (i * 0x00010203) for i in range(4)}
+    expected.update({0x200: 0x44332211, 0x204: 0xCAFEBEEF, 0x7FFFFC: 0x5A5A1234})
+    for addr, value in expected.items():
+        assert word(addr) == value, (
+            f"PSRAM 0x{addr:06x} holds 0x{word(addr):08x}, expected 0x{value:08x}")
+
+    # QPI only (tCEM): Enter Quad Mode once, then Fast Read Quad and Write.
+    assert psram.transactions[0]["opcode"] == 0x35, "first command is not Enter Quad Mode"
+    assert psram.device.qpi_mode
+    opcodes = sorted({t["opcode"] for t in psram.transactions})
+    assert set(opcodes) <= {0x35, 0xEB, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    log.info("QSPI window: %d PSRAM transactions over %d CS# windows, %d SCK cycles; opcodes %s",
+             len(psram.transactions), psram.cs_windows, psram.sck_cycles,
+             " ".join(f"0x{o:02x}" for o in opcodes))
+
+
+QSPI_MEM = 0x8002_0000          # AHB_QSPI_MEM_BASE
+QSPI_REGS = 0x8000_5000         # AHB_QSPI_BASE
+PSRAM_FAST_READ_QUAD = 0xEB
+
+
+def psram_word(psram, addr):
+    mem = psram.device.memory
+    return int.from_bytes(bytes(mem.get(addr + i, 0) for i in range(4)), "little")
+
+
+async def drive_qspi_xip(dut, pads, uart):
+    """sw/tests/test_qspi_xip.c: Hazard3 runs a routine copied into the PSRAM.
+
+    The firmware checks the routine's result; this checks the device side:
+    the code was fetched with Fast Read Quad from where it was copied, and at
+    least one fetch transaction streamed more than one word.
+    """
+    xip_offset, xip_end = 0x1000, 0x1000 + 0x100
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS)
+    # Warm start: the PSRAM is still in QPI from before a reset that did not
+    # power it down. qspi_psram_enter_qpi() has to exit QPI (0xF5, decoded as
+    # a QPI command) before the single-bit 0x35, and the rest then runs as
+    # from cold. The other QSPI legs start the PSRAM in SPI mode.
+    psram.device.qpi_mode = True
+    psram.start()
+    line = await uart.wait_for("xip:")
+    log.info("%s", line.strip())
+    await uart.wait_for("QSPI_XIP_DONE")
+    await expect_test_result(uart, "qspi_xip")
+    first = [t["opcode"] for t in psram.transactions[:2]]
+    assert first == [0xF5, 0x35], f"warm start: first PSRAM commands {[hex(o) for o in first]}, not Exit then Enter Quad Mode"
+    psram.stop()
+    psram.device.check_termination()
+
+    fetches = [t for t in psram.transactions
+               if t["opcode"] == PSRAM_FAST_READ_QUAD and xip_offset <= t["address"] < xip_end]
+    assert fetches, "no PSRAM reads from the routine's address range"
+    longest = max(len(t["read"]) for t in fetches)
+    assert longest > 4, f"no streamed fetch: longest fetch read {longest} bytes"
+    opcodes = {t["opcode"] for t in psram.transactions}
+    assert opcodes <= {0xF5, 0x35, PSRAM_FAST_READ_QUAD, APS_OP_WRITE}, f"unexpected opcodes {opcodes}"
+    log.info("QSPI XIP: %d fetch transactions from the routine, longest %d bytes",
+             len(fetches), longest)
+
+
+async def drive_qspi_bench(dut, pads, uart):
+    """sw/tests/test_qspi_bench.c: the same routines timed from RAM and from the
+    PSRAM. The firmware checks the results and prints the cycle counts (logged
+    with the UART output); this attaches the PSRAM."""
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await expect_test_result(uart, "qspi_bench", timeout_ms=60)
+    psram.stop()
+
+
+async def drive_qspi_dbg(dut, pads, uart):
+    """sw/tests/test_qspi_dbg.c: the debugger reads and writes the QSPI window
+    through Hazard3's System Bus Access, while the CPU runs and while halted."""
+    pattern, flag, word1, word2 = 0x100 * 4, 0x180 * 4, 0x181 * 4, 0x182 * 4
+    flag1, flag2 = 0xD0D0F1A9, 0xD0D0F1AA
+    ctrl_quad = 1 << 2
+    status_cfg_err = 1 << 4
+
+    for sig in (dut.jtag_tck, dut.jtag_tms, dut.jtag_tdi):
+        sig.value = 0
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    jtag = Jtag(dut)
+
+    async def sba_read(addr):
+        value = await jtag.sba_read(addr)
+        assert await jtag.sba_check() == 0, f"sberror reading {addr:#x}"
+        return value
+
+    async def sba_write(addr, value):
+        await jtag.sba_write(addr, value)
+        assert await jtag.sba_check() == 0, f"sberror writing {addr:#x}"
+
+    # Phase 1: the CPU is polling the flag in the PSRAM.
+    await uart.wait_for("QSPI_DBG_PHASE1")
+    await jtag.open_dm()
+    assert await jtag.status(ALLRUNNING), "hart not running in phase 1"
+    for i in range(4):
+        got = await sba_read(QSPI_MEM + pattern + 4 * i)
+        want = (0x600DF00D + i * 0x01010101) & 0xFFFFFFFF
+        assert got == want, f"SBA read of pattern word {i}: {got:#010x}, expected {want:#010x}"
+    await sba_write(QSPI_MEM + word1, 0x5EED0001)
+    await sba_write(QSPI_MEM + flag, flag1)
+    log.info("QSPI debug: SBA read and write of the window while the CPU polls it")
+
+    # Phase 2: halted.
+    await uart.wait_for("QSPI_DBG_PHASE2")
+    await jtag.halt()
+    assert await sba_read(QSPI_MEM + pattern) == 0x600DF00D
+    await sba_write(QSPI_MEM + word2, 0x5EED0002)
+    assert await sba_read(QSPI_MEM + word2) == 0x5EED0002
+
+    # Make the window refuse the access (PSRAM at CLKDIV 1): the AHB ERROR
+    # reaches the debugger as sberror = 2 (bad address), not a hang.
+    ctrl = await sba_read(QSPI_REGS + 0x00)
+    assert ctrl == ctrl_quad, f"CTRL = {ctrl:#x}"
+    before = len(psram.transactions)
+    await sba_write(QSPI_REGS + 0x00, ctrl_quad | (1 << 8))
+    await jtag.sba_read(QSPI_MEM + pattern)
+    assert await jtag.sba_check() == 2, "refused window read did not set sberror"
+    assert len(psram.transactions) == before, "refused window read reached the PSRAM"
+    await jtag.sba_clear_error()
+    assert await jtag.sba_check() == 0
+    await sba_write(QSPI_REGS + 0x00, ctrl)
+    status = await sba_read(QSPI_REGS + 0x08)
+    assert status & status_cfg_err, f"STATUS {status:#x}: CFG_ERR not set by the refused read"
+    await sba_write(QSPI_REGS + 0x08, status_cfg_err)
+    assert not (await sba_read(QSPI_REGS + 0x08)) & status_cfg_err
+    log.info("QSPI debug: refused window read gave sberror 2 and CFG_ERR")
+
+    await sba_write(QSPI_MEM + flag, flag2)
+    await jtag.resume()
+
+    await uart.wait_for("QSPI_DBG_DONE")
+    await expect_test_result(uart, "qspi_dbg")
+    psram.stop()
+    psram.device.check_termination()
+    assert psram_word(psram, word1) == 0x5EED0001
+    assert psram_word(psram, word2) == 0x5EED0002
+    assert psram_word(psram, flag) == flag2
+
 
 async def drive_spi_m(dut, pads, uart):
     """Run sw/tests/test_spi_m.c against an APS6404L model on the pads.
@@ -1454,7 +1764,14 @@ async def drive_rom_oob(dut, uart):
     """
     import zlib
 
-    with open("boot.hex") as handle:
+    # RTL runs get boot.hex in the work root from the build_bootloader hook.
+    # A gate-level run has none: its ROM is the image hardened into the
+    # netlist, which is the committed sw/boot/boot.hex (#50).
+    path = "boot.hex"
+    if not os.path.exists(path):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                            "sw", "boot", "boot.hex")
+    with open(path) as handle:
         image = [int(line, 16) for line in handle if line.strip()]
     assert len(image) < ROM_WINDOW_WORDS, (
         f"the image fills the ROM window ({len(image)} words): nothing to test"
@@ -1469,6 +1786,79 @@ async def drive_rom_oob(dut, uart):
         f"ROM window CRC {got:08x}, expected {expected:08x}: the {len(image)}-word "
         f"image followed by {ROM_WINDOW_WORDS - len(image)} zero words"
     )
+
+
+async def drive_bus_fault(dut, uart):
+    """sw/tests/test_bus_fault.c (V-IC-CHK-006): the firmware sees the access
+    faults; here the bus must show the two-cycle ERROR with HRDATA = 0xBAADBEEF
+    (GRPR-IC-004/005), and nothing else may error."""
+    await expect_test_result(uart, "bus_fault")
+    errors = dut._fabric_errors.errors
+    got = [(a, w) for a, w, _ in errors]
+    assert got == [(0x8000_7000, 0), (0x8000_8000, 1)], (
+        f"ERROR responses at {[(hex(a), w) for a, w in got]}, expected a read of "
+        f"0x80007000 and a write of 0x80008000"
+    )
+    for addr, write, cycles in errors:
+        shape = [(r, e) for r, e, _ in cycles]
+        assert shape == [(0, 1), (1, 1)], (
+            f"{addr:#x}: data phase {shape}, expected the two-cycle ERROR [(0, 1), (1, 1)]"
+        )
+        if not write:
+            data = [d for _, _, d in cycles]
+            assert all(d == 0xBAAD_BEEF for d in data), (
+                f"{addr:#x}: HRDATA {[hex(d) for d in data]} in the ERROR, expected 0xbaadbeef"
+            )
+
+
+async def drive_gpio_sync(dut, pads, uart):
+    """sw/tests/test_gpio_sync.c: V-GPIO-STM-001/CHK-001, V-CRG-CHK-005.
+
+    Each change is made at a random point in the clock period (never on an
+    edge) and timed at gpio_in_dig, the value GPIO_IN reads (it is
+    combinational from there to HRDATA). A bypassed pad (0-3) must show it
+    before the next clock edge; a synchronised one (15-18) must not show it
+    after the first edge and must show it after the second.
+    """
+    import random
+
+    rng = random.Random(1217)
+    bypass, synced = list(range(0, 4)), list(range(15, 19))
+    await uart.wait_for("gpio_sync: ready")
+    await ClockCycles(dut.clk, 4)
+    phases = set()
+    for n in range(64):
+        pad = (bypass + synced)[n % 8]
+        await RisingEdge(dut.clk)
+        period_ps = int(CLK_PERIOD_NS * 1000)
+        frac = rng.randint(1, period_ps // 100 - 1) * 100        # 100 ps grid (sim precision), never on an edge
+        phases.add(frac * 10 // period_ps)                      # tenth of the period
+        await Timer(frac, unit="ps")
+        new = 1 - ((int(dut.gpio_in.value) >> pad) & 1)
+        pads.set_pads(new << pad, 1 << pad)
+        pads.apply_now()
+        await Timer(100, unit="ps")
+        seen = []
+        for _ in range(3):
+            seen.append((int(dut.gpio_in_dig.value) >> pad) & 1)
+            await RisingEdge(dut.clk)
+            await Timer(100, unit="ps")
+        seen.append((int(dut.gpio_in_dig.value) >> pad) & 1)
+        # seen[k]: after k clock edges
+        if pad in bypass:
+            assert seen[0] == new, f"pad {pad} (bypassed): GPIO_IN did not follow at once ({seen})"
+        else:
+            assert seen[:2] == [1 - new, 1 - new] and seen[2] == new, (
+                f"pad {pad} (synchronised): GPIO_IN after 0/1/2/3 edges {seen}, expected the "
+                f"new value {new} from the second edge"
+            )
+    assert len(phases) >= 8, f"changes landed in only {len(phases)} tenths of the clock period"
+    # Park the pattern the firmware checks.
+    pads.set_pads(0xA | (0x5 << 15), 0xF | (0xF << 15))
+    pads.apply_now()
+    await ClockCycles(dut.clk, 4)
+    await uart_rx_send_str(dut, "x")
+    await expect_test_result(uart, "gpio_sync")
 
 
 async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
@@ -1492,12 +1882,24 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_gpio_patterns(dut, pads, uart)
     elif FW_TEST == "qspi":
         await drive_qspi(dut, uart)
+    elif FW_TEST == "qspi_mem":
+        await drive_qspi_mem(dut, pads, uart)
+    elif FW_TEST == "qspi_xip":
+        await drive_qspi_xip(dut, pads, uart)
+    elif FW_TEST == "qspi_dbg":
+        await drive_qspi_dbg(dut, pads, uart)
+    elif FW_TEST == "qspi_bench":
+        await drive_qspi_bench(dut, pads, uart)
     elif FW_TEST == "spi_m":
         await drive_spi_m(dut, pads, uart)
     elif FW_TEST == "reset_inflight":
         await drive_reset_inflight(dut, pads, uart)
     elif FW_TEST == "rom_oob":
         await drive_rom_oob(dut, uart)
+    elif FW_TEST == "bus_fault":
+        await drive_bus_fault(dut, uart)
+    elif FW_TEST == "gpio_sync":
+        await drive_gpio_sync(dut, pads, uart)
     else:
         await expect_test_result(uart, FW_TEST or "firmware", timeout_ms=timeout_ms)
 

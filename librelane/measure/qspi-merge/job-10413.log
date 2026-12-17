@@ -1,0 +1,10 @@
+LIB=/foss/pdks/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00.lib
+RESULT old ahb_qspi area_um2=30129.120000 cells= flops=207
+RESULT old interconnect_ss area_um2=4963.347200 cells= flops=7
+RESULT new ahb_qspi area_um2=66738.470400 cells= flops=422
+RESULT new interconnect_ss area_um2=5297.017600 cells= flops=7
+     of which used for sequential elements: 31501.120000 (47.20%)
+
+End of script. Logfile hash: af20ecbbe8, time: 1.23s, user: 0.51s, system: 0.03s, MEM: 61.02 MB peak
+Yosys 0.70 (git sha1 28ba3cb92, Release, GNU /usr/bin/c++ 13.3.0)
+Time spent: 69% 2x abc (1 sec), 6% 29x opt_clean (0 sec), ...

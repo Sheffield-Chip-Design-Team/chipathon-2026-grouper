@@ -1103,6 +1103,57 @@ async def test_rx_error_irq_pulses(dut):
     assert await err_watch, "rx_error_irq did not pulse for a framing error"
 
 
+@cocotb.test()
+async def test_pending_levels(dut):
+    """V-UART-CHK-020 (GRPR-UART-030): the level outputs Hazard3 takes as
+    irq[1:0]. rx_pending is high exactly while the RX FIFO holds data, through
+    any number of cycles, and drops with the read that empties it.
+    error_pending sets on a framing error, holds, is not cleared by an RXDATA
+    read, and clears on a STATUS read."""
+    cocotb.start_soon(Clock(dut.HCLK, CLK_PERIOD_NS, "ns").start())
+    await reset_dut(dut)
+    assert int(dut.rx_pending.value) == 0, "rx_pending set out of reset"
+    assert int(dut.error_pending.value) == 0, "error_pending set out of reset"
+
+    clk_div = clk_div_for_baud(BAUD_RATE, CLK_PERIOD_NS)
+    bp = bit_period_ns(clk_div)
+    await set_ctrl(dut, clk_div)
+
+    # Two good bytes: rx_pending is a level, not a pulse.
+    await drive_rx_frame(dut, 0x31, bp)
+    await drive_rx_frame(dut, 0x32, bp)
+    await Timer(bp * 2, "ns")
+    for _ in range(50):
+        await FallingEdge(dut.HCLK)
+        assert int(dut.rx_pending.value) == 1, "rx_pending dropped with two bytes queued"
+    assert int(dut.error_pending.value) == 0, "error_pending set by good bytes"
+
+    data, _ = await ahb_read(dut, ADDR_RXDATA)
+    assert data == 0x31, f"first RX byte 0x{data:02x}"
+    await ClockCycles(dut.HCLK, 2)
+    assert int(dut.rx_pending.value) == 1, "rx_pending dropped with one byte still queued"
+    data, _ = await ahb_read(dut, ADDR_RXDATA)
+    assert data == 0x32, f"second RX byte 0x{data:02x}"
+    await ClockCycles(dut.HCLK, 2)
+    assert int(dut.rx_pending.value) == 0, "rx_pending still high with the RX FIFO empty"
+
+    # A framing error: error_pending holds until STATUS is read.
+    await drive_rx_frame(dut, 0x7E, bp, stop_bit=0)
+    dut.uart_rx.value = 1
+    await Timer(bp * 2, "ns")
+    for _ in range(50):
+        await FallingEdge(dut.HCLK)
+        assert int(dut.error_pending.value) == 1, "error_pending is not a held level"
+    while int(dut.rx_pending.value):                # whatever the bad frame queued
+        await ahb_read(dut, ADDR_RXDATA)
+    await ClockCycles(dut.HCLK, 2)
+    assert int(dut.error_pending.value) == 1, "an RXDATA read cleared error_pending"
+    status = await read_status(dut)
+    assert status & STATUS_RX_FRAME_ERROR, f"no frame error in STATUS ({describe_status(status)})"
+    await ClockCycles(dut.HCLK, 2)
+    assert int(dut.error_pending.value) == 0, "error_pending did not clear on a STATUS read"
+
+
 # ==========================================================================
 # GRPR-UART-008 - TX_BREAK
 # ==========================================================================

@@ -1,0 +1,15 @@
+# V-ROM-CHK-002: the ROM image and the source it came from (#50).
+# sw/scripts/check_boot_rom.sh reads this file.
+#
+# layout   md5 of sw/boot/boot.vmem: the image hardened into the layout
+#          (GCC 16.1.0 on the cluster, commit 4431a18).
+# gcc14    md5 of boot.vmem rebuilt from the same source with the CI
+#          toolchain (.github/riscv-toolchain-version, xPack 14.2.0-3).
+#          It differs from the layout image by one redundant andi; GCC 16
+#          is not available to CI, so this hash stands in for "the source
+#          has not changed since the layout image was made".
+#
+# If the bootloader source changes on purpose, rebuild the ROM
+# (REBUILD_ROM=1 in pnr_slim.sh), re-harden, and update both lines.
+layout 5c4d4f242a85fd02890cac147238fc91
+gcc14  1263d5cc769d264e24b5c04ea7ad723f
