@@ -33,6 +33,11 @@ firmware selects alternate functions itself.
   generated from `info.yaml` by `chipathon2026-integration`.
 - Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
   and inspects the CPU over JTAG.
+- The `default` target of `grouper_soc_directed` simulates the committed boot ROM
+  (`sw/boot/boot.hex`, the image in the layout, checked by `check_mask_rom.sh`;
+  hook `publish_layout_rom.sh`, ROM UART at 19200 baud). `rebuilt_rom` recompiles
+  the bootloader instead, in its own work root: one work root fed two ROM sizes
+  keeps the old model and `$readmemh` fails.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
   after any synthesis change: DRC, LVS and timing were once all clean on a netlist
   that did not boot.
@@ -317,7 +322,7 @@ Verification after each RTL step:
   The command exits 1 anyway because of an edalize lint-only crash.
 - After step 3, run `block-regression` for uart, spi_s and spi_m.
 - Run `grouper_soc_directed` with `FW_TEST` set to each of `uart_echo`, `gpio_regs`, `spi_m`,
-  `qspi`, `stdlib_*` and `debug_heartbeat`.
+  `qspi` and `stdlib_*` (`debug_heartbeat` is archived in `docs/archive/debug_unit/src/`).
   `gpio_regs` already fails 13/14 on the ALTSEL reset value before any of this; that is not
   caused by this work.
 - For PnR, compare against step 1: cell area, `dffrnq`/`dffq` counts, per-corner hold/setup,

@@ -129,6 +129,11 @@ module ahb_spi_m #(
   // Core interface
   logic                       spi_start;
   logic                       spi_busy;
+  // Busy as software sees it: the core is running, or START was accepted and
+  // the core has not left IDLE yet (SPIM-ISSUE-040). STATUS.BUSY, and the
+  // refusal of CTRL/CMD writes, cover that cycle too.
+  logic                       xfer_busy;
+  assign xfer_busy = spi_busy || spi_start;
   logic                       spi_done;
   logic [7:0]                 rx_data;
   logic                       rx_full;
@@ -291,7 +296,7 @@ module ahb_spi_m #(
             // is refused, in its second cycle, from the registered check.
             if (cfg_stall) begin
               // first cycle: nothing lands yet
-            end else if (spi_busy || (byte_select_r[0] && cfg_bad_r)) begin
+            end else if (xfer_busy || (byte_select_r[0] && cfg_bad_r)) begin
               int_cfg_err <= 1'b1;
             end else begin
               if (byte_select_r[0]) begin
@@ -309,8 +314,11 @@ module ahb_spi_m #(
 
           ADDR_CMD: begin
             // A CMD write while BUSY, or START while the block is disabled,
-            // is a configuration error and changes nothing.
-            if (spi_busy || (byte_select_r[0] && HWDATA[0] && !ctrl_enable)) begin
+            // is a configuration error and changes nothing. BUSY includes
+            // the cycle START is registered but the core is still idle
+            // (spi_start): a CMD store there would rewrite the descriptor
+            // of the transfer that is just starting (SPIM-ISSUE-040).
+            if (xfer_busy || (byte_select_r[0] && HWDATA[0] && !ctrl_enable)) begin
               int_cfg_err <= 1'b1;
             end else begin
               {cmd_len, cmd_dummy, cmd_dir, cmd_data_en, cmd_addr_bytes,
@@ -498,7 +506,7 @@ module ahb_spi_m #(
             rx_empty,           // 3
             tx_full,            // 2
             tx_empty,           // 1
-            spi_busy            // 0
+            xfer_busy           // 0
         };
 
         ADDR_INT_STS: HRDATA = {

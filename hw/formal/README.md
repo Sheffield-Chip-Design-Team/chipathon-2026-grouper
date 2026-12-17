@@ -11,6 +11,8 @@ make formal                        # every check; all must pass
 make formal-all                    # also the tasks that track open findings (none now)
 make formal-isa                    # riscv-formal on Hazard3 (long; JOBS=N)
 make formal-ci                     # what CI runs: hready_cone.sh + every task under ~5 min
+make formal-deep                   # deeper bounded runs: cpu_ss deep (bmc 40), QSPI live_bmc (160) and data_bmc (80); hours
+                                   # 2026-12-17: all pass, 766 s / 1184 s / 1399 s on an M-series Mac
 sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc     # one task, from its directory
 ```
 
@@ -188,7 +190,22 @@ lanes only** (an all-lane hold hid a counterexample), and `HREADYIN` follows
 |---|---|---|---|
 | `soc` | prove, depth 16 | CTRL against a reference model (`SPIM_CTRL_MODEL`); an illegal CTRL write waits exactly one cycle then errors in two (`L0_WAIT`, `L0_ERR2`); a legal one never waits (`NO_L0_ZERO_WAIT`); bounded waits (`L0_BOUND`); `CTRL_READ`; no HWDATA term in HREADYOUT/HRESP (`NO_WDATA_PATH`) | **pass** (unbounded) |
 | `generic` | prove, depth 16 | as `soc`, any legal AHB-Lite manager | **pass** (unbounded) |
-| `cover` | cover 40 | back-to-back CTRL writes, an address phase in an ERROR's second cycle, an illegal pair, a write refused while busy | **pass** (4/4) |
+| `cover` | cover 70 | back-to-back CTRL writes, an address phase in an ERROR's second cycle, an illegal pair, a write refused while busy; a whole byte on the wire in mode 0 and in mode 3 (`SPIM_COVER_BYTE_MODE0/3`, reached at step 47); a late first data byte (`SPIM_COVER_LATE_LOAD`) | **pass** (7/7) |
+
+The wire layer (added 17 Dec 2026 with the SPIM-ISSUE-034/035/036 fix) is part
+of `soc` and `generic`: MOSI changes only while SCK is low, so never on a
+rising (sampling) edge (`SPIM_WIRE_MOSI_SCK_LOW`; it was "only on a falling
+edge" until SPIM-ISSUE-037, whose late first byte appears while SCK rests low); SCK moves only while
+selected, apart from following a CPOL write while idle
+(`SPIM_WIRE_SCK_SELECTED`); SCK rests at CPOL while deselected
+(`SPIM_WIRE_SCK_IDLE`); `CS_N` stays low for at least one `HCLK` after the last
+rising edge (`SPIM_WIRE_CS_HOLD`). From START until the core is idle the descriptor, CPOL and
+`CLKDIV` do not change (`SPIM_DESC_STABLE`, SPIM-ISSUE-040; the old logic fails
+it at step 11). `SPIM_INV_MODE` (`CPOL == CPHA`) and `SPIM_INV_LOAD_PENDING`
+(a pending late load only in a write data phase, SCK at rest) close the
+induction. The pre-fix RTL fails `SPIM_WIRE_CS_HOLD` and
+`SPIM_WIRE_SCK_SELECTED`; half-period setup and hold are measured by the
+block tests, not here.
 
 Mutants (2026-12-17), one RTL change each:
 

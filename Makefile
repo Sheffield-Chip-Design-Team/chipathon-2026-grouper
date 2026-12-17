@@ -218,6 +218,12 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     spi_m/ahb_spi_m.sby:cover
 FORMAL_KNOWN_FAIL =
 
+# Bounded versions of what is still open unbounded, at fixed depths (hours):
+# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`.
+FORMAL_DEEP_TASKS = cpu/cpu_ss.sby:deep \
+                    qspi/ahb_qspi.sby:live_bmc \
+                    qspi/ahb_qspi.sby:data_bmc
+
 # The subset CI runs on every push (sim-ci.yml's formal job): every task that
 # finishes in about 5 minutes on one core. Left out: qspi tcem (~40 min),
 # live and data (hours); run those with `make formal` or formal_job.sh.
@@ -242,6 +248,10 @@ formal-ci: ## The fast formal subset CI runs, plus the HREADYOUT cone check
 	@fail=0; $(MAKEFILE_DIR)/hw/formal/hready_cone.sh || fail=1; \
 	  for t in $(FORMAL_CI_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
 .PHONY: formal-ci
+
+formal-deep: ## The slow bounded tasks (FORMAL_DEEP_TASKS)
+	@fail=0; for t in $(FORMAL_DEEP_TASKS); do ( $(run_sby) ) || fail=1; done; exit $$fail
+.PHONY: formal-deep
 
 formal-all: formal ## Also run the formal tasks that track open findings (expected to fail)
 	@for t in $(FORMAL_KNOWN_FAIL); do ( $(run_sby) ) || true; done

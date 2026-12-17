@@ -19,6 +19,9 @@
 #           bus: opcode, address, every data byte and its lane, completeness.
 # datacover - reachability of the data checks (word, half-word, byte, stream,
 #           single-bit NOR read).
+# live_bmc, data_bmc - live and data as bounded checks at a fixed depth, so
+#           the bound is a recorded result rather than wherever PDR was
+#           stopped. Not in make formal-ci.
 
 [tasks]
 prove
@@ -28,6 +31,8 @@ live
 cover
 data
 datacover
+live_bmc
+data_bmc
 
 [options]
 prove:   mode prove
@@ -39,6 +44,10 @@ cover:   depth 160
 data:    mode prove
 datacover: mode cover
 datacover: depth 120
+live_bmc: mode bmc
+live_bmc: depth 160
+data_bmc: mode bmc
+data_bmc: depth 80
 
 [engines]
 prove:   abc pdr
@@ -48,14 +57,18 @@ live:    abc pdr
 cover:   smtbmc bitwuzla
 data:    abc pdr
 datacover: smtbmc bitwuzla
+live_bmc: smtbmc bitwuzla
+data_bmc: smtbmc bitwuzla
 
 [script]
 prove:   read_slang -DFORMAL ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 generic: read_slang -DFORMAL -DANY_MANAGER ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 tcem:    read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
-live:    read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+live: read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+live_bmc: read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 cover:   read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
-data:    read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+data: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+data_bmc: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 datacover: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
 prep -top ahb_qspi_fv
 

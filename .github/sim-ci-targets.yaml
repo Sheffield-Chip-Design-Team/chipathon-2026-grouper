@@ -328,9 +328,9 @@ targets:
   # sw_gpio, sw_stdlib_fmt and sw_stdlib_str legs below - see the note in
   # CLAUDE.md before adding a leg or growing a test.
   #
-  # sw/tests/test_debug_heartbeat.c has no leg: it exercises the picorv32
-  # debug unit (BUS_LOCK freeze), which is not in the Hazard3 SoC. Its
-  # target, debug_unit, is the commented-out debug_bring_up at the end.
+  # test_debug_heartbeat.c, test_debug.py and their debug_unit target are
+  # archived in docs/archive/debug_unit/src/: they exercise the picorv32
+  # debug unit (BUS_LOCK freeze), which is not in the Hazard3 SoC.
   # No bus error is reachable from these tests: what used to be blamed on one
   # was an off-by-one expectation in test_mem(), fixed in
   # sw/tests/test_stdlib_mem.c. (Its scratch repro became test_bus_fault.c,
@@ -682,7 +682,7 @@ targets:
     coverage_scope: full
     fw_test: "spi_m"
 
-  # Skipped for now - uncomment to re-enable.
+  # Archived with its target (docs/archive/debug_unit/src/); kept for history.
   # - name: debug_bring_up
   #   group: directed_tb
   #   core: sharc:soc_ip:grouper_soc_directed

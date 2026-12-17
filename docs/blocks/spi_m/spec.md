@@ -150,7 +150,7 @@ FIFO without launching a transfer.
 
 | Bits | Field | Description |
 | --- | --- | --- |
-| 0 | BUSY | Transfer in progress |
+| 0 | BUSY | Transfer in progress. Set from the cycle after the `CMD` store that starts it (the START cycle included, SPIM-ISSUE-040), so a poll straight after START reads 1 |
 | 1 | TX_EMPTY | TX FIFO empty |
 | 2 | TX_FULL | TX FIFO full |
 | 3 | RX_EMPTY | RX FIFO empty |
@@ -292,7 +292,7 @@ therefore the only way to terminate a transfer early.
 
 ## CDC Strategy
 
-Fully synchronous design. `MISO` is sampled on the SCK edge that drives the clock to its active level — rising in mode 0, falling in mode 3 — one sample per SCK period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO](../gpio/index.md) (the pad synchronisers).
+Fully synchronous design. `MISO` is sampled on the trailing edge of each SCK period, the slave's sampling edge (rising in both mode 0 and mode 3), once per period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO](../gpio/index.md) (the pad synchronisers).
 
 ## Performance Targets
 
@@ -317,12 +317,15 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
 - `SPIM-SPEC-003` — FIFO depth is fixed at 4 entries (`FIFO_DEPTH`), so the
   `STATUS` level fields would need only 3 bits. They are currently not
   implemented at all; `STATUS` exposes the empty/full flags only.
-- `SPIM-SPEC-005` — `CS_N` timing is now deterministic (one SCK half period of
-  setup before the first sampling edge, one half period of hold after the
-  last), but no numeric setup/hold/deassertion requirement is stated.
-- `SPIM-SPEC-006` — MISO is sampled on the SCK edge that drives the clock to
-  its active level (rising in mode 0, falling in mode 3); MOSI is launched on
-  the other edge.
+- `SPIM-SPEC-005` — `CS_N` timing is deterministic: `CS_N` falls a half SCK
+  period (`CLKDIV`+1 `HCLK`) before the first SCK edge and rises a half period
+  plus one `HCLK` after the last one. No numeric requirement is stated; the
+  wire-timing tests check these figures.
+- `SPIM-SPEC-006` — Standard CPHA: in mode 0 MOSI changes on the falling
+  (trailing) edge and both ends sample on the rising edge; in mode 3 MOSI
+  changes on the falling (leading) edge and both ends sample on the rising
+  (trailing) edge. MOSI has a half SCK period of setup and hold at every
+  divider (`SPIM-ISSUE-034`/`-036`, fixed 17 Dec 2026).
 - `SPIM-SPEC-010` — **Resolved.** The duplicate requirement IDs are gone: the
   SPI Transactions requirements that reused IDs 014, 016 and 017 are
   now `-018`/`-019`/`-020`, and the `FIFO_DEPTH` requirement that collided with

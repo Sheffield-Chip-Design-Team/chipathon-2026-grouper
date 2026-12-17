@@ -57,6 +57,7 @@ module spi_m_core #(
   logic sck_sample;
   logic sck_launch;
   logic sck_active;
+  logic sck_restart;
   logic received;
 
   logic [CLK_DIV_BITS-1:0] div_ctr;
@@ -72,7 +73,7 @@ module spi_m_core #(
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n)
       div_ctr <= '0;
-    else if (!sck_active || spi_clk_en)
+    else if (!sck_active || sck_restart || spi_clk_en)
       div_ctr <= clk_div;
     else
       div_ctr <= div_ctr - 1'b1;
@@ -117,6 +118,7 @@ module spi_m_core #(
     .sck_sample     (sck_sample),
     .sck_launch     (sck_launch),
     .sck_active     (sck_active),
+    .sck_restart    (sck_restart),
 
     .flush_tx_fifo  (flush_tx_fifo),
     .tx_data        (tx_data),

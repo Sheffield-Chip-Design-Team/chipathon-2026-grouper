@@ -128,3 +128,79 @@ async def test_input_pads_gated_in_gpio_mode(dut):
                 seen.sample(pad=p, altsel=bit(altsel, p), pad_in=bit(gin, p))
             await FallingEdge(dut.HCLK)
     seen.check()
+
+
+# Pad-control registers: offset -> the io_ss output each one drives.
+CTRL_REGS = {0x10: None, 0x14: "gpio_sync_en_n", 0x18: "gpio_ie", 0x1C: "gpio_pu",
+             0x20: "gpio_pd", 0x24: "gpio_cs", 0x28: "gpio_sl"}
+REG_IN, REG_RO_MASK = 0x04, 0x10
+ALL_REGS = [REG_OUT, REG_IN, REG_OE, REG_ALTSEL] + sorted(CTRL_REGS)
+MASK = (1 << NUM_GPIO) - 1
+
+
+@cocotb.test()
+async def test_registers_through_io_ss(dut):
+    """The register block as io_ss wires it: every register resets to 0 and
+    reads back what was written; each pad-control register reaches its pin;
+    byte and halfword writes touch only their lanes; RO_MASK holds GPIO_OUT
+    bits; GPIO_IN reads the pads; a write to GPIO_IN or a reserved offset is
+    an ERROR and changes nothing; a reserved offset reads 0 with OKAY."""
+    from hw.tb.tb_utils.ahb_utils import ahb_read, HSIZE_BYTE, HSIZE_HALF
+    await setup(dut)
+    rng = random.Random(1217)
+
+    for reg in ALL_REGS:
+        if reg == REG_IN:
+            continue
+        val, resp = await ahb_read(dut, reg)
+        assert (val, resp) == (0, 0), f"reset value of {reg:#04x}: {val:#x} (HRESP {resp})"
+
+    model = {r: 0 for r in ALL_REGS if r != REG_IN}
+    lanes = Cross("io_ss register lanes", reg=sorted(model), size=("byte", "half", "word"))
+    plan = [(r, z) for r in sorted(model) for z in ("byte", "half", "word")] * 2
+    rng.shuffle(plan)
+    for reg, size in plan:
+        data = rng.getrandbits(32)
+        if size == "word":
+            addr, hsize, wmask = reg, 2, 0xFFFF_FFFF
+        elif size == "half":
+            off = rng.choice((0, 2))
+            addr, hsize, wmask = reg + off, HSIZE_HALF, 0xFFFF << (8 * off)
+        else:
+            off = rng.randrange(4)
+            addr, hsize, wmask = reg + off, HSIZE_BYTE, 0xFF << (8 * off)
+        resp = await ahb_write(dut, addr, data, size=hsize)
+        assert resp == 0, f"write to {addr:#04x} errored"
+        new = ((data & wmask) | (model[reg] & ~wmask)) & MASK
+        if reg == REG_OUT:
+            ro = model[REG_RO_MASK]
+            new = (new & ~ro) | (model[REG_OUT] & ro)
+        model[reg] = new
+        lanes.sample(reg=reg, size=size)
+        await FallingEdge(dut.HCLK)
+        for r, exp in model.items():
+            got, resp = await ahb_read(dut, r)
+            assert (got, resp) == (exp, 0), (
+                f"after a {size} write of {data:#010x} to {addr:#04x}: "
+                f"reg {r:#04x} reads {got:#x} (HRESP {resp}), expected {exp:#x}")
+        for r, pin in CTRL_REGS.items():
+            if pin is not None:
+                assert int(getattr(dut, pin).value) == model[r], (
+                    f"{pin} = {int(getattr(dut, pin).value):#x}, register {r:#04x} holds {model[r]:#x}")
+    lanes.check()
+
+    for _ in range(8):
+        gin = rng.getrandbits(NUM_GPIO)
+        dut.gpio_in.value = gin
+        got, resp = await ahb_read(dut, REG_IN)
+        assert (got, resp) == (gin, 0), f"GPIO_IN read {got:#x}, pads {gin:#x}"
+
+    for addr in (REG_IN, 0x2C, 0x30, 0x3C):
+        before = {r: (await ahb_read(dut, r))[0] for r in model}
+        resp = await ahb_write(dut, addr, 0xFFFF_FFFF)
+        assert resp == 1, f"write to {addr:#04x} did not ERROR"
+        after = {r: (await ahb_read(dut, r))[0] for r in model}
+        assert after == before, f"ERROR write to {addr:#04x} changed a register"
+        if addr != REG_IN:
+            got, resp = await ahb_read(dut, addr)
+            assert (got, resp) == (0, 0), f"reserved {addr:#04x} reads {got:#x} (HRESP {resp})"

@@ -11,12 +11,16 @@
 # no_reset  - as no_dm_reset, and nothing is pipelined with a bank-switch
 #             write either: no reset ever cuts a transfer off (bounded).
 # cover     - reachability of the interesting cases.
+# deep      - full at twice the depth (40): not in make formal-ci (about
+#             20 minutes). Passed 2026-12-17. Induction does not close: see
+#             the README.
 
 [tasks]
 full
 no_dm_reset
 no_reset
 cover
+deep
 
 [options]
 full:     mode bmc
@@ -27,12 +31,15 @@ no_reset: mode bmc
 no_reset: depth 20
 cover:    mode cover
 cover:    depth 24
+deep:     mode bmc
+deep:     depth 40
 
 [engines]
 smtbmc bitwuzla
 
 [script]
-full:     read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+full: read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
+deep: read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
 no_dm_reset: read_slang -DFORMAL -DFV_NO_DM_RESET -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
 no_reset: read_slang -DFORMAL -DFV_NO_DM_RESET -DFV_NO_BS_INFLIGHT -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv
 cover:    read_slang -DFORMAL -I. ahb3lite_pkg.sv hazard3_reset_sync.v hazard3_stubs.sv cpu_ss.sv ahb_lite_pc.sv cpu_ss_fv.sv --top cpu_ss_fv

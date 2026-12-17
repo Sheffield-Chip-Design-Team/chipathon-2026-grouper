@@ -67,6 +67,7 @@ module spi_m_tx #(
   output logic                    sck_sample,
   output logic                    sck_launch,
   output logic                    sck_active,   // SCK is running (divider free to count)
+  output logic                    sck_restart,  // hold the divider: the first data bit was just loaded late
 
   input  logic                    flush_tx_fifo,
   input  logic [DATA_WIDTH-1:0]   tx_data,
@@ -135,6 +136,10 @@ module spi_m_tx #(
   logic [DATA_WIDTH-1:0]   tx_hold;
   logic                    tx_hold_valid;
   logic                    fifo_read_r;
+
+  // A write data phase entered before its first byte reached tx_hold.
+  logic                    load_pending;
+  logic                    late_load;
 
 
   // ---------------------------------------------------------------------------
@@ -230,9 +235,33 @@ module spi_m_tx #(
   // Only stall when a byte is genuinely still needed. Once the final byte has
   // been loaded into the shift register the holding register is legitimately
   // empty, and stalling there would hang the last byte of every transfer.
-  assign tx_stall    = (state == ST_DATA) && !dir && !tx_hold_valid &&
-                       (data_count != data_len);
-  assign tx_underrun = tx_stall;
+  //
+  // load_pending: a write data phase was entered while tx_hold was empty
+  // (always so for a data-only descriptor, whose refill cannot start before
+  // START, and for a byte pushed after the previous phase ended). The entry
+  // load is then skipped and done late, as soon as the byte arrives
+  // (late_load); SCK stays stopped until then, and the divider restarts from
+  // the load so the first bit still gets a half period of setup. Without this
+  // the entry load took the empty register: the transfer sent 0x00 first and
+  // every byte one place late (one-byte transfers sent only the 0x00).
+  assign late_load   = load_pending && tx_hold_valid;
+  assign tx_stall    = (state == ST_DATA) && !dir &&
+                       (load_pending || (!tx_hold_valid && (data_count != data_len)));
+  assign sck_restart = load_pending;
+  // UNDERRUN means a byte is needed and the TX FIFO has none on its way: not
+  // the two-cycle refill of tx_hold after every load, while the FIFO has data.
+  assign tx_underrun = tx_stall && !tx_hold_valid && tx_empty && !fifo_read_r;
+
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      load_pending <= 1'b0;
+    else if (state == ST_IDLE && !start)
+      load_pending <= 1'b0;
+    else if (enter_data && !dir && !tx_hold_valid)
+      load_pending <= 1'b1;
+    else if (late_load)
+      load_pending <= 1'b0;
+  end
 
   // ---------------------------------------------------------------------------
   // Shift register and bit counter
@@ -281,8 +310,11 @@ module spi_m_tx #(
     unique case (next_state)
       ST_CMD:  shift_data = opcode;
       // At a mid-phase byte boundary addr_shift has not yet shifted (it does
-      // so on this same clock edge), so take the next byte directly.
-      ST_ADDR: shift_data = next_byte ? addr_shift[23:16] : addr_shift[31:24];
+      // so on this same clock edge), so take the next byte directly. Entered
+      // straight from IDLE (no command phase), addr_shift is being aligned on
+      // this same edge too, so take the first byte from addr itself.
+      ST_ADDR: shift_data = (state == ST_IDLE) ? addr[8*addr_bytes +: 8] :
+                            next_byte          ? addr_shift[23:16] : addr_shift[31:24];
       ST_DATA: shift_data = tx_hold;
       default: shift_data = '0;
     endcase
@@ -297,10 +329,14 @@ module spi_m_tx #(
                      ((state == ST_ADDR && (addr_count != {1'b0, addr_bytes})) ||
                       (state == ST_DATA && (data_count != data_len)));
 
-  assign shift_load = enter_cmd || enter_addr || enter_data || next_byte;
+  assign shift_load = enter_cmd || enter_addr || enter_data || next_byte || late_load;
 
-  // The loads that consume a byte from the TX FIFO.
-  assign data_load  = enter_data || (next_byte && (state == ST_DATA));
+  // The loads that consume a byte from the TX FIFO: write data phases only.
+  // An entry load with tx_hold empty consumes nothing; late_load takes the
+  // byte instead. A read must not consume a byte prefetched for a later
+  // write (SPIM-ISSUE-041: it was dropped, and that write then hung).
+  assign data_load  = !dir && ((enter_data && tx_hold_valid) ||
+                               (next_byte && (state == ST_DATA)) || late_load);
 
   // ---------------------------------------------------------------------------
   // Phase sequencer

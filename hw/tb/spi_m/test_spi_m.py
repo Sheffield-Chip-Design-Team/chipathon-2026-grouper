@@ -648,7 +648,7 @@ async def test_data_store_cross(dut):
     cross.check()
 
 
-async def _wire_timing(dut, configs, payload):
+async def _wire_timing(dut, configs, payload, cmd_en=1):
     """Run a write in each (mode, CLKDIV) and return the wire-timing
     violations as messages.
 
@@ -662,6 +662,7 @@ async def _wire_timing(dut, configs, payload):
         (SPIM-ISSUE-025), and high at least a half period after the last
         sampling edge (SPIM-ISSUE-035); never pulsed inside a transfer;
       * SCK at CPOL while CS_N is high; 8 SCK cycles per byte.
+    cmd_en=0 sends the payload as a data-only write (no opcode byte).
     """
     bad = []
     for mode, clk_div in configs:
@@ -679,7 +680,7 @@ async def _wire_timing(dut, configs, payload):
                                 int(dut.spi_m_mosi_o.value)))
 
         task = cocotb.start_soon(sample())
-        await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1,
+        await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=cmd_en, data_en=1,
                                            data_len=len(payload)))
         await wait_not_busy(dut, ahb_read)
         await ClockCycles(dut.HCLK, 8)
@@ -701,14 +702,15 @@ async def _wire_timing(dut, configs, payload):
         # happened on the same HCLK edge as the deselect.
         edges = [i for i in range(first + 1, last + 2) if samples[i][1] != samples[i - 1][1]]
         rises = [e for e in edges if samples[e][1] == 1]
-        if len(edges) != 2 * 8 * (1 + len(payload)):
-            bad.append("%s: %d SCK edges, expected %d" % (tag, len(edges), 2 * 8 * (1 + len(payload))))
+        sent = ([OP_SPI_WRITE] if cmd_en else []) + list(payload)
+        if len(edges) != 2 * 8 * len(sent):
+            bad.append("%s: %d SCK edges, expected %d" % (tag, len(edges), 2 * 8 * len(sent)))
             continue
         bits = [samples[e - 1][2] for e in rises]
         got = [int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8)]
-        if got != [OP_SPI_WRITE] + list(payload):
+        if got != sent:
             bad.append("%s: slave sampled %s, sent %s" % (
-                tag, [hex(x) for x in got], [hex(x) for x in [OP_SPI_WRITE] + list(payload)]))
+                tag, [hex(x) for x in got], [hex(x) for x in sent]))
         if edges[0] - first < half:
             bad.append("%s: CS_N setup %d HCLK, want >= %d" % (tag, edges[0] - first, half))
         if last + 1 - rises[-1] < half:
@@ -763,6 +765,122 @@ async def test_mode3_last_edge_at_deselect(dut):
     payload = [0xA5, 0x3C, 0xFF, 0x00][:fifo_depth(dut)]
     bad = await _wire_timing(dut, [(3, 0), (3, 1), (3, 7)], payload)
     assert not bad, "%d violations; first: %s" % (len(bad), bad[0])
+
+
+@spi_m_test()
+async def test_first_phase_not_cmd(dut):
+    """A descriptor without a command phase starts in whichever phase comes
+    first: the first bit then comes from ADDR or DATA, so it gets the same
+    wire timing (data-only writes in modes 0/3 at CLKDIV 0/1). Address-only,
+    dummy-only and data-only reads emit just their phase; an empty
+    descriptor selects the slave without clocking it."""
+    await init_test(dut)
+    payload = [0xC3, 0x5A, 0x81, 0x7E][:fifo_depth(dut)]
+    bad = await _wire_timing(dut, [(m, d) for m in (0, 3) for d in (0, 1)], payload, cmd_en=0)
+    assert not bad, "%d violations; first: %s" % (len(bad), bad[0])
+
+    # The FIFO held every byte before START, so no byte was ever late:
+    # UNDERRUN (a byte needed while the TX FIFO is empty) must stay clear.
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert not irq & IRQ_UNDERRUN, "UNDERRUN set by writes whose bytes were all queued (0x%x)" % irq
+
+    # Command first, bytes pushed only after the command phase has ended:
+    # the data phase starts with nothing to send, waits with CS_N low, and
+    # then sends the bytes in order. That one is a real underrun.
+    await configure(dut)
+    await ahb_write(dut, IRQ_STATUS, 0xFF)
+    monitor = SpiMonitor(dut).start()
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=2))
+    await ClockCycles(dut.HCLK, 16 * (TEST_CLKDIV + 1) + 40)
+    assert int(dut.spi_m_cs_n_o.value) == 0, "transfer ended without its data"
+    await push_tx(dut, [0x96, 0x69])
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0x96, 0x69], "late-push MOSI stream")
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert irq & IRQ_UNDERRUN, "a data phase that waited for its bytes did not set UNDERRUN"
+
+    for mode in (0, 3):
+        pol = 1 if mode == 3 else 0
+        await configure(dut, cpol=pol, cpha=pol)
+        cases = [
+            ("address only", dict(addr_en=1, addr_bytes=1), [0x56, 0x78], 16),
+            ("dummy only", dict(dummy=3), None, 3),
+            ("read only", dict(data_en=1, dir_read=1, data_len=2), None, 16),
+            ("empty", dict(), [], 0),
+        ]
+        for what, fields, mosi, cycles in cases:
+            monitor = SpiMonitor(dut).start()
+            await ahb_write(dut, ADDR, 0x1234_5678)
+            await ahb_write(dut, CMD, cmd_word(cmd_en=0, **fields))
+            await wait_not_busy(dut, ahb_read)
+            await Timer(200, unit="ns")
+            monitor.stop()
+            assert monitor.sck_cycles == cycles, \
+                "mode %d, %s: %d SCK cycles, expected %d" % (mode, what, monitor.sck_cycles, cycles)
+            if mosi is not None:
+                expect_bytes(monitor.mosi_bytes, mosi, "mode %d, %s MOSI stream" % (mode, what))
+            if fields.get("dir_read"):
+                for _ in range(2):
+                    await ahb_read(dut, DATA)
+    assert int(dut.spi_m_sck_o.value) == 1
+
+
+@spi_m_test()
+async def test_cmd_store_behind_start(dut):
+    """SPIM-ISSUE-040: START is registered, so for one cycle after the CMD
+    store the core is still idle. A second CMD store in that cycle (two
+    stores back to back) must be refused with CFG_ERR, not rewrite the
+    descriptor of the transfer that is starting; and a STATUS read in that
+    cycle must already report BUSY."""
+    await init_test(dut)
+    await configure(dut)
+    W, R = 1, 0
+    first = cmd_word(opcode=0xA1, cmd_en=1, addr_en=0, data_en=0)
+    second = cmd_word(opcode=0x3B, cmd_en=1, addr_en=1, addr_bytes=3, data_en=1,
+                      dir_read=1, data_len=4)
+
+    monitor = SpiMonitor(dut).start()
+    res = await ahb_pipeline(dut, [(W, CMD, first, HSIZE_WORD), (W, CMD, second, HSIZE_WORD)])
+    assert all(r[0] == 0 for r in res), "CMD stores errored on the bus: %s" % (res,)
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    expect_bytes(monitor.mosi_bytes, [0xA1], "MOSI for two back-to-back CMD stores")
+    assert monitor.sck_cycles == 8, "%d SCK cycles, expected the first descriptor's 8" % monitor.sck_cycles
+    irq, _ = await ahb_read(dut, IRQ_STATUS)
+    assert irq & IRQ_CFG_ERR, "the CMD store behind START did not set CFG_ERR (0x%x)" % irq
+    cmd, _ = await ahb_read(dut, CMD)
+    assert (cmd & ~1) == (first & ~1), "CMD reads %#x after the refused store, expected %#x" % (cmd, first & ~1)
+
+    res = await ahb_pipeline(dut, [(W, CMD, first, HSIZE_WORD), (R, STATUS, 0, HSIZE_WORD)])
+    assert res[1][3] & ST_BUSY, "STATUS read straight after START reported idle (0x%x)" % res[1][3]
+    await wait_not_busy(dut, ahb_read)
+
+
+@spi_m_test()
+async def test_read_keeps_queued_tx_byte(dut):
+    """A byte queued for a later write survives a read in between: after a
+    write, tx_hold prefetches the next queued byte, and a read data phase
+    must not consume it (SPIM-ISSUE-041)."""
+    await init_test(dut)
+    await configure(dut)
+    await push_tx(dut, [0x11, 0x22])
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=2))
+    await push_tx(dut, [0x33])                   # for the next write, not this one
+    await wait_not_busy(dut, ahb_read)
+    await ClockCycles(dut.HCLK, 8)               # tx_hold prefetches 0x33 here
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_READ, cmd_en=1, data_en=1, dir_read=1,
+                                       data_len=1))
+    await wait_not_busy(dut, ahb_read)
+    await ahb_read(dut, DATA)
+    monitor = SpiMonitor(dut).start()
+    await ahb_write(dut, CMD, cmd_word(opcode=OP_SPI_WRITE, cmd_en=1, data_en=1, data_len=1))
+    await wait_not_busy(dut, ahb_read)
+    await Timer(200, unit="ns")
+    monitor.stop()
+    expect_bytes(monitor.mosi_bytes, [OP_SPI_WRITE, 0x33], "write after a read, with a byte left queued")
 
 
 @spi_m_test()

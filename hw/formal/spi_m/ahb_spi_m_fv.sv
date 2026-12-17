@@ -170,7 +170,7 @@ module ahb_spi_m_fv (
     if (!HRESETn) begin
       m_cpha <= 1'b0; m_cpol <= 1'b0; m_en <= 1'b0;
       m_div  <= 8'd1; m_ie_done <= 1'b0; m_ie_err <= 1'b0;
-    end else if (ctrl_wr && HREADYIN && !HRESP && !dut.spi_busy) begin
+    end else if (ctrl_wr && HREADYIN && !HRESP && !dut.xfer_busy) begin
       // the transfer completes with OKAY and the block is not BUSY
       if (dp_lanes[0]) begin m_cpha <= HWDATA[0]; m_cpol <= HWDATA[1]; m_en <= HWDATA[3]; end
       if (dp_lanes[1]) m_div <= HWDATA[15:8];
@@ -255,6 +255,18 @@ module ahb_spi_m_fv (
     else if (spi_m_cs_n_o) rises_q <= 4'd0;
     else if (spi_m_sck_o && !sck_q && rises_q != 4'd15) rises_q <= rises_q + 4'd1;
   end
+  logic        desc_hold_q, cpol_d_q;
+  logic [26:0] desc_q, desc_now;
+  assign desc_now = {dut.cmd_len, dut.cmd_dummy, dut.cmd_dir, dut.cmd_data_en, dut.cmd_addr_bytes,
+                     dut.cmd_addr_en, dut.cmd_en, dut.cmd_opcode};
+  logic [7:0]  div_q;
+  always @(posedge HCLK or negedge HRESETn) begin
+    if (!HRESETn) desc_hold_q <= 1'b0;
+    else          desc_hold_q <= dut.xfer_busy;
+  end
+  always @(posedge HCLK) begin
+    desc_q <= desc_now; cpol_d_q <= dut.ctrl_cpol; div_q <= dut.ctrl_clk_div;
+  end
   always @(posedge HCLK) begin
     sck_q  <= spi_m_sck_o;  sck_q2 <= sck_q;
     mosi_q <= spi_m_mosi_o; csn_q  <= spi_m_cs_n_o;
@@ -265,10 +277,24 @@ module ahb_spi_m_fv (
     if (init_done && HRESETn) begin
       // Only equal pairs are ever accepted (carries the wire induction).
       SPIM_INV_MODE: assert (dut.ctrl_cpol == dut.ctrl_cpha);
+      // The descriptor and mode the core runs on cannot change from START
+      // until the core is idle again (SPIM-ISSUE-040).
+      if (desc_hold_q)
+        SPIM_DESC_STABLE: assert (desc_now == desc_q && dut.ctrl_cpol == cpol_d_q &&
+                                  dut.ctrl_clk_div == div_q);
+      // A pending late load only exists in a write data phase, with SCK idle.
+      if (dut.u_spi_m_core.u_spi_m_tx.load_pending)
+        SPIM_INV_LOAD_PENDING: assert (dut.u_spi_m_core.u_spi_m_tx.data_phase &&
+                                       !dut.u_spi_m_core.u_spi_m_tx.dir &&
+                                       spi_m_sck_o == dut.ctrl_cpol);
     end
     if (init_done && HRESETn && wire_hist >= 2'd2) begin
+      // MOSI changes only while SCK is low after the change: on a falling
+      // edge, or while SCK rests low (the late first-bit load of
+      // SPIM-ISSUE-037). Never on a rising edge or while SCK is high, where
+      // a mode 0/3 slave is sampling or holding.
       if (!spi_m_cs_n_o && !csn_q && spi_m_mosi_o != mosi_q)
-        SPIM_WIRE_MOSI_ON_FALL: assert (sck_q && !spi_m_sck_o);
+        SPIM_WIRE_MOSI_SCK_LOW: assert (!spi_m_sck_o);
       // While deselected SCK only follows a CPOL write to the new idle level.
       if (spi_m_sck_o != sck_q)
         SPIM_WIRE_SCK_SELECTED: assert ((!spi_m_cs_n_o && !csn_q) ||
@@ -292,7 +318,7 @@ module ahb_spi_m_fv (
       if (ctrl_wr && dp_lanes[0] && HREADYIN && !HRESP && HSEL && HTRANS[1] && HWRITE &&
           HADDR[4:2] == 3'd0 && lanes(HADDR[1:0], HSIZE) == 4'b1111)
         ctrl_ok_done <= 1'b1;
-      if (ctrl_ok_done && ctrl_wr && dp_lanes[0] && HREADYIN && !HRESP && !dut.spi_busy)
+      if (ctrl_ok_done && ctrl_wr && dp_lanes[0] && HREADYIN && !HRESP && !dut.xfer_busy)
         ctrl_ok_done2 <= 1'b1;
       if (ctrl_wr && HREADYIN && HRESP && HSEL && HTRANS[1])
         err_then_ap <= 1'b1;
@@ -303,7 +329,9 @@ module ahb_spi_m_fv (
       SPIM_COVER_B2B_CTRL:     cover (ctrl_ok_done2);
       SPIM_COVER_ERR_THEN_AP:  cover (err_then_ap);
       SPIM_COVER_ILLEGAL_PAIR: cover (ctrl_wr && dp_lanes[0] && dp_cyc == 3'd2);
-      SPIM_COVER_BUSY_REFUSED: cover (ctrl_wr && HREADYIN && !HRESP && dut.spi_busy);
+      // A write data phase that waited for its first byte (SPIM-ISSUE-037).
+      SPIM_COVER_LATE_LOAD: cover (dut.u_spi_m_core.u_spi_m_tx.late_load);
+      SPIM_COVER_BUSY_REFUSED: cover (ctrl_wr && HREADYIN && !HRESP && dut.xfer_busy);
       // A transfer runs to the end in each mode (CS_N rises after SCK ran).
       // A whole byte (8 rising SCK edges) ends with CS_N rising, in each mode.
       SPIM_COVER_BYTE_MODE0:   cover (spi_m_cs_n_o && !csn_q && !dut.ctrl_cpol && rises_q >= 4'd8);
