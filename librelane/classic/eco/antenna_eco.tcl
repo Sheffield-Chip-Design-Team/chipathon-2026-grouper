@@ -196,6 +196,7 @@ foreach t $todo {
     if { !$dry_run } {
         odb::dbInst_destroy $best
         set d [odb::dbInst_create $block $diode_master $dname]
+        if { $d eq "NULL" } { error "diode instance $dname could not be created (name already in use? set ECO_NAME_PREFIX uniquely)" }
         $d setOrient $orient
         $d setLocation $loc_x $loc_y
         $d setPlacementStatus FIRM

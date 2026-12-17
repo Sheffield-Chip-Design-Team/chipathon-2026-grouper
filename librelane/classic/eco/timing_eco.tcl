@@ -24,6 +24,9 @@
 #   ECO_HOLD_MARGIN       repair_timing -hold_margin, ns (default 0.3, as the flow)
 #   ECO_SETUP_BUF_PCT     repair_timing -setup -max_buffer_percent (default 20)
 #   ECO_HOLD_BUF_PCT      repair_timing -hold -max_buffer_percent (default 20)
+#   ECO_HOLD_ONLY         1: repair hold only, preserving setup headroom
+#   ECO_USE_SPEF          1: load ECO_SPEF_<corner> after the route estimate
+#   ECO_SPEF_<corner>     extracted parasitics matching ECO_IN_ODB
 #   ECO_SKIP_SETUP        1: slew/cap/hold only
 #   ECO_PARASITICS        global_routing (default) | placement
 #   ECO_DPL_FLAGS         extra detailed_placement flags (-incremental ...)
@@ -140,6 +143,19 @@ set est_src [env_or ECO_PARASITICS global_routing]
 puts "\[ECO\] parasitics estimate: $est_src"
 estimate_parasitics -$est_src
 
+# Seed timing repair from measured routed parasitics when available. The
+# route estimator remains configured for nets changed by the resizer.
+if { [env_or ECO_USE_SPEF 0] } {
+    foreach c $corners {
+        set spef [env_or ECO_SPEF_$c ""]
+        if { $spef eq "" || ![file exists $spef] } {
+            error "ECO_USE_SPEF requires an extracted SPEF for $c"
+        }
+        puts "\[ECO\] loading extracted parasitics for $c: $spef"
+        read_spef -corner $c $spef
+    }
+}
+
 proc probe_slews {tag} {
     global probe_pins
     foreach p $probe_pins {
@@ -151,12 +167,17 @@ eco_snapshot est_before $corners
 probe_slews est_before
 set n_inst_before [llength [$block getInsts]]
 
-repair_design -verbose \
-    -slew_margin [env_or ECO_SLEW_MARGIN 20] \
-    -cap_margin  [env_or ECO_CAP_MARGIN 20]
-probe_slews after_repair_design
+set hold_only [env_or ECO_HOLD_ONLY 0]
+if { !$hold_only } {
+    repair_design -verbose \
+        -slew_margin [env_or ECO_SLEW_MARGIN 20] \
+        -cap_margin  [env_or ECO_CAP_MARGIN 20]
+    probe_slews after_repair_design
+} else {
+    puts "\[ECO\] hold-only mode: skipping design and setup repair"
+}
 
-if { ![env_or ECO_SKIP_SETUP 0] } {
+if { !$hold_only && ![env_or ECO_SKIP_SETUP 0] } {
     # -skip_buffer_removal: UnbufferMove merges two nets, which the incremental
     # global router can't follow (GRT-0013 "not present in FastRouteCore
     # structures when trying to merge", job 10259).
@@ -177,6 +198,9 @@ probe_slews est_after
 # what the resizer added or moved. The default negotiation legaliser moved
 # 68k cells in job 10260 and turned every ECO into a full reroute; in job
 # 10280 that reroute stopped at 129 Metal2 DRC after 32 iterations.
+if { [env_or ECO_SAVE_PRE_DPL 0] } {
+    write_db $out_dir/pre_legalize.odb
+}
 detailed_placement -max_displacement {800 500} {*}[env_or ECO_DPL_FLAGS ""]
 check_placement -verbose
 global_route -end_incremental -allow_congestion
