@@ -7,6 +7,8 @@ hazard3_debug_resets     hart reset with halt-on-reset, and ndmreset: only the
 hazard3_dmihardreset     a busy DMI is recovered through dtmcs without
                          resetting the hart (V-CPUSS-CHK-015)
 """
+import os
+
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
@@ -14,7 +16,9 @@ from cocotb.triggers import ClockCycles, FallingEdge, Timer
 from hw.tb.tb_utils.jtag import *  # noqa: F401,F403  (Jtag and the DMI register names)
 
 CLK_NS = 100                 # 10 MHz
-BIT_NS = 1600                # 625000 baud, as build_bootloader.sh is given
+# 625000 baud, as build_bootloader.sh is given. The gate-level run sets 52083
+# (19200 baud, the ROM in the netlist) through HZ_BIT_NS.
+BIT_NS = int(os.environ.get("HZ_BIT_NS", "1600"))
 RAM = 0x4000_0000            # RAM before the bank switch
 BANK_SWITCH = 0x7FFF_FFFC
 GPIO_OUT = 0x8000_4000
@@ -38,8 +42,9 @@ async def uart_listen(dut, out):
 
 
 async def expect(out, n, what):
-    """Wait up to 5 ms of simulated time for n bytes and take them."""
-    for _ in range(5_000_000 // BIT_NS):
+    """Wait for n bytes and take them: up to 5 ms of simulated time, or twice
+    the time n bytes take on the line, whichever is longer."""
+    for _ in range(max(5_000_000, 20 * n * BIT_NS) // BIT_NS):
         if len(out) >= n:
             got = bytes(out[:n])
             del out[:n]
@@ -110,8 +115,7 @@ async def hazard3_boot_and_debug(dut):
     await jtag.dmi(0x10, 0x0000_0001, write=True)
     dut._log.info("halted over JTAG")
 
-    await jtag.dmi(0x17, 0x0022_100D, write=True)       # x13 (a3) into data0
-    a3 = await jtag.dmi(0x04)
+    a3 = await jtag.read_gpr(13)
     assert a3 == 0x5A5A_1234, f"a3 = {a3:#x}"
 
     await jtag.dmi(0x38, 0x0014_0000, write=True)       # sbcs: 32-bit, read on address
@@ -156,8 +160,7 @@ async def hazard3_debug_resets(dut):
     await jtag.dmi(DMCONTROL, DMACTIVE, write=True)
     await jtag.wait_status(ALLHAVERESET)
     await jtag.wait_status(ALLHALTED)
-    await jtag.dmi(COMMAND, 0x0022_07B1, write=True)   # dpc into data0
-    dpc = await jtag.dmi(DATA0)
+    dpc = await jtag.read_csr(DPC)
     assert dpc == 0, f"halted after hart reset at {dpc:#x}, not 0x0"
     dut._log.info("hart reset: halted at 0x0")
     await check_kept(jtag, gpio, "hart reset")

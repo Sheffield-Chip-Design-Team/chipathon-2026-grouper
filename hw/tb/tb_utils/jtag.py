@@ -6,7 +6,8 @@ hw/tb/top/test_hazard3.py and by the debugger tests in hw/tb/top/test_soc.py.
 from cocotb.triggers import Timer
 
 # Debug module registers (DMI addresses) and fields.
-DATA0, DMCONTROL, DMSTATUS, COMMAND = 0x04, 0x10, 0x11, 0x17
+DATA0, DMCONTROL, DMSTATUS, ABSTRACTCS, COMMAND, PROGBUF0 = 0x04, 0x10, 0x11, 0x16, 0x17, 0x20
+DPC = 0x7B1
 SBCS, SBADDRESS0, SBDATA0 = 0x38, 0x39, 0x3C
 DMACTIVE = 1 << 0
 NDMRESET = 1 << 1
@@ -29,6 +30,7 @@ class Jtag:
     def __init__(self, dut):
         self.dut = dut
         self.half_ns = 500           # TCK = 1 MHz
+        self.idle = 20               # Run-Test/Idle TCKs between a DMI update and its capture
 
     async def clock(self, tms, tdi=0):
         self.dut.jtag_tms.value = tms
@@ -56,11 +58,11 @@ class Jtag:
         await self.clock(0)
         return out
 
-    async def dmi(self, addr, data=0, write=False, idle=20):
+    async def dmi(self, addr, data=0, write=False, idle=None):
         """One DMI access. W_PADDR = 9, so 7 address bits. idle is the number of
         TCK cycles spent in Run-Test/Idle before the result is shifted out."""
         await self.scan(41, (addr << 34) | (data << 2) | (2 if write else 1))
-        for _ in range(idle):
+        for _ in range(self.idle if idle is None else idle):
             await self.clock(0)
         out = await self.scan(41, 0)
         assert out & 3 == 0, f"DMI error {out & 3} at {addr:#x}"
@@ -71,6 +73,36 @@ class Jtag:
             if (await self.dmi(DMSTATUS) >> bit) & 1:
                 return
         raise AssertionError(f"dmstatus bit {bit} never set")
+
+    async def abstract(self, command):
+        """Run an abstract command; fail on cmderr (and clear it)."""
+        await self.dmi(COMMAND, command, write=True)
+        for _ in range(20):
+            cs = await self.dmi(ABSTRACTCS)
+            if not (cs >> 12) & 1:                     # busy
+                break
+        else:
+            raise AssertionError(f"abstract command {command:#x} still busy")
+        err = (cs >> 8) & 7
+        if err:
+            await self.dmi(ABSTRACTCS, 7 << 8, write=True)
+        assert err == 0, f"abstract command {command:#x}: cmderr {err}"
+
+    async def read_gpr(self, n):
+        await self.abstract(0x0022_1000 | n)           # 32-bit read of xn into data0
+        return await self.dmi(DATA0)
+
+    async def read_csr(self, csr):
+        """Hazard3's abstract commands reach GPRs only: read a CSR through the
+        program buffer (csrr s0, csr; ebreak), then s0. s0 is restored."""
+        s0 = await self.read_gpr(8)
+        await self.dmi(PROGBUF0, 0x0000_2473 | (csr << 20), write=True)   # csrr s0, csr
+        await self.dmi(PROGBUF0 + 1, 0x0010_0073, write=True)             # ebreak
+        await self.abstract(0x0004_0000)                                  # postexec
+        value = await self.read_gpr(8)
+        await self.dmi(DATA0, s0, write=True)
+        await self.abstract(0x0023_1008)                                  # write s0 back
+        return value
 
     async def status(self, bit):
         return (await self.dmi(DMSTATUS) >> bit) & 1

@@ -36,6 +36,17 @@ firmware selects alternate functions itself.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
   after any synthesis change: DRC, LVS and timing were once all clean on a netlist
   that did not boot.
+- Logic equivalence of `final/nl` against the RTL: `hw/pd/lec/run_lec.sh` (after a
+  `SYNTH_ONLY=1` `pnr_slim.sh` run tagged `eqsyn`); see `reports/lec_ace_hz_16_12_2026/REPORT.md`.
+  Rerun it after any ECO.
+- Timing margin under extra OCV derate, constraint coverage, every flop's clock/reset
+  source and the `clk`/`jtag_tck` crossings: `hw/pd/checks/run_sta_derate.sh` and
+  `hw/pd/checks/run_rst_clk_cdc.sh`; see `reports/signoff_sta_cdc_16_12_2026/REPORT.md`.
+  Sign-off already carries a 5% derate (`TIME_DERATING_CONSTRAINT`).
+- Gate-level JTAG (`run_chip_core_gl.py --jtag`, `test_hazard3_gl`), the JTAG image load in
+  `test_chip_core_gl_fw`, metal fill, power and EM, and the bring-up pack (`docs/guide/bring-up.md`,
+  `sw/bringup/`, the `bringup` target): see `reports/gls_physical_bringup_16_12_2026/REPORT.md`.
+  Hazard3's abstract commands reach GPRs only; read CSRs with `Jtag.read_csr` (program buffer).
 
 ## Commands
 

@@ -3,8 +3,8 @@
 # FuseSoC pre_build hook: put the ROM image that is in the layout into the
 # simulation, instead of rebuilding the bootloader.
 #
-# sw/boot/boot.hex is the image hardened into final/ (sw/boot/boot.ref,
-# V-ROM-CHK-002). Rebuilding it here gives a different image: the pinned GCC
+# sw/boot/boot.hex is the image hardened into final/ (sw/boot/mask_rom.sha256,
+# sw/boot/boot.ref, V-ROM-CHK-002). Rebuilding it here gives a different image: the pinned GCC
 # 14 emits one more instruction than the GCC 16 that built the layout's, and
 # simulation builds it at 625000 baud rather than the 19200 compiled into the
 # silicon. So by default this publishes the committed image unchanged, with
@@ -28,17 +28,14 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BOOT_DIR="$REPO_ROOT/sw/boot"
 
 
-md5() { if command -v md5sum >/dev/null; then md5sum "$1" | cut -d' ' -f1; else md5 -q "$1"; fi; }
-
-want=$(awk '$1 == "layout" { print $2 }' "$BOOT_DIR/boot.ref")
-have=$(md5 "$BOOT_DIR/boot.vmem")
-if [ "$have" != "$want" ]; then
-    echo "ERROR: sw/boot/boot.vmem (md5 $have) is not the layout image ($want)." >&2
-    echo "       Restore it (git checkout -- sw/boot), or use the rebuilt_rom target." >&2
+# boot.hex, boot.vmem and boot.meta.vh must all be the mask ROM
+# (sw/boot/mask_rom.sha256).
+if ! "$SCRIPT_DIR/check_mask_rom.sh"; then
+    echo "ERROR: not publishing: restore sw/boot (git checkout -- sw/boot), or use the rebuilt_rom target." >&2
     exit 1
 fi
 
 cp "$BOOT_DIR/boot.hex" boot.hex
-echo "bootloader (layout image, boot.vmem md5 $have)" > fw_id.txt
+echo "bootloader (layout image, sw/boot/mask_rom.sha256)" > fw_id.txt
 echo 19200 > rom_baud.txt
 echo "publish_layout_rom.sh: published the layout ROM image (19200 baud) to $PWD"

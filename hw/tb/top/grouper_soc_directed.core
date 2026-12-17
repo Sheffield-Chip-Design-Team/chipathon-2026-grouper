@@ -55,6 +55,8 @@ scripts:
   # rebuild. See publish_layout_rom.sh; the rebuilt_rom target rebuilds it.
   publish_layout_rom:
     cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/scripts/publish_layout_rom.sh"']
+  build_first_light:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-../../..}/sw/bringup/build.sh ."']
   mark_preload:
     cmd: [bash, -c, '"echo 1 > ram_preload.txt"']
   # psram_boot: the image linked for the PSRAM, and the marker that makes
@@ -196,6 +198,21 @@ targets:
     toplevel: grouper_soc_top
     hooks:
       pre_build: [build_smoke, build_bootloader]
+
+  bringup:
+    description: Bench bring-up material on the RTL - first_light.S and OpenOCD with sw/bringup/openocd/grouper.cfg.
+    filesets: [rtl]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_bringup
+      verilator_options:
+        - -Wno-TIMESCALEMOD
+        - -Wno-fatal
+        - --sv
+    toplevel: grouper_soc_top
+    hooks:
+      pre_build: [build_smoke, build_first_light, build_bootloader]
 
   lite:
     description: As default, built as the reduced GROUPER_LITE tape-out variant.

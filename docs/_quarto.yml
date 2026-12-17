@@ -30,6 +30,7 @@ website:
         contents:
           - guide/getting-started.md
           - guide/flow.md
+          - guide/bring-up.md
       - section: "System"
         contents:
           - system/index.md

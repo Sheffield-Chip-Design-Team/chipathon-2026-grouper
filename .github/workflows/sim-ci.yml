@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
+      - name: Committed boot ROM is the mask ROM
+        run: sw/scripts/check_mask_rom.sh
       - id: load
         run: |
           python3 -c "

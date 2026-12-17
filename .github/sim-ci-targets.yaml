@@ -331,6 +331,10 @@ targets:
   # sw/tests/test_debug_heartbeat.c has no leg: it exercises the picorv32
   # debug unit (BUS_LOCK freeze), which is not in the Hazard3 SoC. Its
   # target, debug_unit, is the commented-out debug_bring_up at the end.
+  # No bus error is reachable from these tests: what used to be blamed on one
+  # was an off-by-one expectation in test_mem(), fixed in
+  # sw/tests/test_stdlib_mem.c. (Its scratch repro became test_bus_fault.c,
+  # which drives a real bus fault: sw_bus_fault.)
 
   - name: sw_fibonnaci
     group: directed_tb
