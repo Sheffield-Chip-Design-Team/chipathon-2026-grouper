@@ -1,5 +1,7 @@
 # s8 hold + antenna ECO, then signoff (jobs 10581, 10582)
 
+Date: 2026-12-17 (jobs run 2026-12-16 to 2026-12-17)
+
 Base: current origin/main (a2069aa) + diode/PDN guard + corrected derate + s8 CTS profile (clkbuf_8, no dummy loads, 40 sinks / 120 um).
 
 ## What was added to the ECO flow
