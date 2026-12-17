@@ -48,6 +48,7 @@ registers outside the QSPI and the GPIO synchronisers. OpenSTA on the signed-off
 | `sw_qspi_xip` (new) | 6/6: Hazard3 runs a routine copied into the PSRAM (loop, RAM stores, call into RAM and back, window load, 32/16-bit instructions); 109 Fast Read Quad fetches from that range, longest streamed 8 bytes |
 | `sw_qspi_dbg` (new) | 7/7: JTAG System Bus Access reads/writes the window with the CPU polling it and halted; a window read at CLKDIV 1 gives sberror 2 and CFG_ERR and never reaches the PSRAM |
 | `sw_psram_boot` (new) | the unmodified ROM bootloader boots `stdlib_mem` linked for the PSRAM (`build_fw.sh --link psram`): QSPI bring-up and load over the UART, jump stub in RAM; 11/11, 2886 reads from the PSRAM model after the bank switch, the first at `reset_vec` |
+| `sw_qspi_bench` (new) | 4/4: the same loop, straight-line and CRC-32 routines give the same results from RAM and from the PSRAM; cycle counts in "Execution speed from the PSRAM" below |
 | Formal `prove`, `generic` | pass (unbounded) |
 | Formal `cover` | 11/11 reached |
 | Formal `tcem` | pass (unbounded, 39 min): CE#[0] low ≤ 80 HCLK in every reachable run |
@@ -232,6 +233,48 @@ minimums at any CLKDIV. Reads at CLKDIV below about 2 need the input synchronise
 **Not covered by the harness:** the serialised and deserialised data values (the window's data
 integrity is left to simulation: `test_qspi_stream.py`, `qspi_mem`), the register reset
 values and read-back, and the IRQ.
+
+## Execution speed from the PSRAM (measured, not changed)
+
+`sw/tests/test_qspi_bench.c` (CI leg `sw_qspi_bench`) copies the same position-independent
+routines to RAM and to the PSRAM and times them with `mcycle`. Cycles, top-level RTL simulation,
+10 MHz, CLKDIV 0, QPI, 6 wait cycles:
+
+| Routine | RAM | PSRAM | Ratio |
+|---|---|---|---|
+| Loop: 6 instructions, 32 passes, data in RAM | 268 | 8,755 | 33x |
+| 64 straight-line 32-bit instructions | 71 | 2,376 | 33x |
+| Bitwise CRC-32 of 128 bytes (compiled C, 21 instructions) | 2,255 | 61,159 | 27x |
+
+Counts move by a few cycles between builds as the image layout changes. That is about 37
+cycles per instruction fetched from the PSRAM. Three speed-ups were built
+behind parameters, measured, and then removed (17 Dec 2026). The 8 KiB SRAM holds all current
+firmware and runs it at full speed. The PSRAM is used for data and as an option for code, so
+the gain did not justify the risk and area this close to tapeout. For the record:
+
+| Variant (earlier build of the benchmark) | Loop | Straight | CRC | `ahb_qspi` area (um2) | Flops | Chip utilisation |
+|---|---|---|---|---|---|---|
+| As built | 8,754 | 2,378 | 61,157 | 70.0k | 438 | 85.9% |
+| Stream limit from the tCEM budget, not a fixed 48 cycles | 8,754 | 2,378 | 61,157 | 69.9k | 439 | no change |
+| SCK = HCLK (clock-gated SCK, negedge TX) | 3,810 | 1,008 | 29,261 | 73.0k | 449 | +0.1 pt |
+| 64-byte read cache in the window (SCK/2) | 658 | 2,378 | 2,775 | 143.1k | 1,068 | +2.9 pt |
+| All three | 426 | 1,008 | 2,503 | 145.5k | 1,078 | +3.0 pt |
+| All three, 128-byte cache | not run | | | 212.8k | 1,666 | +5.7 pt |
+
+Area is yosys block synthesis to the slow-corner GF180 library. The utilisation column is the
+change on the 2.52 mm2 core of the `ace_hz_qspi` run. All variants met 10 MHz internally.
+
+What each one would need if a later chip takes it up:
+
+- **Stream budget.** It gains nothing alone: at SCK = HCLK/2 the 80-cycle tCEM budget still
+  fits only two words per transaction. With SCK = HCLK it saves 6-14%.
+- **SCK = HCLK.** About 2x everywhere for about 3k um2. The read-data window shrinks from
+  100 ns to 50 ns: scaled from the last SIO signoff (+41 ns at the slow corner with 30 ns
+  outside the chip), that is about -9 ns. It needs a board-level delay under about 20 ns, or
+  sampling half a cycle later, and chip-level STA with a divide-by-1 generated clock on the
+  SCK pad.
+- **Cache.** 22x on loops, nothing on straight-line code (no prefetch). It doubles the block,
+  and its 630 extra flops clock every cycle (about 2x the block's power).
 
 ## Next steps
 

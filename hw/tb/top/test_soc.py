@@ -1480,6 +1480,15 @@ async def drive_qspi_xip(dut, pads, uart):
              len(fetches), longest)
 
 
+async def drive_qspi_bench(dut, pads, uart):
+    """sw/tests/test_qspi_bench.c: the same routines timed from RAM and from the
+    PSRAM. The firmware checks the results and prints the cycle counts (logged
+    with the UART output); this attaches the PSRAM."""
+    psram = PsramPadSlave(dut, pads, **QSPI_SPI_PINS).start()
+    await expect_test_result(uart, "qspi_bench", timeout_ms=60)
+    psram.stop()
+
+
 async def drive_qspi_dbg(dut, pads, uart):
     """sw/tests/test_qspi_dbg.c: the debugger reads and writes the QSPI window
     through Hazard3's System Bus Access, while the CPU runs and while halted."""
@@ -1705,6 +1714,8 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_qspi_xip(dut, pads, uart)
     elif FW_TEST == "qspi_dbg":
         await drive_qspi_dbg(dut, pads, uart)
+    elif FW_TEST == "qspi_bench":
+        await drive_qspi_bench(dut, pads, uart)
     elif FW_TEST == "spi_m":
         await drive_spi_m(dut, pads, uart)
     elif FW_TEST == "reset_inflight":

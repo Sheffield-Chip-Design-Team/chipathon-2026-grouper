@@ -66,6 +66,12 @@ cache and no `fence.i` (Hazard3 is built without Zifencei); the prefetch buffer 
 be called straight after it is copied. `sw/tests/test_qspi_xip.c` runs a routine from the PSRAM that loops, stores to
 RAM, calls into RAM and returns, and loads from the window.
 
+Code in the PSRAM runs about 30 times slower than in RAM: each fetch is a QPI read of about 37 cycles on average,
+and the bus stalls for it. `sw/tests/test_qspi_bench.c` measures this (loop 268 against 8,755 cycles, a compiled
+CRC-32 2,255 against 61,159). Put code that has to be fast in RAM, copied there at run time if need be. A faster SCK
+and a window cache were measured and not taken; see
+`reports/qspi_review_16_12_2026.md` in the repository.
+
 The debugger reaches the window through the debug module's System Bus Access, with the hart running or halted. A
 window access the block refuses returns `sberror` = 2 (bad address) and sets `CFG_ERR`, like a CPU access.
 `sw/tests/test_qspi_dbg.c` covers both.

@@ -13,8 +13,11 @@ reset_vec:
     .option push
     .option norelax
     la gp, __global_pointer$
-    .option pop
+    // Not relaxed either: relaxation can turn this into a gp-relative addi
+    // and then shrink the code below it, moving gp out of reach of _estack
+    // ("relocation truncated to fit: R_RISCV_GPREL_I against _estack").
     la sp, _estack
+    .option pop
     add s0, sp, zero
 
     la t0, irq_vec
