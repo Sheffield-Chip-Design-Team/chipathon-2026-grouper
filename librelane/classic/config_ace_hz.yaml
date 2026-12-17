@@ -859,8 +859,8 @@ MAGIC_EXT_UNIQUE: notopports
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
-GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 30   # match the post-GPL margin
-GRT_DESIGN_REPAIR_MAX_CAP_PCT: 30   # match the post-GPL margin
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 25   # 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 25   # 30 -> 25, with the slew margin
 RUN_POST_GRT_DESIGN_REPAIR: true   # ACE has room (63% stdcell); hung only on the slim floorplan
 RUN_POST_GRT_RESIZER_TIMING: true   # repair setup after GRT, with real routing estimates
 GRT_ANTENNA_REPAIR_ITERS: 5   # 3 -> 5
