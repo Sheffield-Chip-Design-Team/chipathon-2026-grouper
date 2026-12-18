@@ -59,7 +59,8 @@ ant() { echo "===== $1. antenna ECO ($3)"
   ECO_IN_ODB=$CUR/$TOP.odb ECO_OUT_DIR=$O/$2 ECO_NAME_BASE=$3 bash $E/antenna_eco.sh > $O/$2.log 2>&1; arc=$?
   echo "antenna ECO exit $arc"; tail -1 $O/$2.log
   local f; f=$(readlink -f $O/$2/final); [ -s $f/$TOP.odb ] || { tail -30 $O/$2.log; exit 1; }
-  [ -s $f/$TOP.drc ] || { mkdir -p $O/$2/same; cp $CUR/$TOP.{odb,drc} $O/$2/same/; f=$O/$2/same; }; CUR=$f; }
+  # No report means nothing was rerouted. An empty one means 0 errors: keep that layout.
+  [ -e $f/$TOP.drc ] || { mkdir -p $O/$2/same; cp $CUR/$TOP.{odb,drc} $O/$2/same/; f=$O/$2/same; }; CUR=$f; }
 
 if run 3; then ant 3 ant2 ${ANT2_NAME:-ANTENNA_ECO2}; fi
 
