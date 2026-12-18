@@ -1,4 +1,4 @@
-// Every interrupt source, and both of its enables. All six events are raised
+// Every interrupt source, and both of its enables. All seven events are raised
 // first, then: nothing may interrupt with everything off, with only the core's
 // enables on, or with only the peripherals' enables on; with both on, each
 // source must reach its own handler, once, and no other.
@@ -22,6 +22,7 @@ void spi_s_irq_handler(void)          { spi_s_clear(SPI_S_EVENTS); fired(2); }
 void spi_m_irq_handler(void)          { spi_m_clear_irq(SPI_M_IRQ_ALL); fired(3); }
 // 4, QSPI, keeps the default handler, which must mask that source and no other
 void gpio_irq_handler(void)           { gpio_irq_clear(PAD17); fired(5); }
+void uart_tx_irq_handler(void)        { set_irq_mask(INIT_IRQS_MASK); fired(6); }
 
 static uint32_t total(void) {
   uint32_t sum = 0;
@@ -63,7 +64,7 @@ int main(void) {
   periph_only = total();
 
   // One at a time. UART error (1) first: serving UART RX also reports it.
-  static const uint8_t order[IRQ_NUM] = { 1, 0, 2, 3, 4, 5 };
+  static const uint8_t order[IRQ_NUM] = { 1, 0, 2, 3, 4, 5, 6 };
   uint32_t served = 0;
   for (uint32_t i = 0; i < IRQ_NUM; i++) {
     uint32_t n = order[i];
@@ -86,7 +87,7 @@ int main(void) {
   G_CHECK_EQ_T(periph_only, 0, "periph only");
   G_CHECK_EQ_T(wrong, 0, "wrong handler");
   // One each; the badly framed byte may or may not reach the RX FIFO as well
-  G_CHECK_EQ_T(served - count[0], 4, "once each");
+  G_CHECK_EQ_T(served - count[0], 5, "once each");
 
   return g_test_end();
 }

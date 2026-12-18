@@ -27,8 +27,8 @@ module periph_ss #(
 
   // Interrupts: levels, in Hazard3's fixed order (lowest number first).
   //   0 UART RX   1 UART error   2 SPI slave   3 SPI master
-  //   4 QSPI      5 GPIO edge
-  output logic [5:0]                 irq,
+  //   4 QSPI      5 GPIO edge    6 UART TX FIFO empty
+  output logic [6:0]                 irq,
 
   // UART interface
   output logic                       uart_tx,
@@ -205,12 +205,13 @@ logic       mux_spi_s_attn_o;
 
 logic       uart_rx_irq;
 logic       uart_error_irq;
+logic       uart_tx_empty_irq;
 logic       spi_s_irq;
 logic       spi_m_irq;
 logic       qspi_irq;
 logic       gpio_irq;
 
-assign irq = {gpio_irq, qspi_irq, spi_m_irq, spi_s_irq, uart_error_irq, uart_rx_irq};
+assign irq = {uart_tx_empty_irq, gpio_irq, qspi_irq, spi_m_irq, spi_s_irq, uart_error_irq, uart_rx_irq};
 
 logic       mux_qspi_sck_o;
 logic [1:0] mux_qspi_ce_n_o;
@@ -382,6 +383,7 @@ logic [3:0] mux_qspi_sio_oe;
     .rx_error_irq (),
     .rx_pending   (uart_rx_irq),
     .error_pending(uart_error_irq),
+    .tx_empty_pending (uart_tx_empty_irq),
 
     .uart_tx      (uart_tx),
     .uart_rx      (uart_rx)

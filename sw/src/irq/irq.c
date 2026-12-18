@@ -30,6 +30,7 @@ __attribute__((weak)) void spi_s_irq_handler(void)   { mask_source(IRQ_SPI_S); }
 __attribute__((weak)) void spi_m_irq_handler(void)   { mask_source(IRQ_SPI_M); }
 __attribute__((weak)) void qspi_irq_handler(void)    { mask_source(IRQ_QSPI); }
 __attribute__((weak)) void gpio_irq_handler(void)    { mask_source(IRQ_GPIO); }
+__attribute__((weak)) void uart_tx_irq_handler(void) { mask_source(IRQ_UART_TX); }
 
 __attribute__((weak)) void uart_error_handler(uint32_t raw) {
 	uart_status_t status = { .raw = raw };
@@ -100,7 +101,8 @@ void irq(uint32_t mcause, uint32_t mepc) {
 		case 2:  spi_s_irq_handler();   break;
 		case 3:  spi_m_irq_handler();   break;
 		case 4:  qspi_irq_handler();    break;
-		default: gpio_irq_handler();    break;
+		case 5:  gpio_irq_handler();    break;
+		default: uart_tx_irq_handler(); break;
 		}
 		return;
 	}
