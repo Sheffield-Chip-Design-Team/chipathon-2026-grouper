@@ -33655,6 +33655,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_ECO2_R1_9 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.qpsi_HREADYOUT ));
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_ECO2_R2_1 (.I(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._248_ ));
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_ECO2_R3_1 (.I(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._248_ ));
+ gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_ECO3_R1_1 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[27] ));
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_clkbuf_0_clk_I (.I(clk));
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_clkbuf_0_jtag_tck_I (.I(jtag_tck));
  gf180mcu_fd_sc_mcu7t5v0__antenna ANTENNA_delaybuf_0__I (.I(jtag_tck));
@@ -34963,9 +34964,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_132_2603 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_132_2621 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_132_2623 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_132_2626 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_132_2658 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_132_2660 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_132_2655 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_132_2659 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_132_2665 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_132_2677 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_132_2693 ();
@@ -35121,8 +35121,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1495 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1498 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1500 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1532 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1534 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1532 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1571 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1600 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_136_1619 ();
@@ -35133,14 +35132,12 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1670 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_136_172 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1728 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1736 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1738 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1736 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_136_1780 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1788 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_18 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_136_180 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_136_1804 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1808 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1809 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1838 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_1840 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_1914 ();
@@ -35160,7 +35157,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_136_2110 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_136_2137 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_136_2141 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_136_2154 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_136_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_136_2309 ();
@@ -35313,9 +35309,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_209 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_137_2102 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_2110 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_137_2116 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_137_2116 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_212 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_2124 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_22 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_137_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_137_227 ();
@@ -35333,8 +35328,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_2490 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_2492 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_2503 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_2509 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_137_2577 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_2579 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_137_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_137_2589 ();
@@ -35423,12 +35416,10 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1639 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_164 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_172 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_1722 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1724 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1722 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_174 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_177 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1774 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_1780 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_1776 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1784 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_1789 ();
@@ -35448,18 +35439,14 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_2108 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_2134 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_138_215 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2190 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_2192 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2256 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_2258 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_231 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2403 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_2410 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_2421 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_2429 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2433 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_138_2403 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_2423 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_138_2431 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2521 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_138_2541 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_138_2582 ();
@@ -35547,16 +35534,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_139_1619 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_1627 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1629 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_1635 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_139_170 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_1711 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1713 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1711 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_139_1778 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_178 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_139_1786 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1790 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_18 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_1880 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1882 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1918 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_1931 ();
@@ -35577,14 +35561,12 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_2272 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_231 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_237 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_2382 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_2415 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_2382 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_139_2424 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_243 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_2432 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_139_250 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_139_2585 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_2589 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_139_2558 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_139_259 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_139_2592 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_139_2594 ();
@@ -35699,7 +35681,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_140_170 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_140_174 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_140_177 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_140_1770 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_140_1772 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_140_1780 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_140_1784 ();
@@ -35724,8 +35705,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_140_2261 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_140_2269 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_140_2273 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_140_2277 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_140_2314 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_140_242 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_140_2421 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_140_2429 ();
@@ -35823,7 +35802,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_1959 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_198 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_141_2 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_141_2083 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2085 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_209 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_141_2102 ();
@@ -35834,8 +35812,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_141_223 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_225 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_141_2262 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_141_2270 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2286 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_141_2270 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2272 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_231 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2379 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_141_2424 ();
@@ -35846,8 +35824,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2475 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_141_2509 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2511 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2530 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_141_2535 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_141_2536 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2538 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_141_2555 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_141_2563 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_141_2567 ();
@@ -35935,8 +35913,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_1624 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1628 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_165 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_1705 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_1713 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_1707 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1722 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_173 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1764 ();
@@ -35946,19 +35923,14 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1784 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_179 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_1796 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_18 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_1800 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1802 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_1941 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_1949 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_1963 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1965 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_1963 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_142_2 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2101 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_2109 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_216 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2202 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2204 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2226 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2232 ();
@@ -35968,15 +35940,11 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2338 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2347 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2358 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2408 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2410 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2408 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2424 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2432 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_244 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2450 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2456 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2519 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2553 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2554 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2564 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2581 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_2589 ();
@@ -35987,8 +35955,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2685 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2693 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2697 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_2705 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2709 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_142_2705 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_142_2746 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_142_2754 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_142_2758 ();
@@ -36069,13 +36036,14 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_1309 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_14 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_142 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_143_1454 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_1456 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_1464 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1468 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1538 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_143_155 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_1619 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_1627 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_1631 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1637 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_1708 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_171 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1752 ();
@@ -36085,7 +36053,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_18 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_1819 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_1926 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1930 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_1941 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_1949 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_1988 ();
@@ -36097,14 +36064,12 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_2112 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2186 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_2188 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_2194 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2194 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_2249 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_143_2260 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2335 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_143_2424 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2432 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_2434 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2452 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_143_2514 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_143_2522 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_143_2585 ();
@@ -36206,15 +36171,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_144_170 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_1721 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_174 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_1761 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_1763 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_1769 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_177 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_144_1778 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_1782 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_1784 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_1787 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_1789 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_144_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_179 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_144_1941 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_144_1949 ();
@@ -36224,7 +36187,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_144_2101 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_144_2109 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_2113 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_144_2141 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_144_2262 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_144_2270 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_144_2274 ();
@@ -36314,9 +36276,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_1583 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_145_1619 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_1627 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_1636 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_1657 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_1659 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_145_169 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_1715 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_1769 ();
@@ -36330,7 +36289,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_145_1934 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_1950 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_1952 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_2012 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_145_209 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_145_2102 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_145_2110 ();
@@ -36440,11 +36398,10 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_146_1780 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_146_1784 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_146_1787 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_146_1798 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_146_181 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_146_183 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_146_1938 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_146_1946 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_146_1940 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_146_1948 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_146_1950 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_146_1975 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_146_1979 ();
@@ -36588,8 +36545,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_147_2125 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_147_2148 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_147_2156 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_147_2179 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_147_2181 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_147_2179 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_147_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_147_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_147_2338 ();
@@ -36699,7 +36655,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_148_2124 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_148_2126 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_148_214 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_148_2171 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_148_2251 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_148_2253 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_148_2260 ();
@@ -36819,7 +36774,9 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_149_2131 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_149_2133 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_149_214 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_149_2190 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_149_2192 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_149_2200 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_149_2204 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_149_2256 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_149_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_149_2271 ();
@@ -37000,9 +36957,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_150_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_150_2593 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_150_2624 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_150_2657 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_150_2663 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_150_2665 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_150_2664 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_150_2680 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_150_2692 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_150_2694 ();
@@ -37236,8 +37191,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_152_1940 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_1948 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_152_1950 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_152_1960 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_152_1965 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_2026 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_2077 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_2084 ();
@@ -37249,7 +37202,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_152_2270 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_152_2274 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_2314 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_152_2339 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_152_2421 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_152_2429 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_152_2433 ();
@@ -37360,9 +37312,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_153_1790 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_153_1941 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_153_1949 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_153_1991 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_153_2 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_153_2080 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_153_2091 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_153_2102 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_153_2110 ();
@@ -37480,7 +37430,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_154_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_154_1789 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_154_179 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_154_1852 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_154_1854 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_154_1885 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_154_1931 ();
@@ -37638,7 +37587,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_155_230 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_155_2302 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_155_2312 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_155_2331 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_155_2333 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_155_2395 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_155_2397 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_155_2410 ();
@@ -37863,9 +37812,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_179 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_1819 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_1851 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_157_1937 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_157_1945 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_157_1949 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_157_1939 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_157_1947 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_157_1962 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_157_2040 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_2042 ();
@@ -37879,8 +37827,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_2258 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_157_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_157_2271 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_157_2295 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_2297 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_2295 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_157_2377 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_157_2379 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_157_2424 ();
@@ -38000,10 +37947,10 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_1712 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1714 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_174 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1751 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_177 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_158_1780 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1784 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_158_1771 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_158_1779 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_1783 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1789 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_179 ();
@@ -38013,8 +37960,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_193 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_158_1941 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_1949 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1951 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_1965 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_158_2016 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_2018 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_158_2028 ();
@@ -38137,8 +38082,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_159_2102 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_159_2110 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_159_212 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_159_2141 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_159_2149 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_159_2143 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_159_2151 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_159_219 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_159_2192 ();
@@ -38298,8 +38242,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_160_2 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_160_2023 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_160_2025 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_160_2033 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_160_2035 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_160_2033 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_160_2087 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_160_2094 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_160_2096 ();
@@ -38400,7 +38343,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_1148 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_119 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_121 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_1258 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_1288 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_161_1297 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_1305 ();
@@ -38458,8 +38400,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_2592 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_2594 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_2600 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_161_2648 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_2652 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_161_2650 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_2654 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_161_2688 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_2696 ();
@@ -38487,7 +38428,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_418 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_427 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_161_429 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_434 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_161_492 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_161_500 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_161_504 ();
@@ -38623,8 +38563,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_162_467 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_162_473 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_162_481 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_162_485 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_162_487 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_162_485 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_162_492 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_162_500 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_162_517 ();
@@ -39015,9 +38954,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_165_35 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_165_418 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_165_436 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_165_444 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_165_448 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_165_469 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_165_444 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_165_492 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_165_500 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_165_510 ();
@@ -39333,10 +39270,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_168_2262 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_168_2270 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_168_2274 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_168_2287 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_168_2289 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_168_230 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_168_2321 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_168_2347 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_168_2349 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_168_2422 ();
@@ -39500,8 +39434,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_169_331 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_169_339 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_169_418 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_169_466 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_169_483 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_169_489 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_169_492 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_169_500 ();
@@ -39616,9 +39548,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_170_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_170_241 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_170_2414 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_170_2421 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_170_2429 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_170_2433 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_170_2423 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_170_2431 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_170_2557 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_170_2563 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_170_257 ();
@@ -39692,7 +39623,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_171_1132 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_171_1148 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1161 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1229 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_171_1231 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_171_1297 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1305 ();
@@ -39717,8 +39647,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1694 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_17 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_171_170 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_171_1703 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1711 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_171_1779 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_171_178 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_171_1787 ();
@@ -39855,8 +39783,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_1997 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_1999 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_2 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2037 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_2050 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2051 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_172_2058 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_2062 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2064 ();
@@ -39865,8 +39792,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_2110 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_172_2207 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2209 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2218 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2231 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_172_2262 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_172_2270 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_172_2274 ();
@@ -40214,7 +40139,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2303 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2334 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_238 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_2382 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_175_2423 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2431 ();
@@ -40230,9 +40154,9 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2549 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_175_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_2589 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_259 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2592 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_2594 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_260 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_2631 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_175_2652 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_175_2658 ();
@@ -40356,8 +40280,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_176_500 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_176_510 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_176_524 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_176_531 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_176_535 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_176_533 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_176_576 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_176_606 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_176_653 ();
@@ -40437,9 +40360,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_177_2402 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_177_2424 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_177_2432 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_177_2452 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_177_2485 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_177_2518 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_177_2526 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_177_2562 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_177_2578 ();
@@ -40743,9 +40663,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_180_1490 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_180_1619 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_180_1627 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_180_1679 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_180_1687 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_180_1697 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_180_1679 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_180_1683 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_180_17 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_180_170 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_180_1703 ();
@@ -41525,7 +41444,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_199_177 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_199_179 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_199_18 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_199_184 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_199_2 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_199_24 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_199_254 ();
@@ -42589,7 +42507,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_226_179 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_226_2 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_226_207 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_226_2591 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_226_2591 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_226_2605 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_226_261 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_226_2623 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_226_2649 ();
@@ -42651,7 +42570,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_228_2 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_228_214 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_228_247 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_228_2591 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_228_2591 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_228_2599 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_228_2685 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_228_2693 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_228_2696 ();
@@ -43826,8 +43746,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_25_2831 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_25_2835 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_25_314 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_25_64 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_25_68 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_25_66 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_25_72 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_25_9 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_260_103 ();
@@ -44174,9 +44093,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_270_247 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_270_2591 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_270_2622 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_270_2636 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_270_2688 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_270_2692 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_270_2696 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_270_2700 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_270_2737 ();
@@ -45190,10 +45106,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_299_2702 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_299_2741 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_299_2757 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_299_2765 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_299_2767 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_299_2778 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_299_2782 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_299_2765 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_299_2796 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_299_2798 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_299_2801 ();
@@ -47627,9 +47540,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_330_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_330_179 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_330_1805 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_330_1812 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_330_184 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_330_1844 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_330_1846 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_330_1857 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_330_1861 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_330_1872 ();
@@ -47845,9 +47757,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_331_855 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_331_859 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_331_9 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_331_930 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_331_975 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_331_979 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_331_944 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_331_976 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_331_982 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_331_986 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_332_1009 ();
@@ -47941,12 +47852,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_332_2484 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_332_2495 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_332_2507 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_332_2523 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2527 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_332_2529 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2523 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_332_2525 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2553 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2557 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_332_2561 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_332_2561 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2569 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_332_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2593 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_332_2603 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_332_2607 ();
@@ -48096,8 +48008,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_333_2526 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_2557 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_333_2565 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_333_2584 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_2588 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_333_2574 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_2592 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_333_2594 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_333_2606 ();
@@ -48125,7 +48036,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_333_341 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_333_35 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_333_385 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_393 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_333_436 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_447 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_333_462 ();
@@ -48254,8 +48164,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_334_2554 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_334_2578 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_334_2585 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_334_2593 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_334_2597 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_334_2593 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_334_2614 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_334_2618 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_334_2627 ();
@@ -48745,8 +48654,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_1349 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_338_1381 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_338_1397 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_1412 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_1420 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_1414 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_1437 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_1458 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_1466 ();
@@ -48814,11 +48722,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_2128 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_2137 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_338_2139 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_2154 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_338_2172 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_2195 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_338_2197 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_338_2203 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_338_2251 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_338_2260 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_338_2268 ();
@@ -49367,10 +49270,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_1101 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_342_1136 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_1144 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_1163 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_1165 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_1171 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_1223 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_342_1297 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_1305 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_342_1367 ();
@@ -49429,9 +49328,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_2209 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_342_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_342_2271 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_2282 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_2284 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_2344 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_342_2347 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_342_2351 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_342_2402 ();
@@ -49553,10 +49449,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_343_2268 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_343_2272 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_343_2282 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_343_2317 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_343_2330 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_343_2371 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_343_2373 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_343_2382 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_343_24 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_343_2422 ();
@@ -49654,7 +49546,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_344_1932 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_344_1948 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_344_1950 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_344_1963 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_344_1965 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_344_1967 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_344_198 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_344_200 ();
@@ -49762,7 +49654,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_345_1696 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_345_17 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_345_170 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_345_1767 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_345_1771 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_345_1773 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_345_178 ();
@@ -50010,7 +49901,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_15 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_347_1537 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_1539 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_347_154 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_1550 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_1554 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_347_1617 ();
@@ -50030,11 +49920,10 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_1863 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_347_1867 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_1869 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_347_187 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_187 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_1875 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_1879 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_1886 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_189 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_347_1892 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_347_19 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_347_1907 ();
@@ -50149,10 +50038,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_348_17 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_348_170 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_348_174 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_348_1767 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_348_177 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_348_1774 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_348_1780 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_348_1776 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_348_1784 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_348_1787 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_348_1789 ();
@@ -50280,10 +50167,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_349_1723 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_173 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_1760 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_1766 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_1766 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_177 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_1770 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_349_1772 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_349_1780 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_1788 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_349_179 ();
@@ -50295,7 +50180,9 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_184 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_1844 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_1848 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_32 FILLER_349_1855 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_349_1859 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_349_1875 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_1883 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_1887 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_349_1889 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_349_1892 ();
@@ -50325,7 +50212,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_2271 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_2307 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_349_2309 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_349_2382 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_2382 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_349_2424 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_2432 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_349_2457 ();
@@ -50569,8 +50456,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_351_1307 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_351_1332 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1348 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_351_1384 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1388 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_351_1386 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_351_1390 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1452 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_351_1458 ();
@@ -50601,8 +50487,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_351_1830 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_351_1846 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1856 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_351_1864 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_351_1872 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_351_1866 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1874 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_351_1876 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_351_1887 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_351_1889 ();
@@ -50799,7 +50685,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_352_814 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_352_822 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_352_824 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_352_834 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_352_857 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_352_9 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_352_927 ();
@@ -50917,11 +50802,9 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_353_820 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_353_9 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_353_933 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_353_975 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_353_971 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_353_979 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_353_982 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_353_994 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_353_998 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_354_1109 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_354_1117 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_354_1119 ();
@@ -51121,8 +51004,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_355_2754 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_355_277 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_355_279 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_355_2790 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_355_2794 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_355_2792 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_355_28 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_355_327 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_355_335 ();
@@ -51556,7 +51438,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_359_2110 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_359_2117 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_359_2188 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_359_2236 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_359_2238 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_359_2242 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_359_2263 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_359_2271 ();
@@ -51953,7 +51835,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_362_2187 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_362_2196 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_362_2203 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_362_2230 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_362_2234 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_362_2249 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_362_2263 ();
@@ -52715,7 +52596,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_368_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_368_2593 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_368_26 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_368_2623 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_368_2677 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_368_2702 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_368_2746 ();
@@ -53700,8 +53580,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_376_2101 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_376_2109 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2111 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2150 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2165 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_376_2207 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2224 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_376_2263 ();
@@ -53717,7 +53595,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2484 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_376_2552 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_376_2554 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_376_2569 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_376_2569 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_376_2585 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_376_2593 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_376_261 ();
@@ -54838,7 +54716,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_385_18 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_385_1813 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_385_1874 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_385_1882 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_385_1882 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_385_1892 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_385_1900 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_385_1904 ();
@@ -54998,11 +54876,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_386_2458 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_386_2465 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_386_2503 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_386_2505 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_386_2514 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_386_2520 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_386_2522 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_386_2553 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_386_2557 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_386_2575 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_386_2585 ();
@@ -55341,7 +55214,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_389_1466 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_389_1506 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_1508 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_389_1528 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_389_1530 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_389_1550 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_389_1558 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_389_1612 ();
@@ -55382,8 +55255,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_2256 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_389_2261 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_389_2269 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_2290 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_2309 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_2312 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_389_2321 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_389_2323 ();
@@ -55558,9 +55429,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_390_2110 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_390_2121 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_390_2137 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_390_2260 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_390_2268 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_390_2272 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_390_2262 ();
+ gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_390_2270 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_390_2274 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_390_230 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_390_2343 ();
@@ -55629,7 +55499,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_391_1144 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_391_1180 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_1192 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_1200 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_391_1202 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_391_1204 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_391_1296 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_391_1304 ();
@@ -55643,7 +55513,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_391_1416 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_391_1458 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_1466 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_1478 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_15 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_391_1513 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_391_1524 ();
@@ -56062,11 +55931,8 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_394_2137 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_394_2145 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_16 FILLER_394_2259 ();
- gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_394_2353 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_394_2357 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_394_2359 ();
+ gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_394_2353 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_394_238 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_394_2405 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_394_2421 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_394_2429 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_394_2433 ();
@@ -57173,7 +57039,6 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_402_734 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_402_752 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_402_754 ();
- gf180mcu_fd_sc_mcu7t5v0__fill_2 FILLER_402_794 ();
  gf180mcu_fd_sc_mcu7t5v0__fill_1 FILLER_402_796 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_8 FILLER_402_812 ();
  gf180mcu_fd_sc_mcu7t5v0__fillcap_4 FILLER_402_820 ();
@@ -70389,7 +70254,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 clkload99 (.I(\clknet_leaf_83_u_grouper_soc_top.clk_soc_regs ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 clone5525 (.I(net4913),
     .Z(net5525));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 clone5554 (.I(net1005),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 clone5554 (.I(net1005),
     .Z(net5554));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 clone5558 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._023_ ),
     .Z(net5558));
@@ -71207,7 +71072,7 @@ module grouper_soc_chip_core (clk,
     .Z(net4626));
  gf180mcu_fd_sc_mcu7t5v0__dlyc_1 hold4627 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.address_reg[22] ),
     .Z(net4627));
- gf180mcu_fd_sc_mcu7t5v0__dlyc_1 hold4628 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.data_reg[8] ),
+ gf180mcu_fd_sc_mcu7t5v0__dlyc_2 hold4628 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.data_reg[8] ),
     .Z(net4628));
  gf180mcu_fd_sc_mcu7t5v0__dlyc_1 hold4629 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_write_data[8] ),
     .Z(net4629));
@@ -74217,7 +74082,7 @@ module grouper_soc_chip_core (clk,
     .Z(net3637));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 load_slew3638 (.I(net3629),
     .Z(net3638));
- gf180mcu_fd_sc_mcu7t5v0__clkbuf_2 load_slew364 (.I(net401),
+ gf180mcu_fd_sc_mcu7t5v0__clkbuf_3 load_slew364 (.I(net401),
     .Z(net364));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 load_slew3640 (.I(net3629),
     .Z(net3640));
@@ -77303,7 +77168,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[4] ),
     .B(net3327),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._168_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._389_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[4] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._389_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[4] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._169_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._390_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._167_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._168_ ),
@@ -77367,7 +77232,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[8] ),
     .B(net3312),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._180_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._408_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[8] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._408_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[8] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._181_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._409_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._179_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._180_ ),
@@ -77412,7 +77277,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[11] ),
     .B(net3307),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._189_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._421_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[11] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._421_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[11] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._190_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._422_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._188_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._189_ ),
@@ -77712,7 +77577,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[25] ),
     .B(net3308),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._045_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._518_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[25] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._518_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[25] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._046_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._519_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._044_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._045_ ),
@@ -77726,7 +77591,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[24] ),
     .B(net3312),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._048_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._522_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[24] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._522_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[24] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._049_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._523_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._018_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._019_ ),
@@ -77816,7 +77681,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.rom_rdata[31] ),
     .B(net3329),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._064_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._550_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[31] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._550_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[31] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._065_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._551_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._063_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._064_ ),
@@ -77877,7 +77742,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._076_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._567_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._022_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._023_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._568_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[23] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._568_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.cpu_ss_ahb_s_if_HRDATA[23] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._077_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._569_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._075_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._076_ ),
@@ -80844,7 +80709,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.d_addr_offs[1] ),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0194_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0195_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2178_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1191_ ),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2178_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1191_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata_raw[25] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2179_  (.A1(net2174),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1160_ ),
@@ -80908,7 +80773,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1201_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2201_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1201_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0064_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2202_  (.I(net766),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2202_  (.I(net766),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1202_ ));
  gf180mcu_fd_sc_mcu7t5v0__nor2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2203_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1202_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0179_ ),
@@ -82308,7 +82173,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1541_ ));
  gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2654_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.fast_branchcmp.branchcmp_u.cmp ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0234_ ));
- gf180mcu_fd_sc_mcu7t5v0__buf_3 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2655_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1541_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2655_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1541_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[26] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2656_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[26] ),
     .A2(net1499),
@@ -82356,7 +82221,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__and2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2670_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1551_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1552_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1553_ ));
- gf180mcu_fd_sc_mcu7t5v0__buf_3 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2671_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1553_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2671_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1553_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[27] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2672_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[27] ),
     .A2(net1499),
@@ -82401,7 +82266,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__and2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2685_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1563_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1564_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1565_ ));
- gf180mcu_fd_sc_mcu7t5v0__buf_3 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2686_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1565_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2686_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1565_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[28] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2687_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[28] ),
     .A2(net1499),
@@ -82692,7 +82557,7 @@ module grouper_soc_chip_core (clk,
     .B2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0273_ ),
     .C(net1915),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0274_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2778_  (.I(net2600),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2778_  (.I(net2600),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0275_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2779_  (.A1(net1278),
     .A2(net1371),
@@ -82922,7 +82787,7 @@ module grouper_soc_chip_core (clk,
     .B2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0273_ ),
     .C(net1916),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0324_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2844_  (.I(net2599),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2844_  (.I(net2599),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0325_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2845_  (.A1(net1279),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0324_ ),
@@ -83010,7 +82875,7 @@ module grouper_soc_chip_core (clk,
     .B2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0273_ ),
     .C(net1916),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0340_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2868_  (.I(net2603),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2868_  (.I(net2603),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0341_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2869_  (.A1(net1277),
     .A2(net1276),
@@ -83034,7 +82899,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0344_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2874_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0091_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0092_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2875_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[24] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2875_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[24] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0345_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2876_  (.A1(net1232),
     .A2(net1623),
@@ -83078,7 +82943,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0353_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2888_  (.I(net759),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0010_ ));
- gf180mcu_fd_sc_mcu7t5v0__aoi21_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2889_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.waddr[1] ),
+ gf180mcu_fd_sc_mcu7t5v0__aoi21_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2889_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.waddr[1] ),
     .A2(net1130),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0010_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0354_ ));
@@ -83249,7 +83114,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nor2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2945_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0077_ ),
     .A2(net1097),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0398_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2946_  (.I(net1129),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2946_  (.I(net1129),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_reg_wen_if_nonzero ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._2947_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_reg_wen_if_nonzero ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0169_ ),
@@ -84518,7 +84383,7 @@ module grouper_soc_chip_core (clk,
     .A2(net2043),
     .B(net1915),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0670_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3332_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[27] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3332_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[27] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0671_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3333_  (.A1(net1232),
     .A2(net1689),
@@ -84720,7 +84585,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3391_  (.A1(net2004),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0123_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0715_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3392_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0714_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3392_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0714_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0715_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0716_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3393_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0716_ ),
@@ -84984,7 +84849,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0780_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3476_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0780_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0781_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3477_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[9] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3477_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[9] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0782_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3478_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0712_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0782_ ),
@@ -85581,11 +85446,11 @@ module grouper_soc_chip_core (clk,
     .RN(net2902),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1627_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[8] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3655_  (.D(net1250),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3655_  (.D(net1250),
     .RN(net2897),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1627_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3656_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3656_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
     .RN(net2897),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1627_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[10] ));
@@ -85665,7 +85530,7 @@ module grouper_soc_chip_core (clk,
     .RN(net2904),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1627_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3676_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[30] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3676_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[30] ),
     .RN(net2813),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1627_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.mw_result[30] ));
@@ -85789,7 +85654,7 @@ module grouper_soc_chip_core (clk,
     .RN(net2873),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1626_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[11] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3707_  (.D(net4527),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3707_  (.D(net4527),
     .RN(net2872),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._1626_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.xm_result[12] ));
@@ -89717,7 +89582,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0939_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1710_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0939_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0940_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1711_  (.I(net1298),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1711_  (.I(net1298),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata[27] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1712_  (.A1(net2377),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mepc_in[27] ),
@@ -91062,7 +90927,7 @@ module grouper_soc_chip_core (clk,
     .A2(net770),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1673_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1674_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2103_  (.A1(net1907),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2103_  (.A1(net1907),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.rdata[8] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1205_ ));
  gf180mcu_fd_sc_mcu7t5v0__nor2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2104_  (.A1(net1899),
@@ -91536,7 +91401,7 @@ module grouper_soc_chip_core (clk,
     .A2(net680),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1304_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0125_ ));
- gf180mcu_fd_sc_mcu7t5v0__nor2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2241_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0523_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nor2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2241_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0523_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0471_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0000_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2242_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mepc_in[22] ),
@@ -92253,7 +92118,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2451_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1432_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0774_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0143_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand3_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2452_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0478_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand3_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2452_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0478_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.irq_vector_enable ),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0497_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1433_ ));
@@ -93329,7 +93194,7 @@ module grouper_soc_chip_core (clk,
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0324_ ),
     .A4(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0325_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0326_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2771_  (.A1(net1985),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2771_  (.A1(net1985),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_to_hart[7] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0327_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2772_  (.A1(net1911),
@@ -93392,7 +93257,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2790_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1548_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1601_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0344_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2791_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0344_ ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2791_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0344_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0345_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2792_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0345_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mstatus_mpie ),
@@ -93427,7 +93292,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1573_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2801_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0352_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0353_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2802_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0353_ ),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2802_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0353_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata[7] ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._2803_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0201_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0202_ ),
@@ -94336,7 +94201,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3083_  (.A1(net1995),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.minstreth[20] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0585_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand4_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3084_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0582_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand4_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3084_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0582_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0583_ ),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0584_ ),
     .A4(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0585_ ),
@@ -94484,7 +94349,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0107_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3124_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata_raw[29] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0615_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3125_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mepc[29] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3125_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mepc[29] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0616_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3126_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1635_ ),
     .A2(net2524),
@@ -95493,7 +95358,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nor2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3405_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0353_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0828_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0830_ ));
- gf180mcu_fd_sc_mcu7t5v0__nor4_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3406_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1658_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nor4_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3406_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1658_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1561_ ),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1631_ ),
     .A4(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1649_ ),
@@ -95926,7 +95791,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0920_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3525_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0920_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0921_ ));
- gf180mcu_fd_sc_mcu7t5v0__aoi22_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3526_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.minstret[28] ),
+ gf180mcu_fd_sc_mcu7t5v0__aoi22_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3526_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.minstret[28] ),
     .A2(net1992),
     .B1(net1937),
     .B2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mepc[28] ),
@@ -96399,7 +96264,7 @@ module grouper_soc_chip_core (clk,
     .RN(net3168),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1697_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mtvec[15] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3643_  (.D(net1125),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3643_  (.D(net1125),
     .RN(net3083),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._1697_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.mtvec[16] ));
@@ -96895,7 +96760,7 @@ module grouper_soc_chip_core (clk,
     .RN(net3172),
     .CLK(\clknet_leaf_263_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.minstret[7] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3767_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0098_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3767_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._0098_ ),
     .RN(net3165),
     .CLK(\clknet_leaf_261_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.minstret[8] ));
@@ -97020,7 +96885,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__tiel \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3796__4140  (.ZN(net4140));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3807_  (.I(net1537),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[0] ));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3808_  (.I(net1536),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3808_  (.I(net1536),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[1] ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3809_  (.I(net1535),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[2] ));
@@ -97040,7 +96905,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[9] ));
  gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3817_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata_raw[10] ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[10] ));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3818_  (.I(net1532),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3818_  (.I(net1532),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[11] ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3819_  (.I(net1531),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[12] ));
@@ -97154,7 +97019,7 @@ module grouper_soc_chip_core (clk,
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.trig_cfg_wdata[22] ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3886_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata[23] ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.trig_cfg_wdata[23] ));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3887_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata[24] ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3887_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.wdata[24] ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.trig_cfg_wdata[24] ));
  gf180mcu_fd_sc_mcu7t5v0__buf_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3888_  (.I(net1291),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.trig_cfg_wdata[25] ));
@@ -99617,7 +99482,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nor2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0956_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0094_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0100_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0462_ ));
- gf180mcu_fd_sc_mcu7t5v0__aoi211_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0957_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0267_ ),
+ gf180mcu_fd_sc_mcu7t5v0__aoi211_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0957_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0267_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0408_ ),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0461_ ),
     .C(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl.eirq_priority_u._0462_ ),
@@ -100704,7 +100569,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0287_ ),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0304_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0305_ ));
- gf180mcu_fd_sc_mcu7t5v0__nor4_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0815_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0294_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nor4_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0815_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0294_ ),
     .A2(net2284),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0199_ ),
     .A4(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0190_ ),
@@ -103361,7 +103226,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__or2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1005_  (.A1(net2138),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.f_trigger_break_any[0] ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0630_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1006_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0523_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1006_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0523_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend.buf_level[0] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0524_ ));
  gf180mcu_fd_sc_mcu7t5v0__or2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1007_  (.A1(net2138),
@@ -103593,7 +103458,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1082_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0686_ ),
     .A2(net2282),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0687_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1083_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0511_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1083_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0511_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0512_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0513_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkbuf_3 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1084_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0530_ ),
@@ -104815,7 +104680,7 @@ module grouper_soc_chip_core (clk,
     .B(net1935),
     .C(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0128_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0129_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1458_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0840_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1458_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0840_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.instr_data[25] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0130_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1459_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._0129_ ),
@@ -115726,7 +115591,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1159_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0398_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0563_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0564_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1160_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0564_ ),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1160_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0564_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.trig_cfg_rdata[13] ));
  gf180mcu_fd_sc_mcu7t5v0__oai22_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1161_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._0252_ ),
     .A2(net2277),
@@ -116762,7 +116627,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2603_  (.A1(net5526),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0687_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0688_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2604_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][11] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2604_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][11] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0689_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2605_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0689_ ),
     .A2(net352),
@@ -116784,7 +116649,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2610_  (.A1(net4726),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0694_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0695_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2611_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][11] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2611_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][11] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0696_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2612_  (.A1(net4916),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2283_ ),
@@ -117436,7 +117301,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2831_  (.A1(net200),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0889_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0890_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2832_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[3][15] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2832_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[3][15] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0891_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2833_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0891_ ),
     .A2(net355),
@@ -118107,7 +117972,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1088_ ),
     .A3(net245),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1089_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3059_  (.I(net5487),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3059_  (.I(net5487),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1090_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3060_  (.A1(net4902),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1090_ ),
@@ -118132,7 +117997,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1097_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3067_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][26] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2324_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3068_  (.I(net5502),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3068_  (.I(net5502),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1098_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3069_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1098_ ),
     .A2(net379),
@@ -118166,7 +118031,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3078_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2324_ ),
     .A2(net4736),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2325_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3079_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][20] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3079_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][20] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1108_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3080_  (.A1(net4900),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1108_ ),
@@ -118205,7 +118070,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3092_  (.A1(net4903),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1119_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1120_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3093_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][20] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3093_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][20] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1121_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3094_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1121_ ),
     .A2(net380),
@@ -118214,12 +118079,12 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1122_ ),
     .A3(net245),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1123_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3096_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][20] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3096_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][20] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1124_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3097_  (.A1(net4904),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1124_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1125_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3098_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][20] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3098_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][20] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1126_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._3099_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1126_ ),
     .A2(net380),
@@ -121813,7 +121678,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2056_ ),
     .A3(net4745),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2057_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4167_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[4][31] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4167_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[4][31] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2412_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4168_  (.A1(net267),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._1032_ ),
@@ -122336,14 +122201,14 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2433_ ),
     .A3(net443),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2434_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4322_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][31] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4322_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][31] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2435_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4323_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2435_ ),
     .A2(net4908),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2436_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4324_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][31] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4324_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][31] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2437_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4325_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2437_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4325_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2437_ ),
     .A2(net557),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2438_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4326_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[4][30] ),
@@ -122368,7 +122233,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4332_  (.A1(net4743),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2442_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2443_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4333_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][29] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4333_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][29] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2444_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4334_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2444_ ),
     .A2(net584),
@@ -123151,7 +123016,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0196_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4603_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[3][0] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0197_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4604_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][30] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4604_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][30] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2234_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4605_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0197_ ),
     .A2(net347),
@@ -124270,7 +124135,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4984_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0509_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0532_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0061_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4985_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[6][8] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4985_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[6][8] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0533_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._4986_  (.A1(net211),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0533_ ),
@@ -124552,7 +124417,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0616_ ),
     .A3(net4901),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0617_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5080_  (.I(net5496),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5080_  (.I(net5496),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0618_ ));
  gf180mcu_fd_sc_mcu7t5v0__buf_16 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5081_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2186_ ),
     .Z(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2276_ ));
@@ -124579,7 +124444,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5088_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0601_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0624_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0063_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5089_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[12][10] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5089_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[12][10] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0625_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5090_  (.A1(net211),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0625_ ),
@@ -124630,7 +124495,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0639_ ),
     .A3(net4901),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0640_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5107_  (.I(net5501),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5107_  (.I(net5501),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0641_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5108_  (.A1(net5526),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0641_ ),
@@ -124673,7 +124538,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5121_  (.A1(net4905),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0653_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0654_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5122_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][10] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5122_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][10] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0655_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5123_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0655_ ),
     .A2(net377),
@@ -124689,7 +124554,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0657_ ),
     .A3(net4750),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0658_ ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5127_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][10] ),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5127_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][10] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0659_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5128_  (.A1(net4903),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0659_ ),
@@ -124703,7 +124568,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0662_ ),
     .A3(net256),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0663_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5132_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][10] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5132_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][10] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0664_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5133_  (.A1(net4904),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0664_ ),
@@ -124826,7 +124691,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5162_  (.D(net1247),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2560_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[15][10] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5163_  (.D(net1254),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5163_  (.D(net1254),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2560_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[15][11] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5164_  (.D(net1251),
@@ -124883,7 +124748,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5181_  (.D(net1214),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2560_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[15][29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5182_  (.D(net1199),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5182_  (.D(net1199),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2560_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[15][30] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5183_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[31] ),
@@ -125009,13 +124874,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5223_  (.D(net1245),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2569_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][7] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5224_  (.D(net1249),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5224_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2569_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][8] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5225_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[9] ),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2569_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5226_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5226_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2569_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[13][10] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5227_  (.D(net1254),
@@ -125108,10 +124973,10 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5256_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2568_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[12][8] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5257_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[9] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5257_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[9] ),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2568_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[12][9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5258_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5258_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2568_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[12][10] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5259_  (.D(net1254),
@@ -125267,7 +125132,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5309_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[29] ),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2562_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[11][29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5310_  (.D(net1199),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5310_  (.D(net1199),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2562_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[11][30] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5311_  (.D(net1197),
@@ -125306,7 +125171,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5322_  (.D(net1247),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2561_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][10] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5323_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[11] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5323_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[11] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2561_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[10][11] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5324_  (.D(net1251),
@@ -125414,7 +125279,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5358_  (.D(net1253),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2563_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][14] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5359_  (.D(net1203),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5359_  (.D(net1203),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2563_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][15] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5360_  (.D(net1201),
@@ -125459,7 +125324,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5373_  (.D(net1214),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2563_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5374_  (.D(net1199),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5374_  (.D(net1199),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2563_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[9][30] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5375_  (.D(net1197),
@@ -125585,13 +125450,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5415_  (.D(net1245),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][7] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5416_  (.D(net1249),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5416_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][8] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5417_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[9] ),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5418_  (.D(net1247),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5418_  (.D(net1247),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][10] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5419_  (.D(net1254),
@@ -125609,7 +125474,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5423_  (.D(net1203),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][15] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5424_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[16] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5424_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[16] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2565_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[7][16] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5425_  (.D(net1204),
@@ -125690,7 +125555,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5450_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[10] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2566_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[6][10] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5451_  (.D(net1254),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5451_  (.D(net1254),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2566_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[6][11] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5452_  (.D(net1251),
@@ -125843,7 +125708,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5501_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[29] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2570_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[5][29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5502_  (.D(net1199),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5502_  (.D(net1199),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2570_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[5][30] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5503_  (.D(net1197),
@@ -125897,7 +125762,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5519_  (.D(net1203),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2571_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[4][15] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5520_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[16] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5520_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[16] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2571_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[4][16] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5521_  (.D(net1204),
@@ -125978,7 +125843,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5546_  (.D(net1247),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2572_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[3][10] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5547_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[11] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5547_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[11] ),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2572_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[3][11] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5548_  (.D(net1251),
@@ -126065,13 +125930,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5575_  (.D(net1245),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][7] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5576_  (.D(net1249),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5576_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][8] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5577_  (.D(net1250),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5578_  (.D(net1247),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5578_  (.D(net1247),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][10] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5579_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[11] ),
@@ -126086,7 +125951,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5582_  (.D(net1253),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][14] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5583_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[15] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5583_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[15] ),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][15] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5584_  (.D(net1201),
@@ -126101,7 +125966,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5587_  (.D(net1207),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][19] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5588_  (.D(net1208),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5588_  (.D(net1208),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][20] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5589_  (.D(net1200),
@@ -126131,7 +125996,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5597_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.m_result[29] ),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][29] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5598_  (.D(net1199),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5598_  (.D(net1199),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2573_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[2][30] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5599_  (.D(net1197),
@@ -126161,13 +126026,13 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5607_  (.D(net1245),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][7] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5608_  (.D(net1249),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5608_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][8] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5609_  (.D(net1250),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][9] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5610_  (.D(net1247),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5610_  (.D(net1247),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][10] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5611_  (.D(net1254),
@@ -126230,7 +126095,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5630_  (.D(net1199),
     .CLK(\clknet_2_0__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][30] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5631_  (.D(net1197),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5631_  (.D(net1197),
     .CLK(\clknet_2_3__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2575_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[1][31] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5632_  (.D(net1216),
@@ -126260,7 +126125,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5640_  (.D(net1249),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2574_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][8] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5641_  (.D(net1250),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5641_  (.D(net1250),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2574_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][9] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5642_  (.D(net1247),
@@ -126293,7 +126158,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5651_  (.D(net1207),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2574_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][19] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5652_  (.D(net1208),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5652_  (.D(net1208),
     .CLK(\clknet_2_2__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._2574_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.real_dualport_noreset.mem[0][20] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5653_  (.D(net1200),
@@ -126347,7 +126212,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5669_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0059_ ),
     .CLK(\clknet_leaf_88_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.rdata1[5] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5670_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0060_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5670_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0060_ ),
     .CLK(\clknet_leaf_301_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.rdata1[6] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5671_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0061_ ),
@@ -126428,7 +126293,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5696_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0000_ ),
     .CLK(\clknet_leaf_297_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.rdata2[0] ));
- gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5697_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0011_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5697_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0011_ ),
     .CLK(\clknet_leaf_300_u_grouper_soc_top.clk_soc_regs ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs.rdata2[1] ));
  gf180mcu_fd_sc_mcu7t5v0__dffq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5698_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._0022_ ),
@@ -127370,7 +127235,7 @@ module grouper_soc_chip_core (clk,
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0857_ ),
     .B(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0858_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm.hart_instr_data_nxt[10] ));
- gf180mcu_fd_sc_mcu7t5v0__nor3_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1230_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0770_ ),
+ gf180mcu_fd_sc_mcu7t5v0__nor3_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1230_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0770_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm.sbaccess[0] ),
     .A3(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm.sbaccess[2] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0859_ ));
@@ -128610,7 +128475,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0009_ ));
  gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1615_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_from_hart[19] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0266_ ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1616_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.dmi_psel ),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1616_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.dmi_psel ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.dmi_penable ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0635_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand3_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1617_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0629_ ),
@@ -129327,7 +129192,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1815_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0388_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0389_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0390_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1816_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm.acmd_state[3] ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1816_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm.acmd_state[3] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0707_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi22_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._1817_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0390_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0345_ ),
@@ -130254,7 +130119,7 @@ module grouper_soc_chip_core (clk,
     .RN(net3851),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0986_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_to_hart[3] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2071_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0026_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2071_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0026_ ),
     .RN(net3849),
     .CLK(\clknet_2_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._0986_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.data0_to_hart[4] ));
@@ -132196,7 +132061,7 @@ module grouper_soc_chip_core (clk,
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._067_ ));
  gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._079_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._067_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.core_dr_rdata[33] ));
- gf180mcu_fd_sc_mcu7t5v0__inv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._080_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._073_ ),
+ gf180mcu_fd_sc_mcu7t5v0__inv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._080_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._073_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.core_dr_rdata[30] ));
  gf180mcu_fd_sc_mcu7t5v0__aoi21_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._081_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._060_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._029_ ),
@@ -132377,7 +132242,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._148_  (.A1(net2095),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.core_dr_ren ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._028_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._149_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._028_ ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._149_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._028_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._029_ ));
  gf180mcu_fd_sc_mcu7t5v0__nor2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._150_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._027_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._029_ ),
@@ -139151,7 +139016,7 @@ module grouper_soc_chip_core (clk,
     .RN(net3733),
     .CLK(\clknet_1_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1060_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.alt_sel[15] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2197_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._0053_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2197_  (.D(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._0053_ ),
     .RN(net3784),
     .CLK(\clknet_1_1__leaf_u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._1060_ ),
     .Q(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.alt_sel[16] ));
@@ -151607,7 +151472,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0880_  (.A1(net5293),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.cmd_addr_en ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0416_ ));
- gf180mcu_fd_sc_mcu7t5v0__clkinv_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0881_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0119_ ),
+ gf180mcu_fd_sc_mcu7t5v0__clkinv_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0881_  (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0119_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0120_ ));
  gf180mcu_fd_sc_mcu7t5v0__aoi21_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0882_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0415_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._0416_ ),
@@ -162527,7 +162392,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._080_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._073_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._074_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.ram_rdata[30] ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._081_  (.A1(net5184),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._081_  (.A1(net5184),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.bank_q[63] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._075_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._082_  (.A1(net2631),
@@ -162693,7 +162558,7 @@ module grouper_soc_chip_core (clk,
  gf180mcu_fd_sc_mcu7t5v0__nand2_4 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._137_  (.A1(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._043_ ),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._044_ ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.ram_rdata[15] ));
- gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._138_  (.A1(net5184),
+ gf180mcu_fd_sc_mcu7t5v0__nand2_2 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._138_  (.A1(net5184),
     .A2(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.bank_q[48] ),
     .ZN(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._045_ ));
  gf180mcu_fd_sc_mcu7t5v0__nand2_1 \u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._139_  (.A1(net2631),
@@ -165122,7 +164987,7 @@ module grouper_soc_chip_core (clk,
     .RN(\u_grouper_soc_top.u_reset_controller.rst_n_sync ),
     .CLK(clknet_1_1__leaf_clk_regs),
     .Q(\u_grouper_soc_top.u_reset_controller.state[2] ));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 \u_grouper_soc_top.u_reset_controller._117_  (.D(\u_grouper_soc_top.u_reset_controller._007_ ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_2 \u_grouper_soc_top.u_reset_controller._117_  (.D(\u_grouper_soc_top.u_reset_controller._007_ ),
     .RN(\u_grouper_soc_top.u_reset_controller.rst_n_sync ),
     .CLK(clknet_1_0__leaf_clk_regs),
     .Q(\u_grouper_soc_top.u_reset_controller.state[3] ));
@@ -165246,7 +165111,7 @@ module grouper_soc_chip_core (clk,
     .Z(net1102));
  gf180mcu_fd_sc_mcu7t5v0__buf_3 wire1103 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.alu._0448_ ),
     .Z(net1103));
- gf180mcu_fd_sc_mcu7t5v0__buf_2 wire1107 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0478_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_3 wire1107 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._0478_ ),
     .Z(net1107));
  gf180mcu_fd_sc_mcu7t5v0__buf_4 wire1108 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.bus_haddr_d[6] ),
     .Z(net1108));
@@ -165476,11 +165341,11 @@ module grouper_soc_chip_core (clk,
     .Z(net1357));
  gf180mcu_fd_sc_mcu7t5v0__buf_3 wire1358 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._0422_ ),
     .Z(net1358));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 wire1359 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._0894_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 wire1359 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._0894_ ),
     .Z(net1359));
  gf180mcu_fd_sc_mcu7t5v0__buf_4 wire1360 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._0366_ ),
     .Z(net1360));
- gf180mcu_fd_sc_mcu7t5v0__buf_1 wire1361 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._1020_ ),
+ gf180mcu_fd_sc_mcu7t5v0__buf_2 wire1361 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi._1020_ ),
     .Z(net1361));
  gf180mcu_fd_sc_mcu7t5v0__buf_4 wire1363 (.I(\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0340_ ),
     .Z(net1363));
