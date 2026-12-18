@@ -140,13 +140,18 @@ module grouper_nexys4ddr_top (
 
   wire pmod = ~SW[13];             // static: set it before releasing reset
 
-  assign disp_cs_n = pmod | pad[8];
-  assign mic_sel   = ~pmod & pad[15];
-  assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel;
+  // SW12 up wires the SPI master (pads 4-7) to the SPI slave (pads 0-3), for
+  // sw/tests/test_spi_s_loop.c. The sensors on the master's pads are then off.
+  wire spi_loop = SW[12];          // static
 
-  assign board_in[3:0]   = SW[3:0];
+  assign disp_cs_n = pmod | pad[8];
+  assign mic_sel   = ~pmod & ~spi_loop & pad[15];
+  assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel & ~spi_loop;
+
+  assign board_in[2:0]   = spi_loop ? {pad[6], pad[5], pad[4]} : SW[2:0];   // MOSI, SCK, SS
+  assign board_in[3]     = SW[3];
   assign board_in[6:4]   = 3'b000;
-  assign board_in[7]     = mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
+  assign board_in[7]     = spi_loop ? pad[3] : mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
   assign board_in[8]     = 1'b1;              // display CS pulled up
   assign board_in[10:9]  = 2'b0;
   assign board_in[14:11] = pmod ? JA_SIO : 4'b0;

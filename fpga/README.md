@@ -50,6 +50,8 @@ Set SW13 before pressing CPU_RESET.
 
 **Other controls**
 - **CPU_RESET** (the red button) resets the SoC.
+- **SW12 up** connects the SPI master (pads 4–7) to the SPI slave (pads 0–3) inside the FPGA, for the `spi_s_loop` test.
+  The accelerometer and microphone are off while it is up. The slave's attention output (pad 15) shows on LD15.
 - **SW15** auto-boots a preloaded RAM image (see below).
 - **SW14** sets the microphone's L/R select. Try the other position if the level
   meter stays flat.
