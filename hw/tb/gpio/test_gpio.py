@@ -102,7 +102,12 @@ GPIO_PD = 0x20
 GPIO_CS = 0x24
 GPIO_SL = 0x28
 
-RESERVED = 0x2C
+GPIO_IRQ_EN = 0x2C
+GPIO_IRQ_POL = 0x30
+GPIO_IRQ_STATUS = 0x34
+IRQ_PADS = 0xF0000         # the pads with an edge interrupt
+
+RESERVED = 0x38
 
 REG_NAMES = {
     GPIO_OUT: "GPIO_OUT",
@@ -116,6 +121,9 @@ REG_NAMES = {
     GPIO_PD: "GPIO_PD",
     GPIO_CS: "GPIO_CS",
     GPIO_SL: "GPIO_SL",
+    GPIO_IRQ_EN: "GPIO_IRQ_EN",
+    GPIO_IRQ_POL: "GPIO_IRQ_POL",
+    GPIO_IRQ_STATUS: "GPIO_IRQ_STATUS",
 }
 
 # Every read/write register, with the CSR output port it drives. GPIO_OUT and
@@ -705,3 +713,111 @@ async def test_busy_transfers_are_ignored(dut):
     dut.HWRITE.value = 0
 
     check_eq(await read_ok(dut, GPIO_OUT), 0xA5A5, "GPIO_OUT after BUSY transfers")
+
+
+# --------------------------------------------------------------------------
+# Edge interrupts
+# --------------------------------------------------------------------------
+
+async def set_pads(dut, value):
+    """Drive the pad inputs and let the edge detector see them."""
+    await FallingEdge(dut.HCLK)
+    dut.mux_io_i.value = value
+    for _ in range(3):
+        await FallingEdge(dut.HCLK)
+
+
+@cocotb.test()
+async def test_irq_off_at_reset(dut):
+    """No interrupt, whatever the pads do, until firmware enables one."""
+    await start_dut(dut)
+    for reg in (GPIO_IRQ_EN, GPIO_IRQ_POL, GPIO_IRQ_STATUS):
+        check_eq(await read_ok(dut, reg), 0, f"{reg_name(reg)} at reset")
+    for value in (PIN_MASK, 0, PIN_MASK, 0):
+        await set_pads(dut, value)
+        check_eq(int(dut.irq.value), 0, "irq with nothing enabled")
+    check_eq(await read_ok(dut, GPIO_IRQ_STATUS), IRQ_PADS, "flags still record")
+
+
+@cocotb.test()
+async def test_irq_only_on_irq_pads(dut):
+    """The other pads have no interrupt bits: writes are ignored, edges too."""
+    await start_dut(dut)
+    for reg in (GPIO_IRQ_EN, GPIO_IRQ_POL):
+        await write_ok(dut, reg, 0xFFFF_FFFF, what=reg_name(reg))
+        check_eq(await read_ok(dut, reg), IRQ_PADS, reg_name(reg))
+    for value in (PIN_MASK & ~IRQ_PADS, 0):
+        await set_pads(dut, value)
+        check_eq(int(dut.irq.value), 0, "irq from a plain pad")
+    check_eq(await read_ok(dut, GPIO_IRQ_STATUS), 0, "flags")
+
+
+@cocotb.test()
+async def test_irq_edge_polarity_enable_clear(dut):
+    """Each pad alone: the chosen edge only, its own enable only, held until cleared."""
+    await start_dut(dut)
+    for pad in range(16, 20):
+        bit = 1 << pad
+        for falling in (0, 1):
+            before, after = (bit, 0) if falling else (0, bit)
+            await set_pads(dut, before)
+            await write_ok(dut, GPIO_IRQ_POL, bit * falling, what="GPIO_IRQ_POL")
+            await write_ok(dut, GPIO_IRQ_STATUS, IRQ_PADS, what="clear")
+            await set_pads(dut, before)
+            check_eq(await read_ok(dut, GPIO_IRQ_STATUS), 0, "no edge, no flag")
+            await set_pads(dut, after)
+            await set_pads(dut, before)                  # the opposite edge adds nothing
+            check_eq(await read_ok(dut, GPIO_IRQ_STATUS), bit, f"pad {pad} flag, held")
+            check_eq(int(dut.irq.value), 0, "irq while disabled")
+            await write_ok(dut, GPIO_IRQ_EN, IRQ_PADS & ~bit, what="others enabled")
+            await set_pads(dut, before)
+            check_eq(int(dut.irq.value), 0, "irq with the other enables")
+            await write_ok(dut, GPIO_IRQ_EN, bit, what="GPIO_IRQ_EN")
+            await set_pads(dut, before)
+            check_eq(int(dut.irq.value), 1, "irq enabled")
+            await write_ok(dut, GPIO_IRQ_STATUS, IRQ_PADS & ~bit, what="clear the others")
+            await set_pads(dut, before)
+            check_eq(int(dut.irq.value), 1, "irq still up")
+            await write_ok(dut, GPIO_IRQ_STATUS, bit, what="clear")
+            await set_pads(dut, before)
+            check_eq(int(dut.irq.value), 0, "irq after clear")
+            await write_ok(dut, GPIO_IRQ_EN, 0, what="GPIO_IRQ_EN")
+
+
+@cocotb.test()
+async def test_irq_polarity_change_is_not_an_edge(dut):
+    """Changing GPIO_IRQ_POL with the pad steady sets no flag, high or low."""
+    await start_dut(dut)
+    for level in (0, IRQ_PADS):
+        await set_pads(dut, level)
+        await write_ok(dut, GPIO_IRQ_STATUS, IRQ_PADS, what="clear")
+        for pol in (IRQ_PADS, 0, IRQ_PADS, 0):
+            await write_ok(dut, GPIO_IRQ_POL, pol, what="GPIO_IRQ_POL")
+            await set_pads(dut, level)
+            check_eq(await read_ok(dut, GPIO_IRQ_STATUS), 0, "flags")
+
+
+@cocotb.test()
+async def test_irq_edge_beats_clear(dut):
+    """An edge in the very cycle of the clear is not lost."""
+    await start_dut(dut)
+    bit = 1 << 17
+    await set_pads(dut, bit)
+    await set_pads(dut, 0)
+    check_eq(await read_ok(dut, GPIO_IRQ_STATUS), bit, "flag from the first edge")
+    await RisingEdge(dut.HCLK)
+    dut.HADDR.value = GPIO_IRQ_STATUS
+    dut.HSIZE.value = HSIZE_WORD
+    dut.HTRANS.value = HTRANS_NONSEQ
+    dut.HWRITE.value = 1
+    dut.HWDATA.value = bit
+    dut.HSEL.value = 1
+    dut.HREADYIN.value = 1
+    await RisingEdge(dut.HCLK)                           # address phase taken
+    dut.HTRANS.value = HTRANS_IDLE
+    dut.HSEL.value = 0
+    dut.HWRITE.value = 0
+    dut.mux_io_i.value = bit                             # edge and clear meet at the next edge
+    await RisingEdge(dut.HCLK)
+    await FallingEdge(dut.HCLK)
+    check_eq(await read_ok(dut, GPIO_IRQ_STATUS), bit, "flag from the second edge")

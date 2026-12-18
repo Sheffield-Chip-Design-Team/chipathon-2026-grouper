@@ -1,0 +1,28 @@
+CAPI=2:
+
+name: sharc:comms_ip:ahb_spi_s_regs:0.0.1
+description: AHB-Lite SPI slave with shared registers (RTL only, no testbench)
+
+filesets:
+  rtl:
+    files:
+      - ahb_spi_s_regs.sv:     {file_type: systemVerilogSource}
+    depend:
+      - sharc:amba_ip:ahb3lite_pkg:0.0.1
+
+targets:
+  default: &rtl
+    filesets: [rtl]
+    toplevel: ahb_spi_s_regs
+
+  lint:
+    <<: *rtl
+    description: Verilator lint-only check (no simulation)
+    flow: sim
+    flow_options:
+      tool: verilator
+      mode: lint-only
+      verilator_options:
+        - --sv
+        - -Wall
+        - -Wno-fatal

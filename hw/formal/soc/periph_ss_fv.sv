@@ -56,7 +56,7 @@ module periph_ss_fv (
     .HCLK, .HRESETn,
     .HADDR, .HBURST, .HMASTLOCK, .HPROT, .HSIZE, .HTRANS, .HWDATA, .HWRITE,
     .HRDATA, .HREADY, .HRESP,
-    .uart_rx_irq(), .uart_rx_error_irq(),
+    .irq(),
     .uart_tx(), .uart_rx,
     .gpio_in, .gpio_out(), .gpio_oe(), .gpio_cs(), .gpio_sl(), .gpio_ie(),
     .gpio_pu(), .gpio_pd(), .gpio_sync_en_n(),
