@@ -240,10 +240,12 @@ proc ace_pdn_west {template_def {ring {VSS 1.12 6.12 VDD 8.12 13.12}} {y0 2.0} {
         # off from the stack Metal2 and reaches the column only through its
         # array. The default is graded: the lower fingers, whose
         # path north is longer, get more cuts (less resistance) so the six
-        # share the load more evenly; the top ones get 5 (60 cuts): 4 leaves
-        # their busiest via group over its limit in the stress case, 6 lets
-        # the top finger itself go over (EM review round 3, 18 Dec 2026).
-        set bspec [expr {[info exists ::env(ACE_WEST_BALLAST)] && $::env(ACE_WEST_BALLAST) ne "" ? $::env(ACE_WEST_BALLAST) : {VSS {6 9 9 9 5 5} VDD {6 8 8 8 5 5}}}]
+        # share the load more evenly. The top ones carry the most: VDD gets 5
+        # (60 cuts; 4 puts its busiest via group over the limit in the stress
+        # case), VSS 4 (48 cuts; 5 lets that finger itself go to 1.01x once
+        # the checker stops counting modelled metal twice). EM review rounds
+        # 3-5, 18 Dec 2026.
+        set bspec [expr {[info exists ::env(ACE_WEST_BALLAST)] && $::env(ACE_WEST_BALLAST) ne "" ? $::env(ACE_WEST_BALLAST) : {VSS {6 9 9 9 5 4} VDD {6 8 8 8 5 5}}}]
         if {[llength $bspec] == 1} {
             set bcols [lrepeat 6 $bspec]
         } else {

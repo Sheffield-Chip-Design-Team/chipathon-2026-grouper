@@ -108,7 +108,21 @@ def solve(path, net=None, pad_mode=None):
     free = np.setdiff1d(np.arange(n), fixed)
     Gff = G[free][:, free]; Gfd = G[free][:, fixed]
     v = np.zeros(n); v[fixed] = vf
-    v[free] = spla.spsolve(Gff.tocsc(), inj[free] - Gfd @ vf)
+    # A singular matrix (a node island with no source) or a non-finite result
+    # makes every comparison against the limit false, so it must not pass:
+    # fail outright, and check the solution conserves current.
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        try:
+            v[free] = spla.spsolve(Gff.tocsc(), inj[free] - Gfd @ vf)
+        except Exception as e:
+            sys.exit(f"ERROR {path} {net}: solve failed ({type(e).__name__}: {e})")
+    if not np.all(np.isfinite(v)):
+        sys.exit(f"ERROR {path} {net}: non-finite node voltages")
+    res = (G @ v - inj)[free]
+    if np.abs(res).max() > 1e-6 * max(np.abs(inj).sum(), 1e-6):    # 1 ppm of the load
+        sys.exit(f"ERROR {path} {net}: residual {np.abs(res).max():.3e} A at a free node")
     cur = (v[a] - v[b]) * g * 1e3
     names = {i: k for k, i in idx.items()}
     out = -(G @ v - inj)[fixed] * 1e3                   # current each source delivers
@@ -120,6 +134,9 @@ def solve(path, net=None, pad_mode=None):
         total = sum(o for _, o in solve.sources)
     else:
         solve.sources = [(names[k], o) for k, o in zip(fixed, out)]; total = out.sum()
+    load = sum(I.values()) * 1e3
+    if not np.isfinite(total) or abs(abs(total) - abs(load)) > 1e-6 * max(abs(load), 1e-3):
+        sys.exit(f"ERROR {path} {net}: sources deliver {total} mA for a load of {load} mA")
     return [(names[x], names[y], c, r_) for x, y, c, r_ in zip(a, b, cur, rr)], sum(I.values()) * 1e3, total
 
 
@@ -140,6 +157,7 @@ def patch(idx, R, net):
     # Metal1 is left alone: PDNSim carries rail current through the cells' own
     # pin shapes, whose nodes sit just outside the rail box.
     for lay in [l for l in RSQ if l != "Metal1"]:
+        n0 = PATCHES[(net, lay)]
         boxes = [bx for bx, _ in shapes.get((net, lay), [])]
         if not boxes: continue
         grid = Grid(boxes)
@@ -159,9 +177,14 @@ def patch(idx, R, net):
             mid = (B[0] + B[2]) / 2 if vert else (B[1] + B[3]) / 2
             lane = sorted((i for i in nodes if abs(pos[i][tx] - mid) < 0.02), key=lambda i: pos[i][ax])
             def linked(u, v_):
-                # a path between u and v_ inside the shape whose nodes all lie
-                # between them along it (any length)
-                lo, hi = sorted((pos[u][ax], pos[v_][ax])); seen = {u}; front = [u]
+                # a path between u and v_ through nodes of the same shape that
+                # stays within one shape width of the u..v_ span: PDNSim then
+                # already models the metal between them, and a link would
+                # count it twice (Codex review, 18 Dec 2026: a path that
+                # briefly overshoots the span is still one). A detour further
+                # out (round a 9 um gap via a lane 180 um away) is not.
+                lo, hi = sorted((pos[u][ax], pos[v_][ax])); lo -= w; hi += w
+                seen = {u}; front = [u]
                 while front:
                     nxt = []
                     for x in front:
