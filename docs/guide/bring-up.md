@@ -176,7 +176,8 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
    `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
 7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave jumpers fitted.
    When `irq_sources` prints `irq_sources: send`, send `A`, then a byte with a frame error (a break, or `U` at a slower
-   baud), then pull `gpio_17` high: the test needs a UART byte, a UART error and a GPIO edge from outside.
+   baud), then pull `gpio_17` high, in that order and at your own pace (the test waits for `gpio_17` with no timeout):
+   it needs a UART byte, a UART error and a GPIO edge from outside.
 
 ## When a step fails
 

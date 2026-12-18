@@ -67,7 +67,9 @@ Timing at the pads, in `HCLK` cycles, allowing for the synchronisers
 | last `SCK` rise to `SS` rising | 2 (mode 0 already gives half an `SCK` period) | 200 ns |
 | `SS` high between transactions | 2 | 200 ns |
 
-Add the pad and board delays to each. After raising `SS`, the slave keeps driving `MISO` for up to 3 `HCLK` cycles (300 ns at 10 MHz), the time `SS` takes
+Add the pad and board delays to each. The 5-cycle `SCK` phase is tight: with every synchroniser resolving late,
+`MISO` changes one `HCLK` (100 ns at 10 MHz) before the host's sampling edge, and that cycle also has to cover the pad
+input and output delays, the board and the host's setup time. At a slower `HCLK` the margin grows with the period. After raising `SS`, the slave keeps driving `MISO` for up to 3 `HCLK` cycles (300 ns at 10 MHz), the time `SS` takes
 through the pad synchroniser. On a shared `MISO` line, leave at least that long before selecting the next device
 ([`GRPR-SPIS-114`](spec.md#GRPR-SPIS-114)).
 

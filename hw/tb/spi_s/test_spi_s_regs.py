@@ -387,7 +387,7 @@ async def test_bus_errors(dut):
     for a in (0x20, 0x24, 0x30, 0x7F0, 0xFE0, 0xFFC):
         assert await ahb_write(dut, a, 0) == 1, f"{a:#x}"
         rdata, hresp = await ahb_read(dut, a)
-        assert hresp == 1, f"{a:#x}"
+        assert hresp == 1 and rdata == 0, f"{a:#x}: {rdata:#x}"
     assert await rd(dut, STATUS) == 0, "a write to 0x30 must not post a reply"
     assert await rd(dut, CTRL) == 1
     # Writes that miss lane 0 change nothing in the byte-wide registers
