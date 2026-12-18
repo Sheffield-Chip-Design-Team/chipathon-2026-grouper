@@ -166,6 +166,24 @@ if { $::env(PDN_MULTILAYER) == 1 } {
         }
     }
 
+    # Extra vertical straps on PDN_VERTICAL_LAYER (issue #57), PDN_EXTRA_VSTRAPS =
+    # {net centre_x width ...}: one strap each, full height, for the columns
+    # that carry the entry current north and south out of the west straps.
+    if { [info exists ::env(PDN_EXTRA_VSTRAPS)] } {
+        set core_llx [expr {[[[ord::get_db_block] getCoreArea] xMin] / double([[ord::get_db_tech] getDbUnitsPerMicron])}]
+        foreach {net cx w} $::env(PDN_EXTRA_VSTRAPS) {
+            add_pdn_stripe \
+                -grid stdcell_grid \
+                -layer $::env(PDN_VERTICAL_LAYER) \
+                -width $w \
+                -pitch 2000 \
+                -offset [expr {$cx - $core_llx}] \
+                -number_of_straps 1 \
+                -nets $net \
+                {*}$arg_list
+        }
+    }
+
     # Intermediate vertical stripes, coincident in x with the Metal4 straps
     # (same pitch, offset and spacing). Metal2 is vertical-preferred in
     # gf180mcu, so these are in-direction. Trimmed at the SRAMs, which is
