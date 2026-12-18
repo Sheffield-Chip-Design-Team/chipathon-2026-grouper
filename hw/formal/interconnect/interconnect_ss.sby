@@ -4,8 +4,8 @@
 #   sby -f hw/formal/interconnect/interconnect_ss.sby            # every task
 #   sby -f hw/formal/interconnect/interconnect_ss.sby ship       # one task
 #
-# ship         - the 5-slot fabric that tapes out.
-# debug        - the 6-slot fabric with DEBUG_PERIPH (adds the ahb_debug slot).
+# ship         - the 6-slot fabric that tapes out.
+# debug        - the 7-slot fabric with DEBUG_PERIPH (adds the ahb_debug slot).
 # ship_mapped  - as ship, but the CPU never accesses an unmapped address.
 # debug_mapped - as debug, likewise.
 # ports_bmc    - bounded (20 cycles): ship_mapped plus the AHB-Lite manager

@@ -75,6 +75,7 @@ The active order is:
 | []{#V-CPUSS-CHK-013}`V-CPUSS-CHK-013` | Sim | IDCODE reads `0x67`; DMI halt, abstract register read, SBA read and resume work through the DTM | [`GRPR-CPUSS-013`](spec.md#GRPR-CPUSS-013), [`GRPR-CPUSS-014`](spec.md#GRPR-CPUSS-014) | `hazard3_jtag` | ✅ done (job 10387) |
 | []{#V-CPUSS-CHK-014}`V-CPUSS-CHK-014` | Sim | `ndmreset` and hart reset reset only the CPU and return it to `0x0`; halt-on-reset stops at the first instruction | [`GRPR-CPUSS-012`](spec.md#GRPR-CPUSS-012), [`GRPR-CPUSS-013`](spec.md#GRPR-CPUSS-013) | `hazard3_jtag` `hazard3_debug_resets` | ✅ done (job 10393) |
 | []{#V-CPUSS-CHK-015}`V-CPUSS-CHK-015` | Sim | `dmihardreset` recovers a busy DMI without resetting the hart | [`GRPR-CPUSS-013`](spec.md#GRPR-CPUSS-013) | `hazard3_jtag` `hazard3_dmihardreset` | ✅ done (job 10393) |
+| []{#V-CPUSS-CHK-017}`V-CPUSS-CHK-017` | Sim | All seven sources raised at once: none traps at reset or with only one of its two enables set; with both, each reaches its own handler, lowest number first | [`GRPR-CPUSS-015`](spec.md#GRPR-CPUSS-015) | `sw_irq_sources` | ✅ done |
 | []{#V-CPUSS-CHK-016}`V-CPUSS-CHK-016` | Sim | Each UART interrupt source traps once when enabled in `meiea` and not at all when disabled | [`GRPR-CPUSS-015`](spec.md#GRPR-CPUSS-015) | `sw_uart_irq` | ✅ done (job 10387) |
 
 ### 2a. Directed closure order

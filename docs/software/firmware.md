@@ -25,14 +25,19 @@ and booted from it ([Booting from the PSRAM](bootloader.md#booting-from-the-psra
 | `drivers/uart/uart.h` | `init_uart()`, `uart_tx(c)`, `uart_rx()`, `uart_blocking_rx()`, `uart_status()` |
 | `drivers/gpio/gpio.h` | register offsets and bit names for pad direction, pulls and `ALTSEL` |
 | `drivers/spi_m/spi_m.c`, `drivers/qspi/qspi.c` | transaction helpers used by `test_spi_m.c` and `test_qspi.c` |
-| `irq/irq.h` | `set_irq_mask(mask)` and the weak `uart_rx_handler(c)` |
+| `drivers/spi_s/spi_s.h` | `spi_s_init(events)`, `spi_s_receive(&word)`, `spi_s_reply(word)`, `spi_s_clear(mask)` |
+| `irq/irq.h` | `set_irq_mask(mask)` and one weak handler per source |
 
 ## Interrupts
 
-The two UART lines are Hazard3 external interrupts 0 and 1. `set_irq_mask()` keeps the picorv32-era mask convention
-(a set bit masks): `IRQ_UART_RX` (`0x8`) is `irq[0]` and `IRQ_UART_RX_ERR` (`0x10`) is `irq[1]`. It writes the
+Seven sources, [listed here](../blocks/cpu_ss/index.md#interrupts), all off after reset. `set_irq_mask()` keeps the picorv32-era mask convention
+(a set bit masks): the `IRQ_*` bits in `irq/irq.h` run from `IRQ_UART_RX` (`0x8`, `irq[0]`) to `IRQ_UART_TX` (`0x200`,
+`irq[6]`). It writes the
 Xh3irq `meiea` enables and returns the previous mask. `irq_vec_rv32e.S` saves the caller-saved registers on the
-current stack and calls `irq()`, which pops the RX FIFO into `uart_rx_handler()`.
+current stack and calls `irq()`, which reads the waiting source from Xh3irq's `meinext` and calls its weak handler.
+A handler must remove the cause (clear the flag, empty the FIFO) before it returns. The default handlers mask their
+source instead, so an interrupt nobody handles cannot loop for ever. The SPI slave, SPI master, QSPI and GPIO also need
+their own enable set; clear old flags first.
 
 ```c
 set_irq_mask(0xfffffff8 & ~IRQ_UART_RX);   // unmask RX only

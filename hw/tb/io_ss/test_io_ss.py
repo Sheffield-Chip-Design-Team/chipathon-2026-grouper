@@ -1,5 +1,5 @@
 """Directed tests of io_ss, the pad mux between GPIO and the alternate
-functions (SPI master on pads 4-7, QSPI on 8-14; the rest have none).
+functions (SPI slave on pads 0-3 and 15, SPI master on 4-7, QSPI on 8-14).
 
 V-GPIO-COV-001: every pad x ALTSEL x GPIO_OE, with the alternate-function
 outputs and enables driven both ways, against a reference model of the pin
@@ -22,15 +22,18 @@ REG_OUT, REG_OE, REG_ALTSEL = 0x00, 0x08, 0x0C
 
 # pad -> (peripheral output port, bit or None, enable: "1" | ("qspi_sio_oe", bit))
 OUT_MAP = {
+    3: ("spi_s_miso_o", None, ("spi_s_miso_oe", 0)), 15: ("spi_s_attn_o", None, "1"),
     4: ("spi_m_ss_o", None, "1"), 5: ("spi_m_sck_o", None, "1"), 6: ("spi_m_mosi_o", None, "1"),
     8: ("qspi_sck_o", None, "1"), 9: ("qspi_ce_n_o", 0, "1"), 10: ("qspi_ce_n_o", 1, "1"),
     11: ("qspi_sio_o", 0, ("qspi_sio_oe", 0)), 12: ("qspi_sio_o", 1, ("qspi_sio_oe", 1)),
     13: ("qspi_sio_o", 2, ("qspi_sio_oe", 2)), 14: ("qspi_sio_o", 3, ("qspi_sio_oe", 3)),
 }
 # pad -> (peripheral input port, bit or None)
-IN_MAP = {7: ("spi_m_miso_i", None), 11: ("qspi_sio_i", 0), 12: ("qspi_sio_i", 1),
+IN_MAP = {0: ("spi_s_ss_i", None), 1: ("spi_s_sck_i", None), 2: ("spi_s_mosi_i", None),
+          7: ("spi_m_miso_i", None), 11: ("qspi_sio_i", 0), 12: ("qspi_sio_i", 1),
           13: ("qspi_sio_i", 2), 14: ("qspi_sio_i", 3)}
-PERIPH_OUT = ["spi_m_ss_o", "spi_m_sck_o", "spi_m_mosi_o", "qspi_sck_o"]
+PERIPH_OUT = ["spi_m_ss_o", "spi_m_sck_o", "spi_m_mosi_o", "qspi_sck_o",
+              "spi_s_miso_o", "spi_s_miso_oe", "spi_s_attn_o"]
 PERIPH_BUS = {"qspi_ce_n_o": 2, "qspi_sio_o": 4, "qspi_sio_oe": 4}
 
 
@@ -195,7 +198,7 @@ async def test_registers_through_io_ss(dut):
         got, resp = await ahb_read(dut, REG_IN)
         assert (got, resp) == (gin, 0), f"GPIO_IN read {got:#x}, pads {gin:#x}"
 
-    for addr in (REG_IN, 0x2C, 0x30, 0x3C):
+    for addr in (REG_IN, 0x38, 0x3C):
         before = {r: (await ahb_read(dut, r))[0] for r in model}
         resp = await ahb_write(dut, addr, 0xFFFF_FFFF)
         assert resp == 1, f"write to {addr:#04x} did not ERROR"
@@ -204,3 +207,39 @@ async def test_registers_through_io_ss(dut):
         if addr != REG_IN:
             got, resp = await ahb_read(dut, addr)
             assert (got, resp) == (0, 0), f"reserved {addr:#04x} reads {got:#x} (HRESP {resp})"
+
+
+@cocotb.test()
+async def test_edge_interrupts_through_io_ss(dut):
+    """Pads 16-19 reach `gpio_irq` in GPIO and in alternate mode; no other pad does."""
+    from hw.tb.tb_utils.ahb_utils import ahb_read
+    EN, POL, STATUS, PADS = 0x2C, 0x30, 0x34, 0xF_0000
+    await setup(dut)
+    rng = random.Random(1812)
+
+    async def wr(reg, v):
+        assert await ahb_write(dut, reg, v) == 0, f"write to {reg:#04x} errored"
+        await FallingEdge(dut.HCLK)
+
+    async def pads(v):
+        dut.gpio_in.value = v
+        await ClockCycles(dut.HCLK, 3)
+
+    for altsel in (0, MASK):
+        await wr(REG_ALTSEL, altsel)
+        for _ in range(12):
+            pol, en, first, then = (rng.getrandbits(NUM_GPIO) for _ in range(4))
+            await wr(EN, en)
+            await wr(POL, pol)
+            assert (await ahb_read(dut, EN))[0] == en & PADS
+            assert (await ahb_read(dut, POL))[0] == pol & PADS
+            await pads(first)
+            await wr(STATUS, MASK)
+            assert (await ahb_read(dut, STATUS))[0] == 0
+            await pads(then)
+            flags = ((first & ~then & pol) | (~first & then & ~pol)) & PADS
+            assert (await ahb_read(dut, STATUS))[0] == flags, f"flags for {first:#x} -> {then:#x}"
+            assert int(dut.gpio_irq.value) == bool(flags & en), f"irq for flags {flags:#x}, en {en:#x}"
+            await wr(STATUS, flags)
+            await ClockCycles(dut.HCLK, 1)
+            assert int(dut.gpio_irq.value) == 0, "irq after clearing"

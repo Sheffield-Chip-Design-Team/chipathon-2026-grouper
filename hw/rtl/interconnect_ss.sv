@@ -20,13 +20,13 @@ module interconnect_ss #(
   parameter int DATA_WIDTH = 32,
   parameter logic [ADDR_WIDTH-1:0] QSPI_MEM_BASE = 32'h8002_0000,
 `ifdef GROUPER_LITE
-  // Slim PnR variant: UART, GPIO, SPI master only (no QSPI, SPI slave, ext
-  // window or debug). Slots are renumbered densely below.
-  localparam int NUM_SLAVES = 3
+  // Slim PnR variant: UART, GPIO, SPI master and slave only (no QSPI,
+  // ext window or debug). Slots are renumbered densely below.
+  localparam int NUM_SLAVES = 4
 `elsif DEBUG_PERIPH
-  localparam int NUM_SLAVES = 6
+  localparam int NUM_SLAVES = 7
 `else
-  localparam int NUM_SLAVES = 5
+  localparam int NUM_SLAVES = 6
 `endif
 )(
   // Clock and Reset
@@ -112,7 +112,22 @@ module interconnect_ss #(
   output logic                   spi_m_HSEL,
   input  logic [DATA_WIDTH-1:0]  spi_m_HRDATA,
   input  logic                   spi_m_HREADYOUT,
-  input  logic                   spi_m_HRESP
+  input  logic                   spi_m_HRESP,
+
+  // SPI slave
+  output logic [ADDR_WIDTH-1:0]  spi_s_HADDR,
+  output logic [2:0]             spi_s_HBURST,
+  output logic                   spi_s_HMASTLOCK,
+  output logic [3:0]             spi_s_HPROT,
+  output logic [2:0]             spi_s_HSIZE,
+  output logic [1:0]             spi_s_HTRANS,
+  output logic [DATA_WIDTH-1:0]  spi_s_HWDATA,
+  output logic                   spi_s_HWRITE,
+  output logic                   spi_s_HREADYIN,
+  output logic                   spi_s_HSEL,
+  input  logic [DATA_WIDTH-1:0]  spi_s_HRDATA,
+  input  logic                   spi_s_HREADYOUT,
+  input  logic                   spi_s_HRESP
 `ifndef GROUPER_LITE
   ,
   // External peripheral window (slot 4)
@@ -156,16 +171,18 @@ module interconnect_ss #(
   localparam int SLOT_GPIO_CTRL  = 1;
 `ifdef GROUPER_LITE
   localparam int SLOT_SPI_M      = 2;
+  localparam int SLOT_SPI_S      = 3;
 `else
   localparam int SLOT_QPSI       = 2;
   localparam int SLOT_SPI_M      = 3;
   localparam int SLOT_EXT_PERIPH = 4;
+  localparam int SLOT_SPI_S      = 5;
 
   // QSPI memory aperture: the 8 MB PSRAM, mapped at QSPI_MEM_BASE.
   localparam logic [ADDR_WIDTH-1:0] QSPI_MEM_SIZE = 32'h0080_0000;
 `endif
 `ifdef DEBUG_PERIPH
-  localparam int SLOT_DEBUG      = 5;
+  localparam int SLOT_DEBUG      = 6;
 `endif
 
   // Response side of each slot, as seen by the interconnect: every slot is
@@ -203,6 +220,7 @@ module interconnect_ss #(
       end
     `endif
       [32'h8000_6000 : 32'h8000_6fff]: hsel[SLOT_SPI_M]      = '1; // SPI Master - 4KiB
+      [32'h8000_7000 : 32'h8000_7fff]: hsel[SLOT_SPI_S]      = '1; // SPI Slave - 4KiB
     `ifndef GROUPER_LITE
       [32'h8001_0000 : 32'h8001_ffff]: hsel[SLOT_EXT_PERIPH] = '1; // External Peripherals - 64KiB
     `endif
@@ -302,6 +320,20 @@ module interconnect_ss #(
   assign slot_HRDATA[SLOT_SPI_M]     = spi_m_HRDATA;
   assign slot_HREADYOUT[SLOT_SPI_M]  = spi_m_HREADYOUT;
   assign slot_HRESP[SLOT_SPI_M]      = spi_m_HRESP;
+
+  assign spi_s_HADDR                 = HADDR;
+  assign spi_s_HBURST                = HBURST;
+  assign spi_s_HMASTLOCK             = HMASTLOCK;
+  assign spi_s_HPROT                 = HPROT;
+  assign spi_s_HSIZE                 = HSIZE;
+  assign spi_s_HTRANS                = HTRANS;
+  assign spi_s_HWDATA                = HWDATA;
+  assign spi_s_HWRITE                = HWRITE;
+  assign spi_s_HREADYIN              = HREADY;
+  assign spi_s_HSEL                  = hsel[SLOT_SPI_S];
+  assign slot_HRDATA[SLOT_SPI_S]     = spi_s_HRDATA;
+  assign slot_HREADYOUT[SLOT_SPI_S]  = spi_s_HREADYOUT;
+  assign slot_HRESP[SLOT_SPI_S]      = spi_s_HRESP;
 
 `ifndef GROUPER_LITE
   assign ext_periph_HADDR                 = HADDR;

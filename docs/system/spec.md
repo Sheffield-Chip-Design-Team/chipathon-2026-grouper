@@ -55,12 +55,13 @@ GrouperSoC is a 32-bit RISC-V microcontroller for the 2026 Chipathon on GF180MCU
 | `0x8000_4000`–`0x8000_4fff` | GPIO | same |  |
 | `0x8000_5000`–`0x8000_5fff` | QSPI | same |  |
 | `0x8000_6000`–`0x8000_6fff` | SPI master | same |  |
+| `0x8000_7000`–`0x8000_7fff` | SPI slave | same |  |
 | `0x8001_0000`–`0x8001_ffff` | external window, tied off: OKAY, reads 0 | same | `grouper_soc_top` ties it off |
 | other `0x8000_0000`+ | — (two-cycle ERROR) | same | [`GRPR-SOC-034`](#GRPR-SOC-034) |
 
 The ROM and RAM decodes are partial: the ROM index is `HADDR[9:2]` (a 1 KiB window that repeats) and the RAM index is
 `HADDR[12:2]` (8 KiB, repeating). Firmware uses `ROM_BASE = 0x0000_0000`, `RAM_BASE = 0x4000_0000` and
-`AHB_*_BASE` from `sw/src/config.h`. `AHB_SPI_S_BASE` there is stale (issue #52): no SPI slave is decoded.
+`AHB_*_BASE` from `sw/src/config.h`.
 
 ## Bus architecture
 
@@ -68,7 +69,7 @@ The ROM and RAM decodes are partial: the ROM index is `HADDR[9:2]` (a 1 KiB wind
 | --- | --- | --- |
 | []{#GRPR-SOC-007}`GRPR-SOC-007` | The CPU subsystem shall be the only bus manager. Hazard3's single AHB port carries instruction fetch, data access and the debug module's system-bus accesses; no arbitration exists outside `cpu_ss`. | [`V-SOC-CHK-006`](verification.md#V-SOC-CHK-006) |
 | []{#GRPR-SOC-008}`GRPR-SOC-008` | The ROM and RAM shall be private to `cpu_ss`: decoded there and served without going through the peripheral fabric. ROM reads and RAM writes take no wait states; a RAM read in the cycle after a RAM write takes one wait state ([`GRPR-RAM-002`](../blocks/ram_ss/spec.md#GRPR-RAM-002)). | [`V-SOC-CHK-007`](verification.md#V-SOC-CHK-007) |
-| []{#GRPR-SOC-009}`GRPR-SOC-009` | Peripheral transfers shall leave `cpu_ss` on an AHB-Lite manager port to `interconnect_ss`, which decodes the four peripherals and the external window and registers the response mux on `HREADY`. | [`V-SOC-CHK-008`](verification.md#V-SOC-CHK-008), [`V-SOC-CHK-016`](verification.md#V-SOC-CHK-016), [`V-SOC-STM-006`](verification.md#V-SOC-STM-006) |
+| []{#GRPR-SOC-009}`GRPR-SOC-009` | Peripheral transfers shall leave `cpu_ss` on an AHB-Lite manager port to `interconnect_ss`, which decodes the five peripherals and the external window and registers the response mux on `HREADY`. | [`V-SOC-CHK-008`](verification.md#V-SOC-CHK-008), [`V-SOC-CHK-016`](verification.md#V-SOC-CHK-016), [`V-SOC-STM-006`](verification.md#V-SOC-STM-006) |
 
 ## Clocks and resets
 
@@ -82,7 +83,7 @@ The ROM and RAM decodes are partial: the ROM index is `HADDR[9:2]` (a 1 KiB wind
 
 | ID | Requirement | Verified by |
 | --- | --- | --- |
-| []{#GRPR-SOC-036}`GRPR-SOC-036` | The UART's two pending flags shall drive Hazard3's external interrupts as level signals: `irq[0]` = RX data pending, `irq[1]` = RX error pending. Each is enabled through the `meiea` CSR. No timer interrupt exists, and the SPI master and QSPI interrupt outputs are not connected. | [`V-SOC-CHK-018`](verification.md#V-SOC-CHK-018), [`V-SOC-STM-008`](verification.md#V-SOC-STM-008) |
+| []{#GRPR-SOC-036}`GRPR-SOC-036` | The peripherals shall drive Hazard3's external interrupts as level signals: `irq[0]` UART RX data, `irq[1]` UART RX error, `irq[2]` SPI slave, `irq[3]` SPI master, `irq[4]` QSPI, `irq[5]` GPIO edge on pads 16–19, `irq[6]` UART TX FIFO empty. Each is enabled through the `meiea` CSR; `irq[5:2]` also have enables in their peripheral. Every enable shall reset to 0. No timer interrupt exists. | [`V-SOC-CHK-018`](verification.md#V-SOC-CHK-018), [`V-SOC-CHK-026`](verification.md#V-SOC-CHK-026), [`V-SOC-STM-008`](verification.md#V-SOC-STM-008) |
 
 ## Debug
 
@@ -95,7 +96,7 @@ The ROM and RAM decodes are partial: the ROM index is `HADDR[9:2]` (a 1 KiB wind
 | ID | Requirement | Verified by |
 | --- | --- | --- |
 | []{#GRPR-SOC-015}`GRPR-SOC-015` | GrouperSoC shall use the 30 pads of its ACE slot: `VDD`, `VSS`; `clk` and `rst_n` (Schmitt inputs); `uart_rx`, `jtag_tck`, `jtag_tms`, `jtag_tdi` (CMOS inputs); and 22 bidirectional pads: `uart_tx`, `jtag_tdo` and `gpio_0`–`gpio_19`. | [`V-SOC-CHK-021`](verification.md#V-SOC-CHK-021) |
-| []{#GRPR-SOC-038}`GRPR-SOC-038` | Every GPIO control register shall reset to 0, so after reset every GPIO pad has its output and input buffers disabled, no pull, and the GPIO function selected. Firmware enables inputs and selects alternate functions itself. Alternate functions: SPI master on pads 4–7, QSPI on pads 8–14 (see [GPIO](../blocks/gpio/index.md)). | [`V-SOC-CHK-022`](verification.md#V-SOC-CHK-022) |
+| []{#GRPR-SOC-038}`GRPR-SOC-038` | Every GPIO control register shall reset to 0, so after reset every GPIO pad has its output and input buffers disabled, no pull, and the GPIO function selected. Firmware enables inputs and selects alternate functions itself. Alternate functions: SPI slave on pads 0–3 and 15, SPI master on pads 4–7, QSPI on pads 8–14 (see [GPIO](../blocks/gpio/index.md)). | [`V-SOC-CHK-022`](verification.md#V-SOC-CHK-022) |
 | []{#GRPR-SOC-039}`GRPR-SOC-039` | Fixed pad controls: `uart_tx` and `jtag_tdo` are permanent outputs (`OE` = 1, input buffer off); `jtag_tck` pulls down and `jtag_tms`/`jtag_tdi` pull up, so an unconnected JTAG port stays idle; `clk`, `rst_n` and `uart_rx` have no pull. `uart_tx` idles high from reset. | [`V-SOC-CHK-023`](verification.md#V-SOC-CHK-023) |
 
 ## Physical design
@@ -132,4 +133,4 @@ These applied to the picorv32 build and do not apply to Hazard3. They keep their
 | []{#GRPR-CPU-001}`GRPR-CPU-001` | A picorv32 debug register read port. | Retired (Hazard3): abstract register access, [`GRPR-SOC-037`](#GRPR-SOC-037). | Retired |
 | []{#GRPR-CPU-003}`GRPR-CPU-003` | picorv32 program counter and retirement outputs for debug. | Retired (Hazard3): `dpc` through the debug module, [`GRPR-SOC-037`](#GRPR-SOC-037). | Retired |
 
-The picorv32-era debug unit and SPI slave specifications are kept in the [archive](../archive/index.md).
+The picorv32-era debug unit and FIFO SPI slave specifications are kept in the [archive](../archive/index.md).

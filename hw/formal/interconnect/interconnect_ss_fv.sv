@@ -13,14 +13,14 @@
 // written out independently below, and the response mux against a reference
 // data-phase tracker.
 //
-// Define DEBUG_PERIPH for the 6-slot fabric (adds the ahb_debug slot).
+// Define DEBUG_PERIPH for the 7-slot fabric (adds the ahb_debug slot).
 
 `default_nettype none
 
 `ifdef DEBUG_PERIPH
-  `define FV_NS 6
+  `define FV_NS 7
 `else
-  `define FV_NS 5
+  `define FV_NS 6
 `endif
 
 module interconnect_ss_fv (
@@ -45,18 +45,17 @@ module interconnect_ss_fv (
 
   // ---- Reference address map (firmware's view) -----------------------------
   // Slot order matches interconnect_ss's SLOT_* numbering.
-  // The SPI slave (AHB_SPI_S_BASE, 0x8000_7000) is no longer in the SoC, so
-  // that window is unmapped and must get the default subordinate's ERROR.
-  localparam logic [31:0] BASE [6] = '{
+  localparam logic [31:0] BASE [7] = '{
     32'h8000_3000,   // 0 UART        AHB_UART_BASE
     32'h8000_4000,   // 1 GPIO        AHB_GPIO_BASE
     32'h8000_5000,   // 2 QSPI        AHB_QSPI_BASE
     32'h8000_6000,   // 3 SPI master  AHB_SPI_M_BASE
     32'h8001_0000,   // 4 external    AHB_EXT_BASE
-    32'hf000_2000    // 5 debug       AHB_DEBUG_BASE (DEBUG_PERIPH only)
+    32'h8000_7000,   // 5 SPI slave   AHB_SPI_S_BASE
+    32'hf000_2000    // 6 debug       AHB_DEBUG_BASE (DEBUG_PERIPH only)
   };
-  localparam logic [31:0] SIZE [6] = '{
-    32'h1000, 32'h1000, 32'h1000, 32'h1000, 32'h1_0000, 32'h1000
+  localparam logic [31:0] SIZE [7] = '{
+    32'h1000, 32'h1000, 32'h1000, 32'h1000, 32'h1_0000, 32'h1000, 32'h1000
   };
 
   // The QSPI memory window (AHB_QSPI_MEM_BASE, 8 MiB): a second select on the
@@ -113,10 +112,11 @@ module interconnect_ss_fv (
     `FV_SLOT(qpsi,       2),
     .qpsi_HMEMSEL(qmem_sel), .qpsi_HMEMADDR(qmem_addr),
     `FV_SLOT(spi_m,      3),
-    `FV_SLOT(ext_periph, 4)
+    `FV_SLOT(ext_periph, 4),
+    `FV_SLOT(spi_s,      5)
 `ifdef DEBUG_PERIPH
     ,
-    `FV_SLOT(debug,      5)
+    `FV_SLOT(debug,      6)
 `endif
   );
 

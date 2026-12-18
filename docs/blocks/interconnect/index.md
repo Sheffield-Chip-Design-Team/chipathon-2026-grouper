@@ -32,11 +32,11 @@ phase, not the address on the bus. The external window's port leaves `digital_ss
 | GPIO (`io_ss`) | `0x8000_4000`–`0x8000_4fff` | all |
 | QSPI | `0x8000_5000`–`0x8000_5fff` | not `GROUPER_LITE` |
 | SPI master | `0x8000_6000`–`0x8000_6fff` | all |
+| SPI slave (`ahb_spi_s_regs`) | `0x8000_7000`–`0x8000_7fff` | all |
 | external | `0x8001_0000`–`0x8001_ffff` | not `GROUPER_LITE` |
 | debug (`ahb_debug`) | `0xf000_2000`–`0xf000_2fff` | `DEBUG_PERIPH` only (testbench builds) |
 
-The taped-out Hazard3 build (`config_ace_hz.yaml`) defines neither `GROUPER_LITE` nor `DEBUG_PERIPH`. The old SPI slave
-window `0x8000_7000` is no longer decoded.
+The taped-out Hazard3 build (`config_ace_hz.yaml`) defines neither `GROUPER_LITE` nor `DEBUG_PERIPH`.
 
 ## Wait states and errors
 
