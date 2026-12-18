@@ -24,9 +24,9 @@
 #   leg: {category: minimum percent}   categories: line toggle branch expr
 
 floors:
-  # measured: line 95.0, toggle 91.7, branch 100.0, expr 100.0
+  # measured: line 97.8, toggle 80.5, branch 100.0, expr 74.6 (16 dead pad 0-15 IRQ points)
   ahb_gpio_ctrl_directed: {line: 96, toggle: 79, branch: 99, expr: 73}
-  # measured: line 75.0, toggle 26.8, branch 91.7, expr 68.8
+  # measured: line 70.6, toggle 25.3, branch 91.7, expr 68.8
   ahb_qspi_aperture: {line: 69, toggle: 24, branch: 90, expr: 67}
   # measured: line 55.4, toggle 77.0, branch 63.3, expr 71.3
   ahb_qspi_cross: {line: 54, toggle: 76, branch: 62, expr: 70}
@@ -50,8 +50,9 @@ floors:
   ahb_uart_directed: {line: 92, toggle: 87, branch: 96, expr: 91}
   # measured: line 83.8, toggle 66.6, branch 85.2, expr 79.5
   ahb_uart_mdv: {line: 78, toggle: 61, branch: 80, expr: 74}
-  # measured: line 95.3, toggle 75.9, branch 100.0, expr 95.0 (Verilator 5.054); expr 90.0 in CI (5.048)
+  # measured: line 96.7, toggle 95.8, branch 100.0, expr 100.0 (Verilator 5.054)
   ahb_spi_s_regs_directed: {line: 95, toggle: 94, branch: 99, expr: 99}
+  # measured: line 98.0, toggle 78.1, branch 100.0, expr 72.7 (18 dead points, see above)
   io_ss_directed: {line: 97, toggle: 77, branch: 99, expr: 71}
   # measured: line 83.3, toggle 100.0, branch 66.7, expr 94.7 (Verilator 5.054); expr 66.7 in CI (5.048)
   ram_ss_directed: {line: 82, toggle: 99, branch: 65, expr: 65}

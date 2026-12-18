@@ -146,6 +146,7 @@ module periph_ss_fv (
   // QSPI answers both its registers and the memory window.
   `FV_SLAVE(u_pc_qspi,  qpsi,      dut.qpsi_HSEL | dut.qpsi_HMEMSEL)
   `FV_SLAVE(u_pc_spi_m, spi_m,     dut.spi_m_HSEL)
+  `FV_SLAVE(u_pc_spi_s, spi_s,     dut.spi_s_HSEL)
 
 `undef FV_SLAVE
 

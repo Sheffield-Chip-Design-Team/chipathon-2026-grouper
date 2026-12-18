@@ -20,6 +20,8 @@ earlier one.
 | JTAG adapter, for example an FT2232H | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
 | Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
+| Later: jumpers for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
+| Later: an external SPI host (another board) | SS `gpio_0`, SCK `gpio_1`, MOSI `gpio_2`, MISO `gpio_3`, ATTN `gpio_15` | Mode 0, `SCK` ≤ f<sub>clk</sub>/10; timing in [the SPI slave page](../blocks/spi_s/index.md). |
 | Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
 | Bench supply with a current readout | `VDD`, `VSS` |  |
 
@@ -155,6 +157,9 @@ The program is 120 bytes. It uses no stack and no data, only the UART and the GP
   - `gpio_19` blinks an LED at about 0.3 Hz.
 - It echoes every byte it receives.
 
+Because it drives every pad, run it with nothing driving a GPIO pad: no SPI host on pads 0–3 and 15, no jumpers between
+pads, and devices on pads 4–14 only if they tolerate their inputs toggling.
+
 A wrong `gpio_0` frequency means the clock reaching the core is not the clock you think it is.
 
 ### 7. Firmware tests
@@ -169,6 +174,9 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 5. `spi_m` (PSRAM on pads 4–7)
 6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14). On a build with the QSPI memory window (`work/qspi-tapeout`), then
    `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
+7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave jumpers fitted.
+   When `irq_sources` prints `irq_sources: send`, send `A`, then a byte with a frame error (a break, or `U` at a slower
+   baud), then pull `gpio_17` high: the test needs a UART byte, a UART error and a GPIO edge from outside.
 
 ## When a step fails
 

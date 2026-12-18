@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
 **The design is Hazard3, not picorv32.** On `work/irq-spis`, `final/` holds `ace_hz_irqspis_signoff` (all peripheral
-interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
-SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`). `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
+interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `work/qspi-tapeout`, `final/` also holds `ace_hz_irqspis_signoff` since
+irq-spis was merged (before that, `ace_hz_qspi4_signoff`: QSPI, the SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`).
+The SPI slave RTL has changed since (reply claim, full-window decode), so `final/` is due a re-harden. `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
 layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
 The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
 `work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
@@ -128,7 +129,7 @@ is much tighter than it looks, because the fixed cost is most of it:
 | | bytes |
 |---|---|
 | library + startup + `g_test_*` harness (mostly the `printf` formatter, ~1.2 KiB) | ~2330 |
-| `.irq` — `irq_regs` (48) + IRQ stack (384) | 432 |
+| `.irq` (picorv32 era; Hazard3 traps use the current stack, so this is now 0) | 0 |
 | main stack — measured worst case is ~250 (`g_check_eq_str` → `printf` → `g_vfprintf` → `emit_num`) | ≥320 |
 | **left for the test itself** | **~1000** |
 
@@ -173,7 +174,7 @@ grouper_soc_top          (clk, async_rst_n, uart_tx/rx, gpio_{in,out,oe,cs,sl,ie
   │                          each bypassable via gpio_sync_en_n (a deliberate CDC opt-out)
   └─ digital_ss
        ├─ cpu_ss       picorv32 + native-memory-interface → AHB-Lite master bridge
-       │               irq = {uart_rx_error_irq, uart_rx_irq}
+       │               irq[6:0] = {uart_tx_empty, gpio, qspi, spi_m, spi_s, uart_error, uart_rx} (Hazard3)
        └─ periph_ss
             ├─ ahb_interconnect_ss   address decode + response mux, 8 slaves (9 with DEBUG_PERIPH);
             │                        buffers the ROM and RAM ports through ahb_conn_buff

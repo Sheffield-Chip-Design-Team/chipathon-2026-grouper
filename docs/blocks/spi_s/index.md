@@ -53,9 +53,21 @@ Any other read returns 0 and any other write is ignored.
 | ring the doorbell | `81 01` | status, then don't care |
 
 Read the whole reply in one transaction: `REPLY_READY` and `ATTN` clear when `SS` rises after at least one whole byte of
-it. A message sent in several transactions should end with the doorbell, with the firmware ignoring `HOST_WROTE`.
+it. A read consumes only a reply its own `STATUS` byte announced. If that byte's `REPLY_READY` is 0, throw the data away:
+a reply the firmware posts during the read stays ready, and `ATTN` stays high, for the next one
+([`GRPR-SPIS-109`](spec.md#GRPR-SPIS-109)). So polling with `08 00 00 00 00` and checking the status afterwards is safe. A message sent in several transactions should end with the doorbell, with the firmware ignoring `HOST_WROTE`.
 
-After raising `SS`, the slave keeps driving `MISO` for up to 3 `HCLK` cycles (300 ns at 10 MHz), the time `SS` takes
+Timing at the pads, in `HCLK` cycles, allowing for the synchronisers
+([`GRPR-SPIS-104`](spec.md#GRPR-SPIS-104)):
+
+|  | Minimum | At 10 MHz |
+| --- | --- | --- |
+| `SCK` high, `SCK` low | 5 | 500 ns (`SCK` ≤ 1 MHz) |
+| `SS` falling to the first `SCK` rise | 4 | 400 ns |
+| last `SCK` rise to `SS` rising | 2 (mode 0 already gives half an `SCK` period) | 200 ns |
+| `SS` high between transactions | 2 | 200 ns |
+
+Add the pad and board delays to each. After raising `SS`, the slave keeps driving `MISO` for up to 3 `HCLK` cycles (300 ns at 10 MHz), the time `SS` takes
 through the pad synchroniser. On a shared `MISO` line, leave at least that long before selecting the next device
 ([`GRPR-SPIS-114`](spec.md#GRPR-SPIS-114)).
 
@@ -77,13 +89,14 @@ Base `0x8000_7000`, 32-bit. Everything resets to 0 except the `INBOX` and `OUTBO
 | `0x08` | `IRQ_EN` | RW | bits 3:0, one enable per event |
 | `0x0C` | `INBOX` | RO | the host's word; byte 0 in bits 7:0 (write: ERROR). Not reset: valid once `HOST_WROTE` is set |
 | `0x10` | `OUTBOX` | WO | the reply; byte writes allowed, reads 0. Not reset: write the whole word |
-| `0x14`–`0x1C` | — | — | reserved: ERROR |
+| `0x14`–`0xFFC` | — | — | reserved: ERROR (nothing aliases) |
 
 ## Using it from firmware
 
 `sw/src/drivers/spi_s/spi_s.h`. The pads come first: `GPIO_ALTSEL` on 0–3 and 15, `GPIO_IE` on 0–2. While a pad is in
 GPIO mode it reads 0, which looks like a selected slave, so the block stays idle until it has been enabled **and** has
-seen `SS` high.
+seen `SS` high. For the same reason, clear `CTRL.ENABLE` before taking pads 0–2 back to GPIO: switched while enabled,
+`SS` would read 0 and hold the block in a transaction.
 
 ```c
 void spi_s_irq_handler(void) {

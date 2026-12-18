@@ -48,7 +48,7 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 | #53 | rom_ss | With `MEM_WORDS` not a power of two, a ROM read past the image indexed beyond the array. | An index ≥ `MEM_WORDS` returns 0 ([`GRPR-ROM-003`](../blocks/rom_ss/spec.md#GRPR-ROM-003)). |
 | #38 | gpio | `GPIO_IE` reset to `0x0007` against a spec of 0. | Every GPIO register resets to 0 ([`GRPR-GPIO-018`](../blocks/gpio/spec.md#GRPR-GPIO-018)). |
 | #50 | software | The committed boot ROM image did not match the layout's. | `sw/boot/` holds the image in `final/` (md5 `5c4d4f24…`, built for 8 KiB). `pnr_slim.sh` and `pnr_icg.sh` now harden the committed image instead of recompiling it (`REBUILD_ROM=1` to rebuild). |
-| #52 | software | `sw/src/config.h` defined `AHB_SPI_S_BASE` for an unmapped window. | Removed. |
+| #52 | software | `sw/src/config.h` defined `AHB_SPI_S_BASE` for an unmapped window. | Removed; restored with the register SPI slave at `0x8000_7000`, which is now mapped. |
 | #47 | PnR | `signoff_eco.sh` copied antenna and route-DRC metrics forward instead of re-measuring them. | `fb66c0c`: it resumes at `OpenROAD.CheckAntennas-1`, strips the routing obstructions, and takes route DRC from the last ECO. |
 | #46 | PnR | `ROUTING_OBSTRUCTIONS` missed the VSS Metal2 strap at x 651.56–656.60 µm. | Added to `config_ace_hz.yaml`. |
 | #51 | PnR | `LIB` paths hard-coded `/foss/pdks`. | `pdk_dir::` in `config_ace_hz.yaml`. |

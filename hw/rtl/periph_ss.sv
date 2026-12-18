@@ -469,13 +469,13 @@ logic [3:0] mux_qspi_sio_oe;
   //--- SPI Slave -------------------------------------------------------------------------
 
   ahb_spi_s_regs #(
-    .ADDR_WIDTH (5),
+    .ADDR_WIDTH (12),
     .DATA_WIDTH (DATA_WIDTH)
   ) u_spi_s (
     .HCLK          (HCLK),
     .HRESETn       (HRESETn),
 
-    .HADDR         (spi_s_HADDR[4:0]),
+    .HADDR         (spi_s_HADDR[11:0]),
     .HBURST        (spi_s_HBURST),
     .HMASTLOCK     (spi_s_HMASTLOCK),
     .HPROT         (spi_s_HPROT),
