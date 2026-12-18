@@ -82,8 +82,87 @@ module ahb_spi_s_regs_fv (
       if (m_reg == 3'd2) m_irq_en <= HWDATA[3:0];
     end
 
+  // ---- The host's view of the wire, modelled independently ----------------------
+  // Mode 0, MSB first: the host drives MOSI and samples MISO on a rising SCK, and
+  // the slave moves MISO on a falling one. The model rebuilds the command, the
+  // address and every byte from the pins alone, so bit order, edge choice and
+  // the address step are checked against the RTL rather than restated by it.
+  logic       w_sck_q;
+  logic [2:0] w_cnt;
+  logic [6:0] w_bits;
+  logic       w_have_cmd, w_write;
+  logic [3:0] w_addr;
+  logic [3:0][7:0] w_inbox;
+  logic [3:0] w_inbox_valid;
+  logic       w_miso;        // what the slave should be driving
+  logic       w_miso_valid;  // the bit came from an outbox byte
+
+  wire       w_rise = dut.busy &&  sck && !w_sck_q;
+  wire       w_fall = dut.busy && !sck &&  w_sck_q;
+  wire [7:0] w_byte = {w_bits, mosi};
+  wire       w_rd_outbox = w_have_cmd && !w_write && (w_addr[3:2] == 2'b10);
+
+  always @(posedge HCLK)
+    if (!HRESETn) begin
+      w_sck_q <= 1'b0;  w_cnt <= '0;  w_bits <= '0;  w_have_cmd <= 1'b0;
+      w_write <= 1'b0;  w_addr <= '0; w_inbox_valid <= '0; w_miso_valid <= 1'b0;
+    end else begin
+      w_sck_q <= sck;
+      if (!dut.busy) begin
+        w_cnt <= '0;  w_have_cmd <= 1'b0;  w_miso_valid <= 1'b0;
+      end else begin
+        if (w_rise) begin
+          w_bits <= w_byte[6:0];
+          w_cnt  <= w_cnt + 3'd1;
+          if (w_cnt == 3'd7) begin
+            w_have_cmd <= 1'b1;
+            if (!w_have_cmd) begin
+              w_write <= w_byte[7];
+              w_addr  <= w_byte[3:0];
+            end else begin
+              if (w_write && w_addr[3:2] == 2'b01) begin
+                w_inbox[w_addr[1:0]]       <= w_byte;
+                w_inbox_valid[w_addr[1:0]] <= 1'b1;
+              end
+              if (w_addr != 4'hF) w_addr <= w_addr + 4'd1;
+            end
+          end
+        end
+        if (w_fall) begin
+          w_miso       <= dut.outbox[w_addr[1:0]][3'd7 - w_cnt];
+          w_miso_valid <= w_rd_outbox;
+        end
+      end
+    end
+
   logic past = 1'b0;
   always @(posedge HCLK) past <= HRESETn;
+
+  always @(posedge HCLK) if (init_done && HRESETn) begin
+    // The RTL's wire state is the model's
+    W_CNT:   assert (dut.bit_cnt == w_cnt);
+    W_CMD:   assert (dut.have_cmd == w_have_cmd);
+    W_SHIFT: assert (dut.shift == w_bits);
+    W_SCK:   assert (dut.sck_r == w_sck_q);
+    if (w_have_cmd) W_ADDR: assert (dut.host_addr == w_addr && dut.host_write == w_write);
+    // Every INBOX byte the host has written holds what was on MOSI
+    for (int b = 0; b < 4; b++)
+      if (w_inbox_valid[b]) assert (dut.inbox[b] == w_inbox[b]);
+    // While an OUTBOX byte is read, MISO carries it MSB first
+    if (w_miso_valid) OUTBOX_DATA: assert (miso == w_miso);
+  end
+
+`ifdef FV_COVER
+  // Reachability: each event, through a real transaction on the wire
+  always @(posedge HCLK) if (init_done && HRESETn) begin
+    COV_HOST_WROTE:  cover (dut.event_r[0]);
+    COV_HOST_READ:   cover (dut.event_r[1]);
+    COV_DOORBELL:    cover (dut.event_r[2]);
+    COV_OVERWRITTEN: cover (dut.event_r[3]);
+    COV_IRQ:         cover (irq);
+    COV_MISO_OUTBOX: cover (w_miso_valid && w_rise && w_cnt == 3'd7);
+  end
+`endif
 
   always @(posedge HCLK) if (init_done && HRESETn) begin
     // Induction invariants

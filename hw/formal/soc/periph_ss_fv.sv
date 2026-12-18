@@ -51,12 +51,13 @@ module periph_ss_fv (
 
   wire [31:0] HRDATA;
   wire        HREADY, HRESP;
+  wire [6:0]  irq;
 
   periph_ss dut (
     .HCLK, .HRESETn,
     .HADDR, .HBURST, .HMASTLOCK, .HPROT, .HSIZE, .HTRANS, .HWDATA, .HWRITE,
     .HRDATA, .HREADY, .HRESP,
-    .irq(),
+    .irq(irq),
     .uart_tx(), .uart_rx,
     .gpio_in, .gpio_out(), .gpio_oe(), .gpio_cs(), .gpio_sl(), .gpio_ie(),
     .gpio_pu(), .gpio_pd(), .gpio_sync_en_n(),
@@ -148,11 +149,28 @@ module periph_ss_fv (
 
 `undef FV_SLAVE
 
+
+  // ---- Interrupts ----------------------------------------------------------------
+  // The seven lines in the documented order (docs/blocks/cpu_ss, sw/src/irq/irq.h),
+  // and each gated source silent until its own peripheral enable is set: out of
+  // reset every one of those enables is 0, so only 0, 1 and 6 can be high.
+  always @(posedge HCLK) if (init_done && HRESETn) begin
+    IRQ_ORDER:  assert (irq == {dut.u_uart.tx_empty_pending, dut.u_io_ss.gpio_irq, dut.u_qspi.irq,
+                                dut.u_spi_m.irq, dut.u_spi_s.irq, dut.u_uart.error_pending,
+                                dut.u_uart.rx_pending});
+    IRQ_SPI_S:  assert (dut.u_spi_s.irq_en != '0 || !irq[2]);
+    IRQ_SPI_M:  assert (dut.u_spi_m.ctrl_ie_done || dut.u_spi_m.ctrl_ie_err || !irq[3]);
+    IRQ_QSPI:   assert (dut.u_qspi.ctrl_ie_done || dut.u_qspi.ctrl_ie_err || !irq[4]);
+    IRQ_GPIO:   assert (dut.u_io_ss.u_gpio_ctrl.irq_en_r != '0 || !irq[5]);
+    IRQ_UART_TX: assert (irq[6] == dut.u_uart.status_tx_empty);
+  end
+
   // ---- Covers ------------------------------------------------------------------
   always @(posedge HCLK) if (init_done && HRESETn) begin
     COVER_WAIT:  cover (u_pc_cpu.dphase && !HREADY && !HRESP);
     COVER_ERROR: cover (u_pc_cpu.dphase && !HREADY && HRESP);
     COVER_READ:  cover (u_pc_cpu.dphase && HREADY && !HRESP && dut.uart_HSEL);
+    COVER_IRQ_GPIO:  cover (irq[5]);
   end
 
 endmodule

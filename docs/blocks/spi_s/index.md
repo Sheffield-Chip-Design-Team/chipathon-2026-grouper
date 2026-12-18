@@ -55,17 +55,21 @@ Any other read returns 0 and any other write is ignored.
 Read the whole reply in one transaction: `REPLY_READY` and `ATTN` clear when `SS` rises after at least one whole byte of
 it. A message sent in several transactions should end with the doorbell, with the firmware ignoring `HOST_WROTE`.
 
+A message is the whole 32-bit word, each way. The boxes have no reset, so a byte nobody has written since power-on
+holds anything, and a byte left out of a message keeps the previous message's value
+([`GRPR-SPIS-113`](spec.md#GRPR-SPIS-113)). Send and reply with all four bytes unless both ends agree which bytes count.
+
 ## Registers
 
-Base `0x8000_7000`, 32-bit. Everything resets to 0.
+Base `0x8000_7000`, 32-bit. Everything resets to 0 except the `INBOX` and `OUTBOX` storage, which has no reset.
 
 | Offset | Name | Access | Function |
 | --- | --- | --- | --- |
 | `0x00` | `CTRL` | RW | bit 0 `ENABLE` |
 | `0x04` | `STATUS` | W1C / RO | events, write 1 to clear: 0 `HOST_WROTE`, 1 `HOST_READ`, 2 `DOORBELL`, 3 `OVERWRITTEN`. Read-only: 4 `REPLY_READY`, 5 `BUSY` |
 | `0x08` | `IRQ_EN` | RW | bits 3:0, one enable per event |
-| `0x0C` | `INBOX` | RO | the host's word; byte 0 in bits 7:0 (write: ERROR) |
-| `0x10` | `OUTBOX` | WO | the reply; byte writes allowed, reads 0 |
+| `0x0C` | `INBOX` | RO | the host's word; byte 0 in bits 7:0 (write: ERROR). Not reset: valid once `HOST_WROTE` is set |
+| `0x10` | `OUTBOX` | WO | the reply; byte writes allowed, reads 0. Not reset: write the whole word |
 | `0x14`–`0x1C` | — | — | reserved: ERROR |
 
 ## Using it from firmware

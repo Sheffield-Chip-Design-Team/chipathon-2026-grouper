@@ -203,7 +203,8 @@ module ahb_spi_s_regs #(
     end
   end
 
-  // Storage only: no reset. Neither box means anything before its flag is set.
+  // Storage only: no reset. Neither box means anything before its flag is set,
+  // and a message is the whole word (GRPR-SPIS-113).
   always_ff @(posedge HCLK) begin
     if (byte_done && host_write && in_inbox)
       inbox[host_addr[1:0]] <= rx_byte;

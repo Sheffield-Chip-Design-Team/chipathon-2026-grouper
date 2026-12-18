@@ -145,6 +145,36 @@ async def test_cpu_to_host(dut):
 
 
 @cocotb.test()
+async def test_mailbox_word_contract(dut):
+    """GRPR-SPIS-113: the boxes are not reset, so whatever they power up holding,
+    a whole-word message each way arrives exactly; after that a short one changes
+    only its own bytes."""
+    rng = random.Random(113)
+    host = await start(dut)
+    for _ in range(3):
+        # Power-up contents: anything
+        junk = rng.getrandbits(32)
+        dut.inbox.value = junk
+        dut.outbox.value = rng.getrandbits(32)
+        await ClockCycles(dut.HCLK, 2)
+        assert await rd(dut, INBOX) == junk, "the power-up contents did not reach the box"
+        word, reply = rng.getrandbits(32), rng.getrandbits(32)
+        await host.write(H_INBOX, *word.to_bytes(4, "little"))
+        assert await rd(dut, INBOX) == word
+        await wr(dut, STATUS, HOST_WROTE)
+        await wr(dut, OUTBOX, reply)
+        assert (await host.read(H_OUTBOX, 4))[1] == list(reply.to_bytes(4, "little"))
+        await wr(dut, STATUS, HOST_READ)
+        # Short messages: the other bytes are the previous message's
+        await host.write(H_INBOX + 1, 0x5A)
+        assert await rd(dut, INBOX) == (word & ~0xFF00) | 0x5A00
+        await wr(dut, STATUS, HOST_WROTE)
+        await wr(dut, OUTBOX, 0xC3, HSIZE_BYTE)
+        assert (await host.read(H_OUTBOX, 4))[1] == [0xC3] + list(reply.to_bytes(4, "little"))[1:]
+        await wr(dut, STATUS, HOST_READ)
+
+
+@cocotb.test()
 async def test_reply_ready_follows_byte_0(dut):
     """Byte stores build a reply; only the one covering byte 0 makes it ready."""
     host = await start(dut)
