@@ -45,7 +45,7 @@ which names the test or check and its status.
 | [`GRPR-SOC-033`](../system/spec.md#GRPR-SOC-033) | covered | [`V-SOC-CHK-014`](../system/verification.md#V-SOC-CHK-014) |
 | [`GRPR-SOC-034`](../system/spec.md#GRPR-SOC-034) | covered | [`V-SOC-CHK-015`](../system/verification.md#V-SOC-CHK-015) |
 | [`GRPR-SOC-035`](../system/spec.md#GRPR-SOC-035) | covered | [`V-SOC-CHK-017`](../system/verification.md#V-SOC-CHK-017) |
-| [`GRPR-SOC-036`](../system/spec.md#GRPR-SOC-036) | covered | [`V-SOC-CHK-018`](../system/verification.md#V-SOC-CHK-018), [`V-SOC-STM-008`](../system/verification.md#V-SOC-STM-008) |
+| [`GRPR-SOC-036`](../system/spec.md#GRPR-SOC-036) | covered | [`V-SOC-CHK-018`](../system/verification.md#V-SOC-CHK-018), [`V-SOC-CHK-026`](../system/verification.md#V-SOC-CHK-026), [`V-SOC-STM-008`](../system/verification.md#V-SOC-STM-008) |
 | [`GRPR-SOC-037`](../system/spec.md#GRPR-SOC-037) | covered | [`V-SOC-CHK-019`](../system/verification.md#V-SOC-CHK-019), [`V-SOC-CHK-020`](../system/verification.md#V-SOC-CHK-020) |
 | [`GRPR-SOC-038`](../system/spec.md#GRPR-SOC-038) | covered | [`V-SOC-CHK-022`](../system/verification.md#V-SOC-CHK-022) |
 | [`GRPR-SOC-039`](../system/spec.md#GRPR-SOC-039) | covered | [`V-SOC-CHK-023`](../system/verification.md#V-SOC-CHK-023) |
@@ -77,7 +77,7 @@ which names the test or check and its status.
 | [`GRPR-CPUSS-012`](../blocks/cpu_ss/spec.md#GRPR-CPUSS-012) | covered | [`V-CPUSS-CHK-012`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-012), [`V-CPUSS-CHK-014`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-014) |
 | [`GRPR-CPUSS-013`](../blocks/cpu_ss/spec.md#GRPR-CPUSS-013) | covered | [`V-CPUSS-CHK-013`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-013), [`V-CPUSS-CHK-014`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-014), [`V-CPUSS-CHK-015`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-015) |
 | [`GRPR-CPUSS-014`](../blocks/cpu_ss/spec.md#GRPR-CPUSS-014) | covered | [`V-CPUSS-CHK-013`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-013) |
-| [`GRPR-CPUSS-015`](../blocks/cpu_ss/spec.md#GRPR-CPUSS-015) | covered | [`V-CPUSS-CHK-016`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-016) |
+| [`GRPR-CPUSS-015`](../blocks/cpu_ss/spec.md#GRPR-CPUSS-015) | covered | [`V-CPUSS-CHK-016`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-016), [`V-CPUSS-CHK-017`](../blocks/cpu_ss/verification.md#V-CPUSS-CHK-017) |
 
 ## gpio
 
@@ -103,6 +103,9 @@ which names the test or check and its status.
 | [`GRPR-GPIO-018`](../blocks/gpio/spec.md#GRPR-GPIO-018) | covered | [`V-GPIO-DIR-001`](../blocks/gpio/verification.md#V-GPIO-DIR-001), [`V-GPIO-STM-002`](../blocks/gpio/verification.md#V-GPIO-STM-002) |
 | [`GRPR-GPIO-019`](../blocks/gpio/spec.md#GRPR-GPIO-019) | covered | [`V-GPIO-CHK-004`](../blocks/gpio/verification.md#V-GPIO-CHK-004) |
 | [`GRPR-GPIO-020`](../blocks/gpio/spec.md#GRPR-GPIO-020) | covered | [`V-GPIO-CHK-007`](../blocks/gpio/verification.md#V-GPIO-CHK-007) |
+| [`GRPR-GPIO-021`](../blocks/gpio/spec.md#GRPR-GPIO-021) | covered | [`V-GPIO-CHK-008`](../blocks/gpio/verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](../blocks/gpio/verification.md#V-GPIO-DIR-009) |
+| [`GRPR-GPIO-022`](../blocks/gpio/spec.md#GRPR-GPIO-022) | covered | [`V-GPIO-CHK-008`](../blocks/gpio/verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](../blocks/gpio/verification.md#V-GPIO-DIR-009) |
+| [`GRPR-GPIO-023`](../blocks/gpio/spec.md#GRPR-GPIO-023) | covered | [`V-GPIO-CHK-008`](../blocks/gpio/verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](../blocks/gpio/verification.md#V-GPIO-DIR-009) |
 
 ## interconnect
 
@@ -209,6 +212,23 @@ which names the test or check and its status.
 | [`GRPR-SPIM-025`](../blocks/spi_m/spec.md#GRPR-SPIM-025) | covered | [`V-SPIM-CHK-012`](../blocks/spi_m/verification.md#V-SPIM-CHK-012), [`V-SPIM-CHK-016`](../blocks/spi_m/verification.md#V-SPIM-CHK-016), [`V-SPIM-CHK-017`](../blocks/spi_m/verification.md#V-SPIM-CHK-017) |
 | [`GRPR-SPIM-026`](../blocks/spi_m/spec.md#GRPR-SPIM-026) | covered | [`V-SPIM-CHK-018`](../blocks/spi_m/verification.md#V-SPIM-CHK-018) |
 | [`GRPR-SPIM-INFO-001`](../blocks/spi_m/spec.md#GRPR-SPIM-INFO-001) | covered | [`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003) |
+
+## spi_s
+
+| Requirement | Status | Verified by |
+|---|---|---|
+| [`GRPR-SPIS-101`](../blocks/spi_s/spec.md#GRPR-SPIS-101) | covered | [`V-SPIS-DIR-101`](../blocks/spi_s/verification.md#V-SPIS-DIR-101) |
+| [`GRPR-SPIS-102`](../blocks/spi_s/spec.md#GRPR-SPIS-102) | covered | [`V-SPIS-CHK-101`](../blocks/spi_s/verification.md#V-SPIS-CHK-101), [`V-SPIS-DIR-101`](../blocks/spi_s/verification.md#V-SPIS-DIR-101) |
+| [`GRPR-SPIS-103`](../blocks/spi_s/spec.md#GRPR-SPIS-103) | covered | [`V-SPIS-CHK-105`](../blocks/spi_s/verification.md#V-SPIS-CHK-105) |
+| [`GRPR-SPIS-104`](../blocks/spi_s/spec.md#GRPR-SPIS-104) | covered | [`V-SPIS-DIR-102`](../blocks/spi_s/verification.md#V-SPIS-DIR-102), [`V-SPIS-STM-101`](../blocks/spi_s/verification.md#V-SPIS-STM-101), [`V-SPIS-STM-102`](../blocks/spi_s/verification.md#V-SPIS-STM-102) |
+| [`GRPR-SPIS-105`](../blocks/spi_s/spec.md#GRPR-SPIS-105) | covered | [`V-SPIS-CHK-104`](../blocks/spi_s/verification.md#V-SPIS-CHK-104) |
+| [`GRPR-SPIS-106`](../blocks/spi_s/spec.md#GRPR-SPIS-106) | covered | [`V-SPIS-CHK-104`](../blocks/spi_s/verification.md#V-SPIS-CHK-104), [`V-SPIS-DIR-104`](../blocks/spi_s/verification.md#V-SPIS-DIR-104) |
+| [`GRPR-SPIS-107`](../blocks/spi_s/spec.md#GRPR-SPIS-107) | covered | [`V-SPIS-CHK-104`](../blocks/spi_s/verification.md#V-SPIS-CHK-104), [`V-SPIS-DIR-105`](../blocks/spi_s/verification.md#V-SPIS-DIR-105) |
+| [`GRPR-SPIS-108`](../blocks/spi_s/spec.md#GRPR-SPIS-108) | covered | [`V-SPIS-DIR-103`](../blocks/spi_s/verification.md#V-SPIS-DIR-103), [`V-SPIS-STM-102`](../blocks/spi_s/verification.md#V-SPIS-STM-102) |
+| [`GRPR-SPIS-109`](../blocks/spi_s/spec.md#GRPR-SPIS-109) | covered | [`V-SPIS-CHK-103`](../blocks/spi_s/verification.md#V-SPIS-CHK-103), [`V-SPIS-DIR-103`](../blocks/spi_s/verification.md#V-SPIS-DIR-103), [`V-SPIS-STM-102`](../blocks/spi_s/verification.md#V-SPIS-STM-102) |
+| [`GRPR-SPIS-110`](../blocks/spi_s/spec.md#GRPR-SPIS-110) | covered | [`V-SPIS-DIR-103`](../blocks/spi_s/verification.md#V-SPIS-DIR-103) |
+| [`GRPR-SPIS-111`](../blocks/spi_s/spec.md#GRPR-SPIS-111) | covered | [`V-SPIS-CHK-103`](../blocks/spi_s/verification.md#V-SPIS-CHK-103), [`V-SPIS-DIR-106`](../blocks/spi_s/verification.md#V-SPIS-DIR-106) |
+| [`GRPR-SPIS-112`](../blocks/spi_s/spec.md#GRPR-SPIS-112) | covered | [`V-SPIS-CHK-102`](../blocks/spi_s/verification.md#V-SPIS-CHK-102), [`V-SPIS-DIR-106`](../blocks/spi_s/verification.md#V-SPIS-DIR-106) |
 
 ## uart
 

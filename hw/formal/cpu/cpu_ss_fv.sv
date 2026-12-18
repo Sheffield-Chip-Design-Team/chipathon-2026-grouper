@@ -43,7 +43,7 @@ module cpu_ss_fv (
   input wire        HREADY,
   input wire        HRESP,
   input wire        jtag_tck, jtag_tms, jtag_tdi,
-  input wire [1:0]  irq,
+  input wire [6:0]  irq,
   // Values the memory models return for words they do not track.
   input wire [31:0] rom_junk,
   input wire [31:0] ram_junk,
@@ -78,7 +78,7 @@ module cpu_ss_fv (
   cpu_ss #(
     .ROM_ADDR_WIDTH (ROM_AW),
     .RAM_ADDR_WIDTH (RAM_AW),
-    .NUM_IRQ        (2)
+    .NUM_IRQ        (7)
   ) dut (
     .HCLK, .HRESETn,
     .rom_addr, .rom_read, .rom_rdata,

@@ -18,15 +18,17 @@ flowchart LR
     GPIO[GPIO + pad mux]
     SPIM[SPI master]
     QSPI[QSPI]
+    SPIS[SPI slave]
     CRG[clock and<br/>reset control]
     DBG --- CPU
     CPU --- ROM
     CPU --- RAM
     CPU --- BUS
-    BUS --- UART & GPIO & SPIM & QSPI
+    BUS --- UART & GPIO & SPIM & QSPI & SPIS
     SPIM --> GPIO
     QSPI --> GPIO
-    UART -. IRQ .-> CPU
+    SPIS --> GPIO
+    UART & GPIO & SPIM & QSPI & SPIS -. IRQ .-> CPU
   end
   HOST([host PC]) <-- "uart_tx / uart_rx" --> UART
   JTAGP([debugger]) <-- JTAG --> DBG

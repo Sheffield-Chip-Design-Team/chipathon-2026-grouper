@@ -9,7 +9,7 @@ Block requirements for `hw/rtl/cpu_ss.sv`. The SoC-level behaviour they implemen
 
 | ID | Requirement | Verified by |
 | --- | --- | --- |
-| []{#GRPR-CPUSS-001}`GRPR-CPUSS-001` | `cpu_ss` shall instantiate `hazard3_cpu_1port` as RV32EMC (`EXTENSION_E`, `_M`, `_C`; no `_A`), with `CSR_COUNTER`, `EXTENSION_XH3IRQ` and `NUM_IRQS` = 2, `DEBUG_SUPPORT` and 2 breakpoint triggers, reset vector `0x0000_0000`. | [`V-CPUSS-CHK-001`](verification.md#V-CPUSS-CHK-001) |
+| []{#GRPR-CPUSS-001}`GRPR-CPUSS-001` | `cpu_ss` shall instantiate `hazard3_cpu_1port` as RV32EMC (`EXTENSION_E`, `_M`, `_C`; no `_A`), with `CSR_COUNTER`, `EXTENSION_XH3IRQ` and `NUM_IRQS` = 7, `DEBUG_SUPPORT` and 2 breakpoint triggers, reset vector `0x0000_0000`. | [`V-CPUSS-CHK-001`](verification.md#V-CPUSS-CHK-001) |
 | []{#GRPR-CPUSS-002}`GRPR-CPUSS-002` | Firmware shall be built `-march=rv32emc -mabi=ilp32e`. An instruction that names `x16`–`x31` shall trap as illegal. | [`V-CPUSS-CHK-002`](verification.md#V-CPUSS-CHK-002) |
 
 ## Decode and memories
@@ -43,4 +43,4 @@ Block requirements for `hw/rtl/cpu_ss.sv`. The SoC-level behaviour they implemen
 | --- | --- | --- |
 | []{#GRPR-CPUSS-013}`GRPR-CPUSS-013` | `hazard3_jtag_dtm` shall present IDCODE `0x0000_0067`, be reset by `HRESETn` as `trst_n`, and cross DMI accesses into `HCLK`. `dmihardreset` resets only the DMI side. | [`V-CPUSS-CHK-013`](verification.md#V-CPUSS-CHK-013), [`V-CPUSS-CHK-014`](verification.md#V-CPUSS-CHK-014), [`V-CPUSS-CHK-015`](verification.md#V-CPUSS-CHK-015) |
 | []{#GRPR-CPUSS-014}`GRPR-CPUSS-014` | `hazard3_dm` shall support one hart and system bus access (`HAVE_SBA`). Its SBA port shares the CPU's bus through `hazard3_cpu_1port`. | [`V-CPUSS-CHK-013`](verification.md#V-CPUSS-CHK-013) |
-| []{#GRPR-CPUSS-015}`GRPR-CPUSS-015` | `irq[1:0]` shall be level-sensitive external interrupt inputs, individually enabled through `meiea`. | [`V-CPUSS-CHK-016`](verification.md#V-CPUSS-CHK-016) |
+| []{#GRPR-CPUSS-015}`GRPR-CPUSS-015` | `irq[6:0]` shall be level-sensitive external interrupt inputs, individually enabled through `meiea`, all disabled at reset. Of the enabled sources waiting, the lowest number shall be served first. | [`V-CPUSS-CHK-016`](verification.md#V-CPUSS-CHK-016), [`V-CPUSS-CHK-017`](verification.md#V-CPUSS-CHK-017) |

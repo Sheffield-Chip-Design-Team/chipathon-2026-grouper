@@ -76,6 +76,8 @@ VERILOG_FILES:
 - dir::../../hw/rtl/spi_m/spi_m_tx.sv
 - dir::../../hw/rtl/spi_m/spi_m_core.sv
 - dir::../../hw/rtl/spi_m/ahb_spi_m.sv
+# SPI slave
+- dir::../../hw/rtl/spi_s/ahb_spi_s_regs.sv
 # QSPI
 - dir::../../hw/rtl/qspi/qspi.sv
 - dir::../../hw/rtl/qspi/ahb_qspi.sv

@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**The design is Hazard3, not picorv32.** On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
+**The design is Hazard3, not picorv32.** On `work/irq-spis`, `final/` holds `ace_hz_irqspis_signoff` (all peripheral
+interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
 SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`). `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
 layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
 The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
@@ -18,13 +19,15 @@ describes the earlier picorv32 build and is kept for history.** For how the chip
 ### The Hazard3 SoC (overrides the rest of this file where they differ)
 
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
-8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
-the SoC (their sources and block tests remain). GPIO is 20 pads: SPI master on
-4-7, QSPI on 8-14, the rest plain GPIO; every GPIO register resets to 0, so
+8 KiB on eight SRAM macros. The old FIFO SPI slave and the picorv32 debug unit are not in
+the SoC (their sources and block tests remain); the SPI slave is `ahb_spi_s_regs`
+(`docs/blocks/spi_s/`). GPIO is 20 pads: SPI slave on 0-3 and 15, SPI master on
+4-7, QSPI on 8-14, edge interrupts on 16-19; every GPIO register resets to 0, so
 firmware selects alternate functions itself.
 
-- Interrupts: the two UART sources are level signals into Hazard3's `irq[1:0]`,
-  enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter
+- Interrupts: seven level signals into Hazard3's `irq[6:0]` (`docs/blocks/cpu_ss/`), all
+  off at reset, enabled per source through the `meiea` CSR (`set_irq_mask()`) and, for 2-5,
+  in the peripheral. Lowest number first, no nesting. Traps enter
   `sw/src/irq_vec_rv32e.S` on the current stack. There is no timer interrupt.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
 - PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then
