@@ -1,7 +1,7 @@
 // Bus faults from the fabric's default slave (V-IC-CHK-006, GRPR-IC-004/005).
 //
-// 0x8000_7000 was the SPI slave's window; on the Hazard3 SoC nothing decodes
-// it, nor 0x8000_8000 past the last peripheral. A load or store there must
+// Nothing decodes 0x8000_2000, below the first peripheral, nor 0x8000_8000,
+// past the last one. A load or store there must
 // get the two-cycle ERROR, which Hazard3 takes as a load (mcause 5) or store
 // (mcause 7) access fault, and a faulting load must leave its destination
 // register alone. The fabric drives HRDATA = 0xBAADBEEF in that response;
@@ -14,7 +14,7 @@
 #include "uart.h"
 #include "irq.h"
 
-#define HOLE_SPI_S 0x80007000u
+#define HOLE_BELOW 0x80002000u
 #define HOLE_PAST  0x80008000u
 
 static volatile uint32_t faults, last_cause;
@@ -37,7 +37,7 @@ int main(void) {
   init_uart();
   g_test_begin("bus_fault");
 
-  G_CHECK_EQ(load(HOLE_SPI_S), 0x5a5a5a5au);
+  G_CHECK_EQ(load(HOLE_BELOW), 0x5a5a5a5au);
   G_CHECK_EQ(faults, 1);
   G_CHECK_EQ(last_cause, 5);
 

@@ -52,8 +52,8 @@
 // are turned into AHB transfers at all, everything below is ROM/RAM/bank
 // switch. The offsets within the aperture are unchanged.
 //
-// There is no SPI slave in the SoC: 0x8000_7000 is unmapped, and the default
-// subordinate answers any access there with an AHB ERROR (a bus-error trap).
+// Anything not listed is unmapped: the default subordinate answers it with an
+// AHB ERROR (a bus-error trap).
 #define AHB_BASE          0x80000000
 #define AHB_UART_BASE     (AHB_BASE + 0x3000)
 #define AHB_GPIO_BASE     (AHB_BASE + 0x4000)
@@ -61,6 +61,7 @@
 #define AHB_QSPI_MEM_BASE (AHB_BASE + 0x20000)
 #define AHB_QSPI_MEM_SIZE 0x00800000
 #define AHB_SPI_M_BASE    (AHB_BASE + 0x6000)
+#define AHB_SPI_S_BASE    (AHB_BASE + 0x7000)
 #define AHB_EXT_BASE      (AHB_BASE + 0x10000)
 
 #endif // __CONFIG_H__

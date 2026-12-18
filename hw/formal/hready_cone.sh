@@ -1,6 +1,6 @@
 #!/bin/bash
 # Structural check: no combinational path from HWDATA to HREADYOUT or HRESP in
-# the SPI master or QSPI (Tim's timing review, 17 Dec 2026: such a path runs
+# the SPI master, SPI slave or QSPI (Tim's timing review, 17 Dec 2026: such a path runs
 # from the CPU through its own write data back into its HREADY).
 #
 #   hw/formal/hready_cone.sh          # exit 0 if both are clean
@@ -15,6 +15,8 @@ SLANG=${SLANG_PLUGIN:-slang}
 C=common
 SPIM="ahb3lite/ahb3lite_pkg.sv $C/small_sync_fifo.sv $C/shift_reg.sv $C/downcounter.sv $C/clk_div.sv $C/clk_div_prog.sv $C/clk_gate.sv $C/clk_out.sv $C/sync.sv $C/pulse_sync.sv spi_m/spi_m_tx.sv spi_m/spi_m_rx.sv spi_m/spi_m_core.sv spi_m/ahb_spi_m.sv"
 QSPI="ahb3lite/ahb3lite_pkg.sv $C/sync.sv $C/pulse_sync.sv $C/clk_div.sv $C/clk_gate.sv $C/clk_out.sv qspi/qspi.sv qspi/ahb_qspi.sv"
+SPIS="ahb3lite/ahb3lite_pkg.sv spi_s/ahb_spi_s_regs.sv"
+GPIO="ahb3lite/ahb3lite_pkg.sv gpio/ahb_gpio_ctrl.sv"
 rc=0
 check() {   # top, files
   local out
@@ -31,4 +33,6 @@ check() {   # top, files
 }
 check ahb_spi_m "$SPIM"
 check ahb_qspi "$QSPI"
+check ahb_spi_s_regs "$SPIS"
+check ahb_gpio_ctrl "$GPIO"
 exit $rc
