@@ -147,6 +147,25 @@ if { $::env(PDN_MULTILAYER) == 1 } {
         -starts_with POWER \
         {*}$arg_list
 
+    # Supply-entry straps (issue #57). PDN_ENTRY_STRAPS = {net centre_y width ...}:
+    # one horizontal strap per entry on PDN_HORIZONTAL_LAYER, -extend_to_boundary,
+    # over the west supply fingers, so current leaves the Metal4 ring at the
+    # finger and spreads straight into the core grid.
+    if { [info exists ::env(PDN_ENTRY_STRAPS)] } {
+        set core_lly [expr {[[[ord::get_db_block] getCoreArea] yMin] / double([[ord::get_db_tech] getDbUnitsPerMicron])}]
+        foreach {net cy w} $::env(PDN_ENTRY_STRAPS) {
+            add_pdn_stripe \
+                -grid stdcell_grid \
+                -layer $::env(PDN_HORIZONTAL_LAYER) \
+                -width $w \
+                -pitch 1000 \
+                -offset [expr {$cy - $core_lly}] \
+                -number_of_straps 1 \
+                -nets $net \
+                {*}$arg_list
+        }
+    }
+
     # Intermediate vertical stripes, coincident in x with the Metal4 straps
     # (same pitch, offset and spacing). Metal2 is vertical-preferred in
     # gf180mcu, so these are in-direction. Trimmed at the SRAMs, which is
