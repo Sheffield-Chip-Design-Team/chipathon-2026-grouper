@@ -10,7 +10,8 @@
 /* verilator lint_off UNUSEDPARAM */
 /* verilator lint_off MULTIDRIVEN */
 
-// 100 MHz in, CLKOUT0 = CLKIN1 / 2 (the build's 50 MHz), LOCKED after 32 edges.
+// 100 MHz in, CLKOUT0 = 40 MHz whatever the parameters say (the build's rate):
+// 25 ns is five half-periods of CLKIN1, two high and three low. LOCKED after 32 edges.
 module MMCME2_BASE #(
   parameter real    CLKIN1_PERIOD    = 10.0,
   parameter real    CLKFBOUT_MULT_F  = 10.0,
@@ -25,10 +26,12 @@ module MMCME2_BASE #(
 );
   reg [5:0] n = 6'd0;
   initial CLKOUT0 = 1'b0;
-  always @(posedge CLKIN1) begin
-    CLKOUT0 <= ~CLKOUT0;
-    if (!n[5]) n <= n + 6'd1;
+  reg [2:0] phase = 3'd0;
+  always @(CLKIN1) begin
+    phase   = phase == 3'd4 ? 3'd0 : phase + 3'd1;
+    CLKOUT0 = phase < 3'd2;
   end
+  always @(posedge CLKIN1) if (!n[5]) n <= n + 6'd1;
   assign LOCKED   = n[5];
   assign CLKFBOUT = CLKIN1;
   assign {CLKFBOUTB, CLKOUT0B, CLKOUT1, CLKOUT1B, CLKOUT2, CLKOUT2B,

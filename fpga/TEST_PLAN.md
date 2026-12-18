@@ -6,8 +6,9 @@ test: pass, fail or n/a, with a note. Commands are given from the repo root;
 
 ## Preconditions
 
-- Branch `fpga/nexys4ddr`, submodules checked out, `fusesoc library add grouper_soc .` done.
+- Branch `fpga/qspi-raycaster`, submodules checked out, `fusesoc library add grouper_soc .` done.
 - Vivado on `PATH`; Python with `pyserial`.
+- **SW13 up** for sections B to the end, except the raycaster section, which needs it down.
 - A terminal program at 115200 8N1 on `PORT`, for the interactive tests.
 
 ## A. Build
@@ -33,7 +34,7 @@ test: pass, fail or n/a, with a note. Commands are given from the repo root;
 
 | ID | Test | Steps | Pass when |
 |---|---|---|---|
-| FPGA-020 | Chip info | Press `i`. | `ISA RV32` followed by `EMC`, plus any other letters `misa` reports. The clock reads 50 MHz and RAM 8 KiB. Uptime goes up between presses. The display shows `GrOUPEr`. |
+| FPGA-020 | Chip info | Press `i`. | `ISA RV32` followed by `EMC`, plus any other letters `misa` reports. The clock reads 40 MHz and RAM 8 KiB. Uptime goes up between presses. The display shows `GrOUPEr`. |
 | FPGA-021 | Benchmarks | Press `b`. | Four lines with cycles, instructions and CPI. The prime sieve gives `-> 564`. Write down the CPIs. |
 | FPGA-022 | GPIO input gate | Press `s`, then flip SW0–3 and press the four buttons. | Each change prints a line, and the display shows buttons and switches as hex. LD16–19 don't exist, but button presses print. |
 | FPGA-023 | RGB PWM | Press `l`. | LED16 and LED17 fade through colours at low brightness. The message scrolls on the display. LD9–14 flicker. |
@@ -82,3 +83,16 @@ Close Vivado's Hardware Manager first.
 and behavioural stand-ins for the Xilinx primitives. The RAMB18 stand-in is written
 from UG473. The real BRAM behaviour, the MMI, updatemem and JTAG (section E) are
 checked only on hardware.
+
+## QSPI Pmod and raycaster
+
+Tiny Tapeout QSPI Pmod in JA, SW13 and SW15 down, then CPU_RESET.
+
+| ID | Test | Steps | Pass when |
+|---|---|---|---|
+| FPGA-060 | First run | `python fpga/fpga.py raycast --port PORT` | Prints `flash ID ef 40 18`, writes the textures to 100%, and a window shows the spinning cube. |
+| FPGA-061 | PSRAM | Same run. | No "PSRAM NOT WORKING", and the window says `textures from PSRAM`. Faces are shaded. |
+| FPGA-062 | Second run | Close the window and run it again. | `textures already in flash`; no writing, no CPU_RESET needed. |
+| FPGA-063 | Serial link | Watch the window for a minute. | The link is at 2.5 Mbaud and the link error count stays near 0. Write down the frames/s. |
+| FPGA-064 | Straight from flash | Press `f`, twice. | The window says `flash`: unshaded, slower, no wrong pixels. Then PSRAM again. Write down both frame rates. |
+| FPGA-065 | Controls | Every key in the window, and BTNU/L/R/D. | Each does what the window says. |

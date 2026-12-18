@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
 # Build the FPGA firmware: the boot ROM (fpga/boot/) and the demo RAM image
-# (fpga/demo/), for the Nexys 4 DDR build's 50 MHz clock and 115200 baud.
+# (fpga/demo/), for the Nexys 4 DDR build's 40 MHz clock and 115200 baud.
 #
 # The repo's sw/ is never modified. It is copied to fpga/build/tree/, the copy's
-# sw/src/config.h gets SYS_CLK_HZ = 50 MHz, and the copy's own build scripts
+# sw/src/config.h gets SYS_CLK_HZ = 40 MHz, and the copy's own build scripts
 # run there. The silicon ROM image in sw/boot/ stays as it is.
 #
 # Usage: fpga/sw/build_fpga_sw.sh [--test NAME ...]
@@ -15,7 +15,7 @@
 # (CROSS=riscv64-unknown-elf- by default, as for sw/scripts/build_fw.sh).
 set -euo pipefail
 
-CLK_HZ=50000000
+CLK_HZ=40000000
 BAUD=115200
 
 FPGA_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -53,11 +53,17 @@ build_ram_image() {   # source.c  output-name
     mkdir -p "$FPGA_DIR/demo"
     cp sw/build/firmware.bin "$FPGA_DIR/demo/$2.bin"
     python3 "$FPGA_DIR/sw/bin2mem.py" "$FPGA_DIR/demo/$2.bin" "$FPGA_DIR/demo/$2.mem"
+    grep -E ' _(ebss|estack) = ' sw/build/firmware.map || true      # the stack is what lies between
     echo "    $2: $(wc -c < "$FPGA_DIR/demo/$2.bin") bytes"
 }
 
 echo "=== demo"
 build_ram_image "$FPGA_DIR/sw/fpga_demo.c" fpga_demo
+echo "=== raycaster"
+cp "$FPGA_DIR/sw/irq_min.c" sw/src/irq/irq.c          # in the copy only; see irq_min.c
+build_ram_image "$FPGA_DIR/sw/flash_writer.c" flash_writer
+build_ram_image "$FPGA_DIR/sw/raycaster.c" raycaster
+cp "$REPO_ROOT/sw/src/irq/irq.c" sw/src/irq/irq.c
 for t in "${TESTS[@]}"; do
     echo "=== test $t"
     build_ram_image "$t" "$t"

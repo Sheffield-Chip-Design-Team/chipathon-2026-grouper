@@ -1,6 +1,6 @@
 // GrouperSoC FPGA demo (Nexys 4 DDR). A RAM image: load it with
 // sw/scripts/load_fw.py, or preload it into the bitstream (fpga/sw/preload.py).
-// Built by fpga/sw/build_fpga_sw.sh for 50 MHz / 115200 baud.
+// Built by fpga/sw/build_fpga_sw.sh for 40 MHz / 115200 baud.
 //
 // Everything here goes through the SoC's own peripherals, as on silicon:
 //   UART      menu, with the RX interrupt delivering every key
@@ -9,6 +9,7 @@
 //             7-segment display (CS# on pad 8), PDM microphone (select, pad 15)
 //   counters  mcycle / minstret for timing and CPI
 //
+// Needs SW13 up: the pads above are the QSPI Pmod's otherwise.
 // Pad map and board wiring: fpga/rtl/grouper_nexys4ddr_top.sv.
 
 #include <stdint.h>
@@ -33,7 +34,7 @@
 #define OUT_PADS     ((1u << PAD_DISP_CS) | RGB_PADS | (1u << PAD_MIC_SEL))
 #define IN_PADS      (0xFu | (1u << GPIO_PIN_SPI_M_MISO) | (0xFu << PAD_BTN0))
 
-#define SPI_CLKDIV   9          // 50 MHz / (2 * 10) = 2.5 MHz
+#define SPI_CLKDIV   9          // 40 MHz / (2 * 10) = 2 MHz
 #define SPI_TIMEOUT  200000u
 
 // ---------------------------------------------------------------- UART keys
@@ -191,7 +192,7 @@ static void demo_info(void) {
     printf("  (misa 0x%08x)\n", (unsigned) misa);
     printf("  mvendorid 0x%08x  marchid 0x%08x  mimpid 0x%08x\n",
            (unsigned) CSR_READ(mvendorid), (unsigned) CSR_READ(marchid), (unsigned) CSR_READ(mimpid));
-    printf("  clock    %u MHz   RAM %u KiB   ROM: silicon bootloader rebuilt for 50 MHz\n",
+    printf("  clock    %u MHz   RAM %u KiB   ROM: silicon bootloader rebuilt for 40 MHz\n",
            (unsigned)(SYS_CLK_HZ / 1000000u), (unsigned)(RAM_SIZE / 1024u));
     printf("  uptime   %u ms\n", (unsigned) div64_32(g_cycles64(), SYS_CLK_HZ / 1000u));
     disp_text("GrOUPEr");

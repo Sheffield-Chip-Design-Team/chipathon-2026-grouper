@@ -2,7 +2,7 @@ CAPI=2:
 name: sharc:fpga:grouper_nexys4ddr:0.1.0
 description: >
   GrouperSoC (the taped-out RTL) on a Digilent Nexys 4 DDR / Nexys A7-100T at
-  50 MHz. See fpga/README.md.
+  40 MHz. See fpga/README.md.
 
 # The SoC file list mirrors grouper_soc.core's rtl fileset (keep the two in
 # step). This core does not depend on grouper_soc itself: that core puts the
@@ -23,7 +23,7 @@ parameters:
   ROM_INIT_CONST:
     datatype: bool
     paramtype: vlogdefine
-    description: Build the boot ROM from fpga/boot/boot.vmem (the 50 MHz bootloader).
+    description: Build the boot ROM from fpga/boot/boot.vmem (the 40 MHz bootloader).
     default: true
 
 filesets:
@@ -108,6 +108,11 @@ filesets:
     files:
       - sim/xilinx_stubs.v:             {file_type: verilogSource}
 
+  tb:
+    files:
+      - sim/qspi_pmod.sv:               {file_type: systemVerilogSource}
+      - sim/nexys4ddr_tb.sv:            {file_type: systemVerilogSource}
+
 targets:
   default: &nexys4ddr
     description: Vivado project and bitstream for the Nexys 4 DDR / A7-100T.
@@ -137,9 +142,9 @@ targets:
 
   sim:
     description: cocotb test of the board top (fpga/sim/test_nexys4ddr.py). Needs the repo root on PYTHONPATH.
-    filesets: [soc, board, sim]
+    filesets: [soc, board, sim, tb]
     parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
-    toplevel: grouper_nexys4ddr_top
+    toplevel: nexys4ddr_tb
     flow: sim
     flow_options:
       tool: verilator

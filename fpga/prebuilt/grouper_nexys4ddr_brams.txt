@@ -1,8 +1,8 @@
-0 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[0].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y6
-1 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[1].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y7
-2 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[2].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y10
-3 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[3].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y12
-4 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[4].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y5
-5 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[5].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y8
-6 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[6].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y9
-7 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[7].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y13
+0 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[0].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y32
+1 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[1].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y27
+2 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[2].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y30
+3 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[3].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y25
+4 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[4].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y31
+5 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[5].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y24
+6 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[6].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y28
+7 u_soc/u_grouper_soc_dig_ss/u_ram_ss/gen_macro_ram.gen_sram[7].u_wrapper/u_sram_macro/u_ramb18 RAMB18_X0Y26

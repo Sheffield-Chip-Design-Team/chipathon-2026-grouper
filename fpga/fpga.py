@@ -7,6 +7,7 @@ No bash, no make. Works on Windows and Linux. See fpga/README.md.
   python fpga/fpga.py program                        program the empty-RAM bitstream
   python fpga/fpga.py run  my_prog.bin --port COM5   load a program over the UART, boot it, show its output
   python fpga/fpga.py boot --port COM5               boot a program already in RAM, show its output
+  python fpga/fpga.py raycast --port COM5            SHaRC cube demo in a window (QSPI Pmod in JA)
   python fpga/fpga.py build                          build the bitstream    (full Vivado only)
   python fpga/fpga.py bake my_prog.bin               put a program into the bitstream (full Vivado only)
 
@@ -135,6 +136,13 @@ def cmd_boot(a):
     run(cmd)
 
 
+def cmd_raycast(a):
+    # Not `from fpga.sw import ...`: run as a script, `fpga` is this file
+    sys.path.insert(0, str(FPGA / "sw"))
+    import rc_view
+    rc_view.main(a.port, a.scale)
+
+
 def fusesoc_exe():
     scripts = Path(sys.executable).parent
     for p in (scripts / "fusesoc", scripts / "fusesoc.exe"):
@@ -215,6 +223,11 @@ def main():
     p.add_argument("--port", required=True)
     p.add_argument("--no-wait", action="store_true", help="send 'B' at once instead of waiting for 'hi'")
     p.set_defaults(fn=cmd_boot)
+
+    p = sub.add_parser("raycast", help="SHaRC cube demo: textures in the QSPI Pmod's flash, picture in a window")
+    p.add_argument("--port", required=True)
+    p.add_argument("--scale", type=int, default=5, help="window size, times 160x120 (default 5)")
+    p.set_defaults(fn=cmd_raycast)
 
     p = sub.add_parser("build", help="build the bitstream (full Vivado)")
     p.add_argument("--out", help=f"where to copy the results (default {OUT.relative_to(REPO)})")

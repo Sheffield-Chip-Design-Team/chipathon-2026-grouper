@@ -4,7 +4,7 @@
 // SoC itself (grouper_soc_top) is the taped-out RTL, built with FPGA,
 // FPGA_BSCAN_DTM and ROM_INIT_CONST (fpga/grouper_nexys4ddr.core).
 //
-//   100 MHz oscillator -> MMCM -> 50 MHz SoC clock
+//   100 MHz oscillator -> MMCM -> 40 MHz SoC clock
 //   CPU_RESETN (red button) and MMCM lock -> async_rst_n
 //   USB-UART           -> uart_rx / uart_tx (115200 baud with fpga/boot's ROM)
 //   USB-JTAG           -> RISC-V debug via BSCANE2 (inside cpu_ss)
@@ -17,9 +17,12 @@
 //   pad 4      SPI master SS   -> accelerometer CSN (qualified, see below)
 //   pad 5,6,7  SPI master SCK, MOSI, MISO: one bus shared by the ADXL362,
 //              the 7-segment display device and the PDM microphone
+//   pad 8-14   SW13 down: the QSPI, to a Tiny Tapeout QSPI Pmod in header JA
+//              (8 SCK, 9 CE0 -> PSRAM A, 10 CE1 -> flash, 11-14 SIO0-3)
+//              SW13 up: the board's own parts, as follows
 //   pad 8      display chip select, active low (a GPIO; idles high)
 //   pad 9-14   LED16 R,G,B and LED17 R,G,B
-//   pad 15     microphone select: SCK clocks the mic, MISO <- M_DATA
+//   pad 15     (SW13 up) microphone select: SCK clocks the mic, MISO <- M_DATA
 //   pad 16-19  BTNU, BTNL, BTNR, BTND
 //
 // The accelerometer is selected only while SS is low, the display CS is high
@@ -58,11 +61,18 @@ module grouper_nexys4ddr_top (
 
   output wire        M_CLK,
   input  wire        M_DATA,
-  output wire        M_LRSEL
+  output wire        M_LRSEL,
+
+  // Pmod JA: Tiny Tapeout QSPI Pmod (W25Q128 flash, two APS6404L PSRAMs)
+  output wire        JA_CS_ROM,      // JA1
+  inout  wire [3:0]  JA_SIO,         // JA2, JA3, JA7, JA8
+  output wire        JA_SCK,         // JA4
+  output wire        JA_CS_RAM_A,    // JA9
+  output wire        JA_CS_RAM_B     // JA10, never selected
 );
 
   localparam int NUM_GPIO     = 20;
-  localparam int CLKS_PER_BIT = 432;   // 50 MHz / 115741 baud: (clk_div 53 + 1) * 8
+  localparam int CLKS_PER_BIT = 344;   // 40 MHz / 116279 baud: (clk_div 42 + 1) * 8
 
   // ---------------------------------------------------------------- clock
   wire clk_mmcm, clk_fb, clk_fb_buf, locked, clk;
@@ -70,7 +80,7 @@ module grouper_nexys4ddr_top (
   MMCME2_BASE #(
     .CLKIN1_PERIOD    (10.0),
     .CLKFBOUT_MULT_F  (10.0),    // VCO 1000 MHz
-    .CLKOUT0_DIVIDE_F (20.0),    // 50 MHz
+    .CLKOUT0_DIVIDE_F (25.0),    // 40 MHz
     .DIVCLK_DIVIDE    (1)
   ) u_mmcm (
     .CLKIN1   (CLK100MHZ),
@@ -128,23 +138,37 @@ module grouper_nexys4ddr_top (
   assign pad      = (gpio_oe & gpio_out) | (~gpio_oe & board_in);
   assign gpio_in  = pad & gpio_ie;
 
-  assign disp_cs_n = pad[8];
-  assign mic_sel   = pad[15];
+  wire pmod = ~SW[13];             // static: set it before releasing reset
+
+  assign disp_cs_n = pmod | pad[8];
+  assign mic_sel   = ~pmod & pad[15];
   assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel;
 
   assign board_in[3:0]   = SW[3:0];
   assign board_in[6:4]   = 3'b000;
   assign board_in[7]     = mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
   assign board_in[8]     = 1'b1;              // display CS pulled up
-  assign board_in[15:9]  = 7'b0;
+  assign board_in[10:9]  = 2'b0;
+  assign board_in[14:11] = pmod ? JA_SIO : 4'b0;
+  assign board_in[15]    = 1'b0;
   assign board_in[16]    = BTNU;
   assign board_in[17]    = BTNL;
   assign board_in[18]    = BTNR;
   assign board_in[19]    = BTND;
 
   assign LED = pad[15:0];
-  assign {LED16_R, LED16_G, LED16_B} = pad[11:9];
-  assign {LED17_R, LED17_G, LED17_B} = pad[14:12];
+  assign {LED16_R, LED16_G, LED16_B} = pmod ? 3'b0 : pad[11:9];
+  assign {LED17_R, LED17_G, LED17_B} = pmod ? 3'b0 : pad[14:12];
+
+  // QSPI Pmod. A chip select is high unless the SoC drives its pad low, so the
+  // memories stay deselected from configuration until firmware sets up the pads.
+  assign JA_SCK      = pmod & gpio_oe[8] & gpio_out[8];
+  assign JA_CS_RAM_A = ~(pmod & gpio_oe[9]  & ~gpio_out[9]);
+  assign JA_CS_ROM   = ~(pmod & gpio_oe[10] & ~gpio_out[10]);
+  assign JA_CS_RAM_B = 1'b1;
+  for (genvar i = 0; i < 4; i++) begin : gen_sio
+    assign JA_SIO[i] = (pmod && gpio_oe[11 + i]) ? gpio_out[11 + i] : 1'bz;
+  end
 
   // Accelerometer
   assign ACL_CSN  = ~acl_sel;
