@@ -28,6 +28,7 @@ master talks to its own slave. Six seeded RTL bugs are each caught by the proof,
 | []{#V-SPIS-DIR-107}`V-SPIS-DIR-107` | Sim | Random power-up contents in both boxes; whole words arrive exactly each way, then a short message changes only its own bytes | [`GRPR-SPIS-113`](spec.md#GRPR-SPIS-113) | `test_mailbox_word_contract` | ✅ done |
 | []{#V-SPIS-STM-101}`V-SPIS-STM-101` | Sim | Random messages both ways at random `SCK` speeds | [`GRPR-SPIS-104`](spec.md#GRPR-SPIS-104) | `test_random_traffic` | ✅ done |
 | []{#V-SPIS-STM-102}`V-SPIS-STM-102` | Sim | Firmware: the SPI master drives the slave through the real pads, served by interrupts | [`GRPR-SPIS-104`](spec.md#GRPR-SPIS-104), [`GRPR-SPIS-108`](spec.md#GRPR-SPIS-108), [`GRPR-SPIS-109`](spec.md#GRPR-SPIS-109) | `sw_spi_s_loop` | ✅ done |
+| []{#V-SPIS-STM-103}`V-SPIS-STM-103` | Sim | Clocks from `SS` rising at pad 0 to pad 3 released, through the real synchronisers and pad mux, at every transaction; fails above 3 (measured 2; a limit of 1 fails the test) | [`GRPR-SPIS-114`](spec.md#GRPR-SPIS-114) | `sw_spi_s_loop` (`loop_spi` in `hw/tb/top/test_soc.py`) | ✅ done |
 
 ## Regression commands
 

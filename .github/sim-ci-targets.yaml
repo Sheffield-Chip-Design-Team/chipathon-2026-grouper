@@ -95,6 +95,17 @@ targets:
     coverage_scope: none
     fw_test: ""
 
+  - name: ahb_spi_s_regs_lint
+    group: lint
+    core: sharc:comms_ip:ahb_spi_s_regs
+    fusesoc_target: lint
+    kind: exit-code
+    fusesoc_args: "--build"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: none
+    fw_test: ""
+
   # --- Peripheral block-level directed tests -------------------------------------------
 
   - name: ahb_uart_directed

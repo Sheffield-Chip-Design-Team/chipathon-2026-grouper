@@ -63,7 +63,7 @@ resets to 0.
 | `0x08` | `GPIO_OE` | RW | output enable in GPIO mode |
 | `0x0C` | `GPIO_ALTSEL` | RW | 1 = alternate function drives the pad |
 | `0x10` | `GPIO_RO_MASK` | RW | 1 = `GPIO_OUT` bit is locked |
-| `0x14` | `GPIO_SYNC_EN_N` | RW | 1 = bypass the input synchroniser |
+| `0x14` | `GPIO_SYNC_EN_N` | RW | 1 = bypass the input synchroniser. Only for an input already synchronous to the chip clock: keep it 0 on pads 0–2 while the SPI slave is enabled and on any pad 16–19 with its edge interrupt in use, or edges can be missed or doubled |
 | `0x18` | `GPIO_IE` | RW | pad input buffer enable |
 | `0x1C` | `GPIO_PU` | RW | pull-up |
 | `0x20` | `GPIO_PD` | RW | pull-down |

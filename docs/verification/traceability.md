@@ -230,6 +230,7 @@ which names the test or check and its status.
 | [`GRPR-SPIS-111`](../blocks/spi_s/spec.md#GRPR-SPIS-111) | covered | [`V-SPIS-CHK-103`](../blocks/spi_s/verification.md#V-SPIS-CHK-103), [`V-SPIS-DIR-106`](../blocks/spi_s/verification.md#V-SPIS-DIR-106) |
 | [`GRPR-SPIS-112`](../blocks/spi_s/spec.md#GRPR-SPIS-112) | covered | [`V-SPIS-CHK-102`](../blocks/spi_s/verification.md#V-SPIS-CHK-102), [`V-SPIS-COV-101`](../blocks/spi_s/verification.md#V-SPIS-COV-101), [`V-SPIS-DIR-106`](../blocks/spi_s/verification.md#V-SPIS-DIR-106) |
 | [`GRPR-SPIS-113`](../blocks/spi_s/spec.md#GRPR-SPIS-113) | covered | [`V-SPIS-CHK-106`](../blocks/spi_s/verification.md#V-SPIS-CHK-106), [`V-SPIS-DIR-107`](../blocks/spi_s/verification.md#V-SPIS-DIR-107) |
+| [`GRPR-SPIS-114`](../blocks/spi_s/spec.md#GRPR-SPIS-114) | covered | [`V-SPIS-STM-103`](../blocks/spi_s/verification.md#V-SPIS-STM-103) |
 
 ## uart
 

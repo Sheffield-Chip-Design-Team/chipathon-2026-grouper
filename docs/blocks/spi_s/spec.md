@@ -21,6 +21,7 @@ protocol.
 | []{#GRPR-SPIS-105}`GRPR-SPIS-105` | `MISO` shall be driven only while the block is enabled and `SS` is low. | [`V-SPIS-CHK-104`](verification.md#V-SPIS-CHK-104) |
 | []{#GRPR-SPIS-106}`GRPR-SPIS-106` | `SS` high shall return the host side to idle from any state. A byte cut short is dropped; whole bytes before it count. | [`V-SPIS-CHK-104`](verification.md#V-SPIS-CHK-104), [`V-SPIS-DIR-104`](verification.md#V-SPIS-DIR-104) |
 | []{#GRPR-SPIS-107}`GRPR-SPIS-107` | After `ENABLE` is set, the block shall ignore the host until it has seen `SS` high. Clearing `ENABLE` stops a transaction at once. | [`V-SPIS-CHK-104`](verification.md#V-SPIS-CHK-104), [`V-SPIS-DIR-105`](verification.md#V-SPIS-DIR-105) |
+| []{#GRPR-SPIS-114}`GRPR-SPIS-114` | With the pad synchronisers on, `MISO` shall be released within 3 `HCLK` cycles (300 ns at 10 MHz), plus pad delay, of `SS` rising at the pad. A host that shares `MISO` with another device shall leave at least that long between raising `SS` and the other device driving `MISO`. | [`V-SPIS-STM-103`](verification.md#V-SPIS-STM-103) |
 
 ## Events
 

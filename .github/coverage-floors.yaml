@@ -15,6 +15,11 @@
 # legs came down because the interrupt bits of pads 0-15 are tied to 0 and can
 # never be 1 (16 unreachable expressions, per-bit toggles); line of
 # ahb_qspi_aperture because the fabric has one more slot that leg never uses.
+# Checked with verilator_coverage --annotate: every expression point either leg
+# misses is unreachable (ahb_gpio_ctrl_directed 16 of 63, all bits 0-15 of
+# `irq = |(irq_status_r & irq_en_r)`; io_ss_directed 18 of 66, those 16 plus the
+# constant NUM_GPIO check in io_ss's initial block). Both cover every reachable
+# point, so the expr floors still allow at most one to be lost.
 #
 #   leg: {category: minimum percent}   categories: line toggle branch expr
 

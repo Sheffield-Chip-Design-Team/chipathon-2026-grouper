@@ -55,6 +55,13 @@ Any other read returns 0 and any other write is ignored.
 Read the whole reply in one transaction: `REPLY_READY` and `ATTN` clear when `SS` rises after at least one whole byte of
 it. A message sent in several transactions should end with the doorbell, with the firmware ignoring `HOST_WROTE`.
 
+After raising `SS`, the slave keeps driving `MISO` for up to 3 `HCLK` cycles (300 ns at 10 MHz), the time `SS` takes
+through the pad synchroniser. On a shared `MISO` line, leave at least that long before selecting the next device
+([`GRPR-SPIS-114`](spec.md#GRPR-SPIS-114)).
+
+Keep the input synchronisers on pads 0-2 (`GPIO_SYNC_EN_N` bits 0-2 clear) while the slave is enabled. Bypassed,
+`SS`, `SCK` and `MOSI` reach several flops unsynchronised, which can drop or double a bit.
+
 A message is the whole 32-bit word, each way. The boxes have no reset, so a byte nobody has written since power-on
 holds anything, and a byte left out of a message keeps the previous message's value
 ([`GRPR-SPIS-113`](spec.md#GRPR-SPIS-113)). Send and reply with all four bytes unless both ends agree which bytes count.
