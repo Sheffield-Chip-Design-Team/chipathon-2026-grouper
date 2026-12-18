@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from report_target import (
+    load_floors,
     COVERAGE_SCOPES,
     FAILED,
     GROUPS,
@@ -96,6 +97,10 @@ def main():
                           "string, not a flag, so the workflow can pass matrix.fail_ok straight "
                           "through.")
     ap.add_argument("--out-dir", required=True, type=Path)
+    ap.add_argument("--coverage-floors", type=Path,
+                     default=Path(__file__).resolve().parents[2] / "coverage-floors.yaml",
+                     help="YAML of per-target coverage floors (a ratchet); a target below "
+                          "any of its floors fails")
     args = ap.parse_args()
 
     if args.kind == "log-grep" and not args.success_pattern:
@@ -105,6 +110,12 @@ def main():
 
     root = work_root(args.core, args.fusesoc_target)
     log_file = args.out_dir / f"{date_prefix}-{args.name}.log"
+    # Legs that share a core and target share this work root. Remove the last
+    # run's results and coverage first: otherwise a build that fails before cocotb runs
+    # leaves them in place, and this leg is scored on another leg's tests.
+    # (Each GitHub job is a fresh checkout; this matters for local runs.)
+    for stale in ("results.xml", "coverage.dat"):
+        (root / stale).unlink(missing_ok=True)
     exit_code = run_fusesoc(args.core, args.fusesoc_target, args.fusesoc_args, log_file)
 
     results_xml = root / "results.xml"
@@ -130,6 +141,7 @@ def main():
     return write_metrics(
         args.name, args.kind, tests, coverage_dat, args.coverage_scope, args.out_dir,
         group=args.group, fail_ok=args.fail_ok.strip().lower() == "true",
+        floors=load_floors(args.coverage_floors, args.name),
     )
 
 

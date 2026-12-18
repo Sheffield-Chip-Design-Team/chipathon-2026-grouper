@@ -1,0 +1,21 @@
+# Leftover flops that names and simulation signatures cannot pair (ace_hz / hzfix netlist).
+# impl (LibreLane synthesis) <TAB> ref (Yosys reference), each as an instance name or Q:<Q net>.
+# A wrong line makes the check fail, never pass. See reports/lec_ace_hz_16_12_2026/REPORT.md.
+# gpio_ctrl: bit_enable[0/10/16] is loaded from byte_select[0/1/2]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.bit_enable[0]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.byte_select_r[0]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.bit_enable[10]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.byte_select_r[1]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.bit_enable[16]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl.byte_select_r[2]
+# triggers: tdata2_rdata packs exception_cause at bit 96 and irq_cause at bit 128
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[97]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[1]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[98]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[2]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[100]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[4]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[101]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[5]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[102]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[6]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[103]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[7]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[107]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_exception_cause[11]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[131]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_irq_cause[3]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[135]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_irq_cause[7]
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.tdata2_rdata[139]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers.have_triggers.trigger_irq_cause[11]
+# frontend: f_trigger_addr is check_addr_dph; synthesis kept bit 0 under the bit-1 function
+Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.f_trigger_addr[0]	Q:\u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend.have_check_reg.check_addr_dph[1]
+

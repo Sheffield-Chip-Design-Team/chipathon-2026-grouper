@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
+      - name: Committed boot ROM is the mask ROM
+        run: sw/scripts/check_mask_rom.sh
       - id: load
         run: |
           python3 -c "
@@ -92,7 +94,21 @@ jobs:
           - {suite: gpio_regs, fw: gpio_regs, flop_init: random}
           - {suite: gpio_echo, fw: gpio_echo, flop_init: random}
           - {suite: spi_m, fw: spi_m, flop_init: random}
+          # The QSPI controller and window (this netlist's main change), the
+          # UART interrupt, the ROM bounds and the bank switch under a store.
+          # Each image loads over the ROM's 19200-baud UART, hours of wall
+          # clock apiece, so one image per job. Every sw/tests image passes at
+          # gate level on this netlist with the JTAG loader from work/lec-check
+          # (reports/ace_hz_qspi3_17_12_2026/); that loader cuts a load to
+          # minutes and would let this matrix cover all of them.
+          - {suite: qspi, fw: qspi, flop_init: random}
+          - {suite: qspi_mem, fw: qspi_mem, flop_init: random}
+          - {suite: qspi_xip, fw: qspi_xip, flop_init: random}
+          - {suite: uart_irq, fw: uart_irq, flop_init: random}
+          - {suite: rom_oob, fw: rom_oob, flop_init: random}
+          - {suite: reset_inflight, fw: reset_inflight, flop_init: random}
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     container:
       image: ${{ needs.load-config.outputs.verilator-image }}
     env:
@@ -118,6 +134,49 @@ jobs:
           PYTHONPATH="$PWD" python3 hw/tb/top/run_chip_core_gl.py \
             --netlist final/nl/grouper_soc_chip_core.nl.v \
             --flop-init "${{ matrix.flop_init }}" ${FW:+--fw "$FW"}
+
+  # The fast formal subset (Makefile FORMAL_CI_TASKS) and the structural check
+  # that no HWDATA path reaches HREADYOUT/HRESP (hw/formal/hready_cone.sh,
+  # Tim's finding). Needs yosys with the yosys-slang plugin, which
+  # oss-cad-suite ships; pinned to the build used locally.
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OSS_CAD_SUITE_DATE: "2026-12-16"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true  # Hazard3 and the SRAM model
+      - name: Install oss-cad-suite
+        run: |
+          d="$OSS_CAD_SUITE_DATE"
+          curl -fsSL -o /tmp/ocs.tgz \
+            "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/${d}/oss-cad-suite-linux-x64-${d//-/}.tgz"
+          tar -xzf /tmp/ocs.tgz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - name: Formal (fast subset) and HREADYOUT cone check
+        run: |
+          yosys -m slang -p 'help read_slang' > /dev/null
+          make formal-ci
+      - name: Upload counterexamples
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-traces
+          path: hw/formal/**/engine_*/trace*.vcd
+
+  # V-ROM-CHK-002: the committed boot ROM is the layout's, and the bootloader
+  # source still builds (with the pinned GCC) to the recorded reference image.
+  boot-rom:
+    needs: load-config
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.load-config.outputs.verilator-image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the boot ROM image against its source
+        run: sw/scripts/check_boot_rom.sh
 
   metrics:
     needs: sim

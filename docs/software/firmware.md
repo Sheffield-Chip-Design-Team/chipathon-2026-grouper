@@ -5,6 +5,8 @@ title: "Firmware: drivers, interrupts and tests"
 Firmware runs in machine mode on Hazard3 (RV32EMC, `-march=rv32emc -mabi=ilp32e`). Application images are linked at
 address 0 by `sw/boot/ram.ld` (8 KiB, code, data and stack together), written through the RAM alias at `0x4000_0000`
 by the [boot ROM](bootloader.md), and run from 0 after the bank switch.
+An image too big for RAM can instead be linked for the PSRAM with `build_fw.sh --link psram` (`sw/boot/psram.ld`)
+and booted from it ([Booting from the PSRAM](bootloader.md#booting-from-the-psram)).
 
 ## Start-up
 

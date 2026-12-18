@@ -67,7 +67,12 @@ static void test_sync_bypass(void) {
   gpio_set_oe(OUT_PADS);
   gpio_write(0xC300);
 
+  // The synchronised read lags the pads by the loopback cycle plus the two
+  // flops in grouper_soc_top's u_gpio_sync, which is longer than the few
+  // cycles between gpio_write() and this read. Wait for the value (bounded),
+  // then check it, so a path that never delivers still fails.
   g_wr32(GPIO_SYNC_EN_N_ADDR, 0x0000);   // synchronised
+  g_poll(GPIO_IN_ADDR, OUT_PADS, 0xC300, 64);
   G_CHECK_EQ(gpio_in() & OUT_PADS, 0xC300);
 
   g_wr32(GPIO_SYNC_EN_N_ADDR, GPIO_PAD_MASK);  // bypassed

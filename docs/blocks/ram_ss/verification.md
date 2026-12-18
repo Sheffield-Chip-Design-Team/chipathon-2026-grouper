@@ -29,9 +29,9 @@ title: "ram_ss verification plan"
 | --- | --- | --- | --- | --- | --- |
 | []{#V-RAM-CHK-001}`V-RAM-CHK-001` | Sim | Words written to bank 0 and bank 1 at the same `ram_addr[9:0]` read back independently | [`GRPR-RAM-001`](spec.md#GRPR-RAM-001) | GLS `test_ram_banks` | ✅ done (report) |
 | []{#V-RAM-CHK-002}`V-RAM-CHK-002` | Sim | Write/read round trips over the address range | [`GRPR-RAM-001`](spec.md#GRPR-RAM-001), [`GRPR-RAM-004`](spec.md#GRPR-RAM-004) | GLS `test_ram_roundtrip` | ✅ done (report) |
-| []{#V-RAM-CHK-003}`V-RAM-CHK-003` | Formal | `cpu_ss` never asserts `ram_read` and `ram_write` in the same cycle | [`GRPR-RAM-002`](spec.md#GRPR-RAM-002) | new assertion in `cpu_ss.sby` | ⬜ planned |
+| []{#V-RAM-CHK-003}`V-RAM-CHK-003` | Formal | `cpu_ss` never asserts `ram_read` and `ram_write` in the same cycle | [`GRPR-RAM-002`](spec.md#GRPR-RAM-002) | `RAM_SINGLE_PORT` in `hw/formal/cpu/cpu_ss_fv.sv` (`cpu_ss.sby` tasks `full`, `no_dm_reset`, `no_reset`; bounded, depth 20) | ✅ done (bounded proof) |
 | []{#V-RAM-CHK-004}`V-RAM-CHK-004` | Sim | Byte and halfword stores at each offset change only their lanes, in both banks | [`GRPR-RAM-003`](spec.md#GRPR-RAM-003) | `sw_stdlib_mem` (exercises byte/halfword stores indirectly) | 🟨 partial: add a directed lane sweep |
-| []{#V-RAM-CHK-005}`V-RAM-CHK-005` | Sim | Read data holds between reads, including across a write to the other bank | [`GRPR-RAM-004`](spec.md#GRPR-RAM-004) | new directed test | ⬜ planned |
+| []{#V-RAM-CHK-005}`V-RAM-CHK-005` | Sim | Read data holds between reads, including across a write to the other bank | [`GRPR-RAM-004`](spec.md#GRPR-RAM-004) | `hw/tb/ram_ss/test_ram_ss.py::test_read_data_holds` (`ram_ss_directed`), 6/6 bins, against the vendor macro model's Q-on-write behaviour | ✅ done (local run 2026-12-17) |
 
 ## 3. Regression commands
 

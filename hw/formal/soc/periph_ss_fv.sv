@@ -13,6 +13,12 @@
 //   - RECS_MAX_WAIT on the CPU port: no access stalls the bus for more than
 //     FV_MAX_WAIT cycles (bounded by the run depth).
 //
+// The QSPI memory window (0x8002_0000, 8 MiB) stalls the bus for a whole serial
+// PSRAM transaction, far past 16 cycles and past what these depths can follow.
+// FV_NO_QMEM keeps the CPU out of it, so the 16-cycle bound stays proven for
+// every other access; task qmem lets the CPU in, with the bound lifted, and
+// proves the response rules (CPU port and QSPI port) on window accesses.
+//
 // The external-peripheral port is tied off as grouper_soc_top ties it
 // (HREADY=1, HRESP=0, HRDATA=0). Pads (uart_rx, gpio_in) are free.
 //
@@ -87,6 +93,10 @@ module periph_ss_fv (
   always @(*) assume ((HTRANS == 2'b00 || HTRANS == 2'b10) && HBURST == 3'b000 && !HMASTLOCK);
 `endif
 
+`ifdef FV_NO_QMEM
+  always @(*) assume (!(HTRANS[1] && HADDR >= 32'h8002_0000 && HADDR - 32'h8002_0000 < 32'h0080_0000));
+`endif
+
 `ifdef FV_NO_SPIM_TX_OVERFLOW
   // Former waiver for finding H-2 (#45, fixed in 052a550): no DATA store
   // has a lane left to push while the SPI master's TX FIFO is full. Kept so
@@ -112,7 +122,7 @@ module periph_ss_fv (
   );
 
   // Each peripheral, on its own slot: its responses are proven.
-`define FV_SLAVE(NAME, P)                                                    \
+`define FV_SLAVE(NAME, P, SEL)                                               \
   ahb_lite_pc #(                                                             \
     .AHBLitePC_Master  (1'b0),                                               \
     .ERRM_PropertyType (2),                                                  \
@@ -122,7 +132,7 @@ module periph_ss_fv (
     .RECS_PropertyType (2),                                                  \
     .AUXS_PropertyType (2)                                                   \
   ) NAME (                                                                   \
-    .HCLK, .HRESETn, .HCLKEN(1'b1), .HSELx(dut.P``_HSEL),                    \
+    .HCLK, .HRESETn, .HCLKEN(1'b1), .HSELx(SEL),                             \
     .HADDR(dut.P``_HADDR), .HTRANS(dut.P``_HTRANS), .HWRITE(dut.P``_HWRITE), \
     .HSIZE(dut.P``_HSIZE), .HBURST(dut.P``_HBURST), .HPROT(dut.P``_HPROT),   \
     .HMASTLOCK(dut.P``_HMASTLOCK), .HWDATA(dut.P``_HWDATA),                  \
@@ -130,10 +140,11 @@ module periph_ss_fv (
     .HREADYOUT(dut.P``_HREADYOUT), .HRESP(dut.P``_HRESP)                     \
   );
 
-  `FV_SLAVE(u_pc_uart,  uart)
-  `FV_SLAVE(u_pc_gpio,  gpio_ctrl)
-  `FV_SLAVE(u_pc_qspi,  qpsi)
-  `FV_SLAVE(u_pc_spi_m, spi_m)
+  `FV_SLAVE(u_pc_uart,  uart,      dut.uart_HSEL)
+  `FV_SLAVE(u_pc_gpio,  gpio_ctrl, dut.gpio_ctrl_HSEL)
+  // QSPI answers both its registers and the memory window.
+  `FV_SLAVE(u_pc_qspi,  qpsi,      dut.qpsi_HSEL | dut.qpsi_HMEMSEL)
+  `FV_SLAVE(u_pc_spi_m, spi_m,     dut.spi_m_HSEL)
 
 `undef FV_SLAVE
 

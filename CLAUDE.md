@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**The design is Hazard3, not picorv32.** `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
+**The design is Hazard3, not picorv32.** On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
+SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`). `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
 layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
 The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
 `work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
@@ -33,9 +34,25 @@ firmware selects alternate functions itself.
   generated from `info.yaml` by `chipathon2026-integration`.
 - Sim: the `hazard3` target of `grouper_soc_directed` boots over UART, then halts
   and inspects the CPU over JTAG.
+- The `default` target of `grouper_soc_directed` simulates the committed boot ROM
+  (`sw/boot/boot.hex`, the image in the layout, checked by `check_mask_rom.sh`;
+  hook `publish_layout_rom.sh`, ROM UART at 19200 baud). `rebuilt_rom` recompiles
+  the bootloader instead, in its own work root: one work root fed two ROM sizes
+  keeps the old model and `$readmemh` fails.
 - Keep `SYNTH_ABC_DFF: false`, and run gate-level sim with `hw/pd/gl/gls_job.sh`
   after any synthesis change: DRC, LVS and timing were once all clean on a netlist
   that did not boot.
+- Logic equivalence of `final/nl` against the RTL: `hw/pd/lec/run_lec.sh` (after a
+  `SYNTH_ONLY=1` `pnr_slim.sh` run tagged `eqsyn`); see `reports/lec_ace_hz_16_12_2026/REPORT.md`.
+  Rerun it after any ECO.
+- Timing margin under extra OCV derate, constraint coverage, every flop's clock/reset
+  source and the `clk`/`jtag_tck` crossings: `hw/pd/checks/run_sta_derate.sh` and
+  `hw/pd/checks/run_rst_clk_cdc.sh`; see `reports/signoff_sta_cdc_16_12_2026/REPORT.md`.
+  Sign-off already carries a 5% derate (`TIME_DERATING_CONSTRAINT`).
+- Gate-level JTAG (`run_chip_core_gl.py --jtag`, `test_hazard3_gl`), the JTAG image load in
+  `test_chip_core_gl_fw`, metal fill, power and EM, and the bring-up pack (`docs/guide/bring-up.md`,
+  `sw/bringup/`, the `bringup` target): see `reports/gls_physical_bringup_16_12_2026/REPORT.md`.
+  Hazard3's abstract commands reach GPRs only; read CSRs with `Jtag.read_csr` (program buffer).
 
 ## Commands
 
@@ -88,7 +105,7 @@ fusesoc run ahb_qspi_directed
 fusesoc run ahb_spi_s_directed
 ```
 
-`.github/sim-ci-targets.yaml` is the authoritative matrix — it lists every core/target CI runs and which legs are `fail_ok: true` (currently `ahb_uart_mdv` and `ahb_spi_s_directed`). Add a new block's legs there.
+`.github/sim-ci-targets.yaml` is the authoritative matrix — it lists every core/target CI runs and which legs are `fail_ok: true` (none since 2026-12-17). Add a new block's legs there.
 
 `hw/dv/` holds the pyuvm layer: reusable UVCs (`hw/dv/uvc/{ahb3lite,uart,gpio}`) and the `hw/dv/ahb_uart/` suite. `hw/tb/` holds the lighter directed cocotb tests plus shared helpers in `hw/tb/tb_utils/`.
 
@@ -306,7 +323,7 @@ Verification after each RTL step:
   The command exits 1 anyway because of an edalize lint-only crash.
 - After step 3, run `block-regression` for uart, spi_s and spi_m.
 - Run `grouper_soc_directed` with `FW_TEST` set to each of `uart_echo`, `gpio_regs`, `spi_m`,
-  `qspi`, `stdlib_*` and `debug_heartbeat`.
+  `qspi` and `stdlib_*` (`debug_heartbeat` is archived in `docs/archive/debug_unit/src/`).
   `gpio_regs` already fails 13/14 on the ALTSEL reset value before any of this; that is not
   caused by this work.
 - For PnR, compare against step 1: cell area, `dffrnq`/`dffq` counts, per-corner hold/setup,
