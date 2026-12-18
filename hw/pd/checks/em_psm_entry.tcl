@@ -16,7 +16,11 @@
 #   PRUNE=1      keep one Via3 per SRAM macro and net. PDNSim joins a macro's
 #                pin shapes into one node, so grid current otherwise bypasses
 #                through the macro at zero resistance (EM review, 18 Dec 2026).
-#   CASE         ram (default) | stress | running
+#   CASE         ram (default): clock gate on, SRAM bank 0 enabled every cycle,
+#                bank 1 idle, writes 10% of accesses; stress: ram plus every
+#                register and input toggling at 0.5; running: clock gate on
+#   CORNER       liberty corner; em_psm_run.sh uses ff_125C_3v60, the highest
+#                load at the temperature the EM limits are for
 #   SRAM_ONE_EDGE=1 (default) charge SRAM CLK energy once per cycle
 #   TEMPLATE_DEF, RING (for WEST; defaults from em_psm_run.sh)
 set R $::env(REPO); set c $::env(CORNER); set rc $::env(RC); set OUT $::env(OUT)
@@ -98,13 +102,20 @@ if {[info exists ::env(SPEF)] && $::env(SPEF) ne ""} {
 }
 report_power > /dev/null
 set case [env_or CASE ram]
-if {$case eq "stress"} { set_power_activity -global -activity 0.5; set_power_activity -input -activity 0.5 }
+# stress: every register output and input toggles at 0.5 per cycle. Not
+# -global, which also overrides the clock nets' activity and so cuts clock
+# power (13.4 -> 5.6 mW; EM review, 18 Dec 2026).
+if {$case eq "stress"} {
+    set_power_activity -input -activity 0.5
+    set_power_activity -pins [get_pins -of_objects [all_registers -cells] -filter "direction==output"] -activity 0.5
+}
 set_power_activity -pins [get_pins u_grouper_soc_top.u_reset_controller.u_clk_gate.u_icg/E] -activity 0 -duty 1
-if {$case eq "ram"} {
+if {$case eq "ram" || $case eq "stress"} {
     foreach m [get_cells -hier -filter "ref_name==gf180mcu_ocd_ip_sram__sram1024x8m8wm1"] {
         set cen [get_pins -of_objects $m -filter "name==CEN"]; set gw [get_pins -of_objects $m -filter "name==GWEN"]
         if {[regexp {gen_sram\\?\[([0-7])\\?\]} [get_full_name $m] -> k] && $k < 4} {
-            set_power_activity -pins $cen -activity 0.3 -duty 0.25
+            # bank 0 (code and data) enabled every cycle
+            set_power_activity -pins $cen -activity 0 -duty 0
         } else {
             set_power_activity -pins $cen -activity 0 -duty 1
         }
@@ -142,6 +153,17 @@ foreach net {VDD VSS} {
             puts $f "$net,wire,[[$sb getTechLayer] getName],[$sb xMin],[$sb yMin],[$sb xMax],[$sb yMax],0"
         }
     } }
+    foreach {a b} $::env(FINGERS_$net) {
+        puts $f "$net,finger,Metal2,0,[expr {int($a*2000)}],2000,[expr {int($b*2000)}],0"
+    }
+}
+close $f
+# Instance boxes: a branch the grid shapes do not hold must lie inside a cell
+# or macro (its own supply pins), or the check fails.
+set f [open $OUT/insts.csv w]
+foreach inst [$block getInsts] {
+    set ib [$inst getBBox]
+    puts $f "[[$inst getMaster] getName],[$ib xMin],[$ib yMin],[$ib xMax],[$ib yMax]"
 }
 close $f
 set_pdnsim_net_voltage -net VDD -voltage $::env(V)

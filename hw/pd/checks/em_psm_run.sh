@@ -5,25 +5,43 @@
 # librelane/classic/pdn_cfg.tcl, ff 3.6 V. Override ODB/SDCF/SPEF/PDN_CFG_PROTO,
 # PDN_ENTRY_STRAPS and RING_*/FINGERS_* in the environment.
 #
-# 125 C candidate (run c6, 18 Dec 2026): worst 0.81x (ram, ff, placed parasitics),
-# 0 over 1.0x; the as-is grid with the same west stack is 2.56x.
-#   PDN_ENTRY_STRAPS="VSS 21.11 9.9 VSS 45.735 9.9 VSS 59.265 9.9 VSS 71.115 9.9 VSS 83.89 9.9 VSS 101.48 9.9
-#                     VDD 133.885 9.9 VDD 145.735 9.9 VDD 159.265 9.9 VDD 171.115 9.9 VDD 183.89 9.9 VDD 197.18 9.9"
-#   PDN_EXTRA_VSTRAPS="VDD 67.76 5.04 VSS 157.92 5.04"
+# The PDN is pdn_cfg_ace_hz.tcl's (entry straps, extra straps, west stack);
+# PDN_ENTRY_STRAPS / PDN_EXTRA_VSTRAPS in the environment override its lists.
+# Load: ff_125C_3v60, the highest current at the temperature of the EM limits.
+# Without SPEF (placed parasitics) the check scales currents by 1.25. For the
+# same design (ace_hz_qspi4), routed max-RC SPEF reads x1.195 (ram, 26.02 mA)
+# and x1.20 (stress, 28.81 mA) over its placed estimate (21.77 / 23.99 mA).
+# final/ (ace_hz_irqspis, the larger design the next re-harden builds) reads
+# 26.59 / 29.93 mA routed, x1.22 / x1.25 over qspi4's placed estimate, so
+# x1.25 covers the total current with 0-2% to spare; it does not cover a
+# different current distribution. After a re-harden run this script on that
+# run's own odb and routed SPEF (REBUILD=0 SPEF=..., scale 1.0).
+# Read em_psm_check.py's numbers, not PDNSim's own EM report: psm leaves
+# 9 um gaps in the VDD Metal4/Metal5 column every 180 um that the metal does
+# not have, and the raw report reads ~1.35x there (patch() bridges them).
+#
+# The supply fingers are the DVSS/DVDD pad cells' Metal2 pins (padring W07 and
+# W08), so the check models those pads' own metal (pad_net_export.py from the
+# PDK GDS) instead of six ideal sources; PADS="" turns that off.
 set -o pipefail
 G=$(cd "$(dirname "$0")/../../.." && pwd); H=$G/hw/pd/checks
 RUN=${RUN:-$G/librelane/classic/runs/ace_hz_qspi4}
 source ~/Documents/EDAs/env.sh >/dev/null 2>&1
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
-export REPO=$G PDK_ROOT=${PDK_ROOT:-$G/../../../gf180mcu} CORNER=${CORNER:-ff_n40C_3v60} RC=${RC:-min} V=${V:-3.6} OUT \
+export REPO=$G PDK_ROOT=${PDK_ROOT:-$G/../../../gf180mcu} CORNER=${CORNER:-ff_125C_3v60} RC=${RC:-min} V=${V:-3.6} OUT \
   CASE=${2:-ram} REBUILD=${3:-1} \
   ODB=${ODB:-$RUN/36-openroad-resizertimingpostgrt/grouper_soc_chip_core.odb} \
   SDCF=${SDCF:-$RUN/36-openroad-resizertimingpostgrt/grouper_soc_chip_core.sdc} \
   PDNENV=${PDNENV:-$RUN/13-openroad-generatepdn/_env.tcl} \
   SCRIPTS_DIR=${SCRIPTS_DIR:-$($HOME/Documents/EDAs/tools/librelane-3.1-venv/bin/python3 -c 'import librelane,os;print(os.path.dirname(librelane.__file__)+"/scripts")')} \
-  PDN_CFG_PROTO=${PDN_CFG_PROTO:-$G/librelane/classic/pdn_cfg.tcl}
-[ -n "$PDN_ENTRY_STRAPS" ] && export PDN_ENTRY_STRAPS
-[ -n "$PDN_EXTRA_VSTRAPS" ] && export PDN_EXTRA_VSTRAPS
+  PDN_CFG_PROTO=${PDN_CFG_PROTO:-$G/librelane/classic/pdn_cfg_ace_hz.tcl}
+[ -n "${PDN_ENTRY_STRAPS+x}" ] && export PDN_ENTRY_STRAPS
+[ -n "${PDN_EXTRA_VSTRAPS+x}" ] && export PDN_EXTRA_VSTRAPS
+[ -n "${ACE_WEST_INNER+x}" ] && export ACE_WEST_INNER
+[ -n "${ACE_WEST_M5+x}" ] && export ACE_WEST_M5
+[ -n "${ACE_WEST_BALLAST+x}" ] && export ACE_WEST_BALLAST
+[ -n "${ACE_WEST_Y1_VSS+x}" ] && export ACE_WEST_Y1_VSS
+[ -n "${ACE_WEST_Y1_VDD+x}" ] && export ACE_WEST_Y1_VDD
 export WEST=${WEST:-1} PRUNE=${PRUNE:-1} SRAM_ONE_EDGE=${SRAM_ONE_EDGE:-1} \
   TEMPLATE_DEF=${TEMPLATE_DEF:-$G/hw/pd/integration/A12/project_defs/ACE/A12_ACE.def}
 # West ring (Metal4) and the template's Metal2 supply fingers, um.
@@ -34,4 +52,13 @@ export FINGERS_VDD=${FINGERS_VDD:-"116.36 125.86 128.76 139.01 140.61 150.86 154
 cd "$OUT" && openroad -no_init -exit $H/em_psm_entry.tcl > log 2>&1; rc=$?
 grep -E 'POWER |REBUILD|PRUNE|ace_pdn_west|check_power_grid|Total power|Worstcase IR|Maximum current|ERROR' log
 [ $rc -eq 0 ] || { echo "openroad rc=$rc"; exit $rc; }
-python3 $H/em_psm_check.py "$OUT" ${CHECK_ARGS:-}
+[ -z "${SPEF:-}" ] && SCALE_ARG="--scale ${SCALE:-1.25}" || SCALE_ARG="--scale ${SCALE:-1.0}"
+PAD_ARGS=""
+IOGDS=${IOGDS:-$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds}
+for np_ in ${PADS-VSS=gf180mcu_fd_io__dvss VDD=gf180mcu_fd_io__dvdd}; do
+  n_=${np_%%=*}; c_=${np_#*=}
+  klayout -b -r $H/pad_net_export.py -rd gds=$IOGDS -rd cell=$c_ -rd out=$OUT/pad_$n_.csv > $OUT/pad_$n_.log 2>&1 \
+    || { cat $OUT/pad_$n_.log; exit 1; }
+  PAD_ARGS="$PAD_ARGS --pad $n_=$OUT/pad_$n_.csv"
+done
+python3 $H/em_psm_check.py "$OUT" $SCALE_ARG $PAD_ARGS ${CHECK_ARGS:-}
