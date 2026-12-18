@@ -1,0 +1,27 @@
+# LU.4 (LV) as written in the GF180 design manual table 55_Latch-up:
+# every point on the boundary of PCOMP inside NWELL (outside DNWELL) must be within
+# D um of an NWELL tap, D = 15 / 30 / 50 when, within 50 um, NWELL to (NCOMP outside NWELL)
+# space is < 1.0 / 1.0-2.0 / >= 2.0 um.  Tap = NCOMP (COMP & NPLUS) inside NWELL, not under
+# poly, with a contact.  Usage: klayout -b -r lu4.drc -rd input=<gds> -rd report=<lyrdb>
+source($input)
+report("LU.4 (manual reading)", $report)
+flat   # deep mode reported 72 spurious hits in shared sub-cells; flat is authoritative
+nwell = input(21,0); comp = input(22,0); poly = input(30,0); nplus = input(32,0)
+pplus = input(31,0); cont = input(33,0); dnwell = input(12,0); dualgate = input(55,0)
+nw = nwell - dnwell
+ncomp = comp & nplus
+pcomp = (comp & pplus) & nw
+pcomp_lv = pcomp - dualgate
+tap = ((ncomp & nw) - poly).interacting(cont)
+nout = ncomp - nwell
+close_nw = nw.edges.separation(nout.edges, 1.0).polygons(0.001)     # NWELL within 1 um of NCOMP outside
+mid_nw   = nw.edges.separation(nout.edges, 2.0).polygons(0.001)
+zone15 = close_nw.sized(50.0)
+zone30 = mid_nw.sized(50.0) - zone15
+ok15 = tap.sized(15.0, octagon_limit)   # octagonal approx of a 15 um radius (mode 2 = 45 deg corners)
+ok30 = tap.sized(30.0, octagon_limit)
+ok50 = tap.sized(50.0, octagon_limit)
+e = pcomp_lv.edges
+(e & zone15).outside_part(ok15).output("LU.4c_LV", "PCOMP in NWELL > 15 um from an NWELL tap (NWELL-NCOMPout < 1 um within 50 um)")
+(e & zone30).outside_part(ok30).output("LU.4b_LV", "PCOMP in NWELL > 30 um from an NWELL tap")
+(e - zone15 - zone30).outside_part(ok50).output("LU.4a_LV", "PCOMP in NWELL > 50 um from an NWELL tap")
