@@ -233,7 +233,7 @@ INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/
 CFLAGS="$MARCH -Os -g -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns"
 CFLAGS="$CFLAGS -ffunction-sections -fdata-sections -Wall -Wextra $DEBUG_FLAGS"
 CFLAGS="$CFLAGS -DUART_BAUD_RATE=$BAUD $INCS"
-LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
+LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
 
 # irq_vec_rv32e.S and the headers are pulled in by textual #include,
 # so they are not compiled as separate translation units. $TOP_SRC supplies

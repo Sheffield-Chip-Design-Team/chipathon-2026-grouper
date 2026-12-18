@@ -1,0 +1,26 @@
+# vivado -mode batch -source fpga/build.tcl   (from repo root)
+set root [file normalize [file join [file dirname [info script]] ..]]
+set out  $root/fpga/out
+file mkdir $out
+create_project -in_memory -part xc7a100tcsg324-1
+set_property verilog_define {FPGA FPGA_BSCAN} [current_fileset]
+set_property include_dirs [list $root/ip/hazard3/hdl $root/sw/boot] [current_fileset]
+set sv {}
+foreach d {ahb3lite common uart gpio qspi spi_m interconnect debug ram} {
+  foreach f [glob -nocomplain $root/hw/rtl/$d/*.sv $root/hw/rtl/$d/*.v] { lappend sv $f }
+}
+# package first
+set sv [concat [list $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv] [lsearch -all -inline -not -exact $sv $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv]]
+foreach f [glob $root/hw/rtl/*.sv] { lappend sv $f }
+lappend sv $root/hw/pd/wrappers/gf180mcu_rst_buf_wrapper.sv $root/hw/pd/gl/gf180mcu_rst_buf_gl_model.v \
+  $root/hw/pd/wrappers/gf180mcu_ocd_sram_1024x8m8wm1_wrapper.sv $root/fpga/arty_top.sv
+foreach f [glob -nocomplain $root/fpga/hazard3_bscane2_jtag_dtm.v $root/ip/hazard3/hdl/*.v $root/ip/hazard3/hdl/arith/*.v $root/ip/hazard3/hdl/debug/*/*.v] {
+  if {![string match *2port* $f]} { lappend sv $f } }
+foreach f $sv { if {[string match *.sv $f]} {read_verilog -sv $f} else {read_verilog $f} }
+file copy -force $root/sw/boot/boot.hex $out/boot.hex
+read_xdc $root/fpga/arty.xdc
+synth_design -top arty_top -part xc7a100tcsg324-1 -verilog_define FPGA -verilog_define FPGA_BSCAN
+opt_design; place_design; route_design
+report_timing_summary -file $out/timing.rpt
+report_utilization -file $out/util.rpt
+write_bitstream -force $out/arty_grouper.bit

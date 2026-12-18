@@ -212,6 +212,23 @@ module cpu_ss
   // IDCODE: bit 0 must be 1 (IEEE 1149.1); OpenOCD's -expected-id must match.
   localparam logic [31:0] JTAG_IDCODE = 32'h0000_0067;
 
+`ifdef FPGA_BSCAN
+  // Arty bring-up: DTMCS/DMI on the FPGA's USER3/USER4 scan chains (fpga/).
+  assign jtag_tdo = 1'b0;
+  hazard3_bscane2_jtag_dtm u_dtm (
+    .dmihardreset_req (dmihardreset_req),
+    .clk_dmi          (HCLK),
+    .rst_n_dmi        (rst_n_dmi),
+    .dmi_psel         (dmi_psel),
+    .dmi_penable      (dmi_penable),
+    .dmi_pwrite       (dmi_pwrite),
+    .dmi_paddr        (dmi_paddr),
+    .dmi_pwdata       (dmi_pwdata),
+    .dmi_prdata       (dmi_prdata),
+    .dmi_pready       (dmi_pready),
+    .dmi_pslverr      (dmi_pslverr)
+  );
+`else
   hazard3_jtag_dtm #(
     .IDCODE (JTAG_IDCODE)
   ) u_dtm (
@@ -232,6 +249,7 @@ module cpu_ss
     .dmi_pready       (dmi_pready),
     .dmi_pslverr      (dmi_pslverr)
   );
+`endif
 
   hazard3_dm #(
     .N_HARTS  (1),
