@@ -70,7 +70,10 @@ if run 4; then echo "===== 4. slew ECO"; mkdir -p $O/slew
   grep -E '^\[AP\]' $O/slew/apply.log | tail -4; CUR=$O/slew; echo "slew-ECO route DRC: $(ndrc $CUR/$TOP.drc)"; fi
 
 if run 5; then ant 5 ant3 ${ANT3_NAME:-ANTENNA_ECO3}; echo "===== RCX STA"; sta3 $CUR/$TOP.odb $O/ant3; grep -A3 'violation type' $CUR/$TOP.drc | head -20
-  if [ $arc -ne 0 ]; then echo "antenna or route DRC left; stopping before sign-off"; exit 1; fi; fi
+  # antenna_eco.sh reports route DRC 0 when it had nothing to reroute: count the
+  # layout's own report (job 10757 had 8 shorts and still passed here).
+  echo "final route DRC: $(ndrc $CUR/$TOP.drc)"
+  if [ $arc -ne 0 ] || [ "$(ndrc $CUR/$TOP.drc)" != 0 ]; then mkdir -p $O/out; cp -L $CUR/$TOP.{odb,drc} $O/out/; echo "antenna or route DRC left; stopping before sign-off"; exit 1; fi; fi
 
 rc=0
 if run 6; then echo "===== 6. LibreLane sign-off"
