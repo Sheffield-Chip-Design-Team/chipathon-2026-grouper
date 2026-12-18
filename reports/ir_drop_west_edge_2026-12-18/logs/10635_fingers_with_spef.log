@@ -1,0 +1,68 @@
+OpenROAD 26Q2-254-g61932e897 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+FINGER MODEL: 12 fingers added
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             2.22e-03   1.28e-04   5.34e-07   2.35e-03   5.5%
+Combinational          5.72e-03   4.88e-03   1.63e-06   1.06e-02  24.9%
+Clock                  2.88e-03   9.97e-04   1.05e-06   3.87e-03   9.1%
+Macro                  2.58e-02   0.00e+00   2.17e-06   2.58e-02  60.5%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  3.66e-02   6.00e-03   5.39e-06   4.26e-02 100.0%
+                          85.9%      14.1%       0.0%
+######## CASE P (finger bpins as sources)
+[INFO PSM-0040] All shapes on net VDD are connected.
+########## IR report #################
+Net              : VDD
+Corner           : default
+Total power      : 4.26e-02 W
+Supply voltage   : 3.30e+00 V
+Worstcase voltage: 3.28e+00 V
+Average voltage  : 3.28e+00 V
+Average IR drop  : 1.97e-02 V
+Worstcase IR drop: 2.20e-02 V
+Percentage drop  : 0.67 %
+######################################
+[INFO PSM-0040] All shapes on net VSS are connected.
+########## IR report #################
+Net              : VSS
+Corner           : default
+Total power      : 4.26e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 3.31e-02 V
+Average voltage  : 3.05e-02 V
+Average IR drop  : 3.05e-02 V
+Worstcase IR drop: 3.31e-02 V
+Percentage drop  : 1.00 %
+######################################
+######## CASE F (vsrc at finger tips)
+[INFO PSM-0040] All shapes on net VDD are connected.
+[INFO PSM-0015] Reading location of sources from: /foss/runs/vdd_F.loc.
+########## IR report #################
+Net              : VDD
+Corner           : default
+Total power      : 4.26e-02 W
+Supply voltage   : 3.30e+00 V
+Worstcase voltage: 3.28e+00 V
+Average voltage  : 3.29e+00 V
+Average IR drop  : 1.42e-02 V
+Worstcase IR drop: 1.65e-02 V
+Percentage drop  : 0.50 %
+######################################
+[INFO PSM-0040] All shapes on net VSS are connected.
+[INFO PSM-0015] Reading location of sources from: /foss/runs/vss_F.loc.
+########## IR report #################
+Net              : VSS
+Corner           : default
+Total power      : 4.26e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 2.97e-02 V
+Average voltage  : 2.70e-02 V
+Average IR drop  : 2.70e-02 V
+Worstcase IR drop: 2.97e-02 V
+Percentage drop  : 0.90 %
+######################################

@@ -1,0 +1,19 @@
+OpenROAD 26Q2-254-g61932e897 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+DIE 1620.0 x 1620.0
+VDD bpin layers: Metal4 Metal5 count 66
+RING VDD Metal5 x 0.0..1620.0 y 29.18..34.58
+RING VDD Metal4 x 20.44..25.48 y 0.0..1620.0
+RING VDD Metal5 x 0.0..1620.0 y 1605.28..1610.28
+RING VDD Metal5 x 0.0..1620.0 y 8.68..13.68
+RING VDD Metal4 x 1606.4..1611.4 y 0.0..1620.0
+RING VDD Metal4 x 8.12..13.12 y 0.0..1620.0
+VDD ring segments: 6 ; vias in west 40um band: 375
+VSS bpin layers: Metal4 Metal5 count 66
+RING VSS Metal5 x 0.0..1620.0 y 1612.28..1617.28
+RING VSS Metal5 x 0.0..1620.0 y 1.68..6.68
+RING VSS Metal4 x 1613.4..1618.4 y 0.0..1620.0
+RING VSS Metal4 x 1.12..6.12 y 0.0..1620.0
+VSS ring segments: 4 ; vias in west 40um band: 62
