@@ -37,6 +37,7 @@ reference: where these pages and `hw/rtl/` disagree, the page is wrong.
 | UART | `hw/rtl/uart/` | [how it works](blocks/uart/index.md) · [spec](blocks/uart/spec.md) · [verification](blocks/uart/verification.md) |
 | GPIO | `hw/rtl/gpio/`, `hw/rtl/io_ss.sv` | [how it works](blocks/gpio/index.md) · [spec](blocks/gpio/spec.md) · [verification](blocks/gpio/verification.md) |
 | SPI master | `hw/rtl/spi_m/` | [how it works](blocks/spi_m/index.md) · [spec](blocks/spi_m/spec.md) · [verification](blocks/spi_m/verification.md) |
+| SPI slave | `hw/rtl/spi_s/` | [how it works](blocks/spi_s/index.md) · [spec](blocks/spi_s/spec.md) · [verification](blocks/spi_s/verification.md) |
 | QSPI | `hw/rtl/qspi/` | [how it works](blocks/qspi/index.md) · [spec](blocks/qspi/spec.md) · [verification](blocks/qspi/verification.md) |
 | Clocks and resets | `hw/rtl/common/reset_controller.sv` | [how it works](blocks/reset_clock/index.md) · [spec](blocks/reset_clock/spec.md) · [verification](blocks/reset_clock/verification.md) |
 | Pads and macro | `hw/pd/grouper_soc_chip_core.sv` | [how it works](blocks/chip_core/index.md) · [spec](blocks/chip_core/spec.md) · [verification](blocks/chip_core/verification.md) |

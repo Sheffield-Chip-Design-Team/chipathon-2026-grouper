@@ -18,7 +18,7 @@ flowchart LR
   E -- "ce_n[0] PSRAM (pad 9), ce_n[1] NOR (pad 10)" --> P
   E <-- "sio[3:0] + oe (pads 11-14)" --> P
   E -- "read word" --> R
-  R -. irq: not connected in this SoC .-> X(( ))
+  R -- irq 4 --> CPU([Hazard3])
 ```
 
 One engine serves two clients: the `CMD` register and the memory window. An owner bit records which one started the
@@ -149,5 +149,5 @@ pad 10 to the QSPI even when only the PSRAM is used, so the controller then hold
 | `0x14` | `MEMCFG` | window `TARGET`[0] (0 PSRAM, 1 NOR), window read `DUMMY`[15:8]; reset PSRAM, 6 |
 
 `CTRL.QUAD_MODE` is global: the PSRAM and the NOR are used in the same mode, so in QPI the NOR has to be in its
-4-4-4 mode too. The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, but `cpu_ss` has no spare
-line for it, so firmware polls `STATUS`.
+4-4-4 mode too. The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, and drives
+Hazard3's `irq[4]`.

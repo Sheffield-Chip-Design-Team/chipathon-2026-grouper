@@ -4,13 +4,13 @@ title: "GPIO and the pad mux"
 
 `io_ss` (`hw/rtl/io_ss.sv`) owns the 20 GPIO pads. Inside it, `ahb_gpio_ctrl` (`hw/rtl/gpio/ahb_gpio_ctrl.sv`) is the
 register block, and a mux lets each pad carry either GPIO or that pad's one alternate function: SPI master on pads
-4–7, QSPI on pads 8–14. [Specification](spec.md) · [Verification plan](verification.md)
+4–7, QSPI on pads 8–14, the SPI slave on pads 0–3 and 15. Pads 16–19 can interrupt the CPU on an edge. [Specification](spec.md) · [Verification plan](verification.md)
 
 ## Structure
 
 ```{mermaid}
 flowchart LR
-  AHB([AHB 0x8000_4000]) --> REG[ahb_gpio_ctrl<br/>11 registers]
+  AHB([AHB 0x8000_4000]) --> REG[ahb_gpio_ctrl<br/>14 registers]
   REG -- "GPIO_OUT, GPIO_OE" --> MUX{per pad:<br/>GPIO_ALTSEL}
   SPIM[ahb_spi_m] -- "ss, sck, mosi (pads 4-6)" --> MUX
   QSPI[ahb_qspi] -- "sck, ce_n, sio + oe (pads 8-14)" --> MUX
@@ -37,7 +37,10 @@ always shows every pad, in either mode.
 
 | Pad | Alternate function | Direction |
 | --- | --- | --- |
-| 0–3 | — | GPIO only |
+| 0 | SPI slave `SS` | in |
+| 1 | SPI slave `SCK` | in |
+| 2 | SPI slave `MOSI` | in |
+| 3 | SPI slave `MISO` | out; `OE` from the slave, only while selected |
 | 4 | SPI master `SS` | out |
 | 5 | SPI master `SCK` | out |
 | 6 | SPI master `MOSI` | out |
@@ -45,7 +48,8 @@ always shows every pad, in either mode.
 | 8 | QSPI `SCK` | out |
 | 9, 10 | QSPI `CE_N[0]`, `CE_N[1]` | out |
 | 11–14 | QSPI `SIO[0..3]` | in/out; `OE` from QSPI |
-| 15–19 | — | GPIO only |
+| 15 | SPI slave `ATTN` | out |
+| 16–19 | — | GPIO only, with an edge interrupt |
 
 ## Registers
 
@@ -65,7 +69,10 @@ resets to 0.
 | `0x20` | `GPIO_PD` | RW | pull-down |
 | `0x24` | `GPIO_CS` | RW | input type: 0 CMOS, 1 Schmitt |
 | `0x28` | `GPIO_SL` | RW | slew: 0 fast, 1 slow |
-| `0x2C`–`0x3C` | — | — | reserved: read 0, write ERROR |
+| `0x2C` | `GPIO_IRQ_EN` | RW | pads 16–19 only: 1 = the pad's flag may interrupt |
+| `0x30` | `GPIO_IRQ_POL` | RW | pads 16–19 only: 0 rising edge, 1 falling edge |
+| `0x34` | `GPIO_IRQ_STATUS` | W1C | pads 16–19 only: an edge was seen |
+| `0x38`–`0x3C` | — | — | reserved: read 0, write ERROR |
 
 Byte and halfword writes change only their lanes. Reads never error, and valid accesses have no wait state. A write to
 `GPIO_IN` or a reserved offset gets the two-cycle ERROR, after which the next transfer proceeds normally. IDLE and BUSY

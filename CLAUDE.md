@@ -18,13 +18,15 @@ describes the earlier picorv32 build and is kept for history.** For how the chip
 ### The Hazard3 SoC (overrides the rest of this file where they differ)
 
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
-8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
-the SoC (their sources and block tests remain). GPIO is 20 pads: SPI master on
-4-7, QSPI on 8-14, the rest plain GPIO; every GPIO register resets to 0, so
+8 KiB on eight SRAM macros. The old FIFO SPI slave and the picorv32 debug unit are not in
+the SoC (their sources and block tests remain); the SPI slave is `ahb_spi_s_regs`
+(`docs/blocks/spi_s/`). GPIO is 20 pads: SPI slave on 0-3 and 15, SPI master on
+4-7, QSPI on 8-14, edge interrupts on 16-19; every GPIO register resets to 0, so
 firmware selects alternate functions itself.
 
-- Interrupts: the two UART sources are level signals into Hazard3's `irq[1:0]`,
-  enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter
+- Interrupts: seven level signals into Hazard3's `irq[6:0]` (`docs/blocks/cpu_ss/`), all
+  off at reset, enabled per source through the `meiea` CSR (`set_irq_mask()`) and, for 2-5,
+  in the peripheral. Lowest number first, no nesting. Traps enter
   `sw/src/irq_vec_rv32e.S` on the current stack. There is no timer interrupt.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
 - PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then

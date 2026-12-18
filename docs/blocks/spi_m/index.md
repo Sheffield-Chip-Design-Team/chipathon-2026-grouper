@@ -18,7 +18,7 @@ flowchart LR
   ENG --> RXF
   ENG -- "sck, mosi, ss" --> PADS([pads 5, 6, 4])
   PADS2([pad 7]) -- miso --> ENG
-  REGS -. irq: not connected in this SoC .-> X(( ))
+  REGS -- irq 3 --> CPU([Hazard3])
 ```
 
 ## A transaction
@@ -70,5 +70,5 @@ completes.
 | `0x18` | `DATA` | write: push 1–4 bytes; read: pop one byte |
 
 Full field descriptions are in the [specification](spec.md#register-map). `CPOL` ≠ `CPHA` is refused with an ERROR
-response, and a `CTRL` write while busy is ignored and sets `CFG_ERR`. The `irq` output exists, but `cpu_ss` has no
-spare interrupt line for it, so firmware polls.
+response, and a `CTRL` write while busy is ignored and sets `CFG_ERR`. The `irq` output drives
+Hazard3's `irq[3]`.
