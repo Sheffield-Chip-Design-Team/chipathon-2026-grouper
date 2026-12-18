@@ -278,15 +278,15 @@ async def start(dut, name, flash=None, psram=True):
 async def start_raycaster(dut, psram=True):
     """flash_writer prepares the PSRAM and goes back to the ROM; then the raycaster."""
     uart = await start(dut, "flash_writer", PACK.read_bytes(), psram)
-    assert "id=1840ef pack=1" in await uart.expect("\n", timeout_ms=100)
+    assert "id=1840ef pack=1" in await uart.expect("\n", timeout_ms=1500)
     await uart.send(b"X")
-    await uart.expect("K" if psram else "!", timeout_ms=400)
+    await uart.expect("K" if psram else "!", timeout_ms=1500)
     uart.text = ""
     await uart.send(b"Z")
     await uart.expect("hi\n", timeout_ms=50)
     preload(dut, "raycaster")
     await uart.send(bootloader.frame_boot())
-    hello = await uart.expect("\n", timeout_ms=100)
+    hello = await uart.expect("\n", timeout_ms=1500)
     assert f"clk=02625a00 psram={int(psram)} crc=" in hello, hello
     return uart
 

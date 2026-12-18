@@ -205,6 +205,8 @@ them there and skip that. If asked, press CPU_RESET.
 | `[` `]` | zoom (also BTND, BTNU) | `c` | camera on or off |
 | `a` | tumble | `f` | textures from PSRAM or straight from flash |
 
+**Run on the board on 2026-12-18:** nearly 12 frames/s, with textures from both the PSRAM and the flash.
+
 **How it works**
 - `sw/flash_writer.c` runs first. It writes the flash if needed, tests the PSRAM and fills it with the
   textures in eight shades. Then `sw/raycaster.c` is loaded and draws from the PSRAM through the QSPI
