@@ -21,7 +21,7 @@ earlier one.
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
 | Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
 | Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
-| Bench supply with a current readout | `VDD`, `VSS` | |
+| Bench supply with a current readout | `VDD`, `VSS` |  |
 
 Every GPIO register resets to 0, so after reset every GPIO pad has its output and its input buffer off. Nothing drives
 the GPIO pads until firmware enables them. So fit pull-ups on the QSPI chip selects, `gpio_9` and `gpio_10`: the
@@ -38,7 +38,7 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 | 10 MHz | 19231 | Sign-off frequency. Most adapters accept 19200 (0.16% off). |
 | 9.8304 MHz | 18905 | Crystal value |
 | 8 MHz | 15385 | First fallback |
-| 4 MHz | 7692 | |
+| 4 MHz | 7692 |  |
 | 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
 
 - **Setup.** 10 MHz is the limit at the slow corner (125 °C, 3.0 V), with +0.155 ns of slack and sign-off's ±5%

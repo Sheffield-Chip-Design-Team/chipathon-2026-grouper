@@ -76,7 +76,7 @@ module digital_ss #(
   logic [DATA_WIDTH-1:0]      ram_rdata;
 
   // Interrupts
-  logic [5:0]                 periph_irq;   // order: see periph_ss.sv
+  logic [6:0]                 periph_irq;   // order: see periph_ss.sv
 
   // CPU instruction trace (all zeroes unless CPU_TRACE)
   logic                       cpu_trace_valid;
@@ -90,7 +90,7 @@ module digital_ss #(
     .DATA_WIDTH     (DATA_WIDTH),
     .ROM_ADDR_WIDTH (ROM_ADDR_WIDTH),
     .RAM_ADDR_WIDTH (RAM_ADDR_WIDTH),
-    .NUM_IRQ        (6)
+    .NUM_IRQ        (7)
   ) u_cpu_ss (
     .HCLK       (clk),
     .HRESETn    (rst_n),
