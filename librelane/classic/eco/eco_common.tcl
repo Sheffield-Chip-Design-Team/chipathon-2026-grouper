@@ -77,7 +77,7 @@ proc eco_set_rc {corner kr kc layers} {
 proc eco_count_violators {kind corner} {
     set n 0
     # report_check_types prints; capture through a file (as the flow's reports do).
-    set tmp [file join [env_or ECO_OUT_DIR /tmp] .drv_count.rpt]
+    set tmp [file join [env_or ECO_OUT_DIR /tmp] .drv_count.$corner.rpt]
     report_check_types $kind -violators -corner $corner > $tmp
     set f [open $tmp]; set rpt [read $f]; close $f; file delete $tmp
     foreach line [split $rpt "\n"] {
@@ -88,7 +88,7 @@ proc eco_count_violators {kind corner} {
 
 # Pin names report_check_types lists as violating.
 proc eco_violator_pins {kind corner} {
-    set tmp [file join [env_or ECO_OUT_DIR /tmp] .drv_pins.rpt]
+    set tmp [file join [env_or ECO_OUT_DIR /tmp] .drv_pins.$corner.rpt]
     report_check_types $kind -violators -corner $corner > $tmp
     set f [open $tmp]; set rpt [read $f]; close $f; file delete $tmp
     set pins {}

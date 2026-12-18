@@ -10,10 +10,13 @@ global_route -start_incremental -allow_congestion
 set f [open $out/changes.tcl]; set nb 0; set nr 0
 foreach line [split [read $f] "\n"] {
   if {$line eq ""} continue
-  lassign $line kind a b
+  lassign $line kind a b x y
   if {$kind eq "resize"} {
     set i [$block findInst $a]; if {$i eq "NULL"} { set i [$block findInst [string map {[ \\[ ] \\]} $a]] }; if {$i eq "NULL"} { puts "missing $a"; exit 1 }
     $i swapMaster [$db findMaster $b]; incr nr
+    if {$x ne ""} { $i setLocation $x $y }
+  } elseif {$kind eq "move"} {
+    [$block findInst $a] setLocation $x $y
   } else {
     set dnet [$block findNet $a]; if {$dnet eq "NULL"} { set dnet [$block findNet [string map {[ \\[ ] \\]} $a]] }; if {$dnet eq "NULL"} { puts "missing net $a"; exit 1 }
     set bi [odb::dbInst_create $block [$db findMaster gf180mcu_fd_sc_mcu7t5v0__buf_8] "slew_buf_$nb"]
@@ -28,7 +31,12 @@ foreach line [split [read $f] "\n"] {
   }
 }
 puts "\[AP\] resized $nr, buffers $nb"
+foreach i [$block getInsts] { set at([$i getName]) [$i getLocation] }
 detailed_placement -max_displacement {800 500} {*}[env_or ECO_DPL_FLAGS ""]
+foreach i [$block getInsts] {
+  lassign $at([$i getName]) x y; lassign [$i getLocation] x1 y1
+  if {$x != $x1 || $y != $y1} { puts "\[AP\] legaliser moved [$i getName] [[$i getMaster] getName] [expr {(abs($x1-$x)+abs($y1-$y))/double($dbu)}] um from [expr {$x/double($dbu)}] [expr {$y/double($dbu)}]" }
+}
 check_placement -verbose
 global_route -end_incremental -allow_congestion
 filler_placement $fill_pats
