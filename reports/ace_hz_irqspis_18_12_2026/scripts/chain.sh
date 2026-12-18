@@ -45,7 +45,7 @@ if run 1; then echo "===== 1. rip"; mkdir -p $O/rip
   echo "rip route DRC: $(ndrc $O/rip/drc.rpt)"; CUR=$O/rip; fi
 
 if run 2; then echo "===== 2. timing ECO, margin ${M:=4.0}"
-  [ -n "${BASE_SS_WS:-}" ] || { sta3 $CUR/$TOP.odb $O/pre_teco; BASE_SS_WS=$(sed -n 's/.*setup_ws \([-0-9.]*\).*/\1/p' $O/pre_teco/rcx_sta.max_ss_125C_3v00.log | head -1); echo "BASE_SS_WS=$BASE_SS_WS"; }
+  [ -n "${BASE_SS_WS:-}" ] || { sta3 $CUR/$TOP.odb $O/pre_teco; BASE_SS_WS=$(sed -n 's/.*setup_ws *\([-0-9.]*\).*/\1/p' $O/pre_teco/rcx_sta.max_ss_125C_3v00.log | head -1); echo "BASE_SS_WS=$BASE_SS_WS"; [ -n "$BASE_SS_WS" ] || exit 1; }
   ECO_KC_max_ss_125C_3v00=3.0 ECO_KC_nom_tt_025C_3v30=2.38 ECO_KC_min_ff_n40C_3v60=2.09 \
   ECO_IN_ODB=$CUR/$TOP.odb ECO_OUT_DIR=$O/teco ECO_ROUNDS=1 ECO_SETUP_MARGIN=$M ECO_BASE_SS_WS=$BASE_SS_WS \
     bash $E/timing_eco.sh > $O/teco.log 2>&1; echo "timing ECO exit $?"
