@@ -1,5 +1,5 @@
 """Directed tests of io_ss, the pad mux between GPIO and the alternate
-functions (SPI master on pads 4-7, QSPI on 8-14; the rest have none).
+functions (SPI slave on pads 0-3 and 15, SPI master on 4-7, QSPI on 8-14).
 
 V-GPIO-COV-001: every pad x ALTSEL x GPIO_OE, with the alternate-function
 outputs and enables driven both ways, against a reference model of the pin
@@ -207,3 +207,39 @@ async def test_registers_through_io_ss(dut):
         if addr != REG_IN:
             got, resp = await ahb_read(dut, addr)
             assert (got, resp) == (0, 0), f"reserved {addr:#04x} reads {got:#x} (HRESP {resp})"
+
+
+@cocotb.test()
+async def test_edge_interrupts_through_io_ss(dut):
+    """Pads 16-19 reach `gpio_irq` in GPIO and in alternate mode; no other pad does."""
+    from hw.tb.tb_utils.ahb_utils import ahb_read
+    EN, POL, STATUS, PADS = 0x2C, 0x30, 0x34, 0xF_0000
+    await setup(dut)
+    rng = random.Random(1812)
+
+    async def wr(reg, v):
+        assert await ahb_write(dut, reg, v) == 0, f"write to {reg:#04x} errored"
+        await FallingEdge(dut.HCLK)
+
+    async def pads(v):
+        dut.gpio_in.value = v
+        await ClockCycles(dut.HCLK, 3)
+
+    for altsel in (0, MASK):
+        await wr(REG_ALTSEL, altsel)
+        for _ in range(12):
+            pol, en, first, then = (rng.getrandbits(NUM_GPIO) for _ in range(4))
+            await wr(EN, en)
+            await wr(POL, pol)
+            assert (await ahb_read(dut, EN))[0] == en & PADS
+            assert (await ahb_read(dut, POL))[0] == pol & PADS
+            await pads(first)
+            await wr(STATUS, MASK)
+            assert (await ahb_read(dut, STATUS))[0] == 0
+            await pads(then)
+            flags = ((first & ~then & pol) | (~first & then & ~pol)) & PADS
+            assert (await ahb_read(dut, STATUS))[0] == flags, f"flags for {first:#x} -> {then:#x}"
+            assert int(dut.gpio_irq.value) == bool(flags & en), f"irq for flags {flags:#x}, en {en:#x}"
+            await wr(STATUS, flags)
+            await ClockCycles(dut.HCLK, 1)
+            assert int(dut.gpio_irq.value) == 0, "irq after clearing"
