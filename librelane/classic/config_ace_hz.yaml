@@ -516,6 +516,17 @@ PDN_CFG: dir::/pdn_cfg.tcl
 #   That corner has essentially no legalization slack in this floorplan; any
 #   perturbation to global placement -- density or pin order -- tips it.
 #   Back to 68, the only value with a verified clean signoff (job 4851).
+#
+#   68->62->65 for ace_hz_qspi3 (17 Dec 2026). At 68 the ACE build ends at
+#   86.9 % utilisation with no free sites near the remaining max_ss slew/cap
+#   nets: a slew/cap ECO on ace_hz_qspi2 could place only 53 of 178 changes
+#   without moving existing cells (reports/ace_hz_qspi2_17_12_2026/NOTES.md).
+#   62 (with a 0.2 pF CTS target) failed post-GRT legalisation (DPL-0033 at
+#   86.5 %) and found no fewer slew/cap violations than 68 (756/434 vs 737/414).
+#   65 with the old CTS settings also failed there (7 overlaps at 86.2 %).
+#   Global placement raises 62, 65 and 68 alike to a uniform 0.72 (GPL-0302:
+#   "too low for the available free area"), so on this die the knob has no
+#   effect below 72; back to the signed-off 68.
 PL_TARGET_DENSITY_PCT: 68
 MAX_FANOUT_CONSTRAINT: 32   # was 16. 232 nets exceed fanout 16, and the worst
                             # setup path in job 4315 WAS a fanout tree:
@@ -595,6 +606,10 @@ CTS_DELAY_BUFFER_DERATE_PCT: 100
 CTS_BALANCE_LEVELS: true
 CTS_CLK_MAX_WIRE_LENGTH: 0
 CTS_DISTANCE_BETWEEN_BUFFERS: 0
+# 12 / 40 um with CTS_MAX_CAP 0.2 was tried on 17 Dec 2026 (ace_hz_qspi3):
+# it added 114 clock buffers (771 vs 657) and the post-GRT repair then failed
+# to legalise (DPL-0033). Clock buffers over the 0.2 pF design limit stay
+# waived by the SDC policy of 14 Dec.
 CTS_SINK_CLUSTERING_SIZE: 20
 CTS_SINK_CLUSTERING_MAX_DIAMETER: 60
 CTS_APPLY_NDR: none
@@ -844,8 +859,8 @@ MAGIC_EXT_UNIQUE: notopports
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
-GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 30   # match the post-GPL margin
-GRT_DESIGN_REPAIR_MAX_CAP_PCT: 30   # match the post-GPL margin
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 25   # 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 25   # 30 -> 25, with the slew margin
 RUN_POST_GRT_DESIGN_REPAIR: true   # ACE has room (63% stdcell); hung only on the slim floorplan
 RUN_POST_GRT_RESIZER_TIMING: true   # repair setup after GRT, with real routing estimates
 GRT_ANTENNA_REPAIR_ITERS: 5   # 3 -> 5

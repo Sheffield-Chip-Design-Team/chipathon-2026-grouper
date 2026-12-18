@@ -8,6 +8,11 @@ With --fw it instead runs sw/tests firmware on the netlist (needs the RISC-V GCC
 
     ... --fw uart_echo,gpio_regs,gpio_echo,spi_m
 
+With --jtag it runs the Hazard3 debug tests on the netlist
+(hw/tb/top/test_hazard3_gl.py): on the running ROM bootloader, halt, read
+registers, write and read memory and GPIO over the system bus, hart reset,
+ndmreset and dmihardreset. --jtag works with --sdf.
+
 Must be run from the repo root (the cocotb module is hw.tb.top.test_chip_core_gl).
 Runs the tests once per --flop-init value and exits non-zero if any test fails.
 
@@ -32,16 +37,17 @@ TOP = "grouper_soc_chip_core"
 FW_BAUD = "625000"
 NUM_GPIO = 20
 NUM_SRAM = 8          # two banks of four byte lanes (hw/rtl/ram_ss.sv)
-# JTAG held idle (TCK low, TMS/TDI high), so the debug module never sees X.
-JTAG_IDLE = ".jtag_tck(1'b0), .jtag_tms(1'b1), .jtag_tdi(1'b1)"
 
 
 def fw_wrapper(netlist):
     """gl_fw_top: the netlist behind the port names test_soc.py drives."""
     srams = re.findall(r"gf180mcu_ocd_ip_sram__sram1024x8m8wm1\s+\\\S*gen_sram\[\d\]", netlist.read_text())
     assert len(srams) == NUM_SRAM, f"expected {NUM_SRAM} SRAM macros, found {len(srams)}"
+    # JTAG comes out to the test (test_chip_core_gl_fw loads the image over it).
     pins = [".clk(clk)", ".rst_n(async_rst_n)", ".uart_rx(uart_rx)",
-            ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)", JTAG_IDLE]
+            ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)",
+            ".jtag_tck(jtag_tck)", ".jtag_tms(jtag_tms)", ".jtag_tdi(jtag_tdi)",
+            ".jtag_tdo_OUT(jtag_tdo)", ".jtag_tdo_IN(jtag_tdo)"]
     for n in range(NUM_GPIO):
         pins.append(f".gpio_{n}_IN(gpio_in[{n}])")
         for suffix in ("OUT", "OE", "IE", "PU", "PD", "CS", "SL"):
@@ -50,7 +56,29 @@ def fw_wrapper(netlist):
     return f"""`timescale 1ns/1ps
 module gl_fw_top (
   input clk, input async_rst_n, input uart_rx, output uart_tx,
+  input jtag_tck, input jtag_tms, input jtag_tdi, output jtag_tdo,
   input [{NUM_GPIO - 1}:0] gpio_in, output [{NUM_GPIO - 1}:0] {vectors}
+);
+  {TOP} u_core (
+    {", ".join(pins)}
+  );
+endmodule
+"""
+
+
+def jtag_wrapper():
+    """gl_jtag_top: the netlist behind grouper_soc_top's port names, which
+    test_hazard3.py drives."""
+    pins = [".clk(clk)", ".rst_n(async_rst_n)", ".uart_rx(uart_rx)",
+            ".uart_tx_OUT(uart_tx)", ".uart_tx_IN(uart_tx)",
+            ".jtag_tck(jtag_tck)", ".jtag_tms(jtag_tms)", ".jtag_tdi(jtag_tdi)",
+            ".jtag_tdo_OUT(jtag_tdo)", ".jtag_tdo_IN(jtag_tdo)"]
+    pins += [f".gpio_{n}_IN(gpio_in[{n}]), .gpio_{n}_OUT(gpio_out[{n}])" for n in range(NUM_GPIO)]
+    return f"""`timescale 1ns/1ps
+module gl_jtag_top (
+  input clk, input async_rst_n, input uart_rx, output uart_tx,
+  input jtag_tck, input jtag_tms, input jtag_tdi, output jtag_tdo,
+  input [{NUM_GPIO - 1}:0] gpio_in, output [{NUM_GPIO - 1}:0] gpio_out
 );
   {TOP} u_core (
     {", ".join(pins)}
@@ -69,6 +97,7 @@ def main():
                     help="comma list of 0, 1, random: power-up value of the flops")
     ap.add_argument("--seed", type=int, default=1, help="seed for --flop-init random")
     ap.add_argument("--fw", default=None, help="comma list of sw/tests firmware to run")
+    ap.add_argument("--jtag", action="store_true", help="run the Hazard3 JTAG debug tests")
     ap.add_argument("--sdf", type=Path, default=None, help="annotate delays from this SDF")
     args = ap.parse_args()
 
@@ -120,8 +149,10 @@ def main():
             r"\\(\S+)(?=\s)", lambda m: re.sub(r"[.\[\]]", "_", "\\" + m[1]),
             args.netlist.read_text()))
         sources[3] = netlist
+        # The netlist's instance path: under a wrapper it is <wrapper>.u_core.
+        scope = "gl_jtag_top.u_core" if args.jtag else "gl_fw_top.u_core" if args.fw else TOP
         top = build / "gl_sdf.v"
-        top.write_text(f'module gl_sdf; initial $sdf_annotate("{sdf}", {TOP}); endmodule\n')
+        top.write_text(f'module gl_sdf; initial $sdf_annotate("{sdf}", {scope}); endmodule\n')
         sources.append(top)
         build_args += ["-gspecify", "-s", "gl_sdf"]
     else:
@@ -134,7 +165,13 @@ def main():
         wrapper = build / "gl_fw_top.v"
         wrapper.write_text(fw_wrapper(args.netlist))
         sources.append(wrapper)
-    top = "gl_fw_top" if args.fw else TOP
+    if args.jtag:
+        if args.fw:
+            sys.exit("--jtag and --fw are separate runs")
+        wrapper = build / "gl_jtag_top.v"
+        wrapper.write_text(jtag_wrapper())
+        sources.append(wrapper)
+    top = "gl_fw_top" if args.fw else "gl_jtag_top" if args.jtag else TOP
 
     runner = get_runner("icarus")
     runner.build(
@@ -151,6 +188,8 @@ def main():
     for fw in args.fw.split(",") if args.fw else [None]:
         test_dir = build
         env = {}
+        if args.jtag:
+            env = {"HZ_BIT_NS": "52083"}     # 19200 baud, the netlist's ROM
         if fw:
             test_dir = build / f"fw_{fw}"
             test_dir.mkdir(exist_ok=True)
@@ -170,7 +209,9 @@ def main():
             try:
                 runner.test(
                     hdl_toplevel=top,
-                    test_module="hw.tb.top.test_chip_core_gl_fw" if fw else "hw.tb.top.test_chip_core_gl",
+                    test_module=("hw.tb.top.test_chip_core_gl_fw" if fw else
+                                 "hw.tb.top.test_hazard3_gl" if args.jtag else
+                                 "hw.tb.top.test_chip_core_gl"),
                     testcase=args.testcase,
                     build_dir=build / "sim_build",
                     test_dir=test_dir,

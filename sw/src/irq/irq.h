@@ -18,6 +18,7 @@ extern const uint32_t irq_mask;
 
 uint32_t set_irq_mask(uint32_t new_mask);
 void uart_rx_handler(uint8_t c);
+uint32_t trap_exception(uint32_t mcause, uint32_t mepc);
 void irq(uint32_t mcause, uint32_t mepc);
 
 #endif // __IRQ_H__

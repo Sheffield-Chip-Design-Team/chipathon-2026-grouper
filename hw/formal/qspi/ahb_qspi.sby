@@ -1,0 +1,79 @@
+# Formal proof of ahb_qspi: AHB-Lite protocol, serial-bus rules, memory-window
+# streaming, tCEM and bounded wait. See ahb_qspi_fv.sv for the property list.
+#
+#   sby -f hw/formal/qspi/ahb_qspi.sby            # every task
+#   sby -f hw/formal/qspi/ahb_qspi.sby prove      # one task
+#
+# prove   - Hazard3's manager behaviour (single IDLE/NONSEQ transfers);
+#           unbounded (PDR) proof of the protocol, bus and streaming rules.
+# generic - the same for any legal AHB-Lite manager (bursts, BUSY, SEQ).
+# tcem    - adds QSPI_TCEM: every PSRAM transfer keeps CE# low for at most
+#           80 HCLK (8 us at 10 MHz), with no assumption on the configuration.
+# live    - CLKDIV 0, <= 8 dummy cycles: no transfer waits more than
+#           LIVE_MAX_WAIT cycles (RECS_MAX_WAIT in ahb_lite_pc).
+# cover   - reachability: a streamed word, a QPI read, a window error,
+#           INIT_DONE set and cleared, a blocked NOR command, a window NOR
+#           read, a single-bit NOR read, a mode-3 write, a long single-bit
+#           NOR transfer and a long PSRAM transfer.
+# data    - window data integrity against a device-side decoder of the serial
+#           bus: opcode, address, every data byte and its lane, completeness.
+# datacover - reachability of the data checks (word, half-word, byte, stream,
+#           single-bit NOR read).
+# live_bmc, data_bmc - live and data as bounded checks at a fixed depth, so
+#           the bound is a recorded result rather than wherever PDR was
+#           stopped. Not in make formal-ci.
+
+[tasks]
+prove
+generic
+tcem
+live
+cover
+data
+datacover
+live_bmc
+data_bmc
+
+[options]
+prove:   mode prove
+generic: mode prove
+tcem:    mode prove
+live:    mode prove
+cover:   mode cover
+cover:   depth 160
+data:    mode prove
+datacover: mode cover
+datacover: depth 120
+live_bmc: mode bmc
+live_bmc: depth 160
+data_bmc: mode bmc
+data_bmc: depth 80
+
+[engines]
+prove:   abc pdr
+generic: abc pdr
+tcem:    abc pdr
+live:    abc pdr
+cover:   smtbmc bitwuzla
+data:    abc pdr
+datacover: smtbmc bitwuzla
+live_bmc: smtbmc bitwuzla
+data_bmc: smtbmc bitwuzla
+
+[script]
+prove:   read_slang -DFORMAL ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+generic: read_slang -DFORMAL -DANY_MANAGER ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+tcem:    read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+live: read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+live_bmc: read_slang -DFORMAL -DLIVE ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+cover:   read_slang -DFORMAL -DTCEM ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+data: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+data_bmc: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+datacover: read_slang -DFORMAL -DDATA ahb_qspi.sv qspi.sv ahb_lite_pc.sv ahb_qspi_fv.sv --top ahb_qspi_fv
+prep -top ahb_qspi_fv
+
+[files]
+../../rtl/qspi/ahb_qspi.sv
+../../rtl/qspi/qspi.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+ahb_qspi_fv.sv

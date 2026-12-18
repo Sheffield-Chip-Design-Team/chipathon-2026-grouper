@@ -60,7 +60,7 @@ TODO
 | []{#GRPR-SPIM-010}`GRPR-SPIM-010` | SCK shall be generated from the system clock by a programmable divider: SCK = f<sub>clk</sub> / (2 × (`CTRL.CLKDIV` + 1)). | [`V-SPIM-CHK-007`](verification.md#V-SPIM-CHK-007) |
 | []{#GRPR-SPIM-011}`GRPR-SPIM-011` | Configurable shift-register width. *Retired: the design fixed the width at 8 bits ([`GRPR-SPIM-019`](#GRPR-SPIM-019)); to be confirmed with the block owner.* | Retired |
 | []{#GRPR-SPIM-012}`GRPR-SPIM-012` | Clock divider ratio, `CPOL`, and `CPHA` shall all be programmable over the AHB bus. | [`V-SPIM-STM-001`](verification.md#V-SPIM-STM-001) |
-| []{#GRPR-SPIM-016}`GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013) |
+| []{#GRPR-SPIM-016}`GRPR-SPIM-016` | Only SPI Mode 0 and 3 shall be supported - attempts to configure the CPOL and CPHA fields to different values shall give a 2-cycle AHBlite Error Response. The check is registered: a `CTRL` write that covers lane 0 takes one wait state, then completes with OKAY or the ERROR, so `HWDATA` has no combinational path to `HREADYOUT`/`HRESP`. A `CTRL` write that does not cover lane 0 takes none | [`V-SPIM-CHK-005`](verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](verification.md#V-SPIM-CHK-013), [`V-SPIM-CHK-019`](verification.md#V-SPIM-CHK-019) |
 | []{#GRPR-SPIM-023}`GRPR-SPIM-023` | `FIFO_DEPTH` shall be parameterisable up to 8 entries. | [`V-SPIM-COV-002`](verification.md#V-SPIM-COV-002), [`V-SPIM-STM-008`](verification.md#V-SPIM-STM-008) |
 
 ## IOs and External Interfaces
@@ -113,6 +113,14 @@ Writing CTRL while STATUS.BUSY = 1 is ignored and sets `IRQ_STATUS.CFG_ERR`.
 CPOL and CPHA must be written equal — only modes 0 and 3 are supported, and an
 unequal pair is rejected with a two-cycle AHB ERROR response ([`GRPR-SPIM-016`](#GRPR-SPIM-016)).
 
+The mode check is registered rather than decoded from `HWDATA` in the data phase:
+a `CTRL` write covering lane 0 (CPHA, CPOL, ENABLE) holds `HREADYOUT` low for one
+cycle while the CPOL/CPHA compare is captured, then completes with OKAY (the write
+lands) or the two-cycle ERROR (nothing lands). The combinational version put the
+CPU's write data on a path straight back into its own `HREADY`, which was one of
+the longest paths at the slow corner. Writes to lanes 1-3 only (CLKDIV, the
+interrupt enables) take no wait state.
+
 ## CMD — 0x04
 
 Write with START = 1 to launch a transfer. Single-store kickoff.
@@ -142,7 +150,7 @@ FIFO without launching a transfer.
 
 | Bits | Field | Description |
 | --- | --- | --- |
-| 0 | BUSY | Transfer in progress |
+| 0 | BUSY | Transfer in progress. Set from the cycle after the `CMD` store that starts it (the START cycle included, SPIM-ISSUE-040), so a poll straight after START reads 1 |
 | 1 | TX_EMPTY | TX FIFO empty |
 | 2 | TX_FULL | TX FIFO full |
 | 3 | RX_EMPTY | RX FIFO empty |
@@ -284,7 +292,7 @@ therefore the only way to terminate a transfer early.
 
 ## CDC Strategy
 
-Fully synchronous design. `MISO` is sampled on the SCK edge that drives the clock to its active level — rising in mode 0, falling in mode 3 — one sample per SCK period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO](../gpio/index.md) (the pad synchronisers).
+Fully synchronous design. `MISO` is sampled on the trailing edge of each SCK period, the slave's sampling edge (rising in both mode 0 and mode 3), once per period, and only during a read data phase; it is **not** sampled on the bare bus clock. The source material notes MISO needs a 2-stage synchroniser located inside the GPIO Mux, i.e. this block does not handle that synchronization itself — see [GPIO](../gpio/index.md) (the pad synchronisers).
 
 ## Performance Targets
 
@@ -309,12 +317,15 @@ Fully synchronous design. `MISO` is sampled on the SCK edge that drives the cloc
 - `SPIM-SPEC-003` — FIFO depth is fixed at 4 entries (`FIFO_DEPTH`), so the
   `STATUS` level fields would need only 3 bits. They are currently not
   implemented at all; `STATUS` exposes the empty/full flags only.
-- `SPIM-SPEC-005` — `CS_N` timing is now deterministic (one SCK half period of
-  setup before the first sampling edge, one half period of hold after the
-  last), but no numeric setup/hold/deassertion requirement is stated.
-- `SPIM-SPEC-006` — MISO is sampled on the SCK edge that drives the clock to
-  its active level (rising in mode 0, falling in mode 3); MOSI is launched on
-  the other edge.
+- `SPIM-SPEC-005` — `CS_N` timing is deterministic: `CS_N` falls a half SCK
+  period (`CLKDIV`+1 `HCLK`) before the first SCK edge and rises a half period
+  plus one `HCLK` after the last one. No numeric requirement is stated; the
+  wire-timing tests check these figures.
+- `SPIM-SPEC-006` — Standard CPHA: in mode 0 MOSI changes on the falling
+  (trailing) edge and both ends sample on the rising edge; in mode 3 MOSI
+  changes on the falling (leading) edge and both ends sample on the rising
+  (trailing) edge. MOSI has a half SCK period of setup and hold at every
+  divider (`SPIM-ISSUE-034`/`-036`, fixed 17 Dec 2026).
 - `SPIM-SPEC-010` — **Resolved.** The duplicate requirement IDs are gone: the
   SPI Transactions requirements that reused IDs 014, 016 and 017 are
   now `-018`/`-019`/`-020`, and the `FIFO_DEPTH` requirement that collided with

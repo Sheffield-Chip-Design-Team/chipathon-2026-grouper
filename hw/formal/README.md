@@ -10,6 +10,9 @@ source ~/Documents/EDAs/env.sh     # sby, yosys with read_slang, bitwuzla
 make formal                        # every check; all must pass
 make formal-all                    # also the tasks that track open findings (none now)
 make formal-isa                    # riscv-formal on Hazard3 (long; JOBS=N)
+make formal-ci                     # what CI runs: hready_cone.sh + every task under ~5 min
+make formal-deep                   # deeper bounded runs: cpu_ss deep (bmc 40), QSPI live_bmc (160) and data_bmc (80); hours
+                                   # 2026-12-17: all pass, 766 s / 1184 s / 1399 s on an M-series Mac
 sby -f hw/formal/gpio/ahb_gpio_ctrl.sby soc     # one task, from its directory
 ```
 
@@ -129,6 +132,100 @@ Each mutant is one deliberate RTL bug in a scratch copy; the check must fail.
 | `cpu_ss` RAM `collide = 0` (read and write in one cycle) | `RAM_SINGLE_PORT` |
 | `cpu_ss` bank switch on any write to `0x6000_0000`-`0x7fff_ffff` | `BANK_REG`, step 6 |
 | `cpu_ss` peripheral `HTRANS` not gated by `sel_ext` | `EXT_ONLY`, step 4 |
+
+## QSPI: `qspi/ahb_qspi.sby`
+
+`ahb_qspi_fv.sv` wraps `ahb_qspi` (registers and memory window) and `qspi.sv`
+under the AHB-Lite checker, with the registers and the window as two
+subordinate ports of one manager. Read data and SIO inputs are free.
+
+| Task | Mode | What it proves | Status (16 Dec 2026) |
+|---|---|---|---|
+| `prove` | prove (`abc pdr`) | Hazard3-style manager. Bus: one CE# at a time; no SIO driven while deselected or in dummy/read phases; OE only 0000, 1100, 1101, 1111 and matching the mode; WP#/HOLD# high through single-bit transfers. SCK quiet while deselected and at CPOL when CE# moves; modes 0 and 3 only; TX stable at the sample edge. PSRAM policy (CLKDIV 0, QPI for address/data, ≤ 8 wait cycles); NOR protection (read-only opcode set unless `FLASH_WRITE_EN`, no window writes). Register path: a START is never dropped or doubled, a manual START runs its own descriptor and gets its own DONE (owner bit), a refused START gets OKAY and leaves CMD unchanged, CTRL stable while busy, `INIT_DONE` cleared by 0x99/0xF5. Window: streams are sequential, target and wait cycles come from `MEMCFG` | **pass** (unbounded) |
+| `generic` | prove | `prove` against any legal AHB-Lite manager (BUSY, bursts) | **pass** (unbounded) |
+| `tcem` | prove | `prove` plus CE#[0] low for at most 80 cycles (tCEM at 10 MHz) | **pass** (unbounded, 39 min) |
+| `live` | prove | `prove` at CLKDIV 0 with `CMD.DUMMY` and `MEMCFG.DUMMY` ≤ 8 assumed: no transfer waits more than 400 cycles (`RECS_MAX_WAIT`) | **open**: PDR did not converge; no counterexample within 126 cycles (7 h, 2026-12-17) |
+| `data` | prove | window data integrity against a device-side decoder of the serial bus: opcode, address, every data byte and its lane, completeness | **open**: PDR did not converge; no counterexample within 46 cycles (7 h, 2026-12-17) |
+| `datacover` | cover | reachability for `data` | **pass** |
+| `cover` | cover 160 | a stream, a quad read, a window error, INIT_DONE, a mode 3 write, a single-bit NOR read, a blocked NOR command, a NOR window read, INIT_DONE cleared, a long single-bit NOR transfer, a PSRAM transfer of ≥ 60 cycles | **pass** (11/11) |
+
+### QSPI mutation checks (16 Dec 2026)
+
+Each mutant is one fix from `reports/qspi_review_16_12_2026.md` undone, checked
+with a bounded run (`smtbmc`, depth 60, TCEM properties on).
+
+| Mutant | Change | Formal | Block suite (31 tests) |
+|---|---|---|---|
+| `F5_erase_allowed` | NOR opcode allowlist removed (erase/WREN pass without `FLASH_WRITE_EN`) | `QSPI_NOR_PROTECTED`, step 4 | `test_flash_write_protection` |
+| `F6_cmd_written` | CMD fields written on a refused START | `QSPI_REFUSED_KEEPS_CMD`, step 4 | `test_flash_write_protection` and 2 more |
+| `F7_blocked_error` | blocked NOR START answered with AHB ERROR again | `QSPI_START_NO_ERROR`, step 3 | `test_flash_write_protection` |
+| `F9_no_wp_hold` | WP#/HOLD# not driven in single-bit mode | `QSPI_OE_LEGAL`, step 5 | 5 tests, incl. `test_single_bit_wp_hold_released_with_ce` |
+| `F4_clkdiv_unchecked` | PSRAM START at CLKDIV ≠ 0 accepted | `QSPI_PSRAM_POLICY`, step 6 | `test_psram_tcem_limits` |
+| `F4_dummy_unchecked` | PSRAM START with > 8 wait cycles accepted | `QSPI_PSRAM_POLICY`, step 6 | `test_psram_tcem_limits` |
+| `F4_single_bit_psram` | single-bit PSRAM START with address/data accepted | `QSPI_PSRAM_POLICY`, step 21 | `test_psram_qpi_only_policy` |
+| `F4_window_unchecked` | window ignores the PSRAM mode/CLKDIV/dummy rules | `QSPI_PSRAM_POLICY`, step 6 | `test_psram_qpi_only_policy`, `test_psram_tcem_limits` |
+| `F10_window_mode` | window ignores CPOL ≠ CPHA | `QSPI_MODE_0_OR_3`, step 6 | `test_window_rejects_unsupported_spi_mode` |
+| `MEMCFG_dummy_from_cmd` | window wait cycles from `CMD.DUMMY` | `QSPI_WINDOW_MEMCFG`, step 5 | 11 window tests |
+| `MEMCFG_target_from_cmd` | window target from `CMD.TARGET` | `QSPI_WINDOW_MEMCFG`, step 5 | 5 window tests |
+| `INIT_not_cleared` | 0x99/0xF5 do not clear `INIT_DONE` | `QSPI_INIT_CLEARED`, step 26 | `test_init_done_cleared_by_psram_reset` |
+| `INIT_same_cycle` | 0x35 completing in the cycle a 0x99 is accepted re-sets `INIT_DONE` | `QSPI_INIT_CLEARED`, step 25 | not caught (one-cycle race; formal only) |
+| `WINDOW_nor_write` | window write to the NOR allowed | `QSPI_NOR_PROTECTED`, step 5 | `test_memory_mapped_nor_read_and_write_rejection` |
+| `STREAM_unlimited` | `STREAM_MAX_CYCLES` 255 (no tCEM cut) | `QSPI_TCEM`, step 87 (depth 130) | `test_memory_mapped_stream_respects_tcem` |
+
+The round-1 mutants (the original RTL against the F1/F2 and F3 properties) fail at steps 4, 14 and 8.
+
+## SPI master: `spi_m/ahb_spi_m.sby`
+
+`ahb_spi_m_fv.sv` checks the block's AHB face after the HREADYOUT fix
+(`bfa680e`: a CTRL write whose data is illegal is answered with a registered
+wait state, not a combinational HWDATA→HREADYOUT path). Multiclock, with the
+inputs held while HCLK is low; `ahb_lite_pc` with `MAX_WAIT_STATES` 4.
+
+Two assumptions are the harness's own, because `ahb_lite_pc` does not supply
+them in multiclock: write data holds through wait states **on the active byte
+lanes only** (an all-lane hold hid a counterexample), and `HREADYIN` follows
+`HREADYOUT` during this slave's data phase.
+
+| Task | Mode | Checks | Result |
+|---|---|---|---|
+| `soc` | prove, depth 16 | CTRL against a reference model (`SPIM_CTRL_MODEL`); an illegal CTRL write waits exactly one cycle then errors in two (`L0_WAIT`, `L0_ERR2`); a legal one never waits (`NO_L0_ZERO_WAIT`); bounded waits (`L0_BOUND`); `CTRL_READ`; no HWDATA term in HREADYOUT/HRESP (`NO_WDATA_PATH`) | **pass** (unbounded) |
+| `generic` | prove, depth 16 | as `soc`, any legal AHB-Lite manager | **pass** (unbounded) |
+| `cover` | cover 70 | back-to-back CTRL writes, an address phase in an ERROR's second cycle, an illegal pair, a write refused while busy; a whole byte on the wire in mode 0 and in mode 3 (`SPIM_COVER_BYTE_MODE0/3`, reached at step 47); a late first data byte (`SPIM_COVER_LATE_LOAD`) | **pass** (7/7) |
+
+The wire layer (added 17 Dec 2026 with the SPIM-ISSUE-034/035/036 fix) is part
+of `soc` and `generic`: MOSI changes only while SCK is low, so never on a
+rising (sampling) edge (`SPIM_WIRE_MOSI_SCK_LOW`; it was "only on a falling
+edge" until SPIM-ISSUE-037, whose late first byte appears while SCK rests low); SCK moves only while
+selected, apart from following a CPOL write while idle
+(`SPIM_WIRE_SCK_SELECTED`); SCK rests at CPOL while deselected
+(`SPIM_WIRE_SCK_IDLE`); `CS_N` stays low for at least one `HCLK` after the last
+rising edge (`SPIM_WIRE_CS_HOLD`). From START until the core is idle the descriptor, CPOL and
+`CLKDIV` do not change (`SPIM_DESC_STABLE`, SPIM-ISSUE-040; the old logic fails
+it at step 11). `SPIM_INV_MODE` (`CPOL == CPHA`) and `SPIM_INV_LOAD_PENDING`
+(a pending late load only in a write data phase, SCK at rest) close the
+induction. The pre-fix RTL fails `SPIM_WIRE_CS_HOLD` and
+`SPIM_WIRE_SCK_SELECTED`; half-period setup and hold are measured by the
+block tests, not here.
+
+Mutants (2026-12-17), one RTL change each:
+
+| Mutant | Caught by |
+|---|---|
+| combinational legality check (the pre-`bfa680e` path) | `L0_WAIT`, `NO_WDATA_PATH` |
+| pipelined address phase not held through the wait | `L0_RESP` |
+| CTRL committed in the first cycle | `SPIM_CTRL_MODEL` |
+| wait state sticky | `L0_WAIT` |
+| busy check removed | `SPIM_CTRL_MODEL`, step 13 (why the depth is 16, not 12) |
+| legality checked every cycle | not caught: equivalent under the lane-hold rule |
+| stall on any lane, not just lane 0 | `NO_L0_ZERO_WAIT` |
+
+### HREADYOUT cone check: `hready_cone.sh`
+
+A structural companion to `NO_WDATA_PATH`: yosys walks the input cone of
+`HREADYOUT` and `HRESP` in `ahb_spi_m` and `ahb_qspi`, stopping at flops and
+latches, and fails if `HWDATA` is in it. It passes on the current RTL and fails
+on the pre-`bfa680e` SPI master. Needs `yosys` with the slang plugin
+(`YOSYS=`, `SLANG_PLUGIN=` override).
 
 ## Findings
 

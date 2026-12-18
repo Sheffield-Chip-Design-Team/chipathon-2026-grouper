@@ -8,8 +8,14 @@ filesets:
     depend:
       - sharc:comms_ip:ahb_spi_m:0.0.1
 
+parameters:
+  FIFO_DEPTH:
+    datatype: int
+    paramtype: vlogparam
+    description: TX/RX FIFO depth (2, 4 or 8; the SoC uses 4)
+
 targets:
-  default:
+  default: &default
     flow: sim
     flow_options:
       tool: verilator
@@ -23,3 +29,13 @@ targets:
         - --trace
     filesets: [rtl]
     toplevel: ahb_spi_m
+
+  # V-SPIM-COV-002: the same suite at the other two legal FIFO depths. The
+  # tests read FIFO_DEPTH from the DUT (spi_m_utils.fifo_depth).
+  depth2:
+    <<: *default
+    parameters: [FIFO_DEPTH=2]
+
+  depth8:
+    <<: *default
+    parameters: [FIFO_DEPTH=8]

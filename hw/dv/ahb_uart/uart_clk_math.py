@@ -36,12 +36,27 @@ CANDIDATE_BAUD_RATES = [
 ]
 
 
+# The largest |actual - nominal| / nominal a rate may have once clk_div is
+# rounded. The VIP runs at the nominal rate, so all of the error is between
+# the two ends of one link; 2% keeps the 8x-oversampled receiver's sample
+# point inside the bit across a 10-bit frame. Without this, 8 Mbaud at
+# 100 MHz (12.5 cycles/bit, rounded to 16: 22% slow) was picked about one
+# seed in twenty and read back as garbage.
+MAX_BAUD_ERROR = 0.02
+
+
+def baud_error(baud_rate: int, clk_period_ns: int) -> float:
+    clk_div = clk_div_for_baud(baud_rate, clk_period_ns)
+    actual = 1e9 / (clk_period_ns * AHB_UART_OVERSAMPLE * (clk_div + 1))
+    return abs(actual - baud_rate) / baud_rate
+
+
 def valid_baud_rates(clk_period_ns: int) -> list:
     out = []
     for baud_rate in CANDIDATE_BAUD_RATES:
         try:
-            clk_div_for_baud(baud_rate, clk_period_ns)
-            out.append(baud_rate)
+            if baud_error(baud_rate, clk_period_ns) <= MAX_BAUD_ERROR:
+                out.append(baud_rate)
         except ValueError:
             pass
     return out

@@ -56,22 +56,30 @@ module spi_m_core #(
   logic data_phase;
   logic sck_sample;
   logic sck_launch;
+  logic sck_active;
+  logic sck_restart;
   logic received;
+
+  logic [CLK_DIV_BITS-1:0] div_ctr;
 
   // ------------------------------------------------------------------------------
   // Programmable Clock Divider
   // ------------------------------------------------------------------------------
   // Pulses once per SCK half period: SCK = clk / (2 * (clk_div + 1)).
+  // Held at clk_div while SCK is not running, so the first pulse of a
+  // transfer comes clk_div + 1 cycles (a half period) after it starts:
+  // CS_N setup to the first SCK edge is a half period at every divider.
 
-  clk_div_prog #(
-    .CLK_DIV_BITS    (CLK_DIV_BITS)
-  ) u_clk_div_prog (
-    .clk             (clk),
-    .rst_n           (rst_n),
-    .enable          (enable),
-    .clk_div         (clk_div),
-    .zero            (spi_clk_en)
-  );
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      div_ctr <= '0;
+    else if (!sck_active || sck_restart || spi_clk_en)
+      div_ctr <= clk_div;
+    else
+      div_ctr <= div_ctr - 1'b1;
+  end
+
+  assign spi_clk_en = sck_active && (div_ctr == '0);
 
   // ------------------------------------------------------------------------------
   // Transmit Path
@@ -109,6 +117,8 @@ module spi_m_core #(
     .data_phase     (data_phase),
     .sck_sample     (sck_sample),
     .sck_launch     (sck_launch),
+    .sck_active     (sck_active),
+    .sck_restart    (sck_restart),
 
     .flush_tx_fifo  (flush_tx_fifo),
     .tx_data        (tx_data),
@@ -125,7 +135,7 @@ module spi_m_core #(
   // ------------------------------------------------------------------------------
   // Receive Path
   // ------------------------------------------------------------------------------
-  // Only captures during the read data phase 
+  // Only captures during the read data phase, on each SCK trailing edge
 
   spi_m_rx #(
     .DATA_WIDTH (DATA_WIDTH),

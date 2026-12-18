@@ -115,9 +115,11 @@ targets:
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
-    # 3 pre-existing AHB-readback failures, unrelated to CI setup - don't block on
-    # these yet. Flip to false once that RTL bug is fixed.
-    fail_ok: true
+    # Blocking. It was fail_ok while the random-baud picker could choose a
+    # rate the divider cannot reach (8 Mbaud at 100 MHz ran 22% slow, about
+    # one seed in twenty); uart_clk_math.valid_baud_rates() now drops any
+    # rate more than 2% off. 20/20 seeds pass.
+    fail_ok: false
     coverage_scope: full
     fw_test: ""
 
@@ -143,10 +145,80 @@ targets:
     coverage_scope: full
     fw_test: ""
 
+  - name: ahb_qspi_stream
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: stream
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  - name: ahb_qspi_aperture
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: aperture
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # V-QSPI-COV-004: the section-1a coverage model, every bin checked on the wire.
+  - name: ahb_qspi_cross
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: cross
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # V-QSPI-CHK-018: single and quad reads of a N25Q032A model on CE_N[1].
+  - name: ahb_qspi_n25q
+    group: directed_tb
+    core: sharc:comms_ip:ahb_qspi_directed
+    fusesoc_target: n25q
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
   - name: ahb_spi_m_directed
     group: directed_tb
     core: sharc:comms_ip:ahb_spi_m_directed
     fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # The same suite at FIFO_DEPTH 2 and 8: the depth-dependent stall and
+  # overflow paths, which the tapeout depth (4) alone does not reach.
+  - name: ahb_spi_m_depth2
+    group: directed_tb
+    core: sharc:comms_ip:ahb_spi_m_directed
+    fusesoc_target: depth2
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  - name: ahb_spi_m_depth8
+    group: directed_tb
+    core: sharc:comms_ip:ahb_spi_m_directed
+    fusesoc_target: depth8
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
@@ -161,7 +233,9 @@ targets:
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
-    fail_ok: true
+    # The SPI slave is not in the Hazard3 SoC; its RTL and tests are kept for
+    # reuse. The suite passes 25/25 (2026-12-17), so a regression blocks.
+    fail_ok: false
     coverage_scope: full
     fw_test: ""
 
@@ -169,6 +243,42 @@ targets:
     group: directed_tb
     core: sharc:comms_ip:ahb_spi_s_directed
     fusesoc_target: debug_port
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # V-CRG-CHK-002: reset release with the clock gated, restart, no glitches.
+  - name: reset_controller_directed
+    group: directed_tb
+    core: sharc:common_ip:reset_controller_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # V-GPIO-COV-001 / CHK-004: the pad mux cross and input gating.
+  - name: io_ss_directed
+    group: directed_tb
+    core: sharc:soc_ip:io_ss_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # V-RAM-CHK-004 / CHK-005: byte-lane isolation and read-data hold on the macros.
+  - name: ram_ss_directed
+    group: directed_tb
+    core: sharc:soc_ip:ram_ss_directed
+    fusesoc_target: default
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
@@ -218,11 +328,13 @@ targets:
   # sw_gpio, sw_stdlib_fmt and sw_stdlib_str legs below - see the note in
   # CLAUDE.md before adding a leg or growing a test.
   #
-  # sw/tests/test_busfault_repro.c is deliberately absent: its own header calls
-  # it a scratch repro for a stdlib_str bus error, not a regression test. Note
-  # that no bus error is reachable from these tests any more - what used to be
-  # blamed on one was an off-by-one expectation in test_mem(), fixed in
-  # sw/tests/test_stdlib_mem.c.
+  # test_debug_heartbeat.c, test_debug.py and their debug_unit target are
+  # archived in docs/archive/debug_unit/src/: they exercise the picorv32
+  # debug unit (BUS_LOCK freeze), which is not in the Hazard3 SoC.
+  # No bus error is reachable from these tests: what used to be blamed on one
+  # was an off-by-one expectation in test_mem(), fixed in
+  # sw/tests/test_stdlib_mem.c. (Its scratch repro became test_bus_fault.c,
+  # which drives a real bus fault: sw_bus_fault.)
 
   - name: sw_fibonnaci
     group: directed_tb
@@ -380,6 +492,54 @@ targets:
     coverage_scope: full
     fw_test: "qspi"
 
+  - name: sw_qspi_mem
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_mem"
+
+  # Hazard3 runs a routine copied into the PSRAM (instruction fetch through the QSPI window).
+  - name: sw_qspi_xip
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_xip"
+
+  # JTAG System Bus Access to the QSPI window, with the CPU running and halted, and a refused access reported as sberror.
+  - name: sw_qspi_dbg
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_dbg"
+
+  # Times the same routines from RAM and from the PSRAM (cycle counts in the
+  # log; reports/qspi_review_16_12_2026.md has the reference figures).
+  - name: sw_qspi_bench
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_bench"
+
   # A bank switch with a SPI master word store in flight (#44): cpu_ss must
   # hold the CPU reset until the store completes. Round 2 of the firmware
   # sends what the store pushed to the APS6404L model and reads it back;
@@ -409,6 +569,46 @@ targets:
     coverage_scope: full
     fw_test: "rom_oob"
 
+  # V-IC-CHK-006: loads and stores to undecoded addresses take access faults
+  # (mcause 5/7) and leave the register file alone; FabricErrorMonitor in
+  # test_soc.py checks the two-cycle ERROR and HRDATA 0xBAADBEEF on the bus.
+  - name: sw_bus_fault
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "bus_fault"
+
+  # V-GPIO-STM-001 / CHK-001, V-CRG-CHK-005: drive_gpio_sync() changes pads at
+  # random phases; synchronised pads must show the change 2 edges later,
+  # bypassed ones (GPIO_SYNC_EN_N) at once.
+  - name: sw_gpio_sync
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "gpio_sync"
+
+  # The g_test harness on its own: the smallest image, also run at gate level.
+  - name: sw_hello_world
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "hello_world"
+
   # Hazard3: boot over the UART, then halt and inspect the CPU over JTAG.
   - name: hazard3_jtag
     group: directed_tb
@@ -420,6 +620,19 @@ targets:
     fail_ok: false
     coverage_scope: full
     fw_test: ""
+
+  # The unmodified ROM bootloader boots an image linked for the PSRAM: QSPI
+  # bring-up and the load go through its 'W' command, then a jump stub in RAM.
+  - name: sw_psram_boot
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: psram_boot
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "stdlib_mem"
 
   # The same peripheral firmware on the reduced GROUPER_LITE hardware (the build
   # that is currently hardened - see librelane/classic/config_slim.yaml). The
@@ -469,7 +682,7 @@ targets:
     coverage_scope: full
     fw_test: "spi_m"
 
-  # Skipped for now - uncomment to re-enable.
+  # Archived with its target (docs/archive/debug_unit/src/); kept for history.
   # - name: debug_bring_up
   #   group: directed_tb
   #   core: sharc:soc_ip:grouper_soc_directed

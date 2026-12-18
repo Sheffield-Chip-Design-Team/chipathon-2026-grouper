@@ -9,7 +9,7 @@
 # is anchored to REPO_ROOT (resolved from this script's own location) rather
 # than to cwd.
 #
-# Usage: build_fw.sh [--debug] [--test <name>] [--link rom|ram] [--baud N]
+# Usage: build_fw.sh [--debug] [--test <name>] [--link rom|ram|psram] [--baud N]
 #                    [--no-disasm] [--list] [--help]
 #   --debug        compile with -DDEBUG, enabling debug()/debug_str() output via
 #                  the ahb_debug peripheral. Pair with the DEBUG_PERIPH
@@ -24,6 +24,11 @@
 #                          bank switch. This is what the bootloader in sw/boot
 #                          receives over the UART; it is loaded through the
 #                          0x4000_0000 alias and run from zero after the swap.
+#                    psram - sw/boot/psram.ld. Code and rodata in the PSRAM
+#                          through the QSPI window (0x8002_0000), .data copied
+#                          to RAM at zero, .bss and stack in RAM. Loaded by
+#                          sw/scripts/load_fw.py --psram, which sets up the
+#                          QSPI through the bootloader first.
 #   --baud N       build for N baud instead of the 19200 default, by defining
 #                  UART_BAUD_RATE. Has to match the bootloader that loads this
 #                  image and whatever drives the far end - see the same option
@@ -157,7 +162,7 @@ while [ "$#" -gt 0 ]; do
             TEST_NAME="$2"; shift ;;
         --test=*) TEST_NAME="${1#--test=}" ;;
         --link)
-            [ "$#" -ge 2 ] || { echo "ERROR: --link needs rom or ram" >&2; exit 1; }
+            [ "$#" -ge 2 ] || { echo "ERROR: --link needs rom, ram or psram" >&2; exit 1; }
             LINK="$2"; shift ;;
         --link=*) LINK="${1#--link=}" ;;
         --baud)
@@ -176,7 +181,8 @@ done
 case "$LINK" in
     rom) LD_SCRIPT="$BOOT_DIR/soc.ld" ;;
     ram) LD_SCRIPT="$BOOT_DIR/ram.ld" ;;
-    *) echo "ERROR: --link takes 'rom' or 'ram', not '$LINK'." >&2; exit 1 ;;
+    psram) LD_SCRIPT="$BOOT_DIR/psram.ld" ;;
+    *) echo "ERROR: --link takes 'rom', 'ram' or 'psram', not '$LINK'." >&2; exit 1 ;;
 esac
 
 case "$BAUD" in

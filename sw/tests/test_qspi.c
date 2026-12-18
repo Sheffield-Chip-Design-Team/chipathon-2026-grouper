@@ -31,8 +31,9 @@ int main(void) {
     gpio_set_altsel(QSPI_PADS_MASK);
 
     // Start in single-bit SPI mode, mode 0.
+    // PSRAM commands run at CLKDIV 0 (tCEM, see ahb_qspi.sv).
     qspi_config(
-        1,      // CLKDIV
+        0,      // CLKDIV
         false,  // single-bit SPI
         false   // mode 0
     );
@@ -57,16 +58,15 @@ int main(void) {
 
     // Switch the controller itself into quad mode.
     qspi_config(
-        1,     // CLKDIV
+        0,     // CLKDIV
         true,  // quad mode
         false  // mode 0
     );
 
-    // Issue one known command/address/data transaction.
-    //
+    // Issue one known command/address/32-bit-data transaction.
     // The top-level Python test will observe this on the actual GPIO-facing
     // QSPI pads and check the values.
-    uint8_t tx_data = 0xC3;
+    uint32_t tx_data = 0x11223344;
 
     ok = qspi_command(
         0xA5,       // arbitrary opcode

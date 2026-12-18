@@ -59,9 +59,20 @@ module interconnect_ss_fv (
     32'h1000, 32'h1000, 32'h1000, 32'h1000, 32'h1_0000, 32'h1000
   };
 
+  // The QSPI memory window (AHB_QSPI_MEM_BASE, 8 MiB): a second select on the
+  // QSPI port (qpsi_HMEMSEL), answered by the same peripheral as its registers.
+  localparam int unsigned  QMEM_SLOT = 2;
+  localparam logic [31:0]  QMEM_BASE = 32'h8002_0000;
+  localparam logic [31:0]  QMEM_SIZE = 32'h0080_0000;
+
+  function automatic logic in_qmem(input logic [31:0] addr);
+    return addr >= QMEM_BASE && addr - QMEM_BASE < QMEM_SIZE;
+  endfunction
+
   function automatic int unsigned ref_slot(input logic [31:0] addr);
     for (int i = 0; i < NS; i++)
       if (addr >= BASE[i] && addr - BASE[i] < SIZE[i]) return i;
+    if (in_qmem(addr)) return QMEM_SLOT;
     return NONE;
   endfunction
 
@@ -80,6 +91,9 @@ module interconnect_ss_fv (
   wire        s_HWRITE    [NS];
   wire        s_HREADYIN  [NS];
   wire        s_HSEL      [NS];
+  wire        qmem_sel;            // qpsi_HMEMSEL
+  wire [22:0] qmem_addr;           // qpsi_HMEMADDR
+  wire        s_SEL       [NS];    // the peripheral is selected, by either select
 
 `define FV_SLOT(P, I)                                                      \
     .P``_HADDR(s_HADDR[I]),         .P``_HBURST(s_HBURST[I]),              \
@@ -97,6 +111,7 @@ module interconnect_ss_fv (
     `FV_SLOT(uart,       0),
     `FV_SLOT(gpio_ctrl,  1),
     `FV_SLOT(qpsi,       2),
+    .qpsi_HMEMSEL(qmem_sel), .qpsi_HMEMADDR(qmem_addr),
     `FV_SLOT(spi_m,      3),
     `FV_SLOT(ext_periph, 4)
 `ifdef DEBUG_PERIPH
@@ -158,7 +173,7 @@ module interconnect_ss_fv (
       .RECS_PropertyType (2),
       .AUXS_PropertyType (2)
     ) u_pc (
-      .HCLK, .HRESETn, .HCLKEN(1'b1), .HSELx(s_HSEL[i]),
+      .HCLK, .HRESETn, .HCLKEN(1'b1), .HSELx(s_SEL[i]),
       .HADDR(s_HADDR[i]), .HTRANS(s_HTRANS[i]), .HWRITE(s_HWRITE[i]),
       .HSIZE(s_HSIZE[i]), .HBURST(s_HBURST[i]), .HPROT(s_HPROT[i]),
       .HMASTLOCK(s_HMASTLOCK[i]), .HWDATA(s_HWDATA[i]), .HRDATA(s_HRDATA[i]),
@@ -186,7 +201,8 @@ module interconnect_ss_fv (
 
   wire [NS-1:0] hsel_vec;
   for (genvar i = 0; i < NS; i++) begin : g_hsel
-    assign hsel_vec[i] = s_HSEL[i];
+    assign s_SEL[i]    = s_HSEL[i] | (i == QMEM_SLOT ? qmem_sel : 1'b0);
+    assign hsel_vec[i] = s_SEL[i];
   end
 
   // ---- Functional properties -----------------------------------------------
@@ -194,6 +210,11 @@ module interconnect_ss_fv (
   always @(posedge HCLK) if (init_done && HRESETn) begin
     // 4.2: one select at most.
     XBAR_HSEL_ONEHOT: assert ($onehot0(hsel_vec));
+    // The QSPI window: selected exactly for its 8 MiB, never with the register
+    // select, and HMEMADDR is the offset into the window.
+    XBAR_QMEM_SEL:  assert (qmem_sel == in_qmem(HADDR));
+    XBAR_QMEM_EXCL: assert (!(qmem_sel && s_HSEL[QMEM_SLOT]));
+    if (qmem_sel) XBAR_QMEM_ADDR: assert (qmem_addr == 23'(HADDR - QMEM_BASE));
 
     if (r_slot != NONE) begin
       // 4.3: the owning peripheral's response and read data reach the CPU.
@@ -218,8 +239,9 @@ module interconnect_ss_fv (
   // Per-slot checks, one scope per slot so each assertion has its own name.
   for (genvar i = 0; i < NS; i++) begin : g_chk
     always @(posedge HCLK) if (init_done && HRESETn) begin
-      // 4.2: each select decodes exactly the window firmware uses.
-      XBAR_DECODE: assert (s_HSEL[i] == (ref_slot(HADDR) == i));
+      // 4.2: each select decodes exactly the window firmware uses. The QSPI
+      // memory window has its own select (XBAR_QMEM_SEL), not HSEL.
+      XBAR_DECODE: assert (s_HSEL[i] == (ref_slot(HADDR) == i && !in_qmem(HADDR)));
       // Address phase, write data and HREADY reach every peripheral as is.
       XBAR_FANOUT: assert (s_HADDR[i] == HADDR && s_HTRANS[i] == HTRANS &&
                            s_HWRITE[i] == HWRITE && s_HSIZE[i] == HSIZE &&
