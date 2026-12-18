@@ -11,6 +11,9 @@
 #   TAG=..  SRC=..  KIT=..  BASE=..  BASE_SS_WS=<extracted max_ss setup>
 #   FROM=<stage 1-7>  IN=<dir with the layout FROM starts on>  TO=<stage>
 #   M=<timing ECO margin, ns>  RIP=rip_jump.tcl (RIP_JUMPER=1 for jumpers)
+# ECO_DPL_FLAGS is empty (the negotiation legaliser) on purpose: kingmohd's
+# -use_diamond_legalizer, on this image's OpenROAD (26Q4-407), moved cells up to
+# 469 um, +17 % HPWL, and the reroute stuck at 45 k violations (jobs 10725/10726).
 set -o pipefail
 export PATH=$PATH:/foss/tools/bin
 : "${TAG:?}" "${SRC:?}" "${KIT:?}" "${BASE:?}"
@@ -27,7 +30,7 @@ export ECO_LIBS_nom_tt_025C_3v30="${SC}__tt_025C_3v30.lib $(lib ${IO}__tt_025C_3
 export ECO_LIBS_min_ff_n40C_3v60="${SC}__ff_n40C_3v60.lib $(lib ${IO}__ff_n40C_3v63.lib) ${SRAM}__ff_n40C_3v60.lib"
 export ECO_LIBS_max_ss_125C_3v00="${SC}__ss_125C_3v00.lib $(lib ${IO}__ss_125C_2v97.lib) ${SRAM}__ss_125C_3v00.lib"
 export ECO_RCX_RULES_nom_tt_025C_3v30=$RULES.nom ECO_RCX_RULES_min_ff_n40C_3v60=$RULES.min ECO_RCX_RULES_max_ss_125C_3v00=$RULES.max
-export ECO_KEEPOUT_X_UM="" ECO_DPL_FLAGS="${ECO_DPL_FLAGS--use_diamond_legalizer}"
+export ECO_KEEPOUT_X_UM="" ECO_DPL_FLAGS="${ECO_DPL_FLAGS-}"
 export ECO_SLEW_MARGIN=${ECO_SLEW_MARGIN:-0} ECO_CAP_MARGIN=${ECO_CAP_MARGIN:-0}
 OR="openroad -exit -no_splash -threads $ECO_THREADS"
 run() { [ $1 -ge $FROM ] && [ $1 -le $TO ]; }
