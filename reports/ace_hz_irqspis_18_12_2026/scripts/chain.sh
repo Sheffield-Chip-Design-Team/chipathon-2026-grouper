@@ -65,7 +65,7 @@ if run 3; then ant 3 ant2 ${ANT2_NAME:-ANTENNA_ECO2}; fi
 
 if run 4; then echo "===== 4. slew ECO"; mkdir -p $O/slew
   ECO_IN_ODB=$CUR/$TOP.odb ECO_OUT_DIR=$O/slew $OR $KIT/upsize.tcl > $O/slew/upsize.log 2>&1 || { tail -30 $O/slew/upsize.log; exit 1; }
-  grep -E '^\[UP\] (iter|resized)' $O/slew/upsize.log
+  grep -E '^\[UP\] (iter|resized|setup (iter|upsized)|setup: nothing)' $O/slew/upsize.log
   ECO_IN_ODB=$CUR/$TOP.odb ECO_OUT_DIR=$O/slew $OR $KIT/apply.tcl > $O/slew/apply.log 2>&1 || { tail -30 $O/slew/apply.log; exit 1; }
   grep -E '^\[AP\]' $O/slew/apply.log | tail -4; CUR=$O/slew; echo "slew-ECO route DRC: $(ndrc $CUR/$TOP.drc)"; fi
 

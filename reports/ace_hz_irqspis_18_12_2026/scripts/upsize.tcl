@@ -35,6 +35,15 @@ proc bigger {m} {
   }
   return ""
 }
+# clkbuf cells are also used on data nets by the resizer; those have its names.
+proc data_cell {name m} {
+  if {[string match *icg* $m]} { return 0 }
+  if {![string match *clkbuf* $m] && ![string match *clkinv* $m]} { return 1 }
+  if {[string match *clkinv* $m]} { return [expr {![regexp {^(clkload|delaybuf)} $name]}] }
+  return [regexp {^(wire|max_cap|load_slew|fanout|rebuffer|hold|input|output|split|clone)} $name]
+}
+# ECO_UPSIZE_SKIP: regexp of cells left alone (no room for larger ones there).
+set skip [env_or ECO_UPSIZE_SKIP ""]
 set nres 0; set nbuf 0; set buffered {}
 set chg [open $out/changes.tcl w]
 for {set it 0} {$it < 5} {incr it} {
@@ -48,7 +57,9 @@ for {set it 0} {$it < 5} {incr it} {
     if {$drv eq ""} { puts "\[UP\] $nn: no driver pin"; continue }
     set cell [get_cells -of_objects $drv]
     set m [get_property $cell ref_name]
-    if {[string match *clkbuf* $m] || [string match *icg* $m]} { puts "\[UP\] $nn: clock cell $m, skipped"; continue }
+    set cn [get_full_name $cell]
+    if {![data_cell $cn $m]} { puts "\[UP\] $nn: clock cell $m, skipped"; continue }
+    if {$skip ne "" && [regexp $skip $cn]} { puts "\[UP\] $nn: $cn in a full area, skipped"; continue }
     set b [bigger $m]
     if {$b ne ""} {
       replace_cell $cell $b; incr nres; incr did
@@ -83,6 +94,58 @@ for {set it 0} {$it < 5} {incr it} {
   if {!$did} break
 }
 puts "\[UP\] resized $nres, buffered $nbuf"
+
+# ECO_SETUP_TARGET (ns): upsize cells on the worst setup path, on the extracted
+# wires, until the worst slack reaches it. Each candidate is tried alone and
+# undone; the best few are kept. repair_timing stops on RSZ-0074 when it runs
+# again on a layout an ECO wrote (jobs 10739, 10740, 10742).
+proc wslack {} { return [worst_slack -max] }
+proc path_cells {} {
+  set out {}; set seen_q 0
+  set pe [lindex [find_timing_paths -path_delay max -sort_by_slack -group_path_count 1 -path_group clk] 0]
+  if {$pe eq ""} { return {} }
+  foreach pt [get_property $pe points] {
+    set pin [get_property $pt pin]
+    if {[get_property $pin direction] ne "output"} continue
+    set cell [get_cells -quiet -of_objects $pin]
+    if {$cell eq ""} continue
+    set m [get_property $cell ref_name]
+    if {!$seen_q} { if {![string match *dff* $m]} continue; set seen_q 1; continue }
+    lappend out $cell
+  }
+  return $out
+}
+set target [env_or ECO_SETUP_TARGET ""]
+if {$target ne ""} {
+  set ns 0
+  for {set it 0} {$it < 40} {incr it} {
+    set ws [wslack]; set cells [path_cells]
+    puts "\[UP\] setup iter $it: worst slack $ws, [llength $cells] cells on the path, $ns upsized"
+    if {$ws >= $target} break
+    set gains {}
+    foreach cell $cells {
+      set cn [get_full_name $cell]; set m [get_property $cell ref_name]
+      if {![data_cell $cn $m] || ($skip ne "" && [regexp $skip $cn])} continue
+      set b [bigger $m]; if {$b eq ""} continue
+      replace_cell $cell $b
+      set g [expr {[wslack] - $ws}]
+      replace_cell $cell $m
+      if {$g > 0.01} { lappend gains [list $g $cn $m $b] }
+    }
+    set k 0
+    foreach e [lsort -real -decreasing -index 0 $gains] {
+      lassign $e g cn m b
+      set cell [get_cells $cn]; set w0 [wslack]
+      replace_cell $cell $b
+      if {[wslack] <= $w0} { replace_cell $cell $m; continue }
+      puts $chg [list resize $cn $b]; incr ns
+      puts "\[UP\] setup: $cn $m -> $b, gain $g"
+      if {[incr k] >= 6} break
+    }
+    if {!$k} { puts "\[UP\] setup: nothing on the worst path helps"; break }
+  }
+  puts "\[UP\] setup upsized $ns, worst slack [wslack]"
+}
 report_check_types -max_slew -violators -corner $c > $out/after_est.rpt
 
 close $chg
