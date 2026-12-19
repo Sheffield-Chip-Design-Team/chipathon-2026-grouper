@@ -100,7 +100,10 @@ write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5
 transfers at the default 2.5 MHz are 64 SCK, 25.6 µs. Use it with the PSRAM for bring-up only, with short transfers, and
 keep data that matters in the PSRAM behind the QSPI.
 
-No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
+The organisers' audit has not been rerun on `ace_hz_em_signoff7` (now on `main`); the run described below was on
+`ace_hz_hzfix_signoff`. signoff7's 240 pins match `A12_ACE.def` shape for shape, the six VDD and six VSS fingers
+included (checked 19 December), but the audit's other checks (GDS labels, boundary) need their tools. Rerun
+`chipathon-audit --strict` and `validate-info` on `main` before the integration freeze. Earlier: the organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
