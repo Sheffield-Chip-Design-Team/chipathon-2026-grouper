@@ -20,6 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from em_rails import Rails, cell_pin_rail, g
 lines = open(sys.argv[1]).read().splitlines()
 net = os.path.basename(sys.argv[1]).split(".")[0]
+if net not in ("VDD", "VSS"):
+    # the net comes from the file name; any other name finds no rails and leaves every pin as written
+    sys.exit(f"ERROR: {sys.argv[1]}: file name must start with the net (VDD.sp, VSS.sp, VSS.x.sp), got '{net}'")
 rails = Rails(os.path.join(os.path.dirname(sys.argv[1]), "shapes.csv"), net)
 nbr = collections.defaultdict(list); load = collections.Counter(); iline = {}
 for i, l in enumerate(lines):

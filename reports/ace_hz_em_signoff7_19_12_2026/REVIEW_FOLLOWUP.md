@@ -38,8 +38,12 @@ That is not started: it replaces the layout.
 DMI data crossing between `jtag_tck` and `clk`, with unrelated clocks and synchronisers that may resolve late. All covers reached
 (two back-to-back transfers, an error response); two handshake mutants caught. The structural check
 (`hw/pd/checks/cdc.py`) on signoff7: 41 jtag→clk and 34 clk→jtag arcs, all handshake-qualified.
-Not proven: `dmihardreset_req` (a `jtag_tck` flop) resets the `clk` side of the bridge alone, and the proof
-assumes neither side is reset after the start. Only a debugger's recovery command exercises it.
+The second crossing, `dmihardreset_req` (a `jtag_tck` flop that resets the `clk` side of the bridge alone), is
+now in the same harness (tasks `hr_*`): the reset may come at any time, as long as the RTL allows, under three
+SoC facts (`jtag_tck` no faster than `clk`, at least 15 `jtag_tck` cycles between DMI accesses, a debug module
+that never stalls). The proof is unbounded (abc pdr, 28 min) and every cover is reached. A reset in mid-transfer can repeat the interrupted DMI access and return a stale
+response; the spec allows that, but a repeated SBA or abstract-command write has side effects
+(`docs/system/known-issues.md`).
 OpenCDC and Tachyon CVC are not installed (see below).
 
 ## Coverage and formal
@@ -48,7 +52,7 @@ OpenCDC and Tachyon CVC are not installed (see below).
 |---|---|
 | `ram_ss` branch/expr 65% | The misses were in the vendor SRAM model (X-on-address branch). `vendor_cov.vlt` excludes it; `ram_ss.sv` is at 100% line, branch and toggle, and the floors are now 100. |
 | QSPI single legs 54–69% line | By design: each targets one part. Merged over all five legs: line 82.9%, branch 85.9%, expr 91.4%, toggle 58.8% (the aperture leg adds the whole fabric's toggles). The block-wide `ahb_qspi_directed` leg alone: 92.1 / 92.5 / 96.9 / 92.4. |
-| UART had no formal | `hw/formal/uart/ahb_uart.sby`: AHB-Lite subordinate rules, error responses, CTRL register, proven for both managers; covers include a byte received over `uart_rx`; three mutants caught. |
+| UART had no formal | `hw/formal/uart/ahb_uart.sby`: AHB-Lite subordinate rules, error responses, CTRL register, and the FIFOs against an independent model (flags, the byte loaded into the TX shift register, RXDATA reads, overrun), proven for both managers; covers include a byte received over `uart_rx` and one shifted out; eight mutants caught (one only at induction), one equivalent. It found a TX flush in the start bit sending `0x00` (`docs/system/known-issues.md`). |
 
 ## Reproducibility
 

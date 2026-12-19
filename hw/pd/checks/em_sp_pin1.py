@@ -27,6 +27,9 @@ for i, l in enumerate(lines):
             d = abs(int(a.group(2)) - int(b.group(2))) + abs(int(a.group(3)) - int(b.group(3)))
             links[it].append((d, i, b.group(1), b.group(3)))
 net = os.path.basename(sys.argv[1]).split(".")[0]
+if net not in ("VDD", "VSS"):
+    # the net comes from the file name; any other name finds no rails and leaves every pin as written
+    sys.exit(f"ERROR: {sys.argv[1]}: file name must start with the net (VDD.sp, VSS.sp, VSS.x.sp), got '{net}'")
 rails = Rails(os.path.join(os.path.dirname(sys.argv[1]), "shapes.csv"), net)
 drop = set(); kept = collections.Counter()
 for it, ls in links.items():

@@ -88,6 +88,32 @@ Current is unscaled ("scale 1.0"): PSM at ff 125 °C, 3.6 V.
 Without the edge straps, the left- and high-edge cases reached **1.22×** on a 6-cut VSS Via3. The straps are
 what bring them under 1.0×.
 
+### SRAM activity (Codex review, 19 Dec)
+
+The cases above enable bank 0 (`gen_sram[0..3]`, bottom row) every cycle and leave bank 1 idle. `ram_ss` enables
+one bank per access (`ram_addr[10]`), so `em_psm_entry.tcl` now takes `SRAM_BANK=0|1|alt` and a write fraction
+`SRAM_WRITE` (unset: the signed-off GWEN activity). Same model as above (`build/em_banks.sh`: routed min SPEF,
+PRUNE=0, twelve fingers, macro + pin rewrite, scale 1.0). Static IR is PDNSim's, VDD / VSS.
+
+| case | power | static IR VDD / VSS (mV) | worst EM | worst Metal1 | over 1.0× |
+|---|---|---|---|---|---|
+| stress, bank 0 (control, = signed off) | 98.09 mW | 16.9 / 18.3 | 0.89× VSS Via2 | 0.20× | 0 |
+| stress, bank 1 | 98.09 mW | 18.1 / 20.1 | 0.90× VSS Via2 | 0.22× | 0 |
+| stress, banks alternating | 98.09 mW | 17.5 / 19.2 | 0.89× VSS Via2 | 0.21× | 0 |
+| stress, bank 0, every access a write | 99.87 mW | 17.0 / 18.5 | 0.90× VSS Via2 | 0.20× | 0 |
+| stress, bank 1, every access a write | 99.87 mW | 18.4 / 20.4 | 0.92× VSS Via2 | 0.22× | 0 |
+| stress, bank 1, half writes | 98.88 mW | 18.2 / 20.3 | 0.91× VSS Via2 | 0.22× | 0 |
+| ram, bank 1 | 87.48 mW | 15.4 / 17.6 | 0.80× VSS Via2 | 0.20× | 0 |
+
+- Bank 1 adds about 2 mV of static IR and up to 0.03× of EM over bank 0. The worst static IR with the SRAMs
+  active is 20.4 mV (0.57 %), against the 46-55 mV of the earlier west-edge study on `hzfix`, which predates the
+  entry stack, the twelve-finger trim and the edge straps. The rail bound stays at or under 0.33× on every rail.
+- **A tool fault found on the way.** The first pass read 1.03× on a VSS Metal1 rail in `ram`, bank 1. The runner
+  had named the intermediate netlist `VSS_m.sp`; `em_sp_pin1.py` and `em_sp_macro.py` take the net from the file
+  name, so the pin rewrite found no rails and left all 67 283 cell pins as PDNSim's 1 mΩ stars. One `inv_8` pin's
+  star bridged 7 µm of the rail at y 556.6 and pulled 0.41 mA through a 0.5 µm segment. Both tools now refuse a
+  file name that is not `VDD`/`VSS`. The signed-off figures used the correct names and are unaffected.
+
 ## IR drop
 
 **Static.** Use LibreLane's IR step with `LAYERS_RC: null`:
@@ -156,23 +182,42 @@ How:
   12-22 % slower than at 3.6 V.
 - **Asynchronous clock.** `jtag_tck` paths are evaluated at every phase of the waveform and the worst is kept.
 
-| droop | worst hold slack | violators | largest loss on any path |
-|---|---|---|---|
-| none (sign-off) | +0.282 ns | 0 | - |
-| ram activity | +0.266 ns | 0 | 20 ps |
-| stress activity | +0.270 ns | 0 | 20 ps |
-| stress × 2 | +0.257 ns | 0 | 46 ps |
-| stress × 3 | +0.250 ns | 0 | 166 ps (on a path with more slack) |
+- **Capture requirement.** The capture flop's own hold (or removal) time is re-read from its tables at the
+  path's data and clock slews and at the flop's supply within 1 ns of the capture edge. The tables at the three
+  voltages come from `hw/pd/checks/dyn_ir_fit.py`, which also writes the delay fits; the hold time is
+  interpolated quadratically in V. Any increase over the 3.6 V value comes off the slack.
+- **SRAM pins.** 48 of the endpoints are SRAM `CEN`/`WEN`/`D` pins. The macro has one library per corner, so
+  there are no tables at other supplies, and the probe does not cover the macro. For these the checker
+  assumes the worst SRAM pin-pair collapse of the stress case (532 mV, times the droop scale) and scales
+  the hold requirement like a median standard cell. That is a proxy, not characterisation.
 
-**Why so little.** The droop slows the launch and capture clock branches almost equally. On the worst path
-(`u_qspi._2623_/D`, stress) the capture clock arrives 96 ps later, but the launch clock and data together are
-83 ps later, so the net cost is 12 ps.
+| droop | worst hold slack | violators | worst SRAM-pin endpoint (proxy) | largest capture hold increase |
+|---|---|---|---|---|
+| none (sign-off) | +0.282 ns | 0 | +0.299 ns | - |
+| ram activity | +0.203 ns | 0 | +0.203 ns (`gen_sram[5]` CEN) | 159 ps |
+| stress activity | +0.228 ns | 0 | +0.228 ns | 159 ps |
+| ram × 2 | +0.013 ns | 0 | +0.013 ns | 434 ps |
+| stress × 2 | +0.084 ns | 0 | +0.084 ns | 434 ps |
+| ram × 3 | −0.466 ns | 3 | −0.466 ns | 1033 ps |
+| stress × 3 | −0.299 ns | 3 | −0.299 ns | 1033 ps |
+
+Without the SRAM pins the standard-cell paths keep +0.27 ns at ×1 and +0.25 ns at ×3; the largest
+standard-cell hold-time increase is 57-87 ps at ×1 (reset removal on `u_cpu_ss._604_/RN`).
+
+**What this changes.** The margin is now set by the SRAM enables, not the flops. At the measured droop it is
++0.20 ns. At twice the measured droop it is nearly gone, and at three times it fails, though the ×3 case
+puts 1.6 V of collapse on a 3.6 V macro for the whole hold window. The re-harden should add hold margin on
+the SRAM `CEN`/`WEN` paths, and the SRAM figures should be replaced by characterised numbers if the macro
+authors can provide a reduced-supply library.
+
+**Why so little on flop paths.** The droop slows the launch and capture clock branches almost equally. On the
+worst flop path (`u_qspi._2623_/D`, stress) the capture clock arrives 96 ps later, but the launch clock and
+data together are 83 ps later, and the flop's hold time barely moves, so the net cost is 13 ps.
 
 **Not modelled:**
 
-- the capture flop's hold time at reduced supply;
 - wire delay, which is unchanged;
-- the SRAMs' internal timing; no hold endpoint is an SRAM pin.
+- the SRAMs' internal timing, and their hold requirement at reduced supply beyond the proxy above.
 
 **Limits:**
 

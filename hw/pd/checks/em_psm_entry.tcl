@@ -110,17 +110,33 @@ if {$case eq "stress"} {
     set_power_activity -pins [get_pins -of_objects [all_registers -cells] -filter "direction==output"] -activity 0.5
 }
 set_power_activity -pins [get_pins u_grouper_soc_top.u_reset_controller.u_clk_gate.u_icg/E] -activity 0 -duty 1
+# SRAM activity. ram_ss enables one bank per access (ram_addr[10]), so:
+#   SRAM_BANK=0    bank 0 (gen_sram[0..3]) enabled every cycle, bank 1 idle (default)
+#   SRAM_BANK=1    bank 1 (gen_sram[4..7]) every cycle, bank 0 idle
+#   SRAM_BANK=alt  the banks alternate every cycle (each enabled half the time)
+# SRAM_WRITE is the fraction of cycles that write (GWEN low), 0 to 1; unset,
+# GWEN gets the signed-off activity 0.2, duty 0.9.
 if {$case eq "ram" || $case eq "stress"} {
+    set bank [env_or SRAM_BANK 0]; set wr [env_or SRAM_WRITE 0.1]
     foreach m [get_cells -hier -filter "ref_name==gf180mcu_ocd_ip_sram__sram1024x8m8wm1"] {
         set cen [get_pins -of_objects $m -filter "name==CEN"]; set gw [get_pins -of_objects $m -filter "name==GWEN"]
-        if {[regexp {gen_sram\\?\[([0-7])\\?\]} [get_full_name $m] -> k] && $k < 4} {
-            # bank 0 (code and data) enabled every cycle
+        if {![regexp {gen_sram\\?\[([0-7])\\?\]} [get_full_name $m] -> k]} { error "SRAM [get_full_name $m]: no bank index" }
+        set mine [expr {$k >= 4}]
+        if {$bank eq "alt"} {
+            set_power_activity -pins $cen -activity 1 -duty 0.5
+        } elseif {$bank == $mine} {
             set_power_activity -pins $cen -activity 0 -duty 0
         } else {
             set_power_activity -pins $cen -activity 0 -duty 1
         }
-        set_power_activity -pins $gw -activity 0.2 -duty 0.9
+        if {[env_or SRAM_WRITE ""] eq ""} {
+            set_power_activity -pins $gw -activity 0.2 -duty 0.9   ;# as signed off
+        } else {
+            # a write fraction w toggles GWEN at most 2 w (1 - w) per cycle
+            set_power_activity -pins $gw -activity [expr {2.0 * $wr * (1.0 - $wr)}] -duty [expr {1.0 - $wr}]
+        }
     }
+    puts "SRAM activity: bank $bank, write fraction $wr"
 }
 report_power
 set tot [lindex [sta::design_power [sta::cmd_scene]] 3]
