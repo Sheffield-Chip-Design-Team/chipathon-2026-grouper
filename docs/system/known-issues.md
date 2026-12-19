@@ -2,13 +2,16 @@
 title: "Known issues"
 ---
 
-Status on 15 December 2026. Issue numbers refer to the GitHub tracker.
+Status on 19 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
-`final/` on `main` and `dev` is run `ace_hz_hzfix_signoff`, built from the RTL these pages describe (identical to
-`hz/ace-8k`): see [Physical status](../blocks/chip_core/index.md#physical-status) and
-`reports/ace_hz_hzfix_15_12_2026/NOTES.md`. The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
+On `work/qspi-tapeout`, `final/` is run `ace_hz_irqspis_signoff` (`reports/ace_hz_irqspis_18_12_2026/NOTES.md`):
+the seven interrupts, the register SPI slave, QSPI and the SPI master fixes. The SPI slave RTL and the west power
+entry have changed since (#57), so it is being re-hardened as `ace_hz_em`, and every sign-off result for `final/`
+describes the older netlist until that run is exported. The organisers' latest integration of A12 (v8-8,
+17 December) uses the earlier `ace_hz_hzfix_signoff` layout from `main`
+(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)). The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
 wrong.
 
 ## The earlier candidate, `ace_hz_int_signoff`
@@ -91,7 +94,10 @@ No open sign-off or submission issues. The organisers' tools (`chipathon2026-int
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
-(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`).
+(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`). Their changes since (to 18 December) only alter how pin
+names are matched to layout labels, and every A12 label already matches its pin name. Their v8-8 integration places
+A12 on this template: the padring meets all 250 of its pin boxes, the twelve VDD/VSS fingers included. v8-6 had
+used the earlier 181-pin template.
 
 ## Verification owed
 

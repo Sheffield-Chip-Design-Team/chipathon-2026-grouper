@@ -192,21 +192,26 @@ grouper_soc_top          (clk, async_rst_n, uart_tx/rx, gpio_{in,out,oe,cs,sl,ie
 
 ### Address map
 
-Decode lives in `hw/rtl/ahb_interconnect_ss.sv` (~line 217). Contiguous 4 KiB windows from zero — **not** the old sparse `0x8000_0000`/`0x9000_0000` layout:
+This is the Hazard3 map; `hw/rtl/cpu_ss.sv` decodes the low half and `hw/rtl/interconnect_ss.sv` the peripherals
+(`sw/src/config.h` has the same bases). The picorv32-era map that stood here (contiguous 4 KiB windows from 0) no
+longer exists.
 
-| Slot | Range | Size |
+| Region | Range | Served by |
 |---|---|---|
-| ROM | `0x0000_0000`–`0x0000_1fff` | 8 KiB |
-| RAM | `0x0000_2000`–`0x0000_2fff` | 4 KiB |
-| UART | `0x0000_3000`–`0x0000_3fff` | 4 KiB |
-| GPIO CTRL | `0x0000_4000`–`0x0000_4fff` | 4 KiB |
-| QSPI | `0x0000_5000`–`0x0000_5fff` | 4 KiB |
-| SPI Master | `0x0000_6000`–`0x0000_6fff` | 4 KiB |
-| SPI Slave | `0x0000_7000`–`0x0000_7fff` | 4 KiB |
-| External periph | `0x0001_0000`–`0x0001_ffff` | 64 KiB |
-| Debug | `0xf000_2000`–`0xf000_2fff` | 4 KiB (`DEBUG_PERIPH` only) |
+| ROM (bootloader) | `0x0000_0000`, 1 KiB used; aliases up to `0x3fff_ffff` | `cpu_ss` (swaps with RAM after the bank switch) |
+| RAM | `0x4000_0000`, 8 KiB; aliases up to `0x5fff_ffff` | `cpu_ss` |
+| Bank switch | `0x7fff_fffc` | `cpu_ss` |
+| UART | `0x8000_3000`–`0x8000_3fff` | `interconnect_ss` |
+| GPIO | `0x8000_4000`–`0x8000_4fff` | |
+| QSPI registers | `0x8000_5000`–`0x8000_5fff` | |
+| SPI master | `0x8000_6000`–`0x8000_6fff` | |
+| SPI slave | `0x8000_7000`–`0x8000_7fff` | |
+| External window | `0x8001_0000`–`0x8001_ffff` | tied off: OKAY, reads 0 |
+| QSPI memory (PSRAM) | `0x8002_0000`, 8 MiB | |
+| Debug | `0xf000_2000`–`0xf000_2fff` | `DEBUG_PERIPH` only |
 
-Adding a peripheral means a slave port on `ahb_interconnect_ss` (`SLOT_*` localparam + `hsel` case arm + port set) and an instance in `periph_ss`.
+Any other peripheral-space address gets a two-cycle AHB ERROR. Adding a peripheral means a `SLOT_*` localparam, a
+decode arm and a port set on `interconnect_ss`, and an instance in `periph_ss`.
 
 ### Notes on specific blocks
 
