@@ -43,6 +43,9 @@ ap.add_argument("--cint-frac", type=float, default=0.5,
                 help="share of each instance's switched-node capacitance that is not switching in a cycle "
                      "and so sits between the rails as decoupling (1 - toggle rate; stress = 0.5)")
 ap.add_argument("--out", default=None)
+ap.add_argument("--probe", default=None,
+                help="file of instance names: save each one's supply collapse (VDD drop + VSS bounce) "
+                     "over the second cycle to OUT_probe.npz")
 a = ap.parse_args()
 T = a.period; DT = a.dt; NB = int(round(T / DT))
 
@@ -213,6 +216,15 @@ xs = np.zeros(N); xs[free] = sla.spsolve(Gs, (const + L @ S.mean(axis=1))[free])
 isvdd = np.array([n.startswith("VDD:") for n in sorted(idx, key=idx.get)])
 print(f"static check: VDD worst {xs[isvdd].max()*1e3:.2f} mV, VSS worst {xs[~isvdd].max()*1e3:.2f} mV, "
       f"collapse {(xs[pairs[:,0]]+xs[pairs[:,1]]).max()*1e3:.2f} mV")
+probe_names, probe_pairs = [], []
+if a.probe:
+    want = set(l.strip() for l in open(a.probe) if l.strip())
+    for k, w in enumerate(win):
+        n = w["name"].replace("\\", "")
+        if n in want and k in src["VDD"] and k in src["VSS"]:
+            probe_names.append(n); probe_pairs.append((src["VDD"][k][0], src["VSS"][k][0]))
+    print(f"probing {len(probe_names)} of {len(want)} instances")
+    probe_pairs = np.array(probe_pairs, dtype=int); probe_wave = np.zeros((len(probe_names), NB), np.float32)
 trace = []; worst = np.zeros(N); worst_pair = np.zeros(len(pairs)); tw = 0
 for cyc in range(2):
     for b in range(NB):
@@ -222,6 +234,7 @@ for cyc in range(2):
         if cyc == 1:
             col = x[pairs[:, 0]] + x[pairs[:, 1]]
             np.maximum(worst_pair, col, out=worst_pair); np.maximum(worst, x, out=worst)
+            if a.probe: probe_wave[:, b] = x[probe_pairs[:, 0]] + x[probe_pairs[:, 1]]
             sp_col = max((x[n] + x[j] for n, j in sram_pairs), default=0.0)
             trace.append((b * DT, (L @ S[:, b]).sum() / 2 + const.sum() / 2, x[isvdd].max(), x[~isvdd].max(), col.max(), sp_col))
 tr = np.array(trace)
@@ -241,3 +254,6 @@ for p in top:
 if a.out:
     np.savetxt(a.out + "_trace.csv", tr, delimiter=",", header="t_ns,current_A,vdd_drop_V,vss_bounce_V,collapse_V,sram_collapse_V", comments="")
     print(f"wrote {a.out}_trace.csv")
+    if a.probe:
+        np.savez_compressed(a.out + "_probe.npz", names=np.array(probe_names), wave=probe_wave, dt=DT)
+        print(f"wrote {a.out}_probe.npz")

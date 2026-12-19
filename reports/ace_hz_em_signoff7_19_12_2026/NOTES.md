@@ -127,16 +127,38 @@ Worst cell supply collapse (VDD drop + VSS bounce at the same cell):
 cycle, ∫ collapse/V dt = 1.9 ns. At a delay sensitivity of about 1.5× ΔV/V, that adds about 2.8 ns, against
 +6.40 ns slack.
 
-**Hold is not proven by this.** The droop peaks at the clock edges, when the clock tree switches. Hold at
-min_ff tolerates 7 % extra flat OCV (+0.17 ns) but not 10 %. What matters is the *difference* in droop between
-a launch branch and its capture branch, which this run does not extract per path. Two things suggest the margin
-is real but unmeasured:
+**Hold is met under the droop** (`hw/pd/checks/dyn_ir_hold.py`). Every min_ff hold path with under 1 ns of
+slack is re-timed against the supply waveform at its own cells: 2004 endpoints, 1789 `clk`, 144 reset removal,
+71 `jtag_tck`.
 
-- launch and capture flops on short hold paths are close together and see nearly the same droop;
-- the currents are about twice the firmware estimate (12.5 mA), and the solve is linear, so droop halves with
-  them.
+How:
 
-Next step: per hold path, the droop difference at the launch and capture clock pins at the edge time.
+- **Paths.** OpenSTA `report_checks -format json` gives every cell on the launch clock branch, the data path and
+  the capture clock branch, with its arrival times. The sign-off 5 % derate is included.
+- **Droop per cell.** `dyn_ir.py --probe` records the supply collapse at each of those 7045 cells over the cycle.
+  Each cell arc's delay is scaled by `f(3.6 V - worst collapse between its input and output arrival)`.
+- **Delay against voltage.** `f` is fitted per cell type, as `V/(V-Vt)^a`, through the ff_n40C libraries at
+  1.98, 3.60 and 5.50 V, at a common slew and load. Vt is about 1.08 V and a about 1.23; at 3.0 V cells are
+  12-22 % slower than at 3.6 V.
+- **Asynchronous clock.** `jtag_tck` paths are evaluated at every phase of the waveform and the worst is kept.
+
+| droop | worst hold slack | violators | largest loss on any path |
+|---|---|---|---|
+| none (sign-off) | +0.282 ns | 0 | - |
+| ram activity | +0.266 ns | 0 | 20 ps |
+| stress activity | +0.270 ns | 0 | 20 ps |
+| stress × 2 | +0.257 ns | 0 | 46 ps |
+| stress × 3 | +0.250 ns | 0 | 166 ps (on a path with more slack) |
+
+**Why so little.** The droop slows the launch and capture clock branches almost equally. On the worst path
+(`u_qspi._2623_/D`, stress) the capture clock arrives 96 ps later, but the launch clock and data together are
+83 ps later, so the net cost is 12 ps.
+
+**Not modelled:**
+
+- the capture flop's hold time at reduced supply;
+- wire delay, which is unchanged;
+- the SRAMs' internal timing; no hold endpoint is an SRAM pin.
 
 **Limits:**
 
