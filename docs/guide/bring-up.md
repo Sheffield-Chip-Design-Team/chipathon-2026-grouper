@@ -6,9 +6,12 @@ How to bring up a GrouperSoC die on the bench. Each step depends only on the one
 table at the end says which part of the chip is suspect. Everything here has been run against the RTL model
 (`fusesoc run --target=bringup sharc:soc_ip:grouper_soc_directed`, [below](#rehearse-it-in-simulation)).
 
-Check first which layout was fabricated: `ace_hz_hzfix_signoff` (`final/` on `main`) or the earlier
-`ace_hz_int_signoff`. [Known issues](../system/known-issues.md) lists what firmware has to do differently on the
-earlier one.
+Check first which layout was fabricated. This page describes `ace_hz_em_signoff7` (`final/` on `work/qspi-tapeout`
+and `dev` from 19 December 2026): seven interrupts, the register SPI slave, the QSPI memory window. Its GDS is
+`final/gds/grouper_soc_chip_core.gds`, SHA-256 `1861aff2cf1d923e…` (the full hash is in
+`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`). The organisers' integration of A12 may instead carry the
+earlier `ace_hz_hzfix_signoff` or `ace_hz_int_signoff`; [Known issues](../system/known-issues.md) lists what
+firmware has to do differently on those.
 
 ## What you need
 
@@ -23,13 +26,34 @@ earlier one.
 | Later: jumpers for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
 | Later: an external SPI host (another board) | SS `gpio_0`, SCK `gpio_1`, MOSI `gpio_2`, MISO `gpio_3`, ATTN `gpio_15` | Mode 0, `SCK` ≤ f<sub>clk</sub>/10; timing in [the SPI slave page](../blocks/spi_s/index.md). |
 | Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
-| Bench supply with a current readout | `VDD`, `VSS` |  |
+| Bench supply with a current readout | `VDD`, `VSS` | 3.3 V core. See [the board](#the-board) for decoupling. |
 
 Every GPIO register resets to 0, so after reset every GPIO pad has its output and its input buffer off. Nothing drives
 the GPIO pads until firmware enables them. So fit pull-ups on the QSPI chip selects, `gpio_9` and `gpio_10`: the
 APS6404L needs CE# high from power-up (datasheet section 8.4), and a NOR whose select floats could drive the SIO lines
 while the PSRAM is read. Firmware should route `gpio_10` to the QSPI even when only the PSRAM is used, so that the
 controller holds it high.
+
+## The board
+
+These follow from the layout and the pad tie-offs in `hw/pd/grouper_soc_chip_core.sv`:
+
+- **Drive `clk` and `rst_n` from the board at all times.** Neither pad has a pull-up or pull-down enabled, so a
+  floating `rst_n` leaves the chip in an undefined reset state and a floating `clk` can oscillate on noise.
+- **`uart_rx` also has no pull.** Keep the USB-UART connected, or fit a pull-up, so a floating line does not
+  look like a stream of break characters.
+- **JTAG inputs have pulls:** `jtag_tck` is pulled down, `jtag_tms` and `jtag_tdi` up, so the TAP sits in
+  Test-Logic-Reset with no adapter attached. There is no TRST pin: the TAP is reset with the SoC by `rst_n`,
+  so pulsing `rst_n` also drops the debugger's connection.
+- **Every output pad is fixed at the weakest drive (4 mA, `PDRV` = 0).** That includes `uart_tx`, `jtag_tdo`
+  and every GPIO. Drive an LED through a transistor, or at 2 mA or less. Keep traces to the PSRAM short: the
+  QSPI clock and data pads were timed with up to 20 pF on each.
+- **Decoupling.** The core's supply enters the macro through six VDD and six VSS fingers on its west edge. The
+  power analysis assumes an ideal supply at those fingers (no package inductance): place 100 nF plus 1 µF at
+  the package's core-supply pins. With every register toggling, the dynamic model peaks at about 0.6 A for
+  under 10 ns each clock edge (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`, dynamic IR).
+- **GPIO slew.** `GPIO_SL` (offset `0x28`) selects the slow edge per pad. Leave it at 0 (fast) for the QSPI and
+  SPI master pads; the QSPI timing assumed the slow edge only as a worst case.
 
 ## Clock and baud
 
@@ -43,12 +67,14 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 | 4 MHz | 7692 |  |
 | 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
 
-- **Setup.** 10 MHz is the limit at the slow corner (125 °C, 3.0 V), with +0.155 ns of slack and sign-off's ±5%
-  derate. At typical silicon (25 °C, 3.3 V) there is 24 ns of slack. Setup failures go away when the clock is slowed
-  (`reports/signoff_sta_cdc_16_12_2026/REPORT.md`).
-- **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner,
-  and at the fast corner it fails only with an extra 10% derate. If a chip misbehaves the same way at every frequency,
-  suspect hold (or a fault) rather than setup.
+- **Setup.** At 10 MHz the slow corner (125 °C, 3.0 V) has +6.40 ns of slack with sign-off's ±5% derate, and
+  +1.44 ns even at a 10% derate. At typical silicon (25 °C, 3.3 V) there is +23.9 ns. So 10 MHz should work with
+  margin (the slow-corner limit is about 10.7 MHz; typical silicon reaches about 13 MHz). Setup failures go away when the clock is slowed
+  (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`).
+- **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner
+  (+0.28 ns at the fast corner), including under the modelled supply droop, and fails only at a 10% derate (two
+  endpoints, by 1 ps). If a chip misbehaves the same way at every frequency, suspect hold (or a fault) rather than
+  setup.
 - **PSRAM.** The QSPI controller holds the PSRAM's CE# low for up to 68 clocks. The APS6404L allows 8 µs (tCEM), so
   that is met at 8.5 MHz and above. Below 8.5 MHz a PSRAM test can pass and still be out of spec. Treat QSPI PSRAM results
   at a slower clock as a connectivity check only ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules)). The SPI
@@ -63,8 +89,9 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 
 Hold `rst_n` low and apply power. In reset the reset controller stops the SoC clock, so the current is leakage plus
 the pads and the ungated clock root: tens of µA in the core. Then release reset. At 10 MHz, the model with default
-switching activity gives about 25 mW (7.5 mA) at typical silicon and 29 mW at the fast corner, pads excluded. Several
-times that, or a current that does not change when reset is released, means stop and look for a short.
+switching activity gives about 25 mW (7.7 mA at 3.3 V) at typical silicon and 30 mW at the fast corner, pads
+excluded; with every register toggling it is about 27 mA. More than about 30 mA, or a current that does not
+change when reset is released, means stop and look for a short.
 
 ### 2. Clock and reset
 

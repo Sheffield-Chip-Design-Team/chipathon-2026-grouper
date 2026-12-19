@@ -7,7 +7,8 @@
 > (PSRAM), the register SPI slave, seven interrupt lines and 20 GPIO, in the
 > 1620 × 1620 µm ACE slot at **10 MHz**.
 > - **Timing:** setup and hold are met in all corners (+6.40 ns at max_ss, +0.28 ns hold at min_ff).
-> - **Physical checks:** DRC, LVS, antenna and the KLayout full deck are clean. LEC against the RTL passes.
+> - **Physical checks:** DRC (Magic, and the KLayout main deck), LVS and antenna are clean. LEC against the RTL
+>   passes. Metal4/Metal5 die density is below the 30 % rule and needs the organisers' fill (#58).
 > - **Power:** power enters only through the template's twelve supply fingers. EM is below 1.0× in every load
 >   case, and static IR drop is under 0.2 %. Max slew and max cap against LibreLane's default limits are still
 >   to be waived (#49).

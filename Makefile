@@ -218,7 +218,12 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     qspi/ahb_qspi.sby:datacover \
                     spi_m/ahb_spi_m.sby:soc \
                     spi_m/ahb_spi_m.sby:generic \
-                    spi_m/ahb_spi_m.sby:cover
+                    spi_m/ahb_spi_m.sby:cover \
+                    cdc/apb_bridge_cdc.sby:prove \
+                    cdc/apb_bridge_cdc.sby:cover \
+                    uart/ahb_uart.sby:soc \
+                    uart/ahb_uart.sby:generic \
+                    uart/ahb_uart.sby:cover
 FORMAL_KNOWN_FAIL =
 
 # Bounded versions of what is still open unbounded, at fixed depths (hours):

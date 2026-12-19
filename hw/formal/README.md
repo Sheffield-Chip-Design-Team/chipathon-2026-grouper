@@ -219,6 +219,55 @@ Mutants (2026-12-17), one RTL change each:
 | legality checked every cycle | not caught: equivalent under the lane-hold rule |
 | stall on any lane, not just lane 0 | `NO_L0_ZERO_WAIT` |
 
+## UART: `uart/ahb_uart.sby`
+
+`ahb_uart` with the whole core below it (FIFOs, divider, TX/RX, synchroniser); `uart_rx` free.
+
+- AHB-Lite subordinate rules (ERRS/RECS of `ahb_lite_pc`) proven, `soc` and `generic` managers.
+- Writes to STATUS or RXDATA, a write to a full TX FIFO and a read of an empty RX FIFO get a two-cycle ERROR;
+  every other access is zero-wait OKAY.
+- CTRL holds what was written, per byte lane, from the reset values; an OKAY read of CTRL returns it.
+- Not checked: the FIFOs themselves. The error rules take "TX full" and "RX empty" from the DUT's own flags, and
+  TX/RX data are not compared; the block-level cocotb suites cover those.
+- Covers: a TX-full error, a CTRL read, a byte received over `uart_rx` and read back (depth 110: one frame at
+  the smallest divider is about 80 cycles).
+
+Mutants (19 Dec 2026), all caught in the base case: an empty RX read answered OKAY, CTRL low byte written
+from any lane, a one-cycle ERROR.
+
+## Clock-domain crossing: `cdc/apb_bridge_cdc.sby`
+
+Two things cross between `jtag_tck` and `clk_soc`: the DMI bus from the DTM to the debug module, through
+Hazard3's `hazard3_apb_async_bridge`, and `dmihardreset_req`, a `jtag_tck` flop that resets the `clk` side of the
+bridge and the debug module through `hazard3_reset_sync` (`hw/rtl/cpu_ss.sv`). This proves the bridge; the
+hard-reset path is not covered (see Limits). `hw/pd/checks/cdc.py` checks the netlist structurally (every capture flop
+is gated by the synchronised handshake); this proves the protocol.
+
+- Two clocks with no relation (`multiclock on`): either may rise on any solver step.
+- The synchronisers are replaced by `hazard3_sync_1bit_meta.v`, whose first stage may resolve to the old
+  value for one cycle after its input changes, as a metastable flop can.
+- Checked as invariants on every step: the crossing request register is stable while a transfer is
+  outstanding; the destination captures it only while the source holds its request; the response register
+  is idle while the source copies it; one destination transfer per source transfer, with the source's
+  fields; the source gets back the destination's answer.
+
+| task | mode | result |
+|---|---|---|
+| `prove` | prove (`abc pdr`) | **pass** (unbounded, about 2 min) |
+| `cover` | cover, depth 60 | all reached: two back-to-back transfers, an error response |
+| `bmc` | bmc, depth 12 | pass |
+
+Mutants (19 Dec 2026): the request dropped before the ack is caught at step 7, the response taken before the
+ack falls at step 17. Reloading the launch register mid-transfer is not caught, correctly: a legal APB source
+holds its fields, so the reload writes the same value.
+
+Limits: both domains start in their reset state and are not reset again (the multiclock model cannot apply an
+async reset between clock edges). That excludes `dmihardreset`: a debugger can reset the `clk` side alone while
+the `jtag_tck` side holds a request, and what the bridge does then (a repeated or lost transfer) is unproven. It
+is a recovery command that OpenOCD issues only after a DMI hang. The harness reads the design
+with yosys-slang so its hierarchical references (`dut.*`) resolve; with `read -formal` they become undriven
+wires and the checks are vacuous.
+
 ### HREADYOUT cone check: `hready_cone.sh`
 
 A structural companion to `NO_WDATA_PATH`: yosys walks the input cone of

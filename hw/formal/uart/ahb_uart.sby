@@ -1,0 +1,44 @@
+# Formal proof of ahb_uart with the full UART core: AHB-Lite protocol, the
+# error responses and the CTRL register.
+#
+#   sby -f hw/formal/uart/ahb_uart.sby            # every task
+#
+# soc      - manager restricted to what cpu_ss issues (single IDLE/NONSEQ)
+# generic  - any legal AHB-Lite manager
+# cover    - a TX-full error, an RX read with data, a CTRL read
+
+[tasks]
+soc
+generic
+cover
+
+[options]
+soc:     mode prove
+soc:     depth 8
+generic: mode prove
+generic: depth 8
+cover:   mode cover
+cover:   depth 110
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+soc:     read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div_prog.sv sync.sv uart_tx.sv uart_rx.sv uart.sv ahb_uart.sv ahb_lite_pc.sv ahb_uart_fv.sv --top ahb_uart_fv
+generic: read_slang -DFORMAL ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div_prog.sv sync.sv uart_tx.sv uart_rx.sv uart.sv ahb_uart.sv ahb_lite_pc.sv ahb_uart_fv.sv --top ahb_uart_fv
+cover:   read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv small_sync_fifo.sv shift_reg.sv downcounter.sv clk_div_prog.sv sync.sv uart_tx.sv uart_rx.sv uart.sv ahb_uart.sv ahb_lite_pc.sv ahb_uart_fv.sv --top ahb_uart_fv
+prep -top ahb_uart_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../rtl/common/small_sync_fifo.sv
+../../rtl/common/shift_reg.sv
+../../rtl/common/downcounter.sv
+../../rtl/common/clk_div_prog.sv
+../../rtl/common/sync.sv
+../../rtl/uart/uart_tx.sv
+../../rtl/uart/uart_rx.sv
+../../rtl/uart/uart.sv
+../../rtl/uart/ahb_uart.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+ahb_uart_fv.sv
