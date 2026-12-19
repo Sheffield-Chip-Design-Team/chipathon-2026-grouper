@@ -70,7 +70,37 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 
 ## Open
 
-None in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m_bugs.md` has the details):
+### UART: a TX flush can send `0x00`
+
+Found by the UART formal proof (`hw/formal/uart/`, cover `C_TX_FLUSH_ZERO`, 19 December); the RTL is taped out.
+The transmitter takes a byte from the TX FIFO when it leaves idle (`fifo_read`) and loads it into the shift
+register one bit time later, at the end of the start bit. `small_sync_fifo` clears its read register on a flush.
+So a `CTRL` write with `flush_tx_fifo` set in that bit time sends a `0x00` frame instead of the byte it had
+fetched. A flush at any other time only drops the queued bytes, as intended.
+
+`init_uart()` flushes both FIFOs. The boot ROM runs its own copy at reset, which is safe. A program the ROM
+starts calls the driver's copy while the ROM's last reply may still be leaving: if the host sends `\n`
+or `R` and then `B` before that reply has finished, the program can start with one stray `0x00` on `uart_tx`.
+Hosts should wait for each reply before sending the next command (`sw/scripts/load_fw.py` does). `init_uart()`
+(`sw/src/drivers/uart/uart.c`) now waits until STATUS shows `tx_empty` set and `tx_active` clear before it flushes
+(`tx_empty` alone is not enough: the FIFO is already empty while the fetched byte waits for its shift load), so
+programs built from 19 December are safe whatever the host does. The ROM has its own `init_uart()` and is unchanged.
+
+### JTAG: `dmihardreset` can repeat the interrupted DMI access
+
+Shown by the CDC proof's `hr_*` tasks (`hw/formal/cdc/`, cover `C_HR_DUP`, 19 December). Writing
+`dtmcs.dmihardreset` resets only the DTM's `clk` side of the DMI bridge (`rst_n_dmi` in `hw/rtl/cpu_ss.sv`);
+the debug module keeps its state. If an access was in flight, the `clk` side can run it a second time after the
+reset, and the `jtag_tck` side can finish it with a stale response. The debug spec allows this (the access is
+abandoned), and the proof shows the bridge is clean again once idle. A repeat does matter where a DMI write
+has a side effect: with `sbautoincrement` a repeated `sbdata0` write also writes the next word and a repeated
+read skips one; a repeated `command` write, or a `data0`/`progbuf` write with autoexec, runs the command twice.
+After a `dmihardreset`, a debugger should re-read `sbcs`/`sbaddress0` and `abstractcs` before going on. A busy response is normally cleared with `dmireset`, which only clears the sticky
+error and does not touch the bridge.
+
+### Fixed in the SPI master
+
+None other in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m_bugs.md` has the details):
 
 - SPIM-ISSUE-034/035/036: MOSI hold at `CLKDIV` 0, the mode-3 last edge at deselect, and CPHA=1 bits one edge
   early (found by `test_rp2040_wire_timing`, [`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003)).

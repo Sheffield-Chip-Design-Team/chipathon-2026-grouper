@@ -109,6 +109,11 @@ python3 -m serial.tools.miniterm /dev/ttyUSB0 19231
 Send a newline: it is echoed back. This proves the clock, the reset sequence, the CPU fetching from the ROM, the AHB
 fabric and the UART, all at once.
 
+Wait for each reply before sending the next command, and in particular before `B`: a program that starts while the
+ROM's last reply is still leaving can emit one stray `0x00` when it re-initialises the UART
+([known issues](../system/known-issues.md#uart-a-tx-flush-can-send-0x00)). `load_fw.py` already waits, and
+`init_uart()` in the driver now waits for the transmitter to go idle before it flushes.
+
 ### 4. ROM and RAM through the bootloader
 
 [The protocol](../software/bootloader.md) can read any address. Do these three checks:
@@ -245,7 +250,8 @@ git checkout -- sw/boot    # the build_bootloader hook rewrites the committed RO
 `run_chip_core_gl.py --jtag` runs the same debug operations on the gate-level netlist (`test_hazard3_gl.py`):
 zero-delay, or with `--sdf`. These run on the ROM bootloader, so no image is loaded at the ROM's 19200 baud. The
 operations are halt, a GPR read, a CSR read through the program buffer, system-bus access to both RAM banks and to
-GPIO, hart reset, ndmreset and dmihardreset.
+GPIO, hart reset, ndmreset and dmihardreset (with no DMI access in flight; for one in flight, see
+[known issues](../system/known-issues.md#jtag-dmihardreset-can-repeat-the-interrupted-dmi-access)).
 
 Hazard3's abstract commands reach GPRs only. CSRs such as `dpc` go through the program buffer (`Jtag.read_csr`). A
 CSR abstract command fails with `cmderr` 2 and leaves `data0` unchanged.
