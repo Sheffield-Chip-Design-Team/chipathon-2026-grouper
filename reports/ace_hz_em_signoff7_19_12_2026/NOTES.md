@@ -50,7 +50,9 @@ rules. Run on `final/gds` afterwards:
 - **Density** (`rule_decks/density.drc`): Metal4 15.3 %, Metal5 18.3 %, MetalTop 18.3 %, against a 30 % minimum.
   This is the same die-level item as #58, and fill is with the organisers.
 - **Antenna** (`rule_decks/antenna.drc`): 0.
-- **Latch-up:** not checkable here. The eight SRAMs in `final/gds` are geometry-identical, on every layer, to the
+- **Latch-up:** the fab rule is not checkable here. Our reading of LU.4 from the design manual
+  (`reports/fab_drc_lu4c_17_12_2026/scripts/lu4_manual.drc`, flat, whole die) gives 0 for LU.4a/b/c, but that
+  script did not reproduce the fab's markers on the old macro either. The eight SRAMs in `final/gds` are geometry-identical, on every layer, to the
   submodule's macro with the Nwell tap gap fix. Only the organisers' fab deck can confirm LU.4c is gone.
 
 The extra-OCV derate sweep (`hw/pd/checks/run_sta_derate.sh`) runs on `final/`; 5 % is the sign-off
