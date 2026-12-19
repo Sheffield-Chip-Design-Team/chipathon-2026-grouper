@@ -1,0 +1,64 @@
+# signoff7 review follow-up (19 Dec 2026)
+
+What was done about each item of the adversarial review of `ace_hz_em_signoff7`. The layout in `final/` is
+unchanged (GDS SHA-256 `1861aff2cf1d923eaf814698584de203f63d70db7a2bc9b3e793a12ae0741902`, local tag
+`tapeout/ace_hz_em_signoff7` on `61c4701`).
+
+## Timing constraints
+
+| Item | Result |
+|---|---|
+| `jtag_tck` and `qspi_sck` ideal at sign-off | `grouper_chip_core.sdc` now propagates every clock after the last `create_clock`. RCX STA on `final/odb` with every clock propagated: max_ss setup **+6.46 ns**, hold +1.68; nom_tt +23.94 / +0.70; min_ff +26.42 / **+0.28**. Same as sign-off: nothing was hidden. |
+| Derate in the SDC | `TIME_DERATING_CONSTRAINT / 100` was Tcl integer division: with the setting given as `5` (not `5.0`) the derate silently became 0 and setup read +11.47 ns. LibreLane passes `5.0`, so sign-off was right; the SDC now divides by `100.0`. |
+| QSPI SIO input delays (2–30 ns) | Derived from the `gf180mcu_fd_io__bi_t` liberty: max 13.8 (pad out, ss, 20 pF) + 1 + 7 (PSRAM tACLK) + 1 + 4.0 (pad in, ss) = 26.8 ns, under 30; min 2.3 + 1 + 0.9 = 4.2 ns, over 2. The values stand; the SDC comment gives the arithmetic. |
+
+## Electrical rule violations (max_ss)
+
+RCX STA counts 634 slew pins and 424 cap nets (LibreLane's report gave 751 / 423 across its own corners).
+Every violation is against the design guard (3 ns, 0.2 pF), not the library: no driver exceeds its liberty
+`max_capacitance` and no pin exceeds the library's 15.6 ns `max_transition`. Clock pins: worst 2.99 ns at the
+CLK of SRAM 2, 5 and 6, under the macro's 7.09 ns limit.
+
+An in-place ECO was tried (`librelane/classic/eco/drv_gap_eco.tcl`, `drv_gap_list.tcl`; three passes):
+
+| pass | change | route DRC | max_ss slew pins | setup / hold (max_ss) |
+|---|---|---|---|---|
+| a1 | 2 resizes, 92 repeaters | 23 | 454 | +6.42 / +1.68 |
+| a2 | without the 13 repeaters near those violations | 7 | 462 | +6.46 / +1.67 |
+| a3 | without 5 more | 9 | 460 | +6.45 / +1.67 |
+
+The die is at 87% placement utilisation and DPL cannot legalise around new cells (21k moves, DPL-0033), so the
+repeaters go only where a gap already exists, and the router does not converge. None of the three is a candidate.
+A clean fix means re-hardening with a lower `MAX_TRANSITION_CONSTRAINT`/max cap and repeating every sign-off check.
+That is not started: it replaces the layout.
+
+## Clock-domain crossing
+
+`hw/formal/cdc/apb_bridge_cdc.sby`: an unbounded proof (abc pdr, ~2 min) of `hazard3_apb_async_bridge`, the
+only `jtag_tck`/`clk` crossing, with unrelated clocks and synchronisers that may resolve late. All covers reached
+(two back-to-back transfers, an error response); two handshake mutants caught. The structural check
+(`hw/pd/checks/cdc.py`) on signoff7: 41 jtag→clk and 34 clk→jtag arcs, all handshake-qualified.
+OpenCDC and Tachyon CVC are not installed (see below).
+
+## Coverage and formal
+
+| Item | Result |
+|---|---|
+| `ram_ss` branch/expr 65% | The misses were in the vendor SRAM model (X-on-address branch). `vendor_cov.vlt` excludes it; `ram_ss.sv` is at 100% line, branch and toggle, and the floors are now 100. |
+| QSPI single legs 54–69% line | By design: each targets one part. Merged over all five legs: line 82.9%, branch 85.9%, expr 91.4%, toggle 58.8% (the aperture leg adds the whole fabric's toggles). The block-wide `ahb_qspi_directed` leg alone: 92.1 / 92.5 / 96.9 / 92.4. |
+| UART had no formal | `hw/formal/uart/ahb_uart.sby`: AHB-Lite subordinate rules, error responses, CTRL register, proven for both managers; covers include a byte received over `uart_rx`; three mutants caught. |
+
+## Reproducibility
+
+- The ECO chain that produced signoff7 is in `scripts/chain/` (copied from the git-ignored `build/pnr_em/`).
+  The scripts carry absolute paths of the machine they ran on.
+- Local tag `tapeout/ace_hz_em_signoff7` (not pushed).
+- `ip/gf180mcu_ocd_ip_sram` is pinned to `d112027`, which exists only on the fork branch
+  `TimothyJNewman/gf180mcu_ocd_ip_sram:fix/nwell-tap-gap-upstream`. If that branch is deleted the tree cannot be
+  rebuilt; tag it in the fork, or mirror the commit.
+
+## Not done here
+
+- Tachyon CVC: the Docker image in `~/Documents/EDAs/tools/cvc/` was never built; building it downloads Ubuntu and
+  its packages. OpenCDC is not installed.
+- Re-harden for slew/cap (above).
