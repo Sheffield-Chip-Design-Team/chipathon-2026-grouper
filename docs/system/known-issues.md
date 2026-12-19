@@ -86,6 +86,15 @@ Hosts should wait for each reply before sending the next command (`sw/scripts/lo
 (`tx_empty` alone is not enough: the FIFO is already empty while the fetched byte waits for its shift load), so
 programs built from 19 December are safe whatever the host does. The ROM has its own `init_uart()` and is unchanged.
 
+The RTL is not being changed for this (the re-harden keeps it), so firmware owns the workaround:
+
+- flush or reinitialise the UART only through the driver's `init_uart()`, never by writing `CTRL` with
+  `flush_tx_fifo` directly;
+- if an interrupt handler can queue TX data, disable interrupts around `init_uart()`, so no byte is queued
+  between its wait and its flush;
+- firmware cannot abort a frame in flight cleanly. `init_uart()` waits for the whole TX FIFO to drain, so it
+  sends every queued byte rather than dropping it; nothing in the firmware needs to drop pending output.
+
 ### JTAG: `dmihardreset` can repeat the interrupted DMI access
 
 Shown by the CDC proof's `hr_*` tasks (`hw/formal/cdc/`, cover `C_HR_DUP`, 19 December). Writing

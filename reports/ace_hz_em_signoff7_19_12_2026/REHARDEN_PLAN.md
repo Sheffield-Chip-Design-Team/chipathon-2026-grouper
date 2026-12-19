@@ -1,8 +1,12 @@
 # Re-harden plan after the Codex adversarial review (19 Dec 2026)
 
 The review ran against `main` on `work/qspi-tapeout` (`ace_hz_em_signoff7`, = `final/`). Its verdict was
-"needs attention". This page lists, for each finding, what has been done, what an RTL change would be, and
-what the re-harden has to do. **No RTL has been changed.** Every RTL item below waits for a team decision.
+"needs attention". This page lists, for each finding, what has been done and what the re-harden has to do.
+
+**The re-harden does not change the RTL** (decided 19 Dec 2026). It rebuilds the layout from the RTL
+already in `final/` (`hw/rtl` and `sw/boot` unchanged since `0fd0f71`, the same mask ROM image). The two RTL
+faults the review raised are handled in firmware and in the debug procedure instead, see "RTL: no changes"
+below. LEC of the new netlist is therefore against the same RTL as today's.
 
 ## Status per finding
 
@@ -13,61 +17,54 @@ what the re-harden has to do. **No RTL has been changed.** Every RTL item below 
 | 3 | Droop hold leaves out the capture requirement | `dyn_ir_hold.py` now re-reads each flop's hold/removal time at its drooped supply, and bounds the SRAM pins with a proxy; `dyn_ir_fit.py` makes the tables (it was only in a scratch folder). Still met at the measured droop, +0.20 ns, now set by SRAM `CEN` | hold margin on SRAM `CEN`/`WEN` paths; see "Physical" |
 | 4 | Full-SDF CVC runner passes with annotation errors | `run_cvc.sh` now fails on simulator exit status, any `FAIL`, any simulator error, any timing violation, a missing annotation summary, or any SDF diagnostic not in `sdf_allowlist.txt` with its exact count. New `badsdf` negative control (half an SDF must be rejected). The SRAM model copy gets the two missing `A[9]` `$setup` checks, so the 32 `A[9] SETUP` diagnostics are gone, not waived. Run on signoff7: zero-delay, max_ss and min_ff pass with exactly the 2 allowlisted `mux2_2` diagnostics and 0 timing violations (the new `A[9]` setup checks included); `neg` (376 violations) and `badsdf` (4 diagnostics) are both rejected | extend CVC beyond the ROM greeting (see "Verification") |
 | 5 | Manufacturing closure (density, latch-up) left to the organisers | – | stays with the organisers; see "Fab checks" |
-| 6 | UART TX flush can send `0x00` | documented; driver waits for `tx_empty && !tx_active` before `init_uart` reconfigures; formal model checks the FIFOs | RTL fix A below, if chosen |
-| 7 | `dmihardreset` can replay the interrupted DMI access | proved (`hr_prove`, unbounded) under TCK ≤ clk; documented; OpenOCD never issues it | RTL fix B below, if chosen |
+| 6 | UART TX flush can send `0x00` | documented; driver waits for `tx_empty && !tx_active` before `init_uart` reconfigures; formal model checks the FIFOs | none: handled in firmware (A below) |
+| 7 | `dmihardreset` can replay the interrupted DMI access | proved (`hr_prove`, unbounded) under TCK ≤ clk; documented; OpenOCD never issues it | none: handled in the debug procedure (B below) |
 
-## RTL changes for decision
+## RTL: no changes
 
-### A. UART: keep the accepted byte through a TX flush (recommended if any RTL is reopened)
+Neither fault needs RTL to be safe in use. Each is described with the fix that would apply if the RTL were ever
+reopened for another reason; neither is planned.
 
-**Problem.** `uart_tx` pops the FIFO at IDLE → START (`fifo_read`) and loads the shift register one bit time
-later, at START → DATA, from `small_sync_fifo.rdata`. A flush during the start bit clears `rdata`, so the
-frame that already started is sent as `0x00`. Firmware can avoid it (the driver now does); a careless
-application cannot.
+### A. UART TX flush sends `0x00`: handled in firmware
 
-**Fix, local to `hw/rtl/uart/uart_tx.sv`.** Capture `fifo_rdata` into a local 8-bit register in the cycle
-after `fifo_read` (when `rdata` is valid and before a flush can clear it), and load the shift register from
-that register instead of from `fifo_rdata`. `fifo_read` is already gated with `!flush_tx_fifo`, so a flush in
-the pop cycle itself still cancels cleanly.
+**Fault.** `uart_tx` pops the FIFO at IDLE → START and loads the shift register one bit time later from
+`small_sync_fifo.rdata`. A TX flush during the start bit clears `rdata`, so the frame already started is sent
+as `0x00`.
 
-- Size: 9 flops (8 data, 1 `fifo_read_q`), about 10 lines. Only the UART TX instance changes.
-- Not the alternative of removing the clear from `small_sync_fifo`: that changes all six FIFOs (UART, SPI
-  master, SPI slave; TX and RX), and the spi_s/spi_m reads of `rdata` after a flush would need re-proving.
-- Verification: the UART formal model (`hw/formal/uart`), whose `KNOWN_TX_FLUSH_ZERO` cover turns into an
-  assertion that the frame carries the popped byte; `ahb_uart_directed` and `ahb_uart_pyuvm`; LEC and GLS
-  after the re-harden as usual.
-- Risk: low. The mask ROM's bootloader is unaffected (it does not flush with a frame in flight).
+**Why firmware covers it.** Only software flushes, and only two places do:
 
-### B. JTAG: make `dmihardreset` cancel the in-flight DMI access (not recommended)
+- the mask ROM's `init_uart()` (`sw/boot/boot_uart.h`), once at reset, when the transmitter is idle and empty;
+- the driver's `init_uart()` (`sw/src/drivers/uart/uart.c`), which now waits for `tx_empty && !tx_active`
+  before it writes the control register (commit `4f8af53`; the GLS firmware images pass with it).
 
-**Problem.** `dtmcs.dmihardreset` resets the core-clock side of the APB bridge but not the JTAG side
-(`dmi_busy` stays set). An access in flight can then be repeated, or its response lost. The proof shows the
-bridge is safe whenever no access is in flight at the hard reset, with TCK no faster than the core clock.
+**Rules for firmware**, in `docs/system/known-issues.md`: flush or reinitialise the UART only through
+`init_uart()`; if an interrupt handler can queue TX data, disable interrupts around the wait and the flush.
+Firmware cannot abort a frame in flight cleanly; nothing needs to.
 
-**Fix.** Reset the JTAG-side request toggle and `dmi_busy` in the same TCK cycle as `dmihardreset_req`, and
-hold the core side in reset until the JTAG side's toggle is seen settled.
+*If the RTL were reopened:* capture `fifo_rdata` into a local register in `uart_tx.sv` the cycle after the pop
+and load the shift register from it (9 flops), not a change to the shared `small_sync_fifo`.
 
-- Size: Hazard3 vendor RTL (`hazard3_jtag_dtm_core`, `hazard3_apb_async_bridge`), about 20 lines across two
-  clock domains, with a new reset-crossing to prove.
-- Risk: higher than the problem. OpenOCD 0.12 never issues `dmihardreset` (it uses `dmireset`), the
-  bring-up guide says not to, and the existing proof covers the safe use. Recommendation: leave the RTL and
-  keep the documented restriction.
+### B. `dmihardreset` can repeat the interrupted DMI access: handled in the debug procedure
 
-### C. Area headroom (only if the re-harden cannot close at 87 % utilisation)
+**Fault.** `dtmcs.dmihardreset` resets the core-clock side of the JTAG-to-core bridge but not the JTAG side, so
+an access in flight can be repeated or its response lost.
 
-The re-harden needs free sites for repair buffers (finding 1). The slot is fixed at 1620 × 1620 µm, so space
-can only come from area. Candidates, in order of how little they change the chip; each needs a synthesis-only
-run to measure before deciding:
+**Why the procedure covers it.** This is between the debug probe and the debug module; CPU firmware is not
+involved. The bridge is proved safe (`hr_prove`, unbounded) when TCK is no faster than the core clock and no
+access is in flight. `grouper.cfg` and the bring-up guide say: keep TCK at or below the core clock, recover
+with `dmireset` (what OpenOCD 0.12 uses; it never issues `dmihardreset`), and after any hard reset re-read
+`sbcs`, `sbaddress0` and `abstractcs` before continuing.
 
-| candidate | what changes | software impact |
-|---|---|---|
-| Hazard3 `BREAKPOINT_TRIGGERS` 2 → 1 | one hardware breakpoint instead of two | debugger only |
-| Hazard3 `CSR_COUNTER` 1 → 0 | no `mcycle`/`minstret` | firmware timing code and `start_irq_rv32e.S` use them; needs changes |
-| none | – | – |
+*If the RTL were reopened:* reset the JTAG-side request toggle and `dmi_busy` together with the core side, in
+Hazard3's DTM and bridge, with a new reset crossing to prove. Not recommended even then.
 
-Standard-cell area today: 881 k µm², of which Hazard3 is 351 k (40 %) and unnamed repair/CTS buffers 198 k
-(22 %). Most of the repair area is what the tighter limits will add to, so freeing 3-5 % of the core matters
-more than any single block.
+### Area
+
+The re-harden needs free sites for repair buffers (finding 1), and the slot is fixed at 1620 × 1620 µm. With
+the RTL fixed, the room has to come from the physical side: the density sweep and repair settings under
+"Physical". Standard-cell area today is 881 k µm², of which unnamed repair/CTS buffers are 198 k (22 %), so
+how repair is constrained matters more than any one block. If the layout cannot close at all, removing
+hardware (for example one of Hazard3's two breakpoints) would be a new team decision, not part of this plan.
 
 ## Physical (re-harden)
 
@@ -80,7 +77,7 @@ more than any single block.
      sinks;
    - gate the flow on zero pins beyond the characterised tables at max_ss (a script reading the RCX STA, not the
      LibreLane counts).
-2. **Headroom.** Sweep `PL_TARGET_DENSITY_PCT` 64-68 with the limits above before any RTL area change. The
+2. **Headroom.** Sweep `PL_TARGET_DENSITY_PCT` 64-68 with the limits above. The
    0.2 pF CTS cap tried on `ace_hz_qspi3` added 114 buffers and failed to legalise at 87 %; it needs room.
 3. **Hold margin on SRAM enables.** The droop check now puts SRAM `CEN` (`gen_sram[5]`, +0.30 ns sign-off,
    +0.20 ns under droop) as the tightest hold path. Ask for a min_ff hold target that leaves those paths
