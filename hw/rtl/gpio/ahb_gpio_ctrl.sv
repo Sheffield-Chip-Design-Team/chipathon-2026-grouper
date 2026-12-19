@@ -12,7 +12,10 @@ module ahb_gpio_ctrl #(
   // input buffer off. The non-zero defaults existed only to reach the SPI
   // slave's debug port without firmware; debug is now on dedicated JTAG pins.
   parameter logic [NUM_GPIO-1:0] RESET_ALTSEL = '0,
-  parameter logic [NUM_GPIO-1:0] RESET_IE     = '0
+  parameter logic [NUM_GPIO-1:0] RESET_IE     = '0,
+  // Pads with an edge interrupt. The others have no interrupt flops: their bits
+  // in the GPIO_IRQ_* registers read 0 and ignore writes.
+  parameter logic [NUM_GPIO-1:0] IRQ_PADS     = NUM_GPIO'(32'h000F_0000)
 ) (
   input logic                   HCLK,
   input logic                   HRESETn,
@@ -53,14 +56,17 @@ module ahb_gpio_ctrl #(
   output logic [NUM_GPIO-1:0]   gpio_pu,          // GPIO_PU
   output logic [NUM_GPIO-1:0]   gpio_pd,          // GPIO_PD
   output logic [NUM_GPIO-1:0]   gpio_cs,          // GPIO_CS
-  output logic [NUM_GPIO-1:0]   gpio_sl           // GPIO_SL
+  output logic [NUM_GPIO-1:0]   gpio_sl,          // GPIO_SL
+
+  // Level: some pad has its event flag and its enable set
+  output logic                  irq
 );
 
   import ahb3lite_pkg::*;
   
   // ---- Register Block ------------------------------------------------------
   // Decoded from HADDR[5:2] - 16 word slots in the 4 KiB window at
-  // 0x8000_4000. Offsets 0x2C-0x3C are reserved: reads return 0, writes ERROR.
+  // 0x8000_4000. Offsets 0x38-0x3C are reserved: reads return 0, writes ERROR.
   
   localparam bit [3:0] REG_OUT        = 4'h0;  // 0x00 RW  output data
   localparam bit [3:0] REG_IN         = 4'h1;  // 0x04 RO  live pad value
@@ -73,7 +79,10 @@ module ahb_gpio_ctrl #(
   localparam bit [3:0] REG_PD         = 4'h8;  // 0x20 RW  pull-down
   localparam bit [3:0] REG_CS         = 4'h9;  // 0x24 RW  input type
   localparam bit [3:0] REG_SL         = 4'hA;  // 0x28 RW  slew rate
-  localparam bit [3:0] REG_LAST_VALID = REG_SL;
+  localparam bit [3:0] REG_IRQ_EN     = 4'hB;  // 0x2C RW  edge interrupt enable
+  localparam bit [3:0] REG_IRQ_POL    = 4'hC;  // 0x30 RW  0 = rising, 1 = falling
+  localparam bit [3:0] REG_IRQ_STATUS = 4'hD;  // 0x34 W1C edge seen
+  localparam bit [3:0] REG_LAST_VALID = REG_IRQ_STATUS;
 
   localparam int NUM_BYTES = DATA_WIDTH / 8;
 
@@ -92,6 +101,12 @@ module ahb_gpio_ctrl #(
   logic [NUM_GPIO-1:0] pd_r;          // GPIO_PD
   logic [NUM_GPIO-1:0] cs_r;          // GPIO_CS
   logic [NUM_GPIO-1:0] sl_r;          // GPIO_SL
+  logic [NUM_GPIO-1:0] irq_en_r;      // GPIO_IRQ_EN
+  logic [NUM_GPIO-1:0] irq_pol_r;     // GPIO_IRQ_POL
+  logic [NUM_GPIO-1:0] irq_status_r;  // GPIO_IRQ_STATUS
+  logic [NUM_GPIO-1:0] irq_clear;
+  logic [NUM_GPIO-1:0] in_prev_r;     // last cycle's pad value
+  logic [NUM_GPIO-1:0] irq_edge;
 
   // AHB control signals 
   logic                 access;
@@ -186,6 +201,8 @@ module ahb_gpio_ctrl #(
       pd_r        <= '0;
       cs_r        <= '0;
       sl_r        <= '0;
+      irq_en_r    <= '0;
+      irq_pol_r   <= '0;
     end else if (write_enable && !invalid_access) begin
       case (word_address_r)
         REG_OUT:       out_r       <= merge_ro(out_r);
@@ -198,10 +215,33 @@ module ahb_gpio_ctrl #(
         REG_PD:        pd_r        <= merge(pd_r);
         REG_CS:        cs_r        <= merge(cs_r);
         REG_SL:        sl_r        <= merge(sl_r);
-        default: begin end   // REG_IN and reserved - rejected above
+        REG_IRQ_EN:    irq_en_r    <= merge(irq_en_r)  & IRQ_PADS;
+        REG_IRQ_POL:   irq_pol_r   <= merge(irq_pol_r) & IRQ_PADS;
+        default: begin end   // IRQ_STATUS is below; REG_IN and reserved - rejected above
       endcase
     end
   end
+
+  // ---- Edge interrupts ---------------------------------------------------
+  // The flags record whatever GPIO_IRQ_EN says, so firmware can also poll them.
+  // Both samples go through the same polarity, so changing GPIO_IRQ_POL is not
+  // itself an edge; turning a pad's GPIO_IE on can be, so clear the flag after.
+  assign irq_edge  = IRQ_PADS & (mux_io_i ^ irq_pol_r) & ~(in_prev_r ^ irq_pol_r);
+  assign irq_clear = (write_enable && (word_address_r == REG_IRQ_STATUS)) ? (wdata & wmask) : '0;
+
+  always_ff @(posedge HCLK, negedge HRESETn) begin
+    if (~HRESETn) begin
+      in_prev_r    <= '0;
+      irq_status_r <= '0;
+    end else begin
+      in_prev_r    <= mux_io_i & IRQ_PADS;
+      // A new edge wins. The mask is for synthesis: it cannot see that the other
+      // pads' flags never set, and keeps 16 dead flops without it.
+      irq_status_r <= ((irq_status_r & ~irq_clear) | irq_edge) & IRQ_PADS;
+    end
+  end
+
+  assign irq = |(irq_status_r & irq_en_r);
 
   // ---- Read Logic ------------------------------------------------------
   always_comb begin
@@ -221,6 +261,9 @@ module ahb_gpio_ctrl #(
         REG_PD:        HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, pd_r};
         REG_CS:        HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, cs_r};
         REG_SL:        HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, sl_r};
+        REG_IRQ_EN:     HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, irq_en_r};
+        REG_IRQ_POL:    HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, irq_pol_r};
+        REG_IRQ_STATUS: HRDATA = {{(DATA_WIDTH-NUM_GPIO){1'b0}}, irq_status_r};
         default:       HRDATA = '0;   // reserved - reads zero, does not error
       endcase
   end

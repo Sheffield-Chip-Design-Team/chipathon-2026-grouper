@@ -1,0 +1,38 @@
+# Formal proof of ahb_spi_s_regs: AHB-Lite protocol + behaviour on the wire.
+#
+#   sby -f hw/formal/spi_s/ahb_spi_s_regs.sby            # every task
+#   sby -f hw/formal/spi_s/ahb_spi_s_regs.sby soc        # one task
+#
+# soc      - the manager is restricted to what cpu_ss issues (single
+#            IDLE/NONSEQ transfers).
+# generic  - any legal AHB-Lite manager (bursts, BUSY, locked transfers).
+# cover    - every event, the interrupt and an OUTBOX read reached through a
+#            real transaction on the wire (cpu_ss manager).
+
+[tasks]
+soc
+generic
+cover
+
+[options]
+soc: mode prove
+soc: depth 12
+generic: mode prove
+generic: depth 12
+cover: mode cover
+cover: depth 80
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+soc:      read_slang -DFORMAL -DCPU_SS_MANAGER ahb3lite_pkg.sv ahb_spi_s_regs.sv ahb_lite_pc.sv ahb_spi_s_regs_fv.sv --top ahb_spi_s_regs_fv
+generic:  read_slang -DFORMAL ahb3lite_pkg.sv ahb_spi_s_regs.sv ahb_lite_pc.sv ahb_spi_s_regs_fv.sv --top ahb_spi_s_regs_fv
+cover:    read_slang -DFORMAL -DFV_COVER -DCPU_SS_MANAGER ahb3lite_pkg.sv ahb_spi_s_regs.sv ahb_lite_pc.sv ahb_spi_s_regs_fv.sv --top ahb_spi_s_regs_fv
+prep -top ahb_spi_s_regs_fv
+
+[files]
+../../rtl/ahb3lite/ahb3lite_pkg.sv
+../../rtl/spi_s/ahb_spi_s_regs.sv
+../ahb_lite_pc/ahb_lite_pc.sv
+ahb_spi_s_regs_fv.sv

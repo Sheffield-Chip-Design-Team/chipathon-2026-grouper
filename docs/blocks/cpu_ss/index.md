@@ -14,7 +14,7 @@ flowchart LR
   JTAG([jtag_tck/tms/tdi/tdo]) --> DTM[hazard3_jtag_dtm<br/>IDCODE 0x67]
   DTM -- DMI --> DM[hazard3_dm<br/>halt, resume, abstract cmds, SBA]
   DM -- dbg_* / sbus --> CPU[hazard3_cpu_1port<br/>RV32EMC + Xh3irq]
-  IRQ([irq 1:0 from UART]) --> CPU
+  IRQ([irq 6:0 from the peripherals]) --> CPU
   CPU -- "AHB (c_h*)" --> DEC{address decode}
   DEC -- "bank ? 0x4… : 0x0…" --> ROM[rom_ss]
   DEC -- "bank ? 0x0… : 0x4…" --> RAM[ram_ss]
@@ -98,8 +98,24 @@ swallowed fetch is simply lost with the old CPU state; the restarted CPU fetches
 
 ## Interrupts
 
-`irq[0]` (UART RX data pending) and `irq[1]` (UART RX error pending) are level inputs to Hazard3's external interrupt
-controller (Xh3irq). Firmware enables each through `meiea` (`set_irq_mask()`); traps enter
+Seven level inputs to Hazard3's external interrupt controller (Xh3irq):
+
+| `irq` | Source | The source's own enable |
+| --- | --- | --- |
+| 0 | UART RX data pending | — |
+| 1 | UART RX error pending | — |
+| 2 | [SPI slave](../spi_s/index.md) event | `IRQ_EN` |
+| 3 | SPI master done or error | `CTRL.IE_*` and `IRQ_EN` |
+| 4 | QSPI done or error | `CTRL.IE_*` |
+| 5 | GPIO edge on pads 16–19 | `GPIO_IRQ_EN` |
+| 6 | UART TX FIFO empty (true whenever the UART is idle) | — |
+
+Firmware enables each through `meiea` (`set_irq_mask()`), which resets to 0, so nothing interrupts until it does. To
+mask or unmask a few sources and leave the rest, use `irq_mask_bits()` / `irq_unmask_bits()` rather than
+`set_irq_mask(irq_mask | x)`: the default handler of a source with none of its own masks that source, and a copy of
+`irq_mask` read before it did would undo that. The UART handler checks every `STATUS` read for errors while it drains
+the RX FIFO, because reading `STATUS` clears them.
+There are no priority levels and no nesting: of the enabled sources waiting, the lowest number is served first. Traps enter
 `sw/src/irq_vec_rv32e.S`. There is no timer interrupt. Performance counters come out of reset stopped, and
 `start_irq_rv32e.S` clears `mcountinhibit`.
 

@@ -45,7 +45,11 @@ module ahb_gpio_ctrl_fv (
   // Register word offsets (sw/src/drivers/gpio/gpio.h).
   localparam logic [3:0] R_OUT = 4'h0, R_IN = 4'h1, R_OE = 4'h2, R_ALTSEL = 4'h3,
                          R_RO_MASK = 4'h4, R_SYNC_EN_N = 4'h5, R_IE = 4'h6,
-                         R_PU = 4'h7, R_PD = 4'h8, R_CS = 4'h9, R_SL = 4'hA;
+                         R_PU = 4'h7, R_PD = 4'h8, R_CS = 4'h9, R_SL = 4'hA,
+                         R_IRQ_EN = 4'hB, R_IRQ_POL = 4'hC, R_IRQ_STATUS = 4'hD;
+
+  // Pads with an edge interrupt; the other bits of R_IRQ_* read 0.
+  localparam logic [NUM_GPIO-1:0] IRQ_PADS = 20'hF_0000;
 
   // ---- DUT -----------------------------------------------------------------
 
@@ -53,6 +57,7 @@ module ahb_gpio_ctrl_fv (
   wire        HREADYOUT, HRESP;
   wire [NUM_GPIO-1:0] mux_io_o, mux_alt_sel, gpio_oe, gpio_sync_en_n, gpio_ie,
               gpio_pu, gpio_pd, gpio_cs, gpio_sl;
+  wire irq;
 
   ahb_gpio_ctrl #(.NUM_GPIO(NUM_GPIO)) dut (
     .HCLK, .HRESETn,
@@ -60,7 +65,8 @@ module ahb_gpio_ctrl_fv (
     .HRDATA, .HREADYOUT, .HRESP,
     .HREADYIN, .HSEL,
     .mux_io_i, .mux_io_o, .mux_alt_sel,
-    .gpio_oe, .gpio_sync_en_n, .gpio_ie, .gpio_pu, .gpio_pd, .gpio_cs, .gpio_sl
+    .gpio_oe, .gpio_sync_en_n, .gpio_ie, .gpio_pu, .gpio_pd, .gpio_cs, .gpio_sl,
+    .irq
   );
 
   // ---- Environment ---------------------------------------------------------
@@ -119,10 +125,10 @@ module ahb_gpio_ctrl_fv (
   logic        m_dp_err;      // this write must be refused with ERROR
 
   logic [NUM_GPIO-1:0] m_out, m_oe, m_altsel, m_ro_mask, m_sync_en_n, m_ie,
-               m_pu, m_pd, m_cs, m_sl;
+               m_pu, m_pd, m_cs, m_sl, m_irq_en, m_irq_pol, m_irq_status, m_prev;
 
-  // Only offsets 0x00-0x28 exist; 0x04 (GPIO_IN) is read-only.
-  wire m_dp_reserved = m_dp_reg > R_SL;
+  // Only offsets 0x00-0x34 exist; 0x04 (GPIO_IN) is read-only.
+  wire m_dp_reserved = m_dp_reg > R_IRQ_STATUS;
 
   function automatic logic [NUM_GPIO-1:0] merged(input logic [NUM_GPIO-1:0] old_val);
     return (HWDATA[NUM_GPIO-1:0] & m_dp_mask) | (old_val & ~m_dp_mask);
@@ -134,6 +140,7 @@ module ahb_gpio_ctrl_fv (
       m_out       <= '0;  m_oe <= '0;  m_altsel <= EXP_RESET_ALTSEL;
       m_ro_mask   <= '0;  m_sync_en_n <= '0;  m_ie <= EXP_RESET_IE;
       m_pu        <= '0;  m_pd <= '0;  m_cs <= '0;  m_sl <= '0;
+      m_irq_en    <= '0;  m_irq_pol <= '0;  m_irq_status <= '0;  m_prev <= '0;
     end else begin
       // A write takes effect as its data phase completes without ERROR.
       if (m_dp && m_dp_write && !m_dp_err && HREADYIN) begin
@@ -149,16 +156,28 @@ module ahb_gpio_ctrl_fv (
           R_PD:        m_pd        <= merged(m_pd);
           R_CS:        m_cs        <= merged(m_cs);
           R_SL:        m_sl        <= merged(m_sl);
+          R_IRQ_EN:    m_irq_en    <= merged(m_irq_en)  & IRQ_PADS;
+          R_IRQ_POL:   m_irq_pol   <= merged(m_irq_pol) & IRQ_PADS;
           default: ;
         endcase
       end
+
+      // A pad's flag: set by its chosen edge, else cleared by writing 1.
+      m_prev <= mux_io_i & IRQ_PADS;
+      for (int p = 0; p < NUM_GPIO; p++)
+        if (IRQ_PADS[p]) begin
+          if (m_irq_pol[p] ? (m_prev[p] && !mux_io_i[p]) : (!m_prev[p] && mux_io_i[p]))
+            m_irq_status[p] <= 1'b1;
+          else if (m_dp && m_dp_write && m_dp_reg == R_IRQ_STATUS && m_dp_mask[p] && HWDATA[p])
+            m_irq_status[p] <= 1'b0;
+        end
 
       if (HREADYIN) begin
         m_dp       <= HSEL && HTRANS[1];
         m_dp_write <= HWRITE;
         m_dp_reg   <= HADDR[5:2];
         m_dp_mask  <= pad_mask(HADDR[1:0], HSIZE);
-        m_dp_err   <= HWRITE && (HADDR[5:2] == R_IN || HADDR[5:2] > R_SL);
+        m_dp_err   <= HWRITE && (HADDR[5:2] == R_IN || HADDR[5:2] > R_IRQ_STATUS);
       end
     end
   end
@@ -178,6 +197,9 @@ module ahb_gpio_ctrl_fv (
       R_PD:        m_rdata = m_pd;
       R_CS:        m_rdata = m_cs;
       R_SL:        m_rdata = m_sl;
+      R_IRQ_EN:     m_rdata = m_irq_en;
+      R_IRQ_POL:    m_rdata = m_irq_pol;
+      R_IRQ_STATUS: m_rdata = m_irq_status;
       default:     m_rdata = '0;          // reserved offsets read zero
     endcase
   end
@@ -197,10 +219,20 @@ module ahb_gpio_ctrl_fv (
     GPIO_CS_REG:     assert (gpio_cs        == m_cs);
     GPIO_SL_REG:     assert (gpio_sl        == m_sl);
 
+    // The interrupt is exactly "some enabled flag is set", so it is off until
+    // firmware enables a pad: m_irq_en resets to 0 and only a write sets it.
+    GPIO_IRQ:        assert (irq == |(m_irq_status & m_irq_en));
+    GPIO_IRQ_OFF:    assert (m_irq_en != '0 || !irq);
+
     // Induction invariants: tie the model to state the DUT only exposes
     // through reads, so k-induction cannot start from a state where the two
     // silently disagree. They are true by construction in a reachable state.
     INV_RO_MASK:     assert (dut.ro_mask_r == m_ro_mask);
+    INV_IRQ_EN:      assert (dut.irq_en_r == m_irq_en);
+    INV_IRQ_POL:     assert (dut.irq_pol_r == m_irq_pol);
+    INV_IRQ_STATUS:  assert (dut.irq_status_r == m_irq_status);
+    INV_IRQ_PREV:    assert (dut.in_prev_r == m_prev);
+    INV_IRQ_PADS:    assert (((m_irq_en | m_irq_pol | m_irq_status | m_prev) & ~IRQ_PADS) == '0);
     INV_WRITE_EN:    assert (dut.write_enable  == (m_dp &&  m_dp_write));
     INV_READ_EN:     assert (dut.read_enable_r == (m_dp && !m_dp_write));
     if (m_dp) begin

@@ -20,8 +20,10 @@ earlier one.
 | JTAG adapter, for example an FT2232H | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
 | Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
+| Later: jumpers for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
+| Later: an external SPI host (another board) | SS `gpio_0`, SCK `gpio_1`, MOSI `gpio_2`, MISO `gpio_3`, ATTN `gpio_15` | Mode 0, `SCK` ≤ f<sub>clk</sub>/10; timing in [the SPI slave page](../blocks/spi_s/index.md). |
 | Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
-| Bench supply with a current readout | `VDD`, `VSS` | |
+| Bench supply with a current readout | `VDD`, `VSS` |  |
 
 Every GPIO register resets to 0, so after reset every GPIO pad has its output and its input buffer off. Nothing drives
 the GPIO pads until firmware enables them. So fit pull-ups on the QSPI chip selects, `gpio_9` and `gpio_10`: the
@@ -36,9 +38,9 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 | f<sub>clk</sub> | Baud to set on the host | Notes |
 | --- | --- | --- |
 | 10 MHz | 19231 | Sign-off frequency. Most adapters accept 19200 (0.16% off). |
-| 9.8304 MHz | 18905 | Crystal value |
-| 8 MHz | 15385 | First fallback |
-| 4 MHz | 7692 | |
+| 9.8304 MHz | 18905 | Crystal value. PSRAM within tCEM (needs ≥ 8.5 MHz). |
+| 8 MHz | 15385 | First fallback. PSRAM tests out of spec (tCEM). |
+| 4 MHz | 7692 |  |
 | 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
 
 - **Setup.** 10 MHz is the limit at the slow corner (125 °C, 3.0 V), with +0.155 ns of slack and sign-off's ±5%
@@ -47,6 +49,10 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 - **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner,
   and at the fast corner it fails only with an extra 10% derate. If a chip misbehaves the same way at every frequency,
   suspect hold (or a fault) rather than setup.
+- **PSRAM.** The QSPI controller holds the PSRAM's CE# low for up to 68 clocks. The APS6404L allows 8 µs (tCEM), so
+  that is met at 8.5 MHz and above. Below 8.5 MHz a PSRAM test can pass and still be out of spec. Treat QSPI PSRAM results
+  at a slower clock as a connectivity check only ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules)). The SPI
+  master on pads 4–7 exceeds tCEM at any clock (single-bit, so every transfer with data takes at least 8 µs).
 - **JTAG.** Keep TCK at or below f<sub>clk</sub>/10. `grouper.cfg` uses 1 MHz; lower it with the clock
   (`-c "set ::GROUPER_TCK_KHZ 400"` before `-f grouper.cfg`). Never go above 10 MHz, whatever the core clock:
   sign-off timed `jtag_tck` as a 100 ns clock.
@@ -155,6 +161,9 @@ The program is 120 bytes. It uses no stack and no data, only the UART and the GP
   - `gpio_19` blinks an LED at about 0.3 Hz.
 - It echoes every byte it receives.
 
+Because it drives every pad, run it with nothing driving a GPIO pad: no SPI host on pads 0–3 and 15, no jumpers between
+pads, and devices on pads 4–14 only if they tolerate their inputs toggling.
+
 A wrong `gpio_0` frequency means the clock reaching the core is not the clock you think it is.
 
 ### 7. Firmware tests
@@ -166,9 +175,13 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 2. `uart_echo`, `uart_irq` (interrupts)
 3. `gpio_regs`; `gpio_echo` (loop `gpio_n` to `gpio_m` on the board)
 4. `stdlib_*`, `fibonnaci` (the M extension)
-5. `spi_m` (PSRAM on pads 4–7)
-6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14). On a build with the QSPI memory window (`work/qspi-tapeout`), then
+5. `spi_m` (PSRAM on pads 4–7; over tCEM at any clock, see [Clock and baud](#clock-and-baud))
+6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14; at 8.5 MHz or above for an in-spec result). On a build with the QSPI memory window (`work/qspi-tapeout`), then
    `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
+7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave jumpers fitted.
+   When `irq_sources` prints `irq_sources: send`, send `A`, then a byte with a frame error (a break, or `U` at a slower
+   baud), then pull `gpio_17` high, in that order and at your own pace (the test waits for `gpio_17` with no timeout):
+   it needs a UART byte, a UART error and a GPIO edge from outside.
 
 ## When a step fails
 

@@ -145,6 +145,10 @@ GPIO_ECHO_COUNT = 64
 # so a chatty test is dominated by UART time, not by the CPU.
 SIM_TIMEOUT_MS = 200
 
+# GRPR-SPIS-114: clocks from SS rising at the pad to MISO released: the 2-flop
+# synchroniser, plus the edge a change may just miss. In simulation it is 2.
+MISO_RELEASE_CLKS = 3
+
 # How long to wait for a freshly bank-switched image to report itself. Much
 # shorter than SIM_TIMEOUT_MS: by this point the UART is running at the fast
 # simulation baud and the image only has to reach its first print, so anything
@@ -1795,9 +1799,9 @@ async def drive_bus_fault(dut, uart):
     await expect_test_result(uart, "bus_fault")
     errors = dut._fabric_errors.errors
     got = [(a, w) for a, w, _ in errors]
-    assert got == [(0x8000_7000, 0), (0x8000_8000, 1)], (
+    assert got == [(0x8000_2000, 0), (0x8000_8000, 1)], (
         f"ERROR responses at {[(hex(a), w) for a, w in got]}, expected a read of "
-        f"0x80007000 and a write of 0x80008000"
+        f"0x80002000 and a write of 0x80008000"
     )
     for addr, write, cycles in errors:
         shape = [(r, e) for r, e, _ in cycles]
@@ -1861,6 +1865,54 @@ async def drive_gpio_sync(dut, pads, uart):
     await expect_test_result(uart, "gpio_sync")
 
 
+async def loop_spi(dut, pads):
+    """Wire the chip's SPI master pads to its own SPI slave pads, and ATTN to a
+    GPIO interrupt pad: 4-6 -> 0-2, 3 -> 7, 15 -> 16. Undriven lines read 1."""
+    wires = ((4, 0), (5, 1), (6, 2), (3, 7), (15, 16))
+    ss_was, since_ss, worst = 1, None, None
+    while True:
+        await RisingEdge(dut.clk)
+        out, oe = int(dut.gpio_out.value), int(dut.gpio_oe.value)
+        # GRPR-SPIS-114: from SS rising on the chip's pad 0 input to pad 3
+        # (MISO) no longer driven, through the real synchroniser and pad mux.
+        ss = int(dut.gpio_in.value) & 1
+        if since_ss is not None:
+            since_ss += 1
+            if not (oe >> 3) & 1:
+                assert since_ss <= MISO_RELEASE_CLKS, (
+                    f"MISO released {since_ss} clocks after SS rose (limit {MISO_RELEASE_CLKS})")
+                if worst is None or since_ss > worst:
+                    worst = since_ss
+                    dut._log.info("SPI slave released MISO %d clocks after SS rose", worst)
+                since_ss = None
+            elif since_ss > MISO_RELEASE_CLKS:
+                raise AssertionError(f"MISO still driven {since_ss} clocks after SS rose")
+        if ss and not ss_was and (oe >> 3) & 1:
+            since_ss = 0
+        ss_was = ss
+        for src, dst in wires:
+            level = (out >> src) & 1 if (oe >> src) & 1 else 1
+            pads.set_pads(level << dst, 1 << dst)
+
+
+async def drive_irq_sources(dut, pads, uart):
+    """sw/tests/test_irq_sources.c: raise the UART events, then say so on pad 17.
+
+    The firmware cannot look for itself: reading the UART's STATUS would clear
+    the error flag under test.
+    """
+    cocotb.start_soon(loop_spi(dut, pads))
+    await uart.wait_for("irq_sources: send")
+    await uart_rx_send(dut, "A")
+    for bit in (0, 1, 0, 1, 0, 1, 0, 1, 0, 0):      # 'U' with its stop bit low
+        dut.uart_rx.value = bit
+        await Timer(RX_BIT_PS, unit="ps")
+    dut.uart_rx.value = 1
+    await Timer(2 * RX_BIT_PS, unit="ps")
+    pads.set_pads(1 << 17, 1 << 17)
+    await expect_test_result(uart, "irq_sources")
+
+
 async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
     """Score whatever image is running now.
 
@@ -1900,6 +1952,11 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_bus_fault(dut, uart)
     elif FW_TEST == "gpio_sync":
         await drive_gpio_sync(dut, pads, uart)
+    elif FW_TEST == "irq_sources":
+        await drive_irq_sources(dut, pads, uart)
+    elif FW_TEST == "spi_s_loop":
+        cocotb.start_soon(loop_spi(dut, pads))
+        await expect_test_result(uart, "spi_s_loop")
     else:
         await expect_test_result(uart, FW_TEST or "firmware", timeout_ms=timeout_ms)
 

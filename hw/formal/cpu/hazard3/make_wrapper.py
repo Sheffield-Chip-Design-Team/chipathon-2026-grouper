@@ -8,7 +8,7 @@ for its own reference configuration: RV32I + Zb*/Zcb/Zifencei, no debug, one
 IRQ, fast multiplier. GrouperSoC builds a different CPU (hw/rtl/cpu_ss.sv):
 
     EXTENSION_E=1  no Zb*/Zcb/Zifencei/Xh3bextm  EXTENSION_XH3IRQ=1
-    DEBUG_SUPPORT=1  BREAKPOINT_TRIGGERS=2  NUM_IRQS=2
+    DEBUG_SUPPORT=1  BREAKPOINT_TRIGGERS=2  NUM_IRQS=7
     MUL_FAST/MULH_FAST=0  MULDIV_UNROLL=1  (Hazard3 defaults)
 
 This copies the upstream wrapper and rewrites its parameter list to those
@@ -46,7 +46,7 @@ PARAMS = {
     "EXTENSION_XH3BEXTM": "0",
     "EXTENSION_XH3IRQ": "1",
     "DEBUG_SUPPORT": "1",
-    "NUM_IRQS": "2",
+    "NUM_IRQS": "7",
     "MUL_FAST": "0",
     "MULH_FAST": "0",
     "MULDIV_UNROLL": "1",
@@ -67,9 +67,9 @@ for name, val in PARAMS.items():
 text = sub_once(r"^(\s*)(\.DEBUG_SUPPORT\s*\(1\),.*)$",
                 r"\1\2\n\1.BREAKPOINT_TRIGGERS (2),", text, "BREAKPOINT_TRIGGERS")
 
-# Two IRQ inputs.
+# Seven IRQ inputs.
 text = sub_once(r"^\(\* keep \*\) `rvformal_rand_reg irq;",
-                "(* keep *) `rvformal_rand_reg [1:0] irq;", text, "irq width")
+                "(* keep *) `rvformal_rand_reg [6:0] irq;", text, "irq width")
 
 EXTRA = r"""
 // ----------------------------------------------------------------------------

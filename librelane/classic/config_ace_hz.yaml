@@ -23,9 +23,11 @@
 #     edge (VSS y 16-89, VDD y 116-189). ApplyDEFTemplate never copies power
 #     pins (Trouper job 5155: FP_TEMPLATE_COPY_POWER_PINS breaks strict
 #     matching instead), so, as Trouper does for A40, a Metal4/Metal5 core ring
-#     is built here and pnr_slim.sh runs scripts/build_ace_pdn_bridges.py after
-#     streamout to add Metal2->Metal4 via stacks from each finger to its ring.
-#     final/gds is that bridged GDS.
+#     is built here and pdn_cfg_ace_hz.tcl bridges each finger to its ring in
+#     the odb right after pdngen (eco/ace_pdn_west.tcl, with the Metal2/Metal3
+#     stack under the ring that the 125 C EM limits need, issue #57). Before
+#     18 Dec 2026 the bridges were added to the GDS after streamout
+#     (scripts/build_ace_pdn_bridges.py), where LVS never saw them.
 #   * GF180_ICG: the reset controller's clock gate is a real icgtp_4.
 #     pnr_slim.sh ties inferred ICG TE pins low and patches CTS to build trees
 #     on ICG outputs.
@@ -126,6 +128,8 @@ VERILOG_FILES:
 - dir::../../hw/rtl/spi_m/spi_m_tx.sv
 - dir::../../hw/rtl/spi_m/spi_m_core.sv
 - dir::../../hw/rtl/spi_m/ahb_spi_m.sv
+# SPI slave
+- dir::../../hw/rtl/spi_s/ahb_spi_s_regs.sv
 # QSPI
 - dir::../../hw/rtl/qspi/qspi.sv
 - dir::../../hw/rtl/qspi/ahb_qspi.sv
@@ -446,7 +450,7 @@ PDN_ENABLE_PINS:     true    # Metal3/Metal4 pins for the parent to grab
 # planning/pdn-thickening-and-core-ring-2026-09.md. 5 um, not wider -- their
 # 9 um ring (job 5367) failed detailed routing. The ring is what the ACE
 # template's Metal2 VDD/VSS fingers on the west edge are bridged up to
-# (scripts/build_ace_pdn_bridges.py, run by pnr_slim.sh after streamout), and it spreads that one
+# (eco/ace_pdn_west.tcl, run by pdn_cfg_ace_hz.tcl after pdngen), and it spreads that one
 # point of entry round the whole block. Needs offset + 2*width + spacing =
 # 14 um per side: LEFT/RIGHT_MARGIN_MULT 27 x 0.56 = 15.12, TOP/BOTTOM 4 x 3.92
 # = 15.68 (the latter is the default, so the core loses no height).
@@ -467,7 +471,7 @@ BOTTOM_MARGIN_MULT: 4
 PDN_HORIZONTAL_HALO: 10
 PDN_VERTICAL_HALO:   10
 
-PDN_CFG: dir::/pdn_cfg.tcl
+PDN_CFG: dir::/pdn_cfg_ace_hz.tcl   # pdn_cfg.tcl + the 125 C supply-entry fix (#57)
 
 # ---------------------------------------------------------------------------
 # PLACEMENT
@@ -634,8 +638,10 @@ PL_RESIZER_SETUP_MAX_BUFFER_PCT: 40
 # REVERT THESE FIRST if timing signoff comes back worse: they trade repair
 # aggressiveness for area, and the area is only needed while the design is
 # this close to the legalisation limit.
-DESIGN_REPAIR_MAX_SLEW_PCT: 30   # 10 -> 30: 808 max_ss slew violations in job 10230
-DESIGN_REPAIR_MAX_CAP_PCT: 30   # 10 -> 30: 252 max_ss cap violations in job 10230
+DESIGN_REPAIR_MAX_SLEW_PCT: 10   # 30 -> 10 (ace_hz_irqspis): with the SPI slave and 7 interrupt lines, 30 packed the
+                                 # QSPI corner (top left 300 um): GRT overflow 2645, +49 % wire, DPL-0036 after GRT.
+                                 # 10: no overflow, legalised first time. 30 dated from 808 slew violations in job 10230
+DESIGN_REPAIR_MAX_CAP_PCT: 10   # 30 -> 10, with the slew margin
 
 # Routing / ESD
 DIODE_ON_PORTS: in
@@ -680,10 +686,9 @@ DRT_OPT_ITERS: 32
 # nets at x 1102.36 and 1192.52. Regenerate if the PDN or the macro placement
 # changes.
 #
-# The last two entries keep signal routing out of the west-edge band where
-# the PDN bridges go in after streamout: the template's VSS fingers
-# (y 16.36-88.64) and VDD fingers (y 116.36-188.64), from the die edge to
-# core llx (15.12). The first signal pin on that edge (clk) is at y 218.76.
+# The last two entries keep signal routing out of the west-edge band that
+# holds the PDN bridges and under-ring stack (y 2-212, from the die edge to
+# core llx 15.12). The first signal pin on that edge (clk) is at y 218.76.
 #
 # List of lists, not flat strings: LibreLane refuses to convert a
 # "layer llx lly urx ury" string (job 5337). Each entry is
@@ -721,9 +726,11 @@ ROUTING_OBSTRUCTIONS:
   - ["Metal2", 1372.84, 1269.78, 1377.88, 1599.66]   # VSS
   - ["Metal2", 1463.00, 19.30, 1468.04, 1603.58]   # VDD
   - ["Metal2", 1553.16, 15.38, 1558.20, 1599.66]   # VSS
-  # West-edge PDN bridge band (see above).
-  - ["Metal2", 0, 14, 15.12, 191]
-  - ["Metal3", 0, 14, 15.12, 191]
+  # West-edge PDN band: the bridges and under-ring stack from
+  # pdn_cfg_ace_hz.tcl (eco/ace_pdn_west.tcl) cover y 2-212; no signal pin
+  # below clk at y 218.76.
+  - ["Metal2", 0, 0, 15.12, 214]
+  - ["Metal3", 0, 0, 15.12, 214]
 
 PL_MAX_DISPLACEMENT_X: 800
 PL_MAX_DISPLACEMENT_Y: 500
@@ -859,8 +866,8 @@ MAGIC_EXT_UNIQUE: notopports
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
-GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 25   # 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
-GRT_DESIGN_REPAIR_MAX_CAP_PCT: 25   # 30 -> 25, with the slew margin
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 10   # 25 -> 10 (ace_hz_irqspis), with the post-GPL margin. 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 10   # 25 -> 10 (ace_hz_irqspis). 30 -> 25, with the slew margin
 RUN_POST_GRT_DESIGN_REPAIR: true   # ACE has room (63% stdcell); hung only on the slim floorplan
 RUN_POST_GRT_RESIZER_TIMING: true   # repair setup after GRT, with real routing estimates
 GRT_ANTENNA_REPAIR_ITERS: 5   # 3 -> 5

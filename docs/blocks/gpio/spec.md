@@ -20,6 +20,14 @@ every register resetting to 0. See [how it works](index.md) for the register map
 | []{#GRPR-GPIO-017}`GRPR-GPIO-017` | Only NONSEQ and SEQ transfers shall be acted on; IDLE and BUSY receive a zero-wait OKAY and change nothing. (Issue #33.) | [`V-GPIO-CHK-002`](verification.md#V-GPIO-CHK-002), [`V-GPIO-DIR-008`](verification.md#V-GPIO-DIR-008) |
 | []{#GRPR-GPIO-018}`GRPR-GPIO-018` | Every register shall reset to 0. | [`V-GPIO-DIR-001`](verification.md#V-GPIO-DIR-001), [`V-GPIO-STM-002`](verification.md#V-GPIO-STM-002) |
 
+## Edge interrupts
+
+| ID | Requirement | Verified by |
+| --- | --- | --- |
+| []{#GRPR-GPIO-021}`GRPR-GPIO-021` | Pads 16–19 shall each have an enable, a polarity and a flag in `GPIO_IRQ_EN`, `GPIO_IRQ_POL` and `GPIO_IRQ_STATUS`. The other bits read 0 and ignore writes. | [`V-GPIO-CHK-008`](verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](verification.md#V-GPIO-DIR-009) |
+| []{#GRPR-GPIO-022}`GRPR-GPIO-022` | A flag shall set on the pad's chosen edge (0 rising, 1 falling) whether or not it is enabled, and clear only when software writes 1 to it. An edge in the same cycle as the clear shall win. Changing the polarity is not an edge. | [`V-GPIO-CHK-008`](verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](verification.md#V-GPIO-DIR-009) |
+| []{#GRPR-GPIO-023}`GRPR-GPIO-023` | `irq` shall be high exactly while an enabled pad's flag is set, so it cannot rise after reset until software enables a pad. | [`V-GPIO-CHK-008`](verification.md#V-GPIO-CHK-008), [`V-GPIO-DIR-009`](verification.md#V-GPIO-DIR-009) |
+
 ## Pad mux
 
 | ID | Requirement | Verified by |
@@ -43,4 +51,4 @@ every register resetting to 0. See [how it works](index.md) for the register map
 
 | ID | Requirement | Status | Verified by |
 | --- | --- | --- | --- |
-| []{#GRPR-GPIO-016}`GRPR-GPIO-016` | Hardware gate on pad 3's output enable for the SPI slave's MISO. | Retired (Hazard3): no SPI slave; pad 3 is GPIO only. | Retired |
+| []{#GRPR-GPIO-016}`GRPR-GPIO-016` | Hardware gate on pad 3's output enable for the SPI slave's MISO. | Retired (Hazard3): no debug lock exists. The register SPI slave drives pad 3 only while selected ([`GRPR-SPIS-105`](../spi_s/spec.md#GRPR-SPIS-105)), with `ALTSEL` set. | Retired |

@@ -86,8 +86,8 @@ static void test_set_clear(void) {
 }
 
 static void test_altsel_releases_pad(void) {
-  // Pad 15 is the spare - it has no alternate function, so selecting one
-  // hands the pad to a source that drives nothing with its output enable low.
+  // Pad 15's alternate function is the SPI slave's ATTN, low while the slave is
+  // off, so selecting it must pull the pad down whatever GPIO_OUT says.
   // The pad must stop following GPIO_OUT, which is a direct check that the
   // mux in io_ss switches ownership.
   gpio_set_oe(OUT_PADS);
@@ -95,7 +95,7 @@ static void test_altsel_releases_pad(void) {
   gpio_set_altsel(0x0000);
   G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0xFF00);
 
-  gpio_set_altsel(1u << GPIO_PIN_SPARE);
+  gpio_set_altsel(1u << GPIO_PIN_SPI_S_ATTN);
   G_CHECK_EQ(gpio_in_settled() & OUT_PADS, 0x7F00);
 
   gpio_set_altsel(0x0000);

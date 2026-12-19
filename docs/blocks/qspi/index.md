@@ -18,7 +18,7 @@ flowchart LR
   E -- "ce_n[0] PSRAM (pad 9), ce_n[1] NOR (pad 10)" --> P
   E <-- "sio[3:0] + oe (pads 11-14)" --> P
   E -- "read word" --> R
-  R -. irq: not connected in this SoC .-> X(( ))
+  R -- irq 4 --> CPU([Hazard3])
 ```
 
 One engine serves two clients: the `CMD` register and the memory window. An owner bit records which one started the
@@ -83,6 +83,16 @@ command therefore runs at `CLKDIV` 0. A command with an address or data phase mu
 `PSRAM_MAX_DUMMY` (8) wait cycles. Bare opcodes (`0x35`, `0x66`, `0x99`, `0xF5`) may be single-bit. For scale: a
 single-bit 32-bit read is 64 SCK (12.8 µs even at `CLKDIV` 0), and a QPI read at `CLKDIV` 1 is 88 cycles. The NOR has
 no such limit.
+
+**The guarantee is in clock cycles, so it needs f<sub>clk</sub> ≥ 8.5 MHz.** The `tcem` formal task proves that CE#[0]
+is low for at most 68 `HCLK` cycles, whatever the configuration or access pattern, and the `cover` task reaches 68
+(`COVER_PSRAM_MAX`), so 68 is the exact worst case. 68 cycles are 6.8 µs at 10 MHz, 6.92 µs at 9.8304 MHz, 8 µs at
+8.5 MHz, 8.5 µs at 8 MHz and 17 µs at 4 MHz. The longest window seen in simulation is 55 cycles
+(`test_memory_mapped_stream_respects_tcem`). So the PSRAM is within tCEM from 8.5 MHz up to the 10 MHz sign-off
+frequency, which includes the 9.8304 MHz crystal. At a lower clock the PSRAM may lose data while CE# is held; a pass
+there does not show it is within its specification.
+Neither the simulation model (`hw/tb/models/aps6404l.py`) nor the cocotb tests check tCEM against time.
+`STREAM_MAX_CYCLES` is a synthesis parameter, so this cannot be changed from firmware.
 
 Reading at `CLKDIV` 0 needs the SIO pads' input synchronisers bypassed (`GPIO_SYNC_EN_N`): through them, read data
 arrives after the sample point. The bypassed path is timed in `librelane/classic/grouper_chip_core.sdc`, against a
@@ -149,5 +159,5 @@ pad 10 to the QSPI even when only the PSRAM is used, so the controller then hold
 | `0x14` | `MEMCFG` | window `TARGET`[0] (0 PSRAM, 1 NOR), window read `DUMMY`[15:8]; reset PSRAM, 6 |
 
 `CTRL.QUAD_MODE` is global: the PSRAM and the NOR are used in the same mode, so in QPI the NOR has to be in its
-4-4-4 mode too. The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, but `cpu_ss` has no spare
-line for it, so firmware polls `STATUS`.
+4-4-4 mode too. The `irq` output combines `DONE` & `IE_DONE` with the error flags & `IE_ERR`, and drives
+Hazard3's `irq[4]`.

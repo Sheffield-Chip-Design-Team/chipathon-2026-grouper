@@ -2,14 +2,48 @@
 
 
 > [!IMPORTANT]
-> **`final/` holds the signed-off layout for submission** (`ace_hz_hzfix_signoff`):
+> **`final/` holds the signed-off layout for submission** (`ace_hz_em_signoff7`):
 > the Hazard3 RV32EMC SoC with JTAG debug, 8 KiB SRAM, UART, SPI master, QSPI
-> and 20 GPIO, in the 1620 × 1620 µm ACE slot at **10 MHz**. Setup and hold
-> are met in all corners (+0.155 ns at max_ss); DRC, LVS and antenna are clean;
-> max slew and max cap against LibreLane's default limits are still to be
-> waived (#49). `final/gds/` is the PDN-bridged GDS. Provenance and checks:
-> [`reports/ace_hz_hzfix_15_12_2026/NOTES.md`](reports/ace_hz_hzfix_15_12_2026/NOTES.md).
+> (PSRAM), the register SPI slave, seven interrupt lines and 20 GPIO, in the
+> 1620 × 1620 µm ACE slot at **10 MHz**.
+> - **Timing:** setup and hold are met in all corners (+6.40 ns at max_ss, +0.28 ns hold at min_ff).
+> - **Physical checks:** DRC, LVS, antenna and the KLayout full deck are clean. LEC against the RTL passes.
+> - **Power:** power enters only through the template's twelve supply fingers. EM is below 1.0× in every load
+>   case, and static IR drop is under 0.2 %. Max slew and max cap against LibreLane's default limits are still
+>   to be waived (#49).
+>
+> `final/gds/` is the PDN-bridged GDS. Provenance and checks:
+> [`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`](reports/ace_hz_em_signoff7_19_12_2026/NOTES.md).
 > How the chip works: [`docs/`](docs/index.md).
+
+## Layout
+
+The final GDS (`final/gds/`), 1620 × 1620 µm, with the eight 1 KiB SRAM macros in two rows of four:
+
+<p align="center"><img src="reports/renders/signoff7/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
+
+Metal1 grey, Metal2 orange, Metal3 red, Metal4 purple, Metal5 cyan, vias white.
+
+| Cells and Metal1 | Metal2 | Metal3 |
+|---|---|---|
+| <img src="reports/renders/signoff7/layer_COMP_M1.png" width="260" alt="Cells (COMP) and Metal1"> | <img src="reports/renders/signoff7/layer_M2.png" width="260" alt="Metal2"> | <img src="reports/renders/signoff7/layer_M3.png" width="260" alt="Metal3"> |
+| **Metal4** | **Metal5** | |
+| <img src="reports/renders/signoff7/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/signoff7/layer_M5.png" width="260" alt="Metal5"> | |
+
+### Power network
+
+VDD red, VSS blue. Metal4 straps run vertically and Metal5 straps horizontally. Supply enters only through the
+twelve template fingers on the west edge, then spreads through the bridged stack along the bottom. The six
+green bands are the Metal4 edge straps that tie the SRAM macros' supply tabs into the grid.
+
+<p align="center"><img src="reports/renders/signoff7/power_overview.png" width="900" alt="Power network overview"></p>
+
+Close-ups, from left to right:
+
+- **West entry:** the fingers at x = 0, the under-ring stack and the bridges.
+- **One SRAM edge strap:** the new Via3 arrays (green) dropping onto the macro's Metal3 supply tabs.
+
+<p align="center"><img src="reports/renders/signoff7/power_zoom.png" width="900" alt="Power network close-ups"></p>
 
 # Grouper SoC — Simulation Quick Start
 

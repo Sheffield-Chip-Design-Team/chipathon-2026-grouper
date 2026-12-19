@@ -31,9 +31,10 @@
 //        QSPI_PSRAM_POLICY     a PSRAM transfer runs at CLKDIV 0, and past
 //                              the opcode it is QPI with at most
 //                              PSRAM_MAX_DUMMY wait cycles
-//        QSPI_TCEM (task tcem) CE#0 low for at most TCEM_CYCLES HCLK (8 us at
-//                              10 MHz), for every configuration and access
-//                              pattern
+//        QSPI_TCEM (task tcem) CE#0 low for at most PSRAM_CE_MAX = 68 HCLK,
+//                              for every configuration and access pattern;
+//                              COVER_PSRAM_MAX reaches 68, so the bound is
+//                              exact. 68 HCLK <= tCEM (8 us) for f >= 8.5 MHz
 //   4. NOR protection (F5):
 //        QSPI_NOR_PROTECTED    without FLASH_WRITE_EN, a NOR transfer only
 //                              uses a read-only opcode (this harness's own
@@ -82,7 +83,8 @@ module ahb_qspi_fv (
   input wire [3:0]  qspi_sio_i
 );
 
-  localparam int TCEM_CYCLES     = 80;
+  localparam int TCEM_CYCLES     = 80;  // tCEM (8 us) at 10 MHz
+  localparam int PSRAM_CE_MAX    = 68;  // the longest PSRAM CE# window (exact)
   localparam int PSRAM_MAX_DUMMY = 8;   // ahb_qspi's default
 `ifndef LIVE_MAX_WAIT
   `define LIVE_MAX_WAIT 400
@@ -308,7 +310,8 @@ module ahb_qspi_fv (
 
 `ifdef TCEM
     // F4: every PSRAM transfer, whatever the configuration or access pattern.
-    QSPI_TCEM: assert (!(qspi_ce_n_o == 2'b10) || ce_run <= TCEM_CYCLES);
+    // Proven at 68 (abc pdr, 46 min, 19 Dec 2026); COVER_PSRAM_MAX reaches it.
+    QSPI_TCEM: assert (!(qspi_ce_n_o == 2'b10) || ce_run <= PSRAM_CE_MAX);
 `endif
   end
 
@@ -328,6 +331,8 @@ module ahb_qspi_fv (
     COVER_NOR_SPI_LONG:  cover (qspi_ce_n_o == 2'b01 && !q_quad && ce_run > TCEM_CYCLES);
     // The longest PSRAM transfer the policy allows gets near the limit.
     COVER_PSRAM_LONG:    cover (qspi_ce_n_o == 2'b10 && ce_run >= 8'd60);
+    // ... and reaches the proven bound exactly (step 74 from reset).
+    COVER_PSRAM_MAX:     cover (qspi_ce_n_o == 2'b10 && ce_run >= PSRAM_CE_MAX);
     COVER_MODE3_WRITE:   cover (dut.u_qspi.cpha_latched && q_state == ST_DATA && !q_dir);
 `endif
   end

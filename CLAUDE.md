@@ -6,8 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
-**The design is Hazard3, not picorv32.** On `work/qspi-tapeout`, `final/` holds `ace_hz_qspi4_signoff` (QSPI, the
-SPI master fixes; `reports/ace_hz_qspi4_17_12_2026/NOTES.md`). `final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
+**The design is Hazard3, not picorv32.** On `work/irq-spis`, `final/` holds `ace_hz_irqspis_signoff` (all peripheral
+interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `work/qspi-tapeout`, `final/` holds `ace_hz_em_signoff7`
+(the irq-spis RTL re-hardened for EM, the twelve-finger supply, SRAM edge straps; `reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`).
+`final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
 layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
 The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
 `work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
@@ -18,13 +20,15 @@ describes the earlier picorv32 build and is kept for history.** For how the chip
 ### The Hazard3 SoC (overrides the rest of this file where they differ)
 
 The CPU is **Hazard3** (RV32EMC, debug module + JTAG DTM), not picorv32. RAM is
-8 KiB on eight SRAM macros. The SPI slave and the picorv32 debug unit are not in
-the SoC (their sources and block tests remain). GPIO is 20 pads: SPI master on
-4-7, QSPI on 8-14, the rest plain GPIO; every GPIO register resets to 0, so
+8 KiB on eight SRAM macros. The old FIFO SPI slave and the picorv32 debug unit are not in
+the SoC (their sources and block tests remain); the SPI slave is `ahb_spi_s_regs`
+(`docs/blocks/spi_s/`). GPIO is 20 pads: SPI slave on 0-3 and 15, SPI master on
+4-7, QSPI on 8-14, edge interrupts on 16-19; every GPIO register resets to 0, so
 firmware selects alternate functions itself.
 
-- Interrupts: the two UART sources are level signals into Hazard3's `irq[1:0]`,
-  enabled per source through the `meiea` CSR (`set_irq_mask()`). Traps enter
+- Interrupts: seven level signals into Hazard3's `irq[6:0]` (`docs/blocks/cpu_ss/`), all
+  off at reset, enabled per source through the `meiea` CSR (`set_irq_mask()`) and, for 2-5,
+  in the peripheral. Lowest number first, no nesting. Traps enter
   `sw/src/irq_vec_rv32e.S` on the current stack. There is no timer interrupt.
 - Counters come out of reset stopped; `start_irq_rv32e.S` clears `mcountinhibit`.
 - PnR: `librelane/classic/pnr_slim.sh config_ace_hz.yaml ace_hz` (ACE slot), then
@@ -125,7 +129,7 @@ is much tighter than it looks, because the fixed cost is most of it:
 | | bytes |
 |---|---|
 | library + startup + `g_test_*` harness (mostly the `printf` formatter, ~1.2 KiB) | ~2330 |
-| `.irq` — `irq_regs` (48) + IRQ stack (384) | 432 |
+| `.irq` (picorv32 era; Hazard3 traps use the current stack, so this is now 0) | 0 |
 | main stack — measured worst case is ~250 (`g_check_eq_str` → `printf` → `g_vfprintf` → `emit_num`) | ≥320 |
 | **left for the test itself** | **~1000** |
 
@@ -170,7 +174,7 @@ grouper_soc_top          (clk, async_rst_n, uart_tx/rx, gpio_{in,out,oe,cs,sl,ie
   │                          each bypassable via gpio_sync_en_n (a deliberate CDC opt-out)
   └─ digital_ss
        ├─ cpu_ss       picorv32 + native-memory-interface → AHB-Lite master bridge
-       │               irq = {uart_rx_error_irq, uart_rx_irq}
+       │               irq[6:0] = {uart_tx_empty, gpio, qspi, spi_m, spi_s, uart_error, uart_rx} (Hazard3)
        └─ periph_ss
             ├─ ahb_interconnect_ss   address decode + response mux, 8 slaves (9 with DEBUG_PERIPH);
             │                        buffers the ROM and RAM ports through ahb_conn_buff
@@ -188,21 +192,26 @@ grouper_soc_top          (clk, async_rst_n, uart_tx/rx, gpio_{in,out,oe,cs,sl,ie
 
 ### Address map
 
-Decode lives in `hw/rtl/ahb_interconnect_ss.sv` (~line 217). Contiguous 4 KiB windows from zero — **not** the old sparse `0x8000_0000`/`0x9000_0000` layout:
+This is the Hazard3 map; `hw/rtl/cpu_ss.sv` decodes the low half and `hw/rtl/interconnect_ss.sv` the peripherals
+(`sw/src/config.h` has the same bases). The picorv32-era map that stood here (contiguous 4 KiB windows from 0) no
+longer exists.
 
-| Slot | Range | Size |
+| Region | Range | Served by |
 |---|---|---|
-| ROM | `0x0000_0000`–`0x0000_1fff` | 8 KiB |
-| RAM | `0x0000_2000`–`0x0000_2fff` | 4 KiB |
-| UART | `0x0000_3000`–`0x0000_3fff` | 4 KiB |
-| GPIO CTRL | `0x0000_4000`–`0x0000_4fff` | 4 KiB |
-| QSPI | `0x0000_5000`–`0x0000_5fff` | 4 KiB |
-| SPI Master | `0x0000_6000`–`0x0000_6fff` | 4 KiB |
-| SPI Slave | `0x0000_7000`–`0x0000_7fff` | 4 KiB |
-| External periph | `0x0001_0000`–`0x0001_ffff` | 64 KiB |
-| Debug | `0xf000_2000`–`0xf000_2fff` | 4 KiB (`DEBUG_PERIPH` only) |
+| ROM (bootloader) | `0x0000_0000`, 1 KiB used; aliases up to `0x3fff_ffff` | `cpu_ss` (swaps with RAM after the bank switch) |
+| RAM | `0x4000_0000`, 8 KiB; aliases up to `0x5fff_ffff` | `cpu_ss` |
+| Bank switch | `0x7fff_fffc` | `cpu_ss` |
+| UART | `0x8000_3000`–`0x8000_3fff` | `interconnect_ss` |
+| GPIO | `0x8000_4000`–`0x8000_4fff` | |
+| QSPI registers | `0x8000_5000`–`0x8000_5fff` | |
+| SPI master | `0x8000_6000`–`0x8000_6fff` | |
+| SPI slave | `0x8000_7000`–`0x8000_7fff` | |
+| External window | `0x8001_0000`–`0x8001_ffff` | tied off: OKAY, reads 0 |
+| QSPI memory (PSRAM) | `0x8002_0000`, 8 MiB | |
+| Debug | `0xf000_2000`–`0xf000_2fff` | `DEBUG_PERIPH` only |
 
-Adding a peripheral means a slave port on `ahb_interconnect_ss` (`SLOT_*` localparam + `hsel` case arm + port set) and an instance in `periph_ss`.
+Any other peripheral-space address gets a two-cycle AHB ERROR. Adding a peripheral means a `SLOT_*` localparam, a
+decode arm and a port set on `interconnect_ss`, and an instance in `periph_ss`.
 
 ### Notes on specific blocks
 

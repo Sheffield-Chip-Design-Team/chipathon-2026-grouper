@@ -95,6 +95,17 @@ targets:
     coverage_scope: none
     fw_test: ""
 
+  - name: ahb_spi_s_regs_lint
+    group: lint
+    core: sharc:comms_ip:ahb_spi_s_regs
+    fusesoc_target: lint
+    kind: exit-code
+    fusesoc_args: "--build"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: none
+    fw_test: ""
+
   # --- Peripheral block-level directed tests -------------------------------------------
 
   - name: ahb_uart_directed
@@ -233,8 +244,8 @@ targets:
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
-    # The SPI slave is not in the Hazard3 SoC; its RTL and tests are kept for
-    # reuse. The suite passes 25/25 (2026-12-17), so a regression blocks.
+    # This FIFO SPI slave is not in the Hazard3 SoC (ahb_spi_s_regs is); its RTL
+    # and tests are kept for reuse. The suite passes 25/25 (2026-12-17), so a regression blocks.
     fail_ok: false
     coverage_scope: full
     fw_test: ""
@@ -243,6 +254,18 @@ targets:
     group: directed_tb
     core: sharc:comms_ip:ahb_spi_s_directed
     fusesoc_target: debug_port
+    kind: cocotb
+    fusesoc_args: ""
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: ""
+
+  # The SoC's SPI slave: shared registers, four events.
+  - name: ahb_spi_s_regs_directed
+    group: directed_tb
+    core: sharc:comms_ip:ahb_spi_s_regs_directed
+    fusesoc_target: default
     kind: cocotb
     fusesoc_args: ""
     success_pattern: ""
@@ -373,6 +396,30 @@ targets:
     fail_ok: false
     coverage_scope: full
     fw_test: "uart_irq"
+
+  # Every interrupt source and both of its enables; nothing fires by default.
+  - name: sw_irq_sources
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "irq_sources"
+
+  # The chip's SPI master talking to its own SPI slave, from interrupts.
+  - name: sw_spi_s_loop
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "spi_s_loop"
 
   - name: sw_gpio_regs
     group: directed_tb

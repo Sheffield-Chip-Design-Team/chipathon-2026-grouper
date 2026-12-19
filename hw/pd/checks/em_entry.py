@@ -16,8 +16,13 @@ for net in ("VDD", "VSS"):
                           re.findall(r"LAYER Metal2 \( (\d+) (\d+) \) \( (\d+) (\d+) \)", blk))
 exits = {"VDD": (31.88, 211.88), "VSS": (4.18, 121.88)}   # Metal5 crossings (strap / ring side)
 LIMIT = 0.67 * 5.0                                         # mA per ring branch
-for I, what in [(7.5, "tt, default activity"), (8.0, "ff 3.6 V, default activity"),
-                (17.9, "ff 3.6 V, every net 0.5/cycle"), (30.0, "PDNSim's 108 mW case")]:
+# Chip current in mA: arguments "I:label" (from power.tcl on the layout), else the
+# 16 Dec 2026 hzfix figures.
+import sys
+cases = [(float(x.split(":", 1)[0]), x.split(":", 1)[1] if ":" in x else "") for x in sys.argv[1:]] or \
+        [(7.5, "tt, default activity"), (8.0, "ff 3.6 V, default activity"),
+         (17.9, "ff 3.6 V, every net 0.5/cycle"), (30.0, "PDNSim's 108 mW case")]
+for I, what in cases:
     row = []
     for net in ("VDD", "VSS"):
         lo, hi = exits[net]

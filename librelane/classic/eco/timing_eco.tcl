@@ -151,9 +151,13 @@ eco_snapshot est_before $corners
 probe_slews est_before
 set n_inst_before [llength [$block getInsts]]
 
-repair_design -verbose \
-    -slew_margin [env_or ECO_SLEW_MARGIN 20] \
-    -cap_margin  [env_or ECO_CAP_MARGIN 20]
+# ECO_SKIP_DRV=1: timing only. On a full floorplan the slew/cap buffers (625 in
+# job 10734) are what an incremental legalisation cannot place.
+if { ![env_or ECO_SKIP_DRV 0] } {
+    repair_design -verbose \
+        -slew_margin [env_or ECO_SLEW_MARGIN 20] \
+        -cap_margin  [env_or ECO_CAP_MARGIN 20]
+}
 probe_slews after_repair_design
 
 if { ![env_or ECO_SKIP_SETUP 0] } {

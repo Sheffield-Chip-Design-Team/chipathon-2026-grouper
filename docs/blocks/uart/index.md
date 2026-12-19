@@ -42,6 +42,7 @@ legs use 625 000 baud (`CLK_DIV` = 1).
 | --- | --- | --- | --- |
 | `irq[0]` | `rx_pending` | the RX FIFO holds a byte | reading `RXDATA` until empty |
 | `irq[1]` | `error_pending` | a framing error, break or RX overrun has been seen | reading `STATUS` |
+| `irq[6]` | `tx_empty_pending` | the TX FIFO is empty, so also whenever the UART is idle | writing `TXDATA`, or masking the source |
 
 Firmware enables each line through the `meiea` CSR (`set_irq_mask()`), and the handler in
 `sw/src/irq_vec_rv32e.S` drains the FIFO. The pulse outputs `rx_irq` and `rx_error_irq` still exist for the block
