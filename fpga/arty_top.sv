@@ -1,4 +1,4 @@
-// Arty A7-100T wrapper around grouper_soc_top (origin/main).
+// Arty A7-100T wrapper around grouper_soc_top (origin/dev).
 //
 // 100 MHz board clock -> 10 MHz SoC clock (the bootloader and SYS_CLK_HZ in
 // sw/src/config.h assume 10 MHz; 19200 baud).
@@ -21,7 +21,8 @@ module arty_top #(
   inout  wire        ck_ss,
   inout  wire        ck_sck,
   inout  wire        ck_mosi,
-  inout  wire        ck_miso
+  inout  wire        ck_miso,
+  output wire        ck_io30          // SPI slave ATTN -> Pi GPIO25
 );
   localparam int NUM_GPIO = 20;
 
@@ -65,9 +66,11 @@ module arty_top #(
 
   // The same header serves the SPI slave (pads 0-3), with the Pi as host.
   // Firmware selects it by enabling the slave's alternate functions: pad 15
-  // (ATTN, not wired) is then driven, and the master's pads must stay off.
+  // (ATTN, on ck_io30) is then driven, and the master's pads must stay off.
   wire spi_s_mode = gpio_oe[15] & ~gpio_oe[4];
   assign ck_miso = (spi_s_mode && gpio_oe[3]) ? gpio_out[3] : 1'bz;
+
+  assign ck_io30 = spi_s_mode ? gpio_out[15] : 1'bz;
 
   // pad 8: flash clock through STARTUPE2 (CCLK is a dedicated pin)
   wire flash_sck = gpio_out[8];

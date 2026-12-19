@@ -4,10 +4,10 @@
 #   usage: fpga/scripts/run_fw.sh sw/build/firmware.bin [seconds]
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-IMG="$1"; SECS="${2:-8}"; PORT="${PORT:-/dev/ttyUSB2}"
+IMG="$1"; SECS="${2:-8}"; PORT="${PORT:-$(ls /dev/serial/by-id/usb-Digilent_*-if01-port0)}"
 source /tools/Xilinx/2025.2/Vivado/settings64.sh >/dev/null 2>&1
-(cd "$ROOT/fpga/out" && vivado -mode batch -source ../program.tcl -tclargs arty_grouper.bit \
-    -log prog.log -journal prog.jou >/dev/null 2>&1)
+(cd "$ROOT/fpga/out" && vivado -mode batch -source ../program.tcl -log prog.log -journal prog.jou \
+    -tclargs arty_grouper.bit >/dev/null 2>&1)
 pkill hw_server || true; sleep 3
 python3 "$ROOT/sw/scripts/load_fw.py" --port "$PORT" --no-boot --quiet "$IMG"
 python3 - "$PORT" "$SECS" <<'PY'

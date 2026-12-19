@@ -1,4 +1,4 @@
-import serial, subprocess, time, random, re, socket, sys, os
+import serial, subprocess, time, random, re, socket, sys, os, glob
 # usage: soak.py N [SEED] [IMAGE]   (OpenOCD running with its tcl port on 6666, board in the ROM bootloader)
 N = int(sys.argv[1]); SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -6,7 +6,7 @@ IMAGE = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, '..', '..', 'sw
 random.seed(SEED)
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 BAUD = int(os.environ.get('BAUD', 19200))
-PORT = '/dev/ttyUSB2'
+PORT = os.environ.get('PORT') or glob.glob('/dev/serial/by-id/usb-Digilent_*-if01-port0')[0]
 def golden(n):
     M = 0xffffffff; x = (0x1234567 + n) & M; buf = []
     for i in range(64): buf.append(x); x = (x*1103515245 + 12345) & M

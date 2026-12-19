@@ -5,7 +5,7 @@ QSPI) runs on a Digilent Arty A7-100T. This directory holds everything that is
 FPGA-specific. The SoC RTL is unchanged except one `ifdef` in `hw/rtl/cpu_ss.sv`
 (see *JTAG debug*).
 
-Status (2026-12-19, rerun on `origin/dev` 254f276; board bring-up by hand,
+Status (2026-12-19, rerun on `origin/dev` 750ee57 at 10 and 20 MHz; board bring-up by hand,
 nothing here is in CI): boots, UART echo and RX interrupt, QSPI flash read, SPI
 master against a Raspberry Pi at 100 kHz, SPI slave with the Pi as host, JTAG debug and a 40-cycle
 reset/bank-switch soak all pass. Findings and limits
@@ -52,8 +52,8 @@ the BUFGCE clock gate in `clk_gate.sv`) and `FPGA_BSCAN` (JTAG, below).
   CPU executes the note instead of code and the board is silent after `B`.
   `sw/scripts/build_fw.sh` now links with `-Wl,--build-id=none`.
 - **Serial port.** The Arty UART is the FT2232's second interface. The `ttyUSB`
-  number changes after programming; check `udevadm info` (the Digilent device).
-  It was `/dev/ttyUSB2` here.
+  number can change after programming and swap with other adapters, so the
+  scripts use `/dev/serial/by-id/usb-Digilent_*-if01-port0`.
 - **Reset.** The bank-switch register persists across a CPU-only reset, so a
   fresh load needs a clean reset: reprogram over JTAG (`run_fw.sh` does), or
   store 0 to `0x7ffffffc` (see *Soak*). `btn0` is wired as reset but the scripts
@@ -85,6 +85,7 @@ The on-board flash is not part of boot. Nothing here boots from flash.
 | 9 | QSPI CE0 (PSRAM) | unconnected |
 | 10 | QSPI CE1 (NOR) | flash CS L13 |
 | 11-14 | QSPI SIO0-3 | flash DQ0-3 (K17, K18, L14, M14) |
+| 15 | SPI slave ATTN | ChipKit IO30 (R11) to Pi GPIO25 |
 | UART | tx/rx | D10 / A9 (FTDI) |
 
 SPI header pins are high-impedance until firmware enables the SPI alternate
@@ -148,11 +149,10 @@ the Pi), a free core, or a hardware slave.
 
 ### SPI slave with the Pi as host
 
-The SPI slave is on `origin/dev` (PR #76), not yet on `main`. No wiring
-change: when firmware enables the slave's alternate functions (pads 0-3 and 15),
+When firmware enables the slave's alternate functions (pads 0-3 and 15),
 `arty_top.sv` connects the ChipKit SPI header to pads 0-3 instead of the SPI
-master. The Pi is the host on its hardware SPI (`/dev/spidev0.0`). ATTN (pad 15)
-is not wired, so the host polls STATUS. Do not run `spi_host.py` against SPI
+master, and drives ATTN on R11 (Pi GPIO25). The Pi is the host on its hardware
+SPI (`/dev/spidev0.0`) and waits on ATTN. Do not run `spi_host.py` against SPI
 master firmware: both ends would drive the header.
 
 ```bash
@@ -161,13 +161,11 @@ fpga/scripts/run_fw.sh sw/build/firmware.bin 60   # in one shell
 python3 spi_host.py 5000                           # on the Pi, meanwhile
 ```
 
-Each exchange writes 4 random bytes, waits for REPLY_READY and reads back their
-complement, served from the slave's interrupt. Result (5000 exchanges per rate):
-100 kHz, 500 kHz and 1 MHz have no errors and 4 MHz fails (STATUS is not read
-back). 2 MHz passed on one build (2026-12-18) and failed on the `origin/dev`
-build (2026-12-19: 14 bad STATUS, 132 bad words). The specified limit is HCLK/10
-= 1 MHz; do not rely on anything above it. The Pi was under-voltage in both
-runs, and 1 MHz was still clean.
+Each exchange writes 4 random bytes, waits for ATTN, reads their complement and
+checks that ATTN drops. Result (2026-12-19, `origin/dev` 750ee57, 5000 exchanges
+per rate): at 10 MHz, 100 kHz to 1 MHz are clean and 2 and 4 MHz fail; at
+20 MHz, 100 kHz to 2 MHz are clean and 4 MHz fails. That matches the specified
+limit of HCLK/10. ATTN never timed out or stuck.
 
 ### 20 MHz
 
@@ -183,13 +181,13 @@ python3 sw/scripts/load_fw.py --baud 38400 ...
 BAUD=38400 python3 fpga/scripts/soak.py 40 1 sw/build/firmware.bin
 ```
 
-Result (2026-12-19, `origin/dev`): timing met with +26.7 ns. Flash read, UART
-echo, SPI slave (5000 exchanges each at 100 kHz to 2 MHz, its new HCLK/10 limit;
-4 MHz fails) and a 40-cycle soak pass. `test_uart_irq` got 3 of 4 bytes because
-it waits a fixed 200000 cycles, 10 ms at this clock; it passes with the wait
-doubled (not committed). The SPI master passed at 100 kHz on the second of two
-runs; the first lost edges at the Pi's bit-bang slave. This says nothing about
-the ASIC, which was signed off at 10 MHz.
+Result (2026-12-19, `origin/dev` 750ee57): timing met with +26.4 ns (+73.8 ns at
+10 MHz). Flash read, UART echo, UART RX interrupt, SPI slave (above) and SPI
+master at 100 kHz pass. The interrupt test waits a fixed 200000 cycles (10 ms
+here), so the host must reply to `irq: send` at once. The soak and JTAG checks
+were run at 10 MHz only. This says nothing about the ASIC, which was signed off
+at 10 MHz. `test_irq_sources` and `test_spi_s_loop` were not run: they need the
+SPI master looped to the slave, which this wrapper does not do.
 
 ### JTAG debug
 

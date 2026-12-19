@@ -22,9 +22,11 @@ set_property -dict {PACKAGE_PIN C1  IOSTANDARD LVCMOS33} [get_ports ck_ss]
 set_property -dict {PACKAGE_PIN F1  IOSTANDARD LVCMOS33} [get_ports ck_sck]
 set_property -dict {PACKAGE_PIN H1  IOSTANDARD LVCMOS33} [get_ports ck_mosi]
 set_property -dict {PACKAGE_PIN G1  IOSTANDARD LVCMOS33} [get_ports ck_miso]
+# IRQ / DBG1: SPI slave ATTN, low while the slave is not selected
+set_property -dict {PACKAGE_PIN R11 IOSTANDARD LVCMOS33 PULLDOWN true} [get_ports ck_io30]
 set_property CFGBVS VCCO [current_design]
 set_property CONFIG_VOLTAGE 3.3 [current_design]
 # async board inputs / slow external IO
 set_false_path -from [get_ports {btn0 sw[*] uart_txd_in ck_miso ck_ss ck_sck ck_mosi}]
-set_false_path -to   [get_ports {led[*] uart_rxd_out ck_miso}]
+set_false_path -to   [get_ports {led[*] uart_rxd_out ck_miso ck_io30}]
 set_property PULLUP true [get_ports ck_ss]
