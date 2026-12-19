@@ -80,10 +80,10 @@ test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds
 
 ### PSRAM tCEM depends on the clock
 
-The APS6404L must not have CE# low for more than tCEM = 8 µs. The QSPI controller limits CE#[0] to 80 `HCLK`
-cycles (proven by the `tcem` formal task), which is 8 µs only at f<sub>clk</sub> ≥ 10 MHz, and 10 MHz is also the
-highest clock timing allows. Run the PSRAM over the QSPI at exactly 10 MHz; at a slower clock it is outside its
-specification ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules), [`GRPR-QSPI-029`](../blocks/qspi/spec.md#GRPR-QSPI-029)).
+The APS6404L must not have CE# low for more than tCEM = 8 µs. The QSPI controller holds CE#[0] low for at most 68
+`HCLK` cycles (proven by the `tcem` formal task, and reached by the `cover` task), which is 8 µs at 8.5 MHz.
+Run the PSRAM over the QSPI between 8.5 MHz and the 10 MHz sign-off clock (the 9.8304 MHz crystal is fine); below
+8.5 MHz it is outside its specification ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules), [`GRPR-QSPI-029`](../blocks/qspi/spec.md#GRPR-QSPI-029)).
 
 The SPI master does not meet tCEM at any clock. It is single-bit, at most 5 MHz SCK: the shortest PSRAM read or
 write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5 MHz), and `test_spi_m`'s 4-byte
