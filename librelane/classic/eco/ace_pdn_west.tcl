@@ -84,6 +84,10 @@ namespace eval ace_pdn_west {
         if {$v eq "NULL"} {
             set v [odb::dbVia_create $block $name]
             $v setViaParams $p
+            # The PDK generate rule too (ViaN_GEN_HH from the tech LEF): without
+            # it write_def emits the via as raw RECTs, which Magic's DEF reader
+            # mis-reads (ace_hz_em: 17193 Magic/KLayout XOR differences).
+            $v setViaGenerateRule [$src getViaGenerateRule]
         }
         dict set made $key $v
         return $v
@@ -136,43 +140,66 @@ proc ace_pdn_west::m5_ring_sides {blk net core} {
     return $out
 }
 
-# Refit pdngen's supply pins (PDN_ENABLE_PINS) to the grid as it now stands:
-# each Metal3-5 pin box is clipped to the same-net wire it lies on, and kept
-# only if the clipped box still reaches the die edge. This drops the slot-edge
-# stubs of straps cut back above, and the pins pdngen puts on the entry and
-# extra straps, which end at the core ring and give the parent nothing to
-# reach. Every other pin stays as pdngen made it.
+# Drop pdngen's generated vias whose cut array lands on or within one cut
+# spacing of an ace_west_* array on the same net and cut layer. The west
+# columns are tiled on their own cut grid for their whole height, so where a
+# Metal5 strap crosses the ring pdngen's strap-to-ring array sat on top of a
+# tile on a different grid: merged and too-close cuts, V4.1/V4.2a/V4.2b
+# (ace_hz_em sign-off, 10608 KLayout DRC errors). The tile keeps the strap
+# connected: the strap and the column are the same net on Metal5. Returns
+# "vias cuts" removed.
+proc ace_pdn_west::cut_extent {sb} {
+    set v [$sb getBlockVia]
+    if {$v eq "NULL" || ![$v hasParams]} { return {} }
+    set p [$v getViaParams]
+    set cols [$p getNumCutCols]; set rows [$p getNumCutRows]
+    set w [expr {$cols * [$p getXCutSize] + ($cols - 1) * [$p getXCutSpacing]}]
+    set h [expr {$rows * [$p getYCutSize] + ($rows - 1) * [$p getYCutSpacing]}]
+    lassign [$sb getViaXY] x y
+    set x [expr {$x + [$p getXOrigin]}]; set y [expr {$y + [$p getYOrigin]}]
+    return [list [[$p getCutLayer] getName] [expr {$x - $w / 2}] [expr {$y - $h / 2}] \
+                [expr {$x + $w / 2}] [expr {$y + $h / 2}] [expr {$rows * $cols}]]
+}
+proc ace_pdn_west::drop_overlapped_vias {blk {space_um 0.36}} {
+    set sp [um $space_um]; set nv 0; set nc 0
+    foreach net {VDD VSS} {
+        set ace {}; set others {}
+        foreach sw [[$blk findNet $net] getSWires] { foreach sb [$sw getWires] {
+            if {![$sb isVia]} continue
+            set e [cut_extent $sb]; if {$e eq ""} continue
+            if {[string match ace_west_* [[$sb getBlockVia] getName]]} { lappend ace $e } else { lappend others [list $sb $e] }
+        } }
+        foreach o $others {
+            lassign $o sb e; lassign $e cl x1 y1 x2 y2 n
+            foreach a $ace {
+                lassign $a acl ax1 ay1 ax2 ay2
+                if {$acl ne $cl} continue
+                if {$x1 < $ax2 + $sp && $ax1 < $x2 + $sp && $y1 < $ay2 + $sp && $ay1 < $y2 + $sp} {
+                    odb::dbSBox_destroy $sb; incr nv; incr nc $n; break
+                }
+            }
+        }
+    }
+    return [list $nv $nc]
+}
+
+# Supply pins: the organisers' template (A12_ACE.def) gives VDD and VSS as six
+# Metal2 fingers each on the west edge, and that is all the parent connects to.
+# pdngen (PDN_ENABLE_PINS) also makes Metal3-5 pins wherever its ring and straps
+# meet the die edge (~55 per net on the S, N and E edges); they are dropped here
+# so the abstract matches the template exactly, as in the integrated v8-8 block.
+# The metal stays. Only the Metal2 finger pins remain.
 proc ace_pdn_west::refit_pins {blk} {
-    set die [$blk getDieArea]
-    set dx1 [$die xMin]; set dy1 [$die yMin]; set dx2 [$die xMax]; set dy2 [$die yMax]
     set kept 0; set dropped 0
     foreach net {VDD VSS} {
         set n [$blk findNet $net]
         if {$n eq "NULL"} continue
-        set wires {}
-        foreach sw [$n getSWires] { foreach sb [$sw getWires] {
-            if {![$sb isVia]} { lappend wires $sb }
-        } }
         foreach bt [$n getBTerms] { foreach bp [$bt getBPins] {
             set boxes {}; set grid 0
             foreach b [$bp getBoxes] {
                 set lay [$b getTechLayer]
-                if {[lsearch {Metal3 Metal4 Metal5} [$lay getName]] < 0} { lappend boxes [list $lay [$b xMin] [$b yMin] [$b xMax] [$b yMax]]; continue }
-                set grid 1
-                # the box's overlap with each same-net wire on its layer;
-                # keep the pieces that still reach the die edge
-                set got 0
-                foreach sb $wires {
-                    if {[$sb getTechLayer] ne $lay} continue
-                    set x1 [expr {max([$b xMin], [$sb xMin])}]; set x2 [expr {min([$b xMax], [$sb xMax])}]
-                    set y1 [expr {max([$b yMin], [$sb yMin])}]; set y2 [expr {min([$b yMax], [$sb yMax])}]
-                    if {$x2 <= $x1 || $y2 <= $y1} continue
-                    if {$x1 == $dx1 || $y1 == $dy1 || $x2 == $dx2 || $y2 == $dy2} {
-                        set k [list $lay $x1 $y1 $x2 $y2]; set got 1
-                        if {[lsearch -exact $boxes $k] < 0} { lappend boxes $k }
-                    }
-                }
-                if {$got} { incr kept } else { incr dropped }
+                if {[lsearch {Metal3 Metal4 Metal5} [$lay getName]] >= 0} { set grid 1; incr dropped; continue }
+                lappend boxes [list $lay [$b xMin] [$b yMin] [$b xMax] [$b yMax]]; incr kept
             }
             if {!$grid} continue
             set st [$bp getPlacementStatus]
@@ -183,7 +210,7 @@ proc ace_pdn_west::refit_pins {blk} {
             $np setPlacementStatus $st
         } }
     }
-    puts "ace_pdn_west: supply pins refitted, $kept boxes kept, $dropped dropped"
+    puts "ace_pdn_west: supply pins: $kept Metal2 boxes kept, $dropped Metal3-5 boxes dropped"
 }
 
 proc ace_pdn_west {template_def {ring {VSS 1.12 6.12 VDD 8.12 13.12}} {y0 2.0} {y1all 212.0}} {
@@ -405,6 +432,8 @@ proc ace_pdn_west {template_def {ring {VSS 1.12 6.12 VDD 8.12 13.12}} {y0 2.0} {
             if {$tb - $ta >= 3.0} { incr cuts [ace_pdn_west::tile $sw Via4 $rx1 $ta $rx2 $tb] }
         }
     }
+    lassign [ace_pdn_west::drop_overlapped_vias $blk] dv dc
+    puts "ace_pdn_west: dropped $dv pdngen vias ($dc cuts) under the west columns' tiles"
     ace_pdn_west::refit_pins $blk
     puts "ace_pdn_west: bridges, pins, under-ring stack y $y0..$y1all and Metal5 columns, $cuts cuts"
 }
