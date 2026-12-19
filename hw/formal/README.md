@@ -219,6 +219,20 @@ Mutants (2026-12-17), one RTL change each:
 | legality checked every cycle | not caught: equivalent under the lane-hold rule |
 | stall on any lane, not just lane 0 | `NO_L0_ZERO_WAIT` |
 
+## UART: `uart/ahb_uart.sby`
+
+`ahb_uart` with the whole core below it (FIFOs, divider, TX/RX, synchroniser); `uart_rx` free.
+
+- AHB-Lite subordinate rules (ERRS/RECS of `ahb_lite_pc`) proven, `soc` and `generic` managers.
+- Writes to STATUS or RXDATA, a write to a full TX FIFO and a read of an empty RX FIFO get a two-cycle ERROR;
+  every other access is zero-wait OKAY.
+- CTRL holds what was written, per byte lane, from the reset values; an OKAY read of CTRL returns it.
+- Covers: a TX-full error, a CTRL read, a byte received over `uart_rx` and read back (depth 110: one frame at
+  the smallest divider is about 80 cycles).
+
+Mutants (19 Dec 2026), all caught in the base case: an empty RX read answered OKAY, CTRL low byte written
+from any lane, a one-cycle ERROR.
+
 ## Clock-domain crossing: `cdc/apb_bridge_cdc.sby`
 
 The only crossing between `jtag_tck` and `clk_soc` is Hazard3's `hazard3_apb_async_bridge` (the DMI bus
