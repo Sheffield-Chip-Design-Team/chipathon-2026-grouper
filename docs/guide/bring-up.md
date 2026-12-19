@@ -37,9 +37,9 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 
 | f<sub>clk</sub> | Baud to set on the host | Notes |
 | --- | --- | --- |
-| 10 MHz | 19231 | Sign-off frequency. Most adapters accept 19200 (0.16% off). |
-| 9.8304 MHz | 18905 | Crystal value |
-| 8 MHz | 15385 | First fallback |
+| 10 MHz | 19231 | Sign-off frequency. Most adapters accept 19200 (0.16% off). The only clock at which the PSRAM is within tCEM. |
+| 9.8304 MHz | 18905 | Crystal value. PSRAM tests out of spec (tCEM). |
+| 8 MHz | 15385 | First fallback. PSRAM tests out of spec (tCEM). |
 | 4 MHz | 7692 |  |
 | 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
 
@@ -49,6 +49,10 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 - **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner,
   and at the fast corner it fails only with an extra 10% derate. If a chip misbehaves the same way at every frequency,
   suspect hold (or a fault) rather than setup.
+- **PSRAM.** The QSPI controller holds the PSRAM's CE# low for up to 80 clocks. The APS6404L allows 8 µs (tCEM), so
+  that is only met at 10 MHz. Below 10 MHz a PSRAM test can pass and still be out of spec. Treat QSPI PSRAM results
+  at a slower clock as a connectivity check only ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules)). The SPI
+  master on pads 4–7 exceeds tCEM at any clock (single-bit, so every transfer with data takes at least 8 µs).
 - **JTAG.** Keep TCK at or below f<sub>clk</sub>/10. `grouper.cfg` uses 1 MHz; lower it with the clock
   (`-c "set ::GROUPER_TCK_KHZ 400"` before `-f grouper.cfg`). Never go above 10 MHz, whatever the core clock:
   sign-off timed `jtag_tck` as a 100 ns clock.
@@ -171,8 +175,8 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 2. `uart_echo`, `uart_irq` (interrupts)
 3. `gpio_regs`; `gpio_echo` (loop `gpio_n` to `gpio_m` on the board)
 4. `stdlib_*`, `fibonnaci` (the M extension)
-5. `spi_m` (PSRAM on pads 4–7)
-6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14). On a build with the QSPI memory window (`work/qspi-tapeout`), then
+5. `spi_m` (PSRAM on pads 4–7; over tCEM at any clock, see [Clock and baud](#clock-and-baud))
+6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14; at 10 MHz only for an in-spec result). On a build with the QSPI memory window (`work/qspi-tapeout`), then
    `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
 7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave jumpers fitted.
    When `irq_sources` prints `irq_sources: send`, send `A`, then a byte with a frame error (a break, or `U` at a slower

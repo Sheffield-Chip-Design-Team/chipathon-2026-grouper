@@ -75,6 +75,18 @@ test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds
 `ace_hz_qspi4_signoff` layout, which includes all of these fixes (`reports/ace_hz_qspi4_17_12_2026/NOTES.md`);
 `final/` on `main` (the hzfix layout) predates them.
 
+### PSRAM tCEM depends on the clock
+
+The APS6404L must not have CE# low for more than tCEM = 8 µs. The QSPI controller limits CE#[0] to 80 `HCLK`
+cycles (proven by the `tcem` formal task), which is 8 µs only at f<sub>clk</sub> ≥ 10 MHz, and 10 MHz is also the
+highest clock timing allows. Run the PSRAM over the QSPI at exactly 10 MHz; at a slower clock it is outside its
+specification ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules), [`GRPR-QSPI-029`](../blocks/qspi/spec.md#GRPR-QSPI-029)).
+
+The SPI master does not meet tCEM at any clock. It is single-bit, at most 5 MHz SCK: the shortest PSRAM read or
+write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5 MHz), and `test_spi_m`'s 4-byte
+transfers at the default 2.5 MHz are 64 SCK, 25.6 µs. Use it with the PSRAM for bring-up only, with short transfers, and
+keep data that matters in the PSRAM behind the QSPI.
+
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);

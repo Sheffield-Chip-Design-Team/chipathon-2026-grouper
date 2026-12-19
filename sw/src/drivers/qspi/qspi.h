@@ -7,6 +7,12 @@
 #include "config.h"
 #include "greg.h"
 
+// ahb_qspi holds the PSRAM's CE# low for at most 80 HCLK cycles. That meets
+// the APS6404L's tCEM (8 us) only at 10 MHz or faster (docs/blocks/qspi/index.md).
+#if SYS_CLK_HZ < 10000000
+#warning "SYS_CLK_HZ < 10 MHz: PSRAM accesses through the QSPI can exceed tCEM (8 us)"
+#endif
+
 // QSPI register addresses.
 // Matches hw/rtl/qspi/ahb_qspi.sv.
 #define QSPI_CTRL_ADDR    (AHB_QSPI_BASE + 0x00)
