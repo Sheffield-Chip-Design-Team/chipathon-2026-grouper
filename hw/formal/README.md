@@ -227,21 +227,38 @@ Mutants (2026-12-17), one RTL change each:
 - Writes to STATUS or RXDATA, a write to a full TX FIFO and a read of an empty RX FIFO get a two-cycle ERROR;
   every other access is zero-wait OKAY.
 - CTRL holds what was written, per byte lane, from the reset values; an OKAY read of CTRL returns it.
-- Not checked: the FIFOs themselves. The error rules take "TX full" and "RX empty" from the DUT's own flags, and
-  TX/RX data are not compared; the block-level cocotb suites cover those.
+- The FIFOs, against an independent model in the harness (a four-entry queue per direction, driven only by
+  bus transfers, the transmitter's fetch strobe and the receiver's frame-done strobe):
+  - "TX full", "RX empty" and the other status flags match the model; the ERROR rules use the model, not
+    the DUT's flags;
+  - the byte the transmitter loads into its shift register is the one the model popped;
+  - an OKAY read of RXDATA returns the model's oldest byte (0 after a flush);
+  - an RX overrun is flagged exactly when a frame completes into a full RX FIFO.
+- Found: a TX flush in the bit time between the transmitter's fetch and its shift-register load sends `0x00`
+  instead of the fetched byte (`small_sync_fifo` clears its read register on flush). `KNOWN_TX_FLUSH_ZERO`
+  pins that behaviour and `C_TX_FLUSH_ZERO` reaches it at step 13; see `docs/system/known-issues.md`.
 - Covers: a TX-full error, a CTRL read, a byte received over `uart_rx` and read back (depth 110: one frame at
-  the smallest divider is about 80 cycles).
+  the smallest divider is about 80 cycles), a byte shifted out, the flush case above. RX full and overrun take
+  four or five frames, past the cover depth; the cocotb UART suites reach them.
 
-Mutants (19 Dec 2026), all caught in the base case: an empty RX read answered OKAY, CTRL low byte written
-from any lane, a one-cycle ERROR.
+| task | mode | result |
+|---|---|---|
+| `soc`, `generic` | prove, k-induction depth 20 | **pass** (about 5 s each) |
+| `cover` | cover, depth 110 | all reached (about 2 min) |
+
+Mutants (19 Dec 2026). Caught in the base case: an empty RX read answered OKAY, CTRL low byte written from any
+lane, a one-cycle ERROR; FIFO read data from the write pointer; flush keeping the read register; `empty` never
+set; TX data accepted while full. A full RX FIFO overwritten by a received frame makes the proof fail at
+induction (filling the FIFO takes four frames, past the base-case depth), so it is caught but without a trace.
+`full` set on a simultaneous read and write is equivalent: the pointers cannot meet then.
 
 ## Clock-domain crossing: `cdc/apb_bridge_cdc.sby`
 
 Two things cross between `jtag_tck` and `clk_soc`: the DMI bus from the DTM to the debug module, through
 Hazard3's `hazard3_apb_async_bridge`, and `dmihardreset_req`, a `jtag_tck` flop that resets the `clk` side of the
-bridge and the debug module through `hazard3_reset_sync` (`hw/rtl/cpu_ss.sv`). This proves the bridge; the
-hard-reset path is not covered (see Limits). `hw/pd/checks/cdc.py` checks the netlist structurally (every capture flop
-is gated by the synchronised handshake); this proves the protocol.
+bridge on its own through `hazard3_reset_sync` (`hw/rtl/cpu_ss.sv`; the debug module itself stays on `HRESETn`).
+The base tasks prove the bridge; the `hr_*` tasks add the hard reset. `hw/pd/checks/cdc.py` checks the netlist
+structurally (every capture flop is gated by the synchronised handshake); this proves the protocol.
 
 - Two clocks with no relation (`multiclock on`): either may rise on any solver step.
 - The synchronisers are replaced by `hazard3_sync_1bit_meta.v`, whose first stage may resolve to the old
@@ -251,22 +268,35 @@ is gated by the synchronised handshake); this proves the protocol.
   is idle while the source copies it; one destination transfer per source transfer, with the source's
   fields; the source gets back the destination's answer.
 
+The hard reset (`HARDRESET`, tasks `hr_*`): the `clk`-side reset is a free input (`async2sync` applies it on the
+step it asserts), as long as the RTL allows: it asserts after a `jtag_tck` edge and releases two `clk` edges after
+a further `jtag_tck` edge. Around the bridge the SoC is assumed: `jtag_tck` no faster than `clk`, at least 15
+`jtag_tck` cycles between DMI accesses (a real one needs an IR scan and a 41-bit DR scan), and a debug module
+that never stalls (`hazard3_dm` ties `dmi_pready` to 1). What a reset in mid-transfer does, all reached by
+`hr_cover`: the `clk` side can run the interrupted access a second time (`C_HR_DUP`), even after the `jtag_tck`
+side has finished it, and the `jtag_tck` side can finish it with a stale response (`C_HR_STALE`). The debug
+spec allows both (the access is abandoned); `docs/system/known-issues.md` says what a repeat does to the debug
+module. Checked in every state: any capture sees a launch register unchanged for a whole `clk` period
+(`CDC_CAPTURE_SAFE`), no new access starts while the `clk` side is busy (`CDC_NO_OVERLAP`), and once the bridge
+is idle, transfers are one-for-one and correct again (`E2E_*`; `C_HR_RECOVER` reaches one).
+
 | task | mode | result |
 |---|---|---|
 | `prove` | prove (`abc pdr`) | **pass** (unbounded, about 2 min) |
 | `cover` | cover, depth 60 | all reached: two back-to-back transfers, an error response |
 | `bmc` | bmc, depth 12 | pass |
+| `hr_prove` | prove (`abc pdr`) | **pass** (unbounded, 28 min; in `make formal-deep`, not `formal-ci`) |
+| `hr_cover` | cover, depth 60 | all reached (6 s): reset mid-transfer, duplicate, stale response, recovery |
+| `hr_race` | bmc, depth 45, without the SoC assumptions | **fails** `CDC_NO_OVERLAP` (expected; not in CI) |
 
 Mutants (19 Dec 2026): the request dropped before the ack is caught at step 7, the response taken before the
 ack falls at step 17. Reloading the launch register mid-transfer is not caught, correctly: a legal APB source
-holds its fields, so the reload writes the same value.
+holds its fields, so the reload writes the same value. Each SoC assumption is load-bearing: with 8 `jtag_tck`
+cycles between accesses, or a debug module that may stall, `hr_prove` fails `CDC_NO_OVERLAP`.
 
-Limits: both domains start in their reset state and are not reset again (the multiclock model cannot apply an
-async reset between clock edges). That excludes `dmihardreset`: a debugger can reset the `clk` side alone while
-the `jtag_tck` side holds a request, and what the bridge does then (a repeated or lost transfer) is unproven. It
-is a recovery command that OpenOCD issues only after a DMI hang. The harness reads the design
-with yosys-slang so its hierarchical references (`dut.*`) resolve; with `read -formal` they become undriven
-wires and the checks are vacuous.
+Limits: the harness reads the design with yosys-slang so its hierarchical references (`dut.*`) resolve; with
+`read -formal` they become undriven wires and the checks are vacuous. The `jtag_tck` side is not reset on its
+own (`trst_n` is `HRESETn`).
 
 ### HREADYOUT cone check: `hready_cone.sh`
 

@@ -221,16 +221,19 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     spi_m/ahb_spi_m.sby:cover \
                     cdc/apb_bridge_cdc.sby:prove \
                     cdc/apb_bridge_cdc.sby:cover \
+                    cdc/apb_bridge_cdc.sby:hr_cover \
                     uart/ahb_uart.sby:soc \
                     uart/ahb_uart.sby:generic \
                     uart/ahb_uart.sby:cover
 FORMAL_KNOWN_FAIL =
 
 # Bounded versions of what is still open unbounded, at fixed depths (hours):
-# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`.
+# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`. Also the
+# unbounded CDC hard-reset proof, which takes about 30 min.
 FORMAL_DEEP_TASKS = cpu/cpu_ss.sby:deep \
                     qspi/ahb_qspi.sby:live_bmc \
-                    qspi/ahb_qspi.sby:data_bmc
+                    qspi/ahb_qspi.sby:data_bmc \
+                    cdc/apb_bridge_cdc.sby:hr_prove
 
 # The subset CI runs on every push (sim-ci.yml's formal job): every task that
 # finishes in about 5 minutes on one core. Left out: qspi tcem (~40 min),

@@ -14,9 +14,9 @@ cover
 
 [options]
 soc:     mode prove
-soc:     depth 8
+soc:     depth 20
 generic: mode prove
-generic: depth 8
+generic: depth 20
 cover:   mode cover
 cover:   depth 110
 
