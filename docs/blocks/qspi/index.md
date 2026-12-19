@@ -84,6 +84,16 @@ command therefore runs at `CLKDIV` 0. A command with an address or data phase mu
 single-bit 32-bit read is 64 SCK (12.8 µs even at `CLKDIV` 0), and a QPI read at `CLKDIV` 1 is 88 cycles. The NOR has
 no such limit.
 
+**The guarantee is in clock cycles, so it needs f<sub>clk</sub> ≥ 8.5 MHz.** The `tcem` formal task proves that CE#[0]
+is low for at most 68 `HCLK` cycles, whatever the configuration or access pattern, and the `cover` task reaches 68
+(`COVER_PSRAM_MAX`), so 68 is the exact worst case. 68 cycles are 6.8 µs at 10 MHz, 6.92 µs at 9.8304 MHz, 8 µs at
+8.5 MHz, 8.5 µs at 8 MHz and 17 µs at 4 MHz. The longest window seen in simulation is 55 cycles
+(`test_memory_mapped_stream_respects_tcem`). So the PSRAM is within tCEM from 8.5 MHz up to the 10 MHz sign-off
+frequency, which includes the 9.8304 MHz crystal. At a lower clock the PSRAM may lose data while CE# is held; a pass
+there does not show it is within its specification.
+Neither the simulation model (`hw/tb/models/aps6404l.py`) nor the cocotb tests check tCEM against time.
+`STREAM_MAX_CYCLES` is a synthesis parameter, so this cannot be changed from firmware.
+
 Reading at `CLKDIV` 0 needs the SIO pads' input synchronisers bypassed (`GPIO_SYNC_EN_N`): through them, read data
 arrives after the sample point. The bypassed path is timed in `librelane/classic/grouper_chip_core.sdc`, against a
 clock generated on the SCK pad.

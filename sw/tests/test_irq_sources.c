@@ -48,7 +48,9 @@ int main(void) {
   puts("irq_sources: send");
   // From here to the last check: no printing, no UART STATUS reads. They would
   // clear the UART error.
-  bool pad = g_poll(GPIO_IN_ADDR, PAD17, PAD17, 200000);
+  // No timeout: on the bench a person sends the bytes and raises the pad. In
+  // simulation the testbench does it, and the sim timeout catches a hang.
+  bool pad = g_poll(GPIO_IN_ADDR, PAD17, PAD17, 0);
 
   off = total();
 

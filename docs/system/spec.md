@@ -126,8 +126,8 @@ These applied to the picorv32 build and do not apply to Hazard3. They keep their
 | []{#GRPR-SOC-024}`GRPR-SOC-024` | Debug strap on GPIO 15 at reset. | Retired: withdrawn before Hazard3. | Retired |
 | []{#GRPR-SOC-025}`GRPR-SOC-025` | Captured value of the GPIO 15 strap. | Retired: withdrawn before Hazard3. | Retired |
 | []{#GRPR-SOC-026}`GRPR-SOC-026` | Firmware can revoke debug access. | Retired (Hazard3): no debug consent gate exists. | Retired |
-| []{#GRPR-SOC-027}`GRPR-SOC-027` | GPIO pads 0–2 reset to the SPI slave function. | Retired (Hazard3): no SPI slave; [`GRPR-SOC-038`](#GRPR-SOC-038). | Retired |
-| []{#GRPR-SOC-028}`GRPR-SOC-028` | GPIO pad 3 (SPI slave MISO) held off until debug lock. | Retired (Hazard3): no SPI slave; [`GRPR-SOC-038`](#GRPR-SOC-038). | Retired |
+| []{#GRPR-SOC-027}`GRPR-SOC-027` | GPIO pads 0–2 reset to the SPI slave function. | Retired (Hazard3): every pad resets to GPIO and firmware selects the SPI slave ([`GRPR-SOC-038`](#GRPR-SOC-038), [`docs/blocks/spi_s`](../blocks/spi_s/index.md)). | Retired |
+| []{#GRPR-SOC-028}`GRPR-SOC-028` | GPIO pad 3 (SPI slave MISO) held off until debug lock. | Retired (Hazard3): no debug lock exists; `MISO` is driven only while the slave is selected ([`GRPR-SPIS-105`](../blocks/spi_s/spec.md#GRPR-SPIS-105)). | Retired |
 | []{#GRPR-SOC-029}`GRPR-SOC-029` | Debug consent gates reset to 0. | Retired (Hazard3): no debug consent gate exists. | Retired |
 | []{#GRPR-SOC-030}`GRPR-SOC-030` | Wire-level debug enable through the SPI slave. | Retired (Hazard3): JTAG is always available, [`GRPR-SOC-037`](#GRPR-SOC-037). | Retired |
 | []{#GRPR-CPU-001}`GRPR-CPU-001` | A picorv32 debug register read port. | Retired (Hazard3): abstract register access, [`GRPR-SOC-037`](#GRPR-SOC-037). | Retired |

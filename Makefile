@@ -194,6 +194,7 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     gpio/ahb_gpio_ctrl.sby:generic \
                     spi_s/ahb_spi_s_regs.sby:soc \
                     spi_s/ahb_spi_s_regs.sby:generic \
+                    spi_s/ahb_spi_s_regs.sby:cover \
                     interconnect/interconnect_ss.sby:ship \
                     interconnect/interconnect_ss.sby:debug \
                     interconnect/interconnect_ss.sby:ship_mapped \

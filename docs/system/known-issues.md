@@ -2,13 +2,16 @@
 title: "Known issues"
 ---
 
-Status on 15 December 2026. Issue numbers refer to the GitHub tracker.
+Status on 19 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
-`final/` on `main` and `dev` is run `ace_hz_hzfix_signoff`, built from the RTL these pages describe (identical to
-`hz/ace-8k`): see [Physical status](../blocks/chip_core/index.md#physical-status) and
-`reports/ace_hz_hzfix_15_12_2026/NOTES.md`. The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
+On `work/qspi-tapeout`, `final/` is run `ace_hz_irqspis_signoff` (`reports/ace_hz_irqspis_18_12_2026/NOTES.md`):
+the seven interrupts, the register SPI slave, QSPI and the SPI master fixes. The SPI slave RTL and the west power
+entry have changed since (#57), so it is being re-hardened as `ace_hz_em`, and every sign-off result for `final/`
+describes the older netlist until that run is exported. The organisers' latest integration of A12 (v8-8,
+17 December) uses the earlier `ace_hz_hzfix_signoff` layout from `main`
+(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)). The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
 wrong.
 
 ## The earlier candidate, `ace_hz_int_signoff`
@@ -48,7 +51,7 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 | #53 | rom_ss | With `MEM_WORDS` not a power of two, a ROM read past the image indexed beyond the array. | An index ≥ `MEM_WORDS` returns 0 ([`GRPR-ROM-003`](../blocks/rom_ss/spec.md#GRPR-ROM-003)). |
 | #38 | gpio | `GPIO_IE` reset to `0x0007` against a spec of 0. | Every GPIO register resets to 0 ([`GRPR-GPIO-018`](../blocks/gpio/spec.md#GRPR-GPIO-018)). |
 | #50 | software | The committed boot ROM image did not match the layout's. | `sw/boot/` holds the image in `final/` (md5 `5c4d4f24…`, built for 8 KiB). `pnr_slim.sh` and `pnr_icg.sh` now harden the committed image instead of recompiling it (`REBUILD_ROM=1` to rebuild). |
-| #52 | software | `sw/src/config.h` defined `AHB_SPI_S_BASE` for an unmapped window. | Removed. |
+| #52 | software | `sw/src/config.h` defined `AHB_SPI_S_BASE` for an unmapped window. | Removed; restored with the register SPI slave at `0x8000_7000`, which is now mapped. |
 | #47 | PnR | `signoff_eco.sh` copied antenna and route-DRC metrics forward instead of re-measuring them. | `fb66c0c`: it resumes at `OpenROAD.CheckAntennas-1`, strips the routing obstructions, and takes route DRC from the last ECO. |
 | #46 | PnR | `ROUTING_OBSTRUCTIONS` missed the VSS Metal2 strap at x 651.56–656.60 µm. | Added to `config_ace_hz.yaml`. |
 | #51 | PnR | `LIB` paths hard-coded `/foss/pdks`. | `pdk_dir::` in `config_ace_hz.yaml`. |
@@ -75,11 +78,26 @@ test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds
 `ace_hz_qspi4_signoff` layout, which includes all of these fixes (`reports/ace_hz_qspi4_17_12_2026/NOTES.md`);
 `final/` on `main` (the hzfix layout) predates them.
 
+### PSRAM tCEM depends on the clock
+
+The APS6404L must not have CE# low for more than tCEM = 8 µs. The QSPI controller holds CE#[0] low for at most 68
+`HCLK` cycles (proven by the `tcem` formal task, and reached by the `cover` task), which is 8 µs at 8.5 MHz.
+Run the PSRAM over the QSPI between 8.5 MHz and the 10 MHz sign-off clock (the 9.8304 MHz crystal is fine); below
+8.5 MHz it is outside its specification ([tCEM](../blocks/qspi/index.md#tcem-psram-timing-rules), [`GRPR-QSPI-029`](../blocks/qspi/spec.md#GRPR-QSPI-029)).
+
+The SPI master does not meet tCEM at any clock. It is single-bit, at most 5 MHz SCK: the shortest PSRAM read or
+write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5 MHz), and `test_spi_m`'s 4-byte
+transfers at the default 2.5 MHz are 64 SCK, 25.6 µs. Use it with the PSRAM for bring-up only, with short transfers, and
+keep data that matters in the PSRAM behind the QSPI.
+
 No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
-(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`).
+(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`). Their changes since (to 18 December) only alter how pin
+names are matched to layout labels, and every A12 label already matches its pin name. Their v8-8 integration places
+A12 on this template: the padring meets all 250 of its pin boxes, the twelve VDD/VSS fingers included. v8-6 had
+used the earlier 181-pin template.
 
 ## Verification owed
 

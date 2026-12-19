@@ -478,14 +478,6 @@ set_false_path\
            [get_ports {uart_tx_PDRV1}]\
            [get_ports {uart_tx_PU}]\
            [get_ports {uart_tx_SL}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._590_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._591_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._592_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._593_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._594_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._595_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._596_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._597_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._598_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._599_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._600_}]\
@@ -524,13 +516,65 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._633_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._634_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._635_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._580_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._581_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._636_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._637_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._638_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._639_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._640_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._641_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._642_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss._643_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._582_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._583_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._584_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._585_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._586_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._587_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu._588_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3586_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3587_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3588_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3589_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3590_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3591_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3592_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3593_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3594_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3595_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3596_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3597_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3598_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3599_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3600_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3601_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3602_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3603_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3604_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3605_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3606_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3607_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3608_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3609_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3610_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3611_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3612_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3613_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3614_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3615_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3616_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3617_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3618_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3619_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3620_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3621_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3622_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3623_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3624_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3625_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3626_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3627_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3628_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3629_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3630_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3631_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3632_}]\
@@ -594,50 +638,22 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3690_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3691_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3692_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3693_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3694_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3695_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3696_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3697_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3698_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3699_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3700_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3701_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3702_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3703_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3704_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3705_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3706_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3707_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3708_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3709_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3710_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3711_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3712_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3713_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3714_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3715_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3716_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3717_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3718_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3719_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3720_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3721_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3722_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3723_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3724_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3725_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3726_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3727_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3728_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3729_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3730_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3731_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3732_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3733_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3734_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3735_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core._3736_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3530_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3531_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3532_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3533_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3534_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3535_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3536_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3537_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3538_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3539_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3540_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3541_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3542_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3543_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3544_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3545_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3546_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3547_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3548_}]\
@@ -873,24 +889,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3778_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3779_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3780_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3781_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3782_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3783_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3784_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3785_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3786_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3787_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3788_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3789_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3790_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3791_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3792_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3793_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3794_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3795_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u._3796_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._506_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._507_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._508_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._509_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._510_}]\
@@ -922,24 +920,8 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._536_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._537_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._538_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1310_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1311_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1312_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1313_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1314_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1315_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1316_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1317_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1318_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1319_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1320_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1321_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1322_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1323_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1324_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1325_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1326_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1327_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._539_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.csr_u.have_irq_ctrl.irq_ctrl._540_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1328_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1329_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1330_}]\
@@ -955,9 +937,24 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1340_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1341_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1342_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1976_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1977_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1978_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1343_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1344_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1345_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1346_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1347_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1348_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1349_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1350_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1351_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1352_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1353_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1354_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1355_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1356_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1357_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1358_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1359_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._1360_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1979_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1980_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._1981_}]\
@@ -1003,9 +1000,9 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2021_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2022_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2023_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2024_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2025_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2026_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2027_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2028_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2029_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2030_}]\
@@ -1019,9 +1016,9 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2038_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2039_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2040_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2041_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2042_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2043_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2044_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2045_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2046_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2047_}]\
@@ -1195,16 +1192,9 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2215_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2216_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2217_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3127_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3128_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3129_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3130_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3131_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3132_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3133_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3134_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3135_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3136_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2218_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2219_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.frontend._2220_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3137_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3138_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3139_}]\
@@ -1305,6 +1295,16 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3234_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3235_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3236_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3237_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3238_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3239_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3240_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3241_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3242_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3243_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3244_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3245_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.has_muldiv.muldiv._3246_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1292_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1293_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.have_triggers.triggers._1294_}]\
@@ -1402,74 +1402,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.power_ctrl._101_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.power_ctrl._102_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.power_ctrl._103_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5152_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5153_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5154_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5155_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5156_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5157_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5158_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5159_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5160_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5161_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5162_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5163_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5164_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5165_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5166_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5167_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5168_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5169_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5170_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5171_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5172_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5173_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5174_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5175_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5176_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5177_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5178_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5179_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5180_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5181_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5182_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5183_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5184_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5185_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5186_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5187_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5188_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5189_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5190_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5191_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5192_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5193_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5194_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5195_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5196_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5197_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5198_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5199_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5200_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5201_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5202_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5203_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5204_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5205_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5206_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5207_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5208_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5209_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5210_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5211_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5212_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5213_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5214_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5215_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5216_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5217_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5218_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5219_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5220_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5221_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5222_}]\
@@ -1978,14 +1910,76 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5725_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5726_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5727_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5728_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5729_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5730_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5731_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5732_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5733_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5734_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5735_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5736_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5737_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5738_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5739_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5740_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5741_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5742_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5743_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5744_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5745_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5746_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5747_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5748_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5749_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5750_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5751_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5752_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5753_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5754_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5755_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5756_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5757_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5758_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5759_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5760_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5761_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5762_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5763_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5764_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5765_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5766_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5767_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5768_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5769_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5770_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5771_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5772_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5773_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5774_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5775_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5776_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5777_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5778_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5779_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5780_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5781_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5782_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5783_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5784_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5785_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5786_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5787_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5788_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5789_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5790_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5791_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5792_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5793_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5794_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.regs._5795_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu_rst_sync._1_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu_rst_sync._2_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2067_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2068_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2069_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2070_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2071_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2072_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2073_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2074_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2075_}]\
@@ -2213,14 +2207,14 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2297_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2298_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2299_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2300_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2301_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2302_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2303_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2304_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dm._2305_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dmi_rst_sync._1_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dmi_rst_sync._2_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._463_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._464_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._465_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._466_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._467_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._468_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._469_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._470_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._471_}]\
@@ -2283,10 +2277,16 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._528_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._529_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._530_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._190_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._191_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._531_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._532_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._533_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._534_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._535_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm._536_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._192_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._193_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._194_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core._195_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge._065_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge._066_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge._067_}]\
@@ -2443,22 +2443,14 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge.sync_ack._1_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge.sync_req._0_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_dtm.dtm_core.inst_hazard3_apb_async_bridge.sync_req._1_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0731_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0732_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0733_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0734_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0735_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0736_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0737_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0738_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2173_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2174_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2175_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2176_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2177_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2178_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2179_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2180_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0753_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0754_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0755_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0756_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0757_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0758_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0759_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_interconnect._0760_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2181_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2182_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2183_}]\
@@ -2677,18 +2669,14 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2396_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2397_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2398_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1019_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1020_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1021_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1022_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1023_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1024_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1025_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1026_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1027_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1028_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1029_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1030_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2399_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2400_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2401_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2402_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2403_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2404_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2405_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._2406_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1031_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1032_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1033_}]\
@@ -2789,6 +2777,18 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1128_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1129_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1130_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1131_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1132_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1133_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1134_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1135_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1136_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1137_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1138_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1139_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1140_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1141_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m._1142_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core._115_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core._116_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core._117_}]\
@@ -2801,12 +2801,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._58_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._59_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx._60_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._412_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._413_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._414_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._415_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._416_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._417_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._418_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._419_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._420_}]\
@@ -2847,18 +2841,20 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._455_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._456_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._457_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._76_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._77_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._458_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._459_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._460_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._461_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._462_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_fifo._463_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._78_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._79_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._80_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._81_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._82_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._83_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1156_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1157_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1158_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1159_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._84_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_rx.u_shift_reg._85_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1160_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1161_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1162_}]\
@@ -2923,12 +2919,10 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1221_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1222_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1223_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._412_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._413_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._414_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._415_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._416_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._417_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1224_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1225_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1226_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx._1227_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._418_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._419_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._420_}]\
@@ -2969,6 +2963,12 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._455_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._456_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._457_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._458_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._459_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._460_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._461_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._462_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_fifo._463_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._72_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._73_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._74_}]\
@@ -2977,38 +2977,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._77_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._78_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_m.u_spi_m_core.u_spi_m_tx.u_shift_reg._79_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1013_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1014_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1015_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1016_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1017_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1018_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1019_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1020_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1021_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1022_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1023_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1024_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1025_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1026_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1027_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1028_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1029_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1030_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1031_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1032_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1033_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1034_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1035_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1036_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1037_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1038_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1039_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1040_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1041_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1042_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1043_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1044_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1045_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1046_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1047_}]\
@@ -3082,6 +3050,40 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1115_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1116_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1117_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1118_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1119_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1120_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1121_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1122_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1123_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1124_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1125_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1126_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1127_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1128_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1129_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1130_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1131_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1132_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1133_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1134_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1135_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1136_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1137_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1138_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1139_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1140_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1141_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1142_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1143_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1144_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1145_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1146_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1147_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1148_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1149_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1150_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_spi_s._1151_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._317_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._318_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._319_}]\
@@ -3111,8 +3113,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._343_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._344_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart._345_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._141_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._142_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._143_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._144_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._145_}]\
@@ -3122,6 +3122,8 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._149_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._150_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._151_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._152_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_clk_div._153_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._180_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._181_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._182_}]\
@@ -3134,12 +3136,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._189_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._190_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx._191_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._412_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._413_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._414_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._415_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._416_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._417_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._418_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._419_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._420_}]\
@@ -3180,32 +3176,32 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._455_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._456_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._457_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._458_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._459_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._460_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._461_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._462_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_fifo._463_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._47_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._48_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_ctr._49_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._76_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._77_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._78_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._79_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._80_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._81_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._82_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._83_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._84_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_shift_reg._85_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync._0_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_rx.u_sync._1_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._131_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._132_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._133_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._134_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._135_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._136_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._137_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._412_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._413_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._414_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._415_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._416_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._417_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._138_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx._139_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._418_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._419_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._420_}]\
@@ -3246,18 +3242,24 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._455_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._456_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._457_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._458_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._459_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._460_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._461_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._462_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_fifo._463_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._47_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._48_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_ctr._49_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._76_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._77_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._78_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._79_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._80_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._81_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._82_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._83_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._186_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._84_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_uart.u_uart.u_uart_tx.u_shift_reg._85_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss._188_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[0].u_wrapper.u_sram_macro}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[1].u_wrapper.u_sram_macro}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[2].u_wrapper.u_sram_macro}]\
@@ -3266,12 +3268,6 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[5].u_wrapper.u_sram_macro}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[6].u_wrapper.u_sram_macro}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_ram_ss.gen_macro_ram.gen_sram[7].u_wrapper.u_sram_macro}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._0996_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._0997_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._0998_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._0999_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1000_}]\
-           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1001_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1002_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1003_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1004_}]\
@@ -3298,6 +3294,12 @@ set_false_path\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1025_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1026_}]\
            [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1027_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1028_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1029_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1030_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1031_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1032_}]\
+           [get_cells {u_grouper_soc_top.u_grouper_soc_dig_ss.u_rom_ss._1033_}]\
            [get_cells {u_grouper_soc_top.u_reset_controller._107_}]\
            [get_cells {u_grouper_soc_top.u_reset_controller._108_}]\
            [get_cells {u_grouper_soc_top.u_reset_controller._109_}]\

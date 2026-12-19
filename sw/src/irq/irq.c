@@ -24,7 +24,7 @@ __attribute__((weak)) void uart_rx_handler(uint8_t c) {
 	debug_char(c);
 }
 
-static void mask_source(uint32_t mask) { set_irq_mask(irq_mask | mask); }
+static void mask_source(uint32_t mask) { irq_mask_bits(mask); }
 
 __attribute__((weak)) void spi_s_irq_handler(void)   { mask_source(IRQ_SPI_S); }
 __attribute__((weak)) void spi_m_irq_handler(void)   { mask_source(IRQ_SPI_M); }
@@ -56,8 +56,9 @@ __attribute__((weak)) uint32_t trap_exception(uint32_t mcause, uint32_t mepc) {
 	return 0;
 }
 
-uint32_t set_irq_mask(uint32_t new_mask) {
-	uint32_t enable = (~new_mask / IRQ_UART_RX) & ((1u << IRQ_NUM) - 1);
+// keep, then set: new mask = (irq_mask & keep) | set, read and written with
+// interrupts off, so a handler that masks its own source in between is kept.
+static uint32_t update_irq_mask(uint32_t keep, uint32_t set) {
 	uint32_t mstatus;
 
 	// Interrupts off while irq_mask and meiea disagree: the trap handler reads
@@ -66,23 +67,30 @@ uint32_t set_irq_mask(uint32_t new_mask) {
 	// and so trap for ever. Called from a handler, they are off already.
 	__asm__ volatile ("csrrci %0, mstatus, 8" : "=r" (mstatus) :: "memory");
 	uint32_t old_mask = irq_mask;
+	uint32_t new_mask = (old_mask & keep) | set;
+	uint32_t enable = (~new_mask / IRQ_UART_RX) & ((1u << IRQ_NUM) - 1);
 	irq_mask = new_mask;
 	__asm__ volatile ("csrw %0, %1" :: "i" (CSR_MEIEA), "r" (enable << 16) : "memory");
 	__asm__ volatile ("csrs mstatus, %0" :: "r" (mstatus & 8) : "memory");
 	return old_mask;
 }
 
+uint32_t set_irq_mask(uint32_t new_mask) { return update_irq_mask(0, new_mask); }
+uint32_t irq_mask_bits(uint32_t mask)    { return update_irq_mask(~0u, mask); }
+uint32_t irq_unmask_bits(uint32_t mask)  { return update_irq_mask(~mask, 0); }
+
 static void uart_irq(void) {
-	// Reading STATUS clears its error bits, so read it once per pass.
-	uart_status_t status = uart_status();
+	// Reading STATUS clears its error bits, so every read is checked for
+	// them: an error that arrives while the FIFO drains is reported too.
+	for (;;) {
+		uart_status_t status = uart_status();
 
-	if (status.s.status_rx_frame_error != 0 || status.s.status_rx_overrun != 0)
-		uart_error_handler(status.raw);
+		if (status.s.status_rx_frame_error != 0 || status.s.status_rx_overrun != 0)
+			uart_error_handler(status.raw);
 
-	if ((irq_mask & IRQ_UART_RX) == 0) {
-		while (uart_status().s.status_rx_empty == 0) {
-			uart_rx_handler(uart_rx());
-		}
+		if ((irq_mask & IRQ_UART_RX) != 0 || status.s.status_rx_empty != 0)
+			return;
+		uart_rx_handler(uart_rx());
 	}
 }
 
