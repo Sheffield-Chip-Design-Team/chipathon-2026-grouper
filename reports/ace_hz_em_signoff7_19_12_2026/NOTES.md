@@ -34,12 +34,24 @@ KLayout full deck). Renders: [`reports/renders/signoff7/`](../renders/signoff7/)
 | setup / hold violations | 0 / 0 | 0 / 0 |
 | route DRC, antenna, Magic DRC, KLayout DRC, XOR, power grid | 0 | 0 |
 | LVS | "Circuits match uniquely" | same |
-| KLayout full deck, bridged GDS | 0 | M4.4, M5.4, MT.3 density (#58) |
+| KLayout main deck (660 rules, FEOL + BEOL) | 0 | 0 |
+| KLayout density deck | M4.4, M5.4, MT.3 fail (#58) | same |
+| KLayout antenna deck (20 rules) | 0 | not run |
 | max slew / max cap | 751 / 423 | 875 / 303 |
 | disconnected pins | 2 (known) | 2 |
 | instances | 67 721 | 68 508 |
 
 ECO routing converged to 0 violations, 0 unrouted, and needed no antenna fix.
+
+**Correction (19 Dec, review).** An earlier version of this table said "KLayout full deck: 0". That run
+(`decks=all`) is the main deck only; density and antenna are separate decks, and the open PDK has no latch-up
+rules. Run on `final/gds` afterwards:
+
+- **Density** (`rule_decks/density.drc`): Metal4 15.3 %, Metal5 18.3 %, MetalTop 18.3 %, against a 30 % minimum.
+  This is the same die-level item as #58, and fill is with the organisers.
+- **Antenna** (`rule_decks/antenna.drc`): 0.
+- **Latch-up:** not checkable here. The eight SRAMs in `final/gds` are geometry-identical, on every layer, to the
+  submodule's macro with the Nwell tap gap fix. Only the organisers' fab deck can confirm LU.4c is gone.
 
 The extra-OCV derate sweep (`hw/pd/checks/run_sta_derate.sh`) runs on `final/`; 5 % is the sign-off
 derate:
@@ -166,6 +178,36 @@ How:
   decoupling are left out.
 - **Ideal sources make it optimistic.** The fingers are ideal, with no package, bond-wire or padring inductance.
 - The current shapes are window-spread, not per-transition.
+
+## Review of the exported files (19 Dec)
+
+Checks made directly on `final/`, after the export:
+
+| check | result |
+|---|---|
+| Pins against the organisers' `A12_ACE.def` (`scripts/pin_compare.py`) | all 238 signal pins identical in layer, box and direction; supply on the twelve Metal2 fingers |
+| GDS | one top cell, 1620 × 1620 µm; `final/gds` is byte-identical to the GDS that was signed off and to `origin/dev` |
+| SRAM macros in the GDS | geometry-identical on every layer to the submodule macro (Nwell tap gap fix) |
+| Supply short, metal only, SRAM internals included (`scripts/supply_short.py`) | VDD and VSS are separate nets; the six fingers of each are one net |
+| Mask ROM (`sw/scripts/check_mask_rom.sh`) | matches |
+| Pad-control constants in `final/nl` (clk, reset, UART, JTAG pulls and enables) | 18 of 18 as in `grouper_soc_chip_core.sv` |
+| STA with every clock propagated | 0 setup and 0 hold violations in all three corners |
+| Slow-slew pins on critical paths, max_ss | none on any path with under 12.5 ns of slack |
+
+Findings:
+
+- **The sign-off SDC propagates only `clk`.** `jtag_tck` and the generated `qspi_sck` are created after
+  `set_propagated_clock [all_clocks]`, so sign-off STA treats them as ideal. With all clocks propagated the
+  layout still passes: `jtag_tck` hold is +0.39 ns at min_ff (+0.45 ideal), and the QSPI SIO inputs have
+  +36 ns setup at max_ss and +4.9 ns hold at min_ff. Move the `set_propagated_clock` line to the end of
+  `grouper_chip_core.sdc` before the next harden.
+- **Clock buffers over the capacitance limit.** 90 of the 423 max-cap violators are clock-tree pins. The worst
+  is `clkbuf_leaf_13` at 1.09 pF against the 0.2 pF limit. Clock slew at max_ss is over 1 ns on 17 clock pins
+  and reaches 2.99 ns at three SRAM `CLK` pins. That is inside the SRAM library's characterised range (7.09 ns)
+  and inside the 3 ns limit, but only just. At min_ff the worst is 0.87 ns.
+- **36 data pins have slew beyond the standard-cell tables (5.2 ns) at max_ss.** The worst is 7.2 ns, in the
+  interrupt priority logic. Their delays are extrapolated. None is on a path with under 12.5 ns of slack.
+- **Hold margin.** The +0.28 ns at min_ff is after 0.25 ns of clock uncertainty and the 5 % derate.
 
 ## Gate-level simulation on `final/nl`
 
