@@ -13,6 +13,10 @@ set sv {}
 foreach d {ahb3lite common uart gpio qspi spi_m interconnect debug ram} {
   foreach f [glob -nocomplain $root/hw/rtl/$d/*.sv $root/hw/rtl/$d/*.v] { lappend sv $f }
 }
+# The SRAM macro is one RAMB18 each (fpga/sram1024x8_ramb18.v) in place of the
+# generic model, which Vivado maps to LUT RAM. Same module name: include one.
+set sv [lsearch -all -inline -not -glob $sv */gf180mcu_ocd_sram_1024x8m8wm1_rtl_model.v]
+lappend sv $root/fpga/sram1024x8_ramb18.v
 # package first
 set sv [concat [list $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv] [lsearch -all -inline -not -exact $sv $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv]]
 lappend sv $root/hw/rtl/spi_s/ahb_spi_s_regs.sv

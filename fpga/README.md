@@ -18,6 +18,7 @@ are at the end.
 | `arty_top.sv` | Board wrapper: clock, reset, pad map, flash clock (STARTUPE2) |
 | `arty.xdc` | Pin constraints (all LVCMOS33) |
 | `build.tcl` | Non-project Vivado build, run from `fpga/out` |
+| `sram1024x8_ramb18.v` | SRAM macro as one block RAM (from `fpga/qspi-raycaster`), used instead of the generic model |
 | `program.tcl` | Volatile JTAG programming (does not touch the flash) |
 | `hazard3_bscane2_jtag_dtm.v` | JTAG DTM on the FPGA's own TAP (USER3/USER4) |
 | `arty_hazard3.cfg` | OpenOCD config for that debug path |
@@ -43,7 +44,7 @@ fpga/scripts/run_fw.sh sw/build/firmware.bin
 
 Build facts: the SoC clock is 10 MHz (100 MHz x 8 / 80 from an MMCM), because
 the bootloader and `SYS_CLK_HZ` assume 10 MHz and 19200 baud. Post-route timing
-met with +73 ns WNS; about 5000 LUTs and 1970 flops. Defines: `FPGA` (selects
+met with +78.8 ns WNS; about 4760 LUTs, 2780 flops and 4.5 block RAM tiles. Defines: `FPGA` (selects
 the BUFGCE clock gate in `clk_gate.sv`) and `FPGA_BSCAN` (JTAG, below).
 
 ### Gotchas
@@ -188,6 +189,24 @@ here), so the host must reply to `irq: send` at once. The soak and JTAG checks
 were run at 10 MHz only. This says nothing about the ASIC, which was signed off
 at 10 MHz. `test_irq_sources` and `test_spi_s_loop` were not run: they need the
 SPI master looped to the slave, which this wrapper does not do.
+
+### Block RAM SRAM
+
+Each SRAM macro is one RAMB18 (`sram1024x8_ramb18.v`); the generic model mapped
+to about 1000 LUTs of LUT RAM. Post-route WNS: +78.8 ns at 10 MHz, +30.0 ns at
+20 MHz, +7.4 ns at 40 MHz (`FPGA_CLK_DIV=20`, built only, not run on the board).
+The longest path at 40 MHz is inside the CPU frontend.
+
+Rerun 2026-12-19: flash, UART echo and interrupt, SPI slave (same limits) pass at
+10 and 20 MHz; soak 40/40 and JTAG pass at 10 MHz. The SPI master against the Pi's bit-bang slave is not reliable at 10 or 20 MHz,
+so a single `SPI PI PASS` means little. In a 500-transfer stress run per rate
+(25-200 kHz SCK), 1% to 75% of reads were wrong, depending on rate and Pi
+settings. The Pi's slave stalled for up to 280 us mid-transfer and reported
+both short and long transfers. A temporary monitor on the FPGA's SPI pins,
+sampled at 100 MHz (Pi tuned: performance governor, `chrt -f 50`), saw no
+transfer without 8, 96 or 104 SCK rises and no SCK pulse under 2 us. That puts
+the clock errors at the Pi or on the wire to it. MOSI and MISO data were not
+monitored. The Pi was reporting under-voltage.
 
 ### JTAG debug
 
