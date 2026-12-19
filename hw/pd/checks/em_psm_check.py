@@ -42,6 +42,7 @@ import sys
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
+import scipy.sparse.csgraph  # noqa: F401  (sp.csgraph)
 
 D = sys.argv[1]
 LIMIT, TOP, BOX, SCALE = 1.0, 15, None, 1.0
@@ -113,7 +114,8 @@ def solve(path, net=None, pad_mode=None):
     # fail outright, and check the solution conserves current.
     import warnings
     with warnings.catch_warnings():
-        warnings.simplefilter("error")
+        warnings.simplefilter("error", spla.MatrixRankWarning)
+        warnings.simplefilter("error", RuntimeWarning)
         try:
             v[free] = spla.spsolve(Gff.tocsc(), inj[free] - Gfd @ vf)
         except Exception as e:
@@ -157,7 +159,6 @@ def patch(idx, R, net):
     # Metal1 is left alone: PDNSim carries rail current through the cells' own
     # pin shapes, whose nodes sit just outside the rail box.
     for lay in [l for l in RSQ if l != "Metal1"]:
-        n0 = PATCHES[(net, lay)]
         boxes = [bx for bx, _ in shapes.get((net, lay), [])]
         if not boxes: continue
         grid = Grid(boxes)
@@ -166,9 +167,10 @@ def patch(idx, R, net):
             if g[0] != lay: continue
             for b in grid.find(g[1], g[2]):
                 inbox[i].append(b); nodes_of[b].append(i)
-        adj = collections.defaultdict(set)
-        for a_, b_, _ in R:
-            if a_ in inbox and b_ in inbox: adj[a_].add(b_); adj[b_].add(a_)
+        adj = collections.defaultdict(set); radj = collections.defaultdict(list)
+        for a_, b_, r_ in R:
+            if a_ in inbox and b_ in inbox:
+                adj[a_].add(b_); adj[b_].add(a_); radj[a_].append((b_, r_)); radj[b_].append((a_, r_))
         for bx, nodes in nodes_of.items():
             if len(nodes) < 2: continue
             B = boxes[bx]; vert = (B[3] - B[1]) >= (B[2] - B[0])
@@ -177,14 +179,9 @@ def patch(idx, R, net):
             mid = (B[0] + B[2]) / 2 if vert else (B[1] + B[3]) / 2
             lane = sorted((i for i in nodes if abs(pos[i][tx] - mid) < 0.02), key=lambda i: pos[i][ax])
             def linked(u, v_):
-                # a path between u and v_ through nodes of the same shape that
-                # stays within one shape width of the u..v_ span: PDNSim then
-                # already models the metal between them, and a link would
-                # count it twice (Codex review, 18 Dec 2026: a path that
-                # briefly overshoots the span is still one). A detour further
-                # out (round a 9 um gap via a lane 180 um away) is not.
-                lo, hi = sorted((pos[u][ax], pos[v_][ax])); lo -= w; hi += w
-                seen = {u}; front = [u]
+                # a path between u and v_ inside the shape whose nodes all lie
+                # between them along it: PDNSim models the metal there
+                lo, hi = sorted((pos[u][ax], pos[v_][ax])); seen = {u}; front = [u]
                 while front:
                     nxt = []
                     for x in front:
@@ -194,10 +191,38 @@ def patch(idx, R, net):
                             seen.add(y); nxt.append(y)
                     front = nxt
                 return False
+            def reff(u, v_):
+                # effective resistance between u and v_ through PDNSim's own
+                # resistors (and links already added) inside this shape
+                sub = [i for i in nodes]; ix_ = {k: j for j, k in enumerate(sub)}
+                ea, eb, eg = [], [], []
+                for x in sub:
+                    for y, r_ in radj[x]:
+                        if y in ix_ and ix_[x] < ix_[y]: ea.append(ix_[x]); eb.append(ix_[y]); eg.append(1.0 / r_)
+                n_ = len(sub)
+                if not ea: return float("inf")
+                ea, eb, eg = np.array(ea), np.array(eb), np.array(eg)
+                L = sp.coo_matrix((np.r_[eg, eg, -eg, -eg], (np.r_[ea, eb, ea, eb], np.r_[ea, eb, eb, ea])), shape=(n_, n_)).tocsr()
+                nc, lab = sp.csgraph.connected_components(L != 0)
+                if lab[ix_[u]] != lab[ix_[v_]]: return float("inf")
+                keep = np.where(lab == lab[ix_[u]])[0]; mp = {k: j for j, k in enumerate(keep)}
+                Ls = L[keep][:, keep].tocsc(); gnd = mp[ix_[v_]]
+                fr = np.array([j for j in range(len(keep)) if j != gnd])
+                rhs = np.zeros(len(fr)); su = int(np.where(fr == mp[ix_[u]])[0][0]); rhs[su] = 1.0
+                return float(spla.spsolve(Ls[fr][:, fr], rhs)[su])
             for u, v_ in zip(lane, lane[1:]):
                 if linked(u, v_): continue
+                # PDNSim has no path through the shape between them. Size the
+                # link so that, in parallel with whatever roundabout path it
+                # does have (Reff), the pair sees the drawn metal's resistance
+                # (EM review round 5: a full-width link next to a long but
+                # real detour counted that metal twice).
                 d = abs(pos[v_][ax] - pos[u][ax])
-                extra.append((u, v_, max(RSQ[lay] * d / w, 1e-4))); adj[u].add(v_); adj[v_].add(u)
+                rphys = max(RSQ[lay] * d / w, 1e-4); re_ = reff(u, v_)
+                if re_ <= rphys * 1.001: continue
+                rl = rphys if re_ == float("inf") else rphys * re_ / (re_ - rphys)
+                extra.append((u, v_, rl)); adj[u].add(v_); adj[v_].add(u)
+                radj[u].append((v_, rl)); radj[v_].append((u, rl))
                 PATCHES[(net, lay)] += 1
     return extra
 
