@@ -57,8 +57,31 @@ OpenCDC and Tachyon CVC are not installed (see below).
   `TimothyJNewman/gf180mcu_ocd_ip_sram:fix/nwell-tap-gap-upstream`. If that branch is deleted the tree cannot be
   rebuilt; tag it in the fork, or mirror the commit.
 
+## Second simulator: OSS CVC (Tachyon), full SDF
+
+`hw/pd/gl/cvc/run_cvc.sh` runs the boot test (`tb_boot_cvc.v`, plain Verilog: cocotb has no CVC support) on
+`final/nl` under OSS CVC 7.00c (Docker image `pqc-cvc:7.00c`, built from `~/Documents/EDAs/tools/cvc/Dockerfile`).
+Unlike the Icarus runs, CVC keeps the SDF's wire (INTERCONNECT) delays and the SRAM's per-bit CLK→Q arcs.
+
+| run | result | timing-check violations | SDF entries not applied |
+|---|---|---|---|
+| zero delay | PASS, "hi" at 1026.742 µs | 0 | – |
+| max_ss SDF | PASS, 1026.855 µs | 0 | 34 |
+| min_ff SDF | PASS, 1026.846 µs | 0 | 34 |
+| negative control: max_ss, 20 ns clock | FAIL (no greeting), as required | 502 | 34 |
+
+The 34 entries not applied: 32 SRAM `SETUP` checks (the SRAM model applies its own setup checks instead)
+and 2 `mux2_2` S→Z arcs. Three things needed working around, all in build copies:
+- CVC stops reading an SDF at the first bus-bit pin on an escaped instance name (`...u_sram_macro.A[9]`, line
+  9427 of 488k); a first run that "passed" had annotated only that far. `prep_sdf_netlist.py` renames `.`, `[`, `]`
+  inside escaped names in the netlist and SDF.
+- The SRAM model uses its specparam `Tdly` outside the specify block (Icarus accepts, CVC does not); the copy uses 100.
+- Compiled mode fails to link with wire delays (CVC bug); the SDF runs use `+interp` (about 3 min each).
+
+Scope: boot to the ROM greeting only, which runs the CPU from ROM, its RAM stack and the UART. The firmware and
+JTAG tests remain Icarus-only.
+
 ## Not done here
 
-- Tachyon CVC: the Docker image in `~/Documents/EDAs/tools/cvc/` was never built; building it downloads Ubuntu and
-  its packages. OpenCDC is not installed.
+- OpenCDC is not installed.
 - Re-harden for slew/cap (above).
