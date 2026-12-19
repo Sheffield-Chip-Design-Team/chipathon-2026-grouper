@@ -6,12 +6,22 @@ Status on 19 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
-On `work/qspi-tapeout`, `final/` is run `ace_hz_irqspis_signoff` (`reports/ace_hz_irqspis_18_12_2026/NOTES.md`):
-the seven interrupts, the register SPI slave, QSPI and the SPI master fixes. The SPI slave RTL and the west power
-entry have changed since (#57), so it is being re-hardened as `ace_hz_em`, and every sign-off result for `final/`
-describes the older netlist until that run is exported. The organisers' latest integration of A12 (v8-8,
-17 December) uses the earlier `ace_hz_hzfix_signoff` layout from `main`
-(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)). The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
+On `work/qspi-tapeout` and `dev`, `final/` is `ace_hz_em_signoff7` (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`):
+the seven interrupts, the register SPI slave, QSPI and the SPI master fixes, re-hardened with the twelve-finger
+supply and SRAM edge straps for EM (#57). Its RTL is `ace_hz_irqspis_signoff`'s plus the later SPI slave fixes (`hw/rtl` as of `0fd0f71`). The organisers' last
+integration of A12 that we have seen (v8-8, 17 December) still used the earlier `ace_hz_hzfix_signoff` layout from
+`main` (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)),
+so confirm which GDS was fabricated before trusting these pages.
+
+Open physical items on `ace_hz_em_signoff7`, none of which changes how firmware works:
+
+- Metal4, Metal5 and MetalTop density are below the 30 % rule; the organisers' die-level fill has to cover it (#58).
+- The SRAM macros' Nwell tap fix (LU.4c, #59) has not been rechecked by the fab deck.
+- 751 max-slew and 423 max-capacitance violations against the design rules (3 ns, 0.2 pF) are waived (#49). Every
+  driver is inside its library limit, and none of the 300 worst setup paths has a pin over the library's 5.2 ns
+  slew table.
+
+The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
 wrong.
 
 ## The earlier candidate, `ace_hz_int_signoff`

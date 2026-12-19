@@ -1,0 +1,34 @@
+# Formal CDC proof of the JTAG/core crossing, hazard3_apb_async_bridge, with
+# metastable synchronisers and two unrelated clocks. See apb_bridge_cdc_fv.sv.
+#
+#   sby -f hw/formal/cdc/apb_bridge_cdc.sby          # prove + cover
+[tasks]
+prove
+bmc
+cover
+
+[options]
+prove: mode prove
+cover: mode cover
+cover: depth 60
+bmc: mode bmc
+bmc: depth 12
+multiclock on
+
+[engines]
+prove: abc pdr
+bmc: smtbmc
+cover: smtbmc
+
+[script]
+# read_slang resolves the harness's hierarchical references (dut.*);
+# plain read -formal leaves them as undriven wires.
+read_verilog -formal fv_gdelay.v
+read_slang -DFORMAL hazard3_sync_1bit_meta.v hazard3_apb_async_bridge.v apb_bridge_cdc_fv.sv --top apb_bridge_cdc_fv --extern-modules
+prep -top apb_bridge_cdc_fv
+
+[files]
+fv_gdelay.v
+hazard3_sync_1bit_meta.v
+../../../ip/hazard3/hdl/debug/cdc/hazard3_apb_async_bridge.v
+apb_bridge_cdc_fv.sv

@@ -166,11 +166,15 @@ set_false_path -from [get_ports {gpio_1_IN gpio_15_IN}]
 # chip_core: clock insertion, clk->Q and the route through io_ss to the port.
 # The SIO input delays are then the part outside chip_core, relative to SCK's
 # falling edge:
-#   max: output pad 10 + board 1 + APS6404L tCLQV 7 + board 1 + input pad 3
-#        = 22 ns, rounded up to 30.
-#   min: output pad 2 + device output hold 1 + input pad 1 = 4, rounded down to 2.
-# The pad delays are estimates for the GF180 bidirectional pad at 3.3 V; replace
-# them with the padring's characterised numbers when known. This also times
+#   max: output pad 13.8 + board 1 + APS6404L tCLQV 7 + board 1 + input pad 4.0
+#        = 26.8 ns, rounded up to 30.
+#   min: output pad 2.3 + device output hold 1 + input pad 0.9 = 4.2, rounded down to 2.
+# Pad delays are from the PDK's gf180mcu_fd_io__bi_t liberty (the pad A12's
+# pad map uses), with PDRV0/1 = 0 as grouper_soc_chip_core ties them:
+#   output A->PAD, ss_125C_2v97, slow slew (SL=1), 20 pF load: 13.75 ns (max)
+#   output A->PAD, ff_n40C_3v63, fast slew, 5 pF load:          2.27 ns (min)
+#   input PAD->Y, ss_125C_2v97: 4.04 ns (max); ff_n40C_3v63: 0.87 ns (min)
+# 20 pF covers the PSRAM pin (6 pF) plus a board trace and a probe. This also times
 # the port -> first synchroniser flop leg of these four pads, which closes
 # trivially at 10 MHz. SCK keeps its own output delay check as an output.
 set qspi_sio_in_ports [get_ports {gpio_11_IN gpio_12_IN gpio_13_IN gpio_14_IN}]
@@ -237,4 +241,16 @@ if { [llength [get_ports -quiet jtag_tck]] > 0 } {
     set_input_delay  20 -clock jtag_tck [get_ports {jtag_tms jtag_tdi}]
     set_output_delay 20 -clock jtag_tck [get_ports jtag_tdo_OUT]
     set_false_path -to [get_ports {jtag_*_PU jtag_*_PD jtag_tdo_OE jtag_tdo_CS jtag_tdo_SL jtag_tdo_IE jtag_tdo_PDRV*}]
+}
+
+# ---------------------------------------------------------------------------
+# Propagate every clock. The block near the top runs before qspi_sck and
+# jtag_tck exist, so on its own it leaves those two ideal (signoff7 review,
+# 19 Dec 2026). Applying it again here, after the last create_*clock, times
+# their real insertion delay and skew.
+# ---------------------------------------------------------------------------
+if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL_CLOCKS) } {
+    unset_propagated_clock [all_clocks]
+} else {
+    set_propagated_clock [all_clocks]
 }
