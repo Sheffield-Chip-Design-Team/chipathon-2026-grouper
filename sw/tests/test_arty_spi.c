@@ -19,7 +19,7 @@ int main(void) {
 
     gpio_set_ie(1u << GPIO_PIN_SPI_M_MISO);
     gpio_set_altsel(SPI_M_PADS_MASK);
-    spi_m_init(49, 0);              // 10 MHz / (2*50) = 100 kHz, mode 0
+    spi_m_init(SYS_CLK_HZ / 200000 - 1, 0);   // 100 kHz, what the Pi slave keeps up with
 
     static const uint8_t tx[4] = { 0xDE, 0xAD, 0xBE, 0xEF };
     uint8_t rx[4] = {0}, fr[4] = {0};

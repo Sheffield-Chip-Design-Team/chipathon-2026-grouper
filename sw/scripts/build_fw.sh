@@ -239,6 +239,8 @@ INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/
 CFLAGS="$MARCH -Os -g -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns"
 CFLAGS="$CFLAGS -ffunction-sections -fdata-sections -Wall -Wextra $DEBUG_FLAGS"
 CFLAGS="$CFLAGS -DUART_BAUD_RATE=$BAUD $INCS"
+# Clock of the target, when it is not the 10 MHz in config.h (FPGA experiments).
+[ -z "${SYS_CLK_HZ:-}" ] || CFLAGS="$CFLAGS -DSYS_CLK_HZ=$SYS_CLK_HZ"
 LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
 
 # irq_vec_rv32e.S and the headers are pulled in by textual #include,

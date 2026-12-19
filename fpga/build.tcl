@@ -1,6 +1,10 @@
 # vivado -mode batch -source fpga/build.tcl   (from repo root)
 set root [file normalize [file join [file dirname [info script]] ..]]
 set out  $root/fpga/out
+if {[info exists ::env(FPGA_OUT)]} { set out [file normalize $::env(FPGA_OUT)] }
+# SoC clock = 800 MHz / FPGA_CLK_DIV (80 -> 10 MHz, 40 -> 20 MHz). Run from $out.
+set clk_div 80
+if {[info exists ::env(FPGA_CLK_DIV)]} { set clk_div $::env(FPGA_CLK_DIV) }
 file mkdir $out
 create_project -in_memory -part xc7a100tcsg324-1
 set_property verilog_define {FPGA FPGA_BSCAN} [current_fileset]
@@ -20,7 +24,8 @@ foreach f [glob -nocomplain $root/fpga/hazard3_bscane2_jtag_dtm.v $root/ip/hazar
 foreach f $sv { if {[string match *.sv $f]} {read_verilog -sv $f} else {read_verilog $f} }
 file copy -force $root/sw/boot/boot.hex $out/boot.hex
 read_xdc $root/fpga/arty.xdc
-synth_design -top arty_top -part xc7a100tcsg324-1 -verilog_define FPGA -verilog_define FPGA_BSCAN
+synth_design -top arty_top -part xc7a100tcsg324-1 -verilog_define FPGA -verilog_define FPGA_BSCAN \
+  -generic CLK_DIVIDE=$clk_div.0
 opt_design; place_design; route_design
 report_timing_summary -file $out/timing.rpt
 report_utilization -file $out/util.rpt

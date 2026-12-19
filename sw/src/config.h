@@ -9,7 +9,9 @@
 // delay helpers convert microseconds with it, so it must match the clock the
 // SoC is actually run at. The top-level testbench cross-checks its own
 // CLK_FREQ localparam against this value (hw/tb/top/grouper_soc_hello_tb.sv).
+#ifndef SYS_CLK_HZ            // build_fw.sh passes it for a non-10 MHz FPGA build
 #define SYS_CLK_HZ  10000000
+#endif
 
 // --- Memory ---------------------------------------------------------------
 //

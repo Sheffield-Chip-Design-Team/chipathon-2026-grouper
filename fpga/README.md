@@ -169,6 +169,28 @@ build (2026-12-19: 14 bad STATUS, 132 bad words). The specified limit is HCLK/10
 = 1 MHz; do not rely on anything above it. The Pi was under-voltage in both
 runs, and 1 MHz was still clean.
 
+### 20 MHz
+
+`FPGA_CLK_DIV` sets the SoC clock (800 MHz / value; default 80 = 10 MHz). The ROM's
+baud divisor is fixed, so at 20 MHz the bootloader talks at 38400.
+
+```bash
+mkdir -p /tmp/fpga20 && cp sw/boot/boot.hex /tmp/fpga20/ && cd /tmp/fpga20
+FPGA_OUT=$PWD FPGA_CLK_DIV=40 vivado -mode batch -source <repo>/fpga/build.tcl
+# firmware and loader, from <repo>
+SYS_CLK_HZ=20000000 sw/scripts/build_fw.sh --test <name> --link ram --baud 38400
+python3 sw/scripts/load_fw.py --baud 38400 ...
+BAUD=38400 python3 fpga/scripts/soak.py 40 1 sw/build/firmware.bin
+```
+
+Result (2026-12-19, `origin/dev`): timing met with +26.7 ns. Flash read, UART
+echo, SPI slave (5000 exchanges each at 100 kHz to 2 MHz, its new HCLK/10 limit;
+4 MHz fails) and a 40-cycle soak pass. `test_uart_irq` got 3 of 4 bytes because
+it waits a fixed 200000 cycles, 10 ms at this clock; it passes with the wait
+doubled (not committed). The SPI master passed at 100 kHz on the second of two
+runs; the first lost edges at the Pi's bit-bang slave. This says nothing about
+the ASIC, which was signed off at 10 MHz.
+
 ### JTAG debug
 
 The SoC's TAP and `jtag_*` pads are bypassed. With `FPGA_BSCAN`, `cpu_ss.sv`

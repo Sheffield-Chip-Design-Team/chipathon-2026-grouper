@@ -7,7 +7,9 @@
 //                      (the header is SPI slave pads 0-3 when those are selected)
 //                      8 QSPI SCK (STARTUPE2 -> flash CCLK) | 9 CE0 (unused)
 //                      10 CE1 -> flash CS | 11-14 SIO0-3 -> flash DQ0-3
-module arty_top (
+module arty_top #(
+  parameter real CLK_DIVIDE = 80.0    // SoC clock = 800 MHz / CLK_DIVIDE
+) (
   input  wire        CLK100MHZ,
   input  wire        btn0,            // reset (active high)
   input  wire [3:0]  sw,
@@ -27,7 +29,7 @@ module arty_top (
   wire clk_fb, clk_mmcm, locked, clk10;
   MMCME2_BASE #(
     .CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT_F(8.0), .DIVCLK_DIVIDE(1),
-    .CLKOUT0_DIVIDE_F(80.0)
+    .CLKOUT0_DIVIDE_F(CLK_DIVIDE)
   ) u_mmcm (
     .CLKIN1(CLK100MHZ), .CLKFBIN(clk_fb), .CLKFBOUT(clk_fb),
     .CLKOUT0(clk_mmcm), .LOCKED(locked), .PWRDWN(1'b0), .RST(1'b0),

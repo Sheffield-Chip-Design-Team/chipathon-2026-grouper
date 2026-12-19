@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGE = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, '..', '..', 'sw', 'build', 'firmware.bin')
 random.seed(SEED)
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
+BAUD = int(os.environ.get('BAUD', 19200))
 PORT = '/dev/ttyUSB2'
 def golden(n):
     M = 0xffffffff; x = (0x1234567 + n) & M; buf = []
@@ -22,13 +23,13 @@ for it in range(N):
     if it: ocd('mww 0x7ffffffc 0')
     time.sleep(0.3)
     # 2. load + verify the image through the UART bootloader
-    r = subprocess.run(['python3', REPO + '/sw/scripts/load_fw.py', '--port', PORT, '--no-boot', '--quiet',
+    r = subprocess.run(['python3', REPO + '/sw/scripts/load_fw.py', '--port', PORT, '--no-boot', '--quiet', '--baud', str(BAUD),
                         '--timeout', '3', IMAGE], capture_output=True, text=True)
     if r.returncode:
         fails.append((it, 'load', (r.stdout + r.stderr)[-120:])); 
         continue
     # 3. boot and check output
-    s = serial.Serial(PORT, 19200, timeout=0.1); s.reset_input_buffer(); s.write(b'B'); s.flush()
+    s = serial.Serial(PORT, BAUD, timeout=0.1); s.reset_input_buffer(); s.write(b'B'); s.flush()
     t = time.time(); out = b''
     run = random.uniform(0.3, 1.5)          # reset lands at a random point, often mid-print
     while time.time() - t < run: out += s.read(256)
