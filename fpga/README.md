@@ -5,9 +5,9 @@ QSPI) runs on a Digilent Arty A7-100T. This directory holds everything that is
 FPGA-specific. The SoC RTL is unchanged except one `ifdef` in `hw/rtl/cpu_ss.sv`
 (see *JTAG debug*).
 
-Status (2026-12-18, rerun on `origin/main` 8a7bb37; board bring-up by hand,
+Status (2026-12-19, rerun on `origin/dev` 254f276; board bring-up by hand,
 nothing here is in CI): boots, UART echo and RX interrupt, QSPI flash read, SPI
-master against a Raspberry Pi at 100 kHz, JTAG debug and a 40-cycle
+master against a Raspberry Pi at 100 kHz, SPI slave with the Pi as host, JTAG debug and a 40-cycle
 reset/bank-switch soak all pass. Findings and limits
 are at the end.
 
@@ -145,6 +145,29 @@ side, not an RTL change. The Pi reported under-voltage and throttling
 (`vcgencmd get_throttled` = `0x50005`); check that before reading anything into a
 sweep, and use a better supply. Other ideas: real-time priority (`sudo` works on
 the Pi), a free core, or a hardware slave.
+
+### SPI slave with the Pi as host
+
+The SPI slave is on `origin/dev` (PR #76), not yet on `main`. No wiring
+change: when firmware enables the slave's alternate functions (pads 0-3 and 15),
+`arty_top.sv` connects the ChipKit SPI header to pads 0-3 instead of the SPI
+master. The Pi is the host on its hardware SPI (`/dev/spidev0.0`). ATTN (pad 15)
+is not wired, so the host polls STATUS. Do not run `spi_host.py` against SPI
+master firmware: both ends would drive the header.
+
+```bash
+sw/scripts/build_fw.sh --test arty_spi_slave --link ram
+fpga/scripts/run_fw.sh sw/build/firmware.bin 60   # in one shell
+python3 spi_host.py 5000                           # on the Pi, meanwhile
+```
+
+Each exchange writes 4 random bytes, waits for REPLY_READY and reads back their
+complement, served from the slave's interrupt. Result (5000 exchanges per rate):
+100 kHz, 500 kHz and 1 MHz have no errors and 4 MHz fails (STATUS is not read
+back). 2 MHz passed on one build (2026-12-18) and failed on the `origin/dev`
+build (2026-12-19: 14 bad STATUS, 132 bad words). The specified limit is HCLK/10
+= 1 MHz; do not rely on anything above it. The Pi was under-voltage in both
+runs, and 1 MHz was still clean.
 
 ### JTAG debug
 

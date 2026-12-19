@@ -11,6 +11,7 @@ foreach d {ahb3lite common uart gpio qspi spi_m interconnect debug ram} {
 }
 # package first
 set sv [concat [list $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv] [lsearch -all -inline -not -exact $sv $root/hw/rtl/ahb3lite/ahb3lite_pkg.sv]]
+lappend sv $root/hw/rtl/spi_s/ahb_spi_s_regs.sv
 foreach f [glob $root/hw/rtl/*.sv] { lappend sv $f }
 lappend sv $root/hw/pd/wrappers/gf180mcu_rst_buf_wrapper.sv $root/hw/pd/gl/gf180mcu_rst_buf_gl_model.v \
   $root/hw/pd/wrappers/gf180mcu_ocd_sram_1024x8m8wm1_wrapper.sv $root/fpga/arty_top.sv

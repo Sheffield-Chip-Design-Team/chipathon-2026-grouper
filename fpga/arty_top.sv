@@ -4,6 +4,7 @@
 // sw/src/config.h assume 10 MHz; 19200 baud).
 //
 // Pad map (io_ss.sv):  0-3 LEDs/switches | 4-7 SPI master -> ChipKit SPI hdr
+//                      (the header is SPI slave pads 0-3 when those are selected)
 //                      8 QSPI SCK (STARTUPE2 -> flash CCLK) | 9 CE0 (unused)
 //                      10 CE1 -> flash CS | 11-14 SIO0-3 -> flash DQ0-3
 module arty_top (
@@ -15,10 +16,10 @@ module arty_top (
   input  wire        uart_txd_in,     // FTDI -> FPGA RX
   output wire        qspi_cs,
   inout  wire [3:0]  qspi_dq,
-  output wire        ck_ss,
-  output wire        ck_sck,
-  output wire        ck_mosi,
-  input  wire        ck_miso
+  inout  wire        ck_ss,
+  inout  wire        ck_sck,
+  inout  wire        ck_mosi,
+  inout  wire        ck_miso
 );
   localparam int NUM_GPIO = 20;
 
@@ -60,6 +61,12 @@ module arty_top (
   assign ck_sck  = gpio_oe[5] ? gpio_out[5] : 1'bz;
   assign ck_mosi = gpio_oe[6] ? gpio_out[6] : 1'bz;
 
+  // The same header serves the SPI slave (pads 0-3), with the Pi as host.
+  // Firmware selects it by enabling the slave's alternate functions: pad 15
+  // (ATTN, not wired) is then driven, and the master's pads must stay off.
+  wire spi_s_mode = gpio_oe[15] & ~gpio_oe[4];
+  assign ck_miso = (spi_s_mode && gpio_oe[3]) ? gpio_out[3] : 1'bz;
+
   // pad 8: flash clock through STARTUPE2 (CCLK is a dedicated pin)
   wire flash_sck = gpio_out[8];
   STARTUPE2 #(.PROG_USR("FALSE"), .SIM_CCLK_FREQ(0.0)) u_startup (
@@ -79,7 +86,8 @@ module arty_top (
   end endgenerate
 
   // everything else reads 0 / switches
-  assign gpio_in[3:0]   = sw;
+  assign gpio_in[2:0]   = spi_s_mode ? {ck_mosi, ck_sck, ck_ss} : sw[2:0];
+  assign gpio_in[3]     = sw[3];
   assign gpio_in[4]     = 1'b0;
   assign gpio_in[5]     = 1'b0;
   assign gpio_in[6]     = 1'b0;

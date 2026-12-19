@@ -1,6 +1,6 @@
 // IO subsystem
 //
-// Sits between the serial peripherals (SPI master, QSPI) and the GPIO pads, and
+// Sits between the serial peripherals (SPI master, SPI slave, QSPI) and the GPIO pads, and
 // owns the GPIO mux CSRs. The serial port names keep the *pad* direction
 // suffix (`_i` = chip input pin, `_o` = chip output pin), so relative to this
 // module a pad input is an output port (it is driven towards the peripheral)
@@ -41,6 +41,17 @@ module io_ss #(
   output logic                   spi_m_miso_i,
   input  logic                   spi_m_ss_o,
 
+  // SPI slave interface
+  output logic                   spi_s_ss_i,
+  output logic                   spi_s_sck_i,
+  output logic                   spi_s_mosi_i,
+  input  logic                   spi_s_miso_o,
+  input  logic                   spi_s_miso_oe,
+  input  logic                   spi_s_attn_o,
+
+  // GPIO edge interrupt (pads 16-19)
+  output logic                   gpio_irq,
+
   // QSPI interface
   input  logic                   qspi_sck_o,
   input  logic [1:0]             qspi_ce_n_o,
@@ -65,8 +76,12 @@ module io_ss #(
   //
   // The only place in the design where a pad is tied to a peripheral. The mux
   // below is written against the generic mux_n_* buses and names nothing.
-  // Pads 0-3 and 15 upwards have no alternate function: plain GPIO.
+  // Pads 16 upwards have no alternate function: plain GPIO.
 
+  localparam int PIN_SPI_S_SS    = 0;
+  localparam int PIN_SPI_S_SCK   = 1;
+  localparam int PIN_SPI_S_MOSI  = 2;
+  localparam int PIN_SPI_S_MISO  = 3;
   localparam int PIN_SPI_M_SS    = 4;
   localparam int PIN_SPI_M_SCK   = 5;
   localparam int PIN_SPI_M_MOSI  = 6;
@@ -78,8 +93,9 @@ module io_ss #(
   localparam int PIN_QSPI_SIO1   = 12;
   localparam int PIN_QSPI_SIO2   = 13;
   localparam int PIN_QSPI_SIO3   = 14;
+  localparam int PIN_SPI_S_ATTN  = 15;
 
-  // The pin assignment above needs pads 4-14, and the register file is one
+  // The pin assignment above needs pads 0-15, and the register file is one
   // 32-bit word per field.
   initial begin : check_num_gpio
     if (NUM_GPIO < 16 || NUM_GPIO > 32)
@@ -144,7 +160,9 @@ module io_ss #(
     .gpio_pu        (gpio_pu),
     .gpio_pd        (gpio_pd),
     .gpio_cs        (gpio_cs),
-    .gpio_sl        (gpio_sl)
+    .gpio_sl        (gpio_sl),
+
+    .irq            (gpio_irq)
   );
 
   //--- Alternate function -> pad --------------------------------------------
@@ -165,6 +183,13 @@ module io_ss #(
     mux_n_oe[PIN_SPI_M_SCK]  = 1'b1;
     mux_n_o [PIN_SPI_M_MOSI] = spi_m_mosi_o;
     mux_n_oe[PIN_SPI_M_MOSI] = 1'b1;
+
+    // SPI slave: MISO is released while the host has SS high, so the host's bus
+    // can be shared. ATTN is always driven.
+    mux_n_o [PIN_SPI_S_MISO] = spi_s_miso_o;
+    mux_n_oe[PIN_SPI_S_MISO] = spi_s_miso_oe;
+    mux_n_o [PIN_SPI_S_ATTN] = spi_s_attn_o;
+    mux_n_oe[PIN_SPI_S_ATTN] = 1'b1;
 
     // QSPI: clock and chip selects are always driven; the four data pads are
     // bidirectional and turn around within a transaction, so their enable
@@ -202,6 +227,10 @@ module io_ss #(
   assign mux_n_i = gpio_in & alt_sel;
 
   assign spi_m_miso_i = mux_n_i[PIN_SPI_M_MISO];
+
+  assign spi_s_ss_i   = mux_n_i[PIN_SPI_S_SS];
+  assign spi_s_sck_i  = mux_n_i[PIN_SPI_S_SCK];
+  assign spi_s_mosi_i = mux_n_i[PIN_SPI_S_MOSI];
 
   assign qspi_sio_i   = {
     mux_n_i[PIN_QSPI_SIO3],

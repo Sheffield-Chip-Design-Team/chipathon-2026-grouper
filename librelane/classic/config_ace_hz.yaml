@@ -126,6 +126,8 @@ VERILOG_FILES:
 - dir::../../hw/rtl/spi_m/spi_m_tx.sv
 - dir::../../hw/rtl/spi_m/spi_m_core.sv
 - dir::../../hw/rtl/spi_m/ahb_spi_m.sv
+# SPI slave
+- dir::../../hw/rtl/spi_s/ahb_spi_s_regs.sv
 # QSPI
 - dir::../../hw/rtl/qspi/qspi.sv
 - dir::../../hw/rtl/qspi/ahb_qspi.sv
@@ -634,8 +636,10 @@ PL_RESIZER_SETUP_MAX_BUFFER_PCT: 40
 # REVERT THESE FIRST if timing signoff comes back worse: they trade repair
 # aggressiveness for area, and the area is only needed while the design is
 # this close to the legalisation limit.
-DESIGN_REPAIR_MAX_SLEW_PCT: 30   # 10 -> 30: 808 max_ss slew violations in job 10230
-DESIGN_REPAIR_MAX_CAP_PCT: 30   # 10 -> 30: 252 max_ss cap violations in job 10230
+DESIGN_REPAIR_MAX_SLEW_PCT: 10   # 30 -> 10 (ace_hz_irqspis): with the SPI slave and 7 interrupt lines, 30 packed the
+                                 # QSPI corner (top left 300 um): GRT overflow 2645, +49 % wire, DPL-0036 after GRT.
+                                 # 10: no overflow, legalised first time. 30 dated from 808 slew violations in job 10230
+DESIGN_REPAIR_MAX_CAP_PCT: 10   # 30 -> 10, with the slew margin
 
 # Routing / ESD
 DIODE_ON_PORTS: in
@@ -859,8 +863,8 @@ MAGIC_EXT_UNIQUE: notopports
 
 # Slightly smaller file sizes
 PRIMARY_GDSII_STREAMOUT_TOOL: klayout
-GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 25   # 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
-GRT_DESIGN_REPAIR_MAX_CAP_PCT: 25   # 30 -> 25, with the slew margin
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 10   # 25 -> 10 (ace_hz_irqspis), with the post-GPL margin. 30 -> 25 (ace_hz_qspi3): at 30 the SPI-fix netlist left 7 overlaps after post-GRT repair (DPL-0033, 86.2 %)
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 10   # 25 -> 10 (ace_hz_irqspis). 30 -> 25, with the slew margin
 RUN_POST_GRT_DESIGN_REPAIR: true   # ACE has room (63% stdcell); hung only on the slim floorplan
 RUN_POST_GRT_RESIZER_TIMING: true   # repair setup after GRT, with real routing estimates
 GRT_ANTENNA_REPAIR_ITERS: 5   # 3 -> 5

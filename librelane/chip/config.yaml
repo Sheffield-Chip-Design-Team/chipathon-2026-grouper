@@ -47,6 +47,8 @@ VERILOG_FILES:
 - dir::../../hw/rtl/spi_m/spi_m_tx.sv
 - dir::../../hw/rtl/spi_m/spi_m_core.sv
 - dir::../../hw/rtl/spi_m/ahb_spi_m.sv
+# SPI slave
+- dir::../../hw/rtl/spi_s/ahb_spi_s_regs.sv
 - dir::../../hw/rtl/uart/uart_rx.sv
 - dir::../../hw/rtl/uart/uart_tx.sv
 - dir::../../hw/rtl/uart/uart.sv

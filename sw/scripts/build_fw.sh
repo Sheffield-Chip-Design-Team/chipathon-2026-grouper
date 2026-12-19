@@ -222,7 +222,7 @@ fi
 MARCH="-march=rv32emc_zicsr -mabi=ilp32e"
 
 INCS="-I$SRC_DIR -I$SRC_DIR/lib -I$SRC_DIR/irq -I$SRC_DIR/debug -I$TESTS_DIR"
-INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/gpio -I$SRC_DIR/drivers/qspi"
+INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/gpio -I$SRC_DIR/drivers/qspi -I$SRC_DIR/drivers/spi_s"
 
 # -fno-builtin is load-bearing, not decorative: sw/src/lib defines printf,
 # memcpy and other libc-reserved names, and without it GCC would rewrite calls

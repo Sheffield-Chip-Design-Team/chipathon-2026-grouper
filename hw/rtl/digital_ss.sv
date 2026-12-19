@@ -76,8 +76,7 @@ module digital_ss #(
   logic [DATA_WIDTH-1:0]      ram_rdata;
 
   // Interrupts
-  logic                       uart_rx_irq;
-  logic                       uart_rx_error_irq;
+  logic [6:0]                 periph_irq;   // order: see periph_ss.sv
 
   // CPU instruction trace (all zeroes unless CPU_TRACE)
   logic                       cpu_trace_valid;
@@ -91,7 +90,7 @@ module digital_ss #(
     .DATA_WIDTH     (DATA_WIDTH),
     .ROM_ADDR_WIDTH (ROM_ADDR_WIDTH),
     .RAM_ADDR_WIDTH (RAM_ADDR_WIDTH),
-    .NUM_IRQ        (2)
+    .NUM_IRQ        (7)
   ) u_cpu_ss (
     .HCLK       (clk),
     .HRESETn    (rst_n),
@@ -124,7 +123,7 @@ module digital_ss #(
     .jtag_tdi   (jtag_tdi),
     .jtag_tdo   (jtag_tdo),
 
-    .irq        ({uart_rx_error_irq, uart_rx_irq})
+    .irq        (periph_irq)
   );
 
   // The picorv32 instruction trace is gone; the trace peripheral is tied off.
@@ -178,8 +177,7 @@ module digital_ss #(
     .HREADY              (cpu_ss_ahb_s_if_HREADY),
     .HRESP               (cpu_ss_ahb_s_if_HRESP),
 
-    .uart_rx_irq         (uart_rx_irq),
-    .uart_rx_error_irq   (uart_rx_error_irq),
+    .irq                 (periph_irq),
  
     .uart_tx             (uart_tx),
     .uart_rx             (uart_rx),

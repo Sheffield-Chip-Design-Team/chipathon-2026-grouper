@@ -25,9 +25,10 @@ module periph_ss #(
   output logic                       HREADY,
   output logic                       HRESP,
 
-  // Interrupts
-  output logic                       uart_rx_irq,
-  output logic                       uart_rx_error_irq,
+  // Interrupts: levels, in Hazard3's fixed order (lowest number first).
+  //   0 UART RX   1 UART error   2 SPI slave   3 SPI master
+  //   4 QSPI      5 GPIO edge    6 UART TX FIFO empty
+  output logic [6:0]                 irq,
 
   // UART interface
   output logic                       uart_tx,
@@ -121,7 +122,6 @@ module periph_ss #(
 `endif
 
 
-  // FIXME - slot wired to a sized, pad-connected ahb_stub_slave, not ahb_spi_m
   logic [ADDR_WIDTH-1:0] spi_m_HADDR;
   logic [2:0]            spi_m_HBURST;
   logic                  spi_m_HMASTLOCK;
@@ -135,6 +135,20 @@ module periph_ss #(
   logic [DATA_WIDTH-1:0] spi_m_HRDATA;
   logic                  spi_m_HREADYOUT;
   logic                  spi_m_HRESP;
+
+  logic [ADDR_WIDTH-1:0] spi_s_HADDR;
+  logic [2:0]            spi_s_HBURST;
+  logic                  spi_s_HMASTLOCK;
+  logic [3:0]            spi_s_HPROT;
+  logic [2:0]            spi_s_HSIZE;
+  logic [1:0]            spi_s_HTRANS;
+  logic [DATA_WIDTH-1:0] spi_s_HWDATA;
+  logic                  spi_s_HWRITE;
+  logic                  spi_s_HREADYIN;
+  logic                  spi_s_HSEL;
+  logic [DATA_WIDTH-1:0] spi_s_HRDATA;
+  logic                  spi_s_HREADYOUT;
+  logic                  spi_s_HRESP;
 
 
 `ifndef GROUPER_LITE
@@ -181,6 +195,23 @@ logic       mux_spi_m_ss_o;      //  internal signal for SPI master chip select
 logic       mux_spi_m_sck_o;     //  internal signal for SPI master clock       
 logic       mux_spi_m_mosi_o;    //  internal signal for SPI master data out    
 logic       mux_spi_m_miso_i;    //  internal signal for SPI master data in     
+
+logic       mux_spi_s_ss_i;
+logic       mux_spi_s_sck_i;
+logic       mux_spi_s_mosi_i;
+logic       mux_spi_s_miso_o;
+logic       mux_spi_s_miso_oe;
+logic       mux_spi_s_attn_o;
+
+logic       uart_rx_irq;
+logic       uart_error_irq;
+logic       uart_tx_empty_irq;
+logic       spi_s_irq;
+logic       spi_m_irq;
+logic       qspi_irq;
+logic       gpio_irq;
+
+assign irq = {uart_tx_empty_irq, gpio_irq, qspi_irq, spi_m_irq, spi_s_irq, uart_error_irq, uart_rx_irq};
 
 logic       mux_qspi_sck_o;
 logic [1:0] mux_qspi_ce_n_o;
@@ -275,7 +306,21 @@ logic [3:0] mux_qspi_sio_oe;
     .spi_m_HSEL             (spi_m_HSEL),
     .spi_m_HRDATA           (spi_m_HRDATA),
     .spi_m_HREADYOUT        (spi_m_HREADYOUT),
-    .spi_m_HRESP            (spi_m_HRESP)
+    .spi_m_HRESP            (spi_m_HRESP),
+
+    .spi_s_HADDR            (spi_s_HADDR),
+    .spi_s_HBURST           (spi_s_HBURST),
+    .spi_s_HMASTLOCK        (spi_s_HMASTLOCK),
+    .spi_s_HPROT            (spi_s_HPROT),
+    .spi_s_HSIZE            (spi_s_HSIZE),
+    .spi_s_HTRANS           (spi_s_HTRANS),
+    .spi_s_HWDATA           (spi_s_HWDATA),
+    .spi_s_HWRITE           (spi_s_HWRITE),
+    .spi_s_HREADYIN         (spi_s_HREADYIN),
+    .spi_s_HSEL             (spi_s_HSEL),
+    .spi_s_HRDATA           (spi_s_HRDATA),
+    .spi_s_HREADYOUT        (spi_s_HREADYOUT),
+    .spi_s_HRESP            (spi_s_HRESP)
 `ifndef GROUPER_LITE
     ,
 
@@ -337,7 +382,8 @@ logic [3:0] mux_qspi_sio_oe;
     .rx_irq       (),
     .rx_error_irq (),
     .rx_pending   (uart_rx_irq),
-    .error_pending(uart_rx_error_irq),
+    .error_pending(uart_error_irq),
+    .tx_empty_pending (uart_tx_empty_irq),
 
     .uart_tx      (uart_tx),
     .uart_rx      (uart_rx)
@@ -377,7 +423,7 @@ logic [3:0] mux_qspi_sio_oe;
     .qspi_sio_o   (mux_qspi_sio_o),
     .qspi_sio_oe  (mux_qspi_sio_oe),
 
-    .irq          ()
+    .irq          (qspi_irq)
   );
 
 `endif
@@ -388,9 +434,6 @@ logic [3:0] mux_qspi_sio_oe;
   // and takes HADDR[4:0]. Its pad ports are named for the SPI wires rather
   // than for the io_ss mux, hence the rename onto mux_spi_m_*: CS_N is the
   // io_ss "ss" pad, and the mux drives that pad's output enable itself.
-  //
-  // irq is left unconnected to match the QSPI slot above: cpu_ss's irq vector
-  // is {uart_rx_error_irq, uart_rx_irq} and has no spare line for this block.
   ahb_spi_m #(
     .ADDR_WIDTH (5),
     .DATA_WIDTH (DATA_WIDTH),
@@ -420,7 +463,42 @@ logic [3:0] mux_qspi_sio_oe;
     .spi_m_cs_n_o (mux_spi_m_ss_o),
     .spi_m_miso_i (mux_spi_m_miso_i),
 
-    .irq          ()
+    .irq          (spi_m_irq)
+  );
+
+  //--- SPI Slave -------------------------------------------------------------------------
+
+  ahb_spi_s_regs #(
+    .ADDR_WIDTH (5),
+    .DATA_WIDTH (DATA_WIDTH)
+  ) u_spi_s (
+    .HCLK          (HCLK),
+    .HRESETn       (HRESETn),
+
+    .HADDR         (spi_s_HADDR[4:0]),
+    .HBURST        (spi_s_HBURST),
+    .HMASTLOCK     (spi_s_HMASTLOCK),
+    .HPROT         (spi_s_HPROT),
+    .HSIZE         (spi_s_HSIZE),
+    .HTRANS        (spi_s_HTRANS),
+    .HWDATA        (spi_s_HWDATA),
+    .HWRITE        (spi_s_HWRITE),
+
+    .HRDATA        (spi_s_HRDATA),
+    .HREADYOUT     (spi_s_HREADYOUT),
+    .HRESP         (spi_s_HRESP),
+
+    .HREADYIN      (spi_s_HREADYIN),
+    .HSEL          (spi_s_HSEL),
+
+    .spi_s_ss_i    (mux_spi_s_ss_i),
+    .spi_s_sck_i   (mux_spi_s_sck_i),
+    .spi_s_mosi_i  (mux_spi_s_mosi_i),
+    .spi_s_miso_o  (mux_spi_s_miso_o),
+    .spi_s_miso_oe (mux_spi_s_miso_oe),
+    .spi_s_attn_o  (mux_spi_s_attn_o),
+
+    .irq           (spi_s_irq)
   );
 
   //--- Input/Output Subsystem (GPIO MUX) -----------------------------------------------------------------
@@ -453,6 +531,15 @@ logic [3:0] mux_qspi_sio_oe;
     .spi_m_mosi_o    (mux_spi_m_mosi_o),
     .spi_m_miso_i    (mux_spi_m_miso_i),
     .spi_m_ss_o      (mux_spi_m_ss_o),
+
+    .spi_s_ss_i      (mux_spi_s_ss_i),
+    .spi_s_sck_i     (mux_spi_s_sck_i),
+    .spi_s_mosi_i    (mux_spi_s_mosi_i),
+    .spi_s_miso_o    (mux_spi_s_miso_o),
+    .spi_s_miso_oe   (mux_spi_s_miso_oe),
+    .spi_s_attn_o    (mux_spi_s_attn_o),
+
+    .gpio_irq        (gpio_irq),
 
     .qspi_sck_o       (mux_qspi_sck_o),
     .qspi_ce_n_o      (mux_qspi_ce_n_o),
@@ -516,6 +603,7 @@ logic [3:0] mux_qspi_sio_oe;
   assign mux_qspi_ce_n_o  = 2'b11;
   assign mux_qspi_sio_o   = '0;
   assign mux_qspi_sio_oe  = '0;
+  assign qspi_irq         = 1'b0;
 
   /* verilator lint_off UNUSEDSIGNAL */
   logic lite_unused;

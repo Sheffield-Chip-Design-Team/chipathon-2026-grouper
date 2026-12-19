@@ -75,6 +75,11 @@ website:
             contents:
               - blocks/spi_m/spec.md
               - blocks/spi_m/verification.md
+          - section: "SPI slave"
+            href: blocks/spi_s/index.md
+            contents:
+              - blocks/spi_s/spec.md
+              - blocks/spi_s/verification.md
           - section: "QSPI controller"
             href: blocks/qspi/index.md
             contents:
