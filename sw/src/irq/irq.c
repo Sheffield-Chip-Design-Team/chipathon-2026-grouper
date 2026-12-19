@@ -23,6 +23,14 @@ __attribute__((weak)) void uart_rx_handler(uint8_t c) {
 	debug_char(c);
 }
 
+// Called for every exception before the fatal report. Return the address to
+// resume at, or 0 for the report. Weak, so a test can expect a fault.
+__attribute__((weak)) uint32_t trap_exception(uint32_t mcause, uint32_t mepc) {
+	(void) mcause;
+	(void) mepc;
+	return 0;
+}
+
 uint32_t set_irq_mask(uint32_t new_mask) {
 	uint32_t old_mask = irq_mask;
 	uint32_t enable = (~new_mask / IRQ_UART_RX) & 0x3;
@@ -60,7 +68,14 @@ void irq(uint32_t mcause, uint32_t mepc) {
 		return;
 	}
 
-	// An exception. mepc is the faulting instruction itself.
+	// An exception. mepc is the faulting instruction itself. A program that
+	// expects one (sw/tests/test_bus_fault.c) resumes where its hook says.
+	uint32_t resume = trap_exception(mcause, mepc);
+	if (resume != 0) {
+		__asm__ volatile ("csrw mepc, %0" :: "r" (resume));
+		return;
+	}
+
 	// Re-entry guard: a fault inside the report must not recurse.
 	static bool faulting = false;
 	if (faulting) g_sim_exit();

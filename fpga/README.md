@@ -5,9 +5,10 @@ QSPI) runs on a Digilent Arty A7-100T. This directory holds everything that is
 FPGA-specific. The SoC RTL is unchanged except one `ifdef` in `hw/rtl/cpu_ss.sv`
 (see *JTAG debug*).
 
-Status (2026-12-17, board bring-up by hand; nothing here is in CI): boots,
-UART echo and RX interrupt, QSPI flash read, SPI master against a Raspberry Pi,
-JTAG debug and a 40-cycle reset/bank-switch soak all pass. Findings and limits
+Status (2026-12-18, rerun on `origin/main` 8a7bb37; board bring-up by hand,
+nothing here is in CI): boots, UART echo and RX interrupt, QSPI flash read, SPI
+master against a Raspberry Pi at 100 kHz, JTAG debug and a 40-cycle
+reset/bank-switch soak all pass. Findings and limits
 are at the end.
 
 ## What is where
@@ -94,14 +95,18 @@ single-bit mode.
 
 ### Flash probe (`sw/tests/test_arty_flash.c`)
 
-Read-only, once per boot, about 40 short transactions: REMS (`0x90`), JEDEC
-(`0x9F`), status (`0x05`), and 32 bytes of `0x03` reads from offset 0.
-`CTRL.FLASH_WRITE_EN` stays clear, so the QSPI block refuses any write data
-phase to the NOR target in hardware. Result: manufacturer `0x01`, device `0x17`
-(S25FL128S), SR1 `0x00`; the first 32 bytes are `0xFF`.
+Read-only, once per boot, about 11 short transactions: JEDEC (`0x9F`), status
+(`0x05`), and 32 bytes of `0x03` reads from offset 0. `CTRL.FLASH_WRITE_EN` stays
+clear, so the QSPI block passes only allow-listed read opcodes to the NOR target
+and refuses everything else with `WRITE_BLOCKED`. REMS (`0x90`) is not on that
+list. Register-mode commands move 4 bytes, first byte in bits 7:0. Result: JEDEC
+`01 20 18 4d` (S25FL128S), SR1 `0x00`; the first 32 bytes are `0xFF`.
 
-Quirk: the first transaction after switching pads to QSPI returned `0xFF`; the
-test does a throwaway read first.
+Quirk: the first transaction after switching pads to QSPI can return wrong data;
+the test does a throwaway read first.
+
+The PSRAM memory window (`0x8002_0000`) is not exercised: CE0 is unconnected on
+this board.
 
 ### UART echo and RX interrupt
 
@@ -134,9 +139,12 @@ edges.
 | 100 kHz | passes every run (write, read, fast read, 4-8 bytes) |
 | 250 kHz - 2.5 MHz | unreliable: missing or shifted bytes, not monotonic in rate |
 
-500 kHz passed one run and failed others, which points at the Linux polling loop
-being delayed past an edge, not at the SoC's SPI master. Not proven. Ideas:
-real-time priority (`sudo` works on the Pi), a free core, or a hardware slave.
+The sweep's 100 kHz step also fails in some runs. On 2026-12-18 a bitstream with
+the previous SPI master RTL failed the same way as the new one, so this is the Pi
+side, not an RTL change. The Pi reported under-voltage and throttling
+(`vcgencmd get_throttled` = `0x50005`); check that before reading anything into a
+sweep, and use a better supply. Other ideas: real-time priority (`sudo` works on
+the Pi), a free core, or a hardware slave.
 
 ### JTAG debug
 

@@ -33,8 +33,12 @@ hw/formal/gpio/ahb_gpio_ctrl_*/
 hw/formal/interconnect/interconnect_ss_*/
 hw/formal/cpu/cpu_ss_*/
 hw/formal/soc/periph_ss_*/
+hw/formal/qspi/ahb_qspi_*/
+hw/formal/spi_m/ahb_spi_m_*/
 # sby's status database, one directory per .sby file
 hw/formal/gpio/ahb_gpio_ctrl/
 hw/formal/interconnect/interconnect_ss/
 hw/formal/cpu/cpu_ss/
 hw/formal/soc/periph_ss/
+hw/formal/qspi/ahb_qspi/
+hw/formal/spi_m/ahb_spi_m/

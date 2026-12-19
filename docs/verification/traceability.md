@@ -120,22 +120,22 @@ which names the test or check and its status.
 |---|---|---|
 | [`GRPR-QSPI-001`](../blocks/qspi/spec.md#GRPR-QSPI-001) | covered | [`V-QSPI-CHK-017`](../blocks/qspi/verification.md#V-QSPI-CHK-017), [`V-QSPI-DIR-001`](../blocks/qspi/verification.md#V-QSPI-DIR-001) |
 | [`GRPR-QSPI-002`](../blocks/qspi/spec.md#GRPR-QSPI-002) | covered | [`V-QSPI-CHK-018`](../blocks/qspi/verification.md#V-QSPI-CHK-018) |
-| [`GRPR-QSPI-003`](../blocks/qspi/spec.md#GRPR-QSPI-003) | covered | [`V-QSPI-CHK-016`](../blocks/qspi/verification.md#V-QSPI-CHK-016), [`V-QSPI-DIR-002`](../blocks/qspi/verification.md#V-QSPI-DIR-002) |
+| [`GRPR-QSPI-003`](../blocks/qspi/spec.md#GRPR-QSPI-003) | covered | [`V-QSPI-CHK-016`](../blocks/qspi/verification.md#V-QSPI-CHK-016), [`V-QSPI-CHK-022`](../blocks/qspi/verification.md#V-QSPI-CHK-022), [`V-QSPI-DIR-002`](../blocks/qspi/verification.md#V-QSPI-DIR-002) |
 | [`GRPR-QSPI-004`](../blocks/qspi/spec.md#GRPR-QSPI-004) | covered | [`V-QSPI-CHK-016`](../blocks/qspi/verification.md#V-QSPI-CHK-016), [`V-QSPI-DIR-002`](../blocks/qspi/verification.md#V-QSPI-DIR-002) |
 | [`GRPR-QSPI-005`](../blocks/qspi/spec.md#GRPR-QSPI-005) | retired | — |
 | [`GRPR-QSPI-006`](../blocks/qspi/spec.md#GRPR-QSPI-006) | covered | [`V-QSPI-CHK-016`](../blocks/qspi/verification.md#V-QSPI-CHK-016) |
 | [`GRPR-QSPI-007`](../blocks/qspi/spec.md#GRPR-QSPI-007) | covered | [`V-QSPI-DIR-004`](../blocks/qspi/verification.md#V-QSPI-DIR-004), [`V-QSPI-DIR-005`](../blocks/qspi/verification.md#V-QSPI-DIR-005) |
 | [`GRPR-QSPI-008`](../blocks/qspi/spec.md#GRPR-QSPI-008) | covered | [`V-QSPI-COV-004`](../blocks/qspi/verification.md#V-QSPI-COV-004), [`V-QSPI-DIR-003`](../blocks/qspi/verification.md#V-QSPI-DIR-003) |
-| [`GRPR-QSPI-009`](../blocks/qspi/spec.md#GRPR-QSPI-009) | covered | [`V-QSPI-DIR-005`](../blocks/qspi/verification.md#V-QSPI-DIR-005), [`V-QSPI-DIR-008`](../blocks/qspi/verification.md#V-QSPI-DIR-008) |
+| [`GRPR-QSPI-009`](../blocks/qspi/spec.md#GRPR-QSPI-009) | covered | [`V-QSPI-DIR-005`](../blocks/qspi/verification.md#V-QSPI-DIR-005), [`V-QSPI-DIR-008`](../blocks/qspi/verification.md#V-QSPI-DIR-008), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001) |
 | [`GRPR-QSPI-010`](../blocks/qspi/spec.md#GRPR-QSPI-010) | covered | [`V-QSPI-DIR-004`](../blocks/qspi/verification.md#V-QSPI-DIR-004), [`V-QSPI-DIR-005`](../blocks/qspi/verification.md#V-QSPI-DIR-005) |
 | [`GRPR-QSPI-011`](../blocks/qspi/spec.md#GRPR-QSPI-011) | retired | — |
-| [`GRPR-QSPI-012`](../blocks/qspi/spec.md#GRPR-QSPI-012) | covered | [`V-QSPI-DIR-007`](../blocks/qspi/verification.md#V-QSPI-DIR-007) |
-| [`GRPR-QSPI-013`](../blocks/qspi/spec.md#GRPR-QSPI-013) | covered | [`V-QSPI-DIR-003`](../blocks/qspi/verification.md#V-QSPI-DIR-003), [`V-QSPI-DIR-004`](../blocks/qspi/verification.md#V-QSPI-DIR-004) |
+| [`GRPR-QSPI-012`](../blocks/qspi/spec.md#GRPR-QSPI-012) | covered | [`V-QSPI-DIR-007`](../blocks/qspi/verification.md#V-QSPI-DIR-007), [`V-QSPI-DIR-010`](../blocks/qspi/verification.md#V-QSPI-DIR-010), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001) |
+| [`GRPR-QSPI-013`](../blocks/qspi/spec.md#GRPR-QSPI-013) | covered | [`V-QSPI-DIR-003`](../blocks/qspi/verification.md#V-QSPI-DIR-003), [`V-QSPI-DIR-004`](../blocks/qspi/verification.md#V-QSPI-DIR-004), [`V-QSPI-DIR-011`](../blocks/qspi/verification.md#V-QSPI-DIR-011) |
 | [`GRPR-QSPI-014`](../blocks/qspi/spec.md#GRPR-QSPI-014) | covered | [`V-QSPI-DIR-008`](../blocks/qspi/verification.md#V-QSPI-DIR-008) |
 | [`GRPR-QSPI-015`](../blocks/qspi/spec.md#GRPR-QSPI-015) | covered | [`V-QSPI-DIR-006`](../blocks/qspi/verification.md#V-QSPI-DIR-006) |
 | [`GRPR-QSPI-016`](../blocks/qspi/spec.md#GRPR-QSPI-016) | covered | [`V-QSPI-CHK-020`](../blocks/qspi/verification.md#V-QSPI-CHK-020) |
 | [`GRPR-QSPI-017`](../blocks/qspi/spec.md#GRPR-QSPI-017) | covered | [`V-QSPI-CHK-020`](../blocks/qspi/verification.md#V-QSPI-CHK-020) |
-| [`GRPR-QSPI-018`](../blocks/qspi/spec.md#GRPR-QSPI-018) | covered | [`V-QSPI-CHK-020`](../blocks/qspi/verification.md#V-QSPI-CHK-020) |
+| [`GRPR-QSPI-018`](../blocks/qspi/spec.md#GRPR-QSPI-018) | covered | [`V-QSPI-CHK-020`](../blocks/qspi/verification.md#V-QSPI-CHK-020), [`V-QSPI-CHK-021`](../blocks/qspi/verification.md#V-QSPI-CHK-021) |
 | [`GRPR-QSPI-019`](../blocks/qspi/spec.md#GRPR-QSPI-019) | retired | — |
 | [`GRPR-QSPI-020`](../blocks/qspi/spec.md#GRPR-QSPI-020) | retired | — |
 | [`GRPR-QSPI-021`](../blocks/qspi/spec.md#GRPR-QSPI-021) | covered | [`V-QSPI-CHK-019`](../blocks/qspi/verification.md#V-QSPI-CHK-019) |
@@ -143,8 +143,14 @@ which names the test or check and its status.
 | [`GRPR-QSPI-023`](../blocks/qspi/spec.md#GRPR-QSPI-023) | retired | — |
 | [`GRPR-QSPI-024`](../blocks/qspi/spec.md#GRPR-QSPI-024) | covered | [`V-QSPI-DIR-007`](../blocks/qspi/verification.md#V-QSPI-DIR-007) |
 | [`GRPR-QSPI-025`](../blocks/qspi/spec.md#GRPR-QSPI-025) | covered | [`V-QSPI-DIR-009`](../blocks/qspi/verification.md#V-QSPI-DIR-009) |
-| [`GRPR-QSPI-026`](../blocks/qspi/spec.md#GRPR-QSPI-026) | covered | [`V-QSPI-DIR-006`](../blocks/qspi/verification.md#V-QSPI-DIR-006) |
-| [`GRPR-QSPI-027`](../blocks/qspi/spec.md#GRPR-QSPI-027) | covered | [`V-QSPI-DIR-002`](../blocks/qspi/verification.md#V-QSPI-DIR-002) |
+| [`GRPR-QSPI-026`](../blocks/qspi/spec.md#GRPR-QSPI-026) | covered | [`V-QSPI-DIR-006`](../blocks/qspi/verification.md#V-QSPI-DIR-006), [`V-QSPI-DIR-007`](../blocks/qspi/verification.md#V-QSPI-DIR-007), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001) |
+| [`GRPR-QSPI-027`](../blocks/qspi/spec.md#GRPR-QSPI-027) | covered | [`V-QSPI-DIR-002`](../blocks/qspi/verification.md#V-QSPI-DIR-002), [`V-QSPI-DIR-015`](../blocks/qspi/verification.md#V-QSPI-DIR-015), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001) |
+| [`GRPR-QSPI-028`](../blocks/qspi/spec.md#GRPR-QSPI-028) | covered | [`V-QSPI-CHK-022`](../blocks/qspi/verification.md#V-QSPI-CHK-022), [`V-QSPI-DIR-010`](../blocks/qspi/verification.md#V-QSPI-DIR-010), [`V-QSPI-DIR-012`](../blocks/qspi/verification.md#V-QSPI-DIR-012), [`V-QSPI-DIR-014`](../blocks/qspi/verification.md#V-QSPI-DIR-014), [`V-QSPI-DIR-016`](../blocks/qspi/verification.md#V-QSPI-DIR-016), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001), [`V-QSPI-FV-003`](../blocks/qspi/verification.md#V-QSPI-FV-003) |
+| [`GRPR-QSPI-029`](../blocks/qspi/spec.md#GRPR-QSPI-029) | covered | [`V-QSPI-CHK-022`](../blocks/qspi/verification.md#V-QSPI-CHK-022), [`V-QSPI-DIR-011`](../blocks/qspi/verification.md#V-QSPI-DIR-011), [`V-QSPI-DIR-012`](../blocks/qspi/verification.md#V-QSPI-DIR-012), [`V-QSPI-FV-002`](../blocks/qspi/verification.md#V-QSPI-FV-002) |
+| [`GRPR-QSPI-030`](../blocks/qspi/spec.md#GRPR-QSPI-030) | covered | [`V-QSPI-DIR-013`](../blocks/qspi/verification.md#V-QSPI-DIR-013), [`V-QSPI-FV-001`](../blocks/qspi/verification.md#V-QSPI-FV-001) |
+| [`GRPR-QSPI-031`](../blocks/qspi/spec.md#GRPR-QSPI-031) | covered | [`V-QSPI-CHK-023`](../blocks/qspi/verification.md#V-QSPI-CHK-023), [`V-QSPI-CHK-026`](../blocks/qspi/verification.md#V-QSPI-CHK-026), [`V-QSPI-FV-003`](../blocks/qspi/verification.md#V-QSPI-FV-003) |
+| [`GRPR-QSPI-032`](../blocks/qspi/spec.md#GRPR-QSPI-032) | covered | [`V-QSPI-CHK-024`](../blocks/qspi/verification.md#V-QSPI-CHK-024) |
+| [`GRPR-QSPI-033`](../blocks/qspi/spec.md#GRPR-QSPI-033) | covered | [`V-QSPI-CHK-025`](../blocks/qspi/verification.md#V-QSPI-CHK-025) |
 
 ## ram_ss
 
@@ -192,7 +198,7 @@ which names the test or check and its status.
 | [`GRPR-SPIM-012`](../blocks/spi_m/spec.md#GRPR-SPIM-012) | covered | [`V-SPIM-STM-001`](../blocks/spi_m/verification.md#V-SPIM-STM-001) |
 | [`GRPR-SPIM-013`](../blocks/spi_m/spec.md#GRPR-SPIM-013) | covered | [`V-SPIM-CHK-007`](../blocks/spi_m/verification.md#V-SPIM-CHK-007), [`V-SPIM-CHK-008`](../blocks/spi_m/verification.md#V-SPIM-CHK-008) |
 | [`GRPR-SPIM-015`](../blocks/spi_m/spec.md#GRPR-SPIM-015) | waived | — |
-| [`GRPR-SPIM-016`](../blocks/spi_m/spec.md#GRPR-SPIM-016) | covered | [`V-SPIM-CHK-005`](../blocks/spi_m/verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](../blocks/spi_m/verification.md#V-SPIM-CHK-013) |
+| [`GRPR-SPIM-016`](../blocks/spi_m/spec.md#GRPR-SPIM-016) | covered | [`V-SPIM-CHK-005`](../blocks/spi_m/verification.md#V-SPIM-CHK-005), [`V-SPIM-CHK-013`](../blocks/spi_m/verification.md#V-SPIM-CHK-013), [`V-SPIM-CHK-019`](../blocks/spi_m/verification.md#V-SPIM-CHK-019) |
 | [`GRPR-SPIM-018`](../blocks/spi_m/spec.md#GRPR-SPIM-018) | covered | [`V-SPIM-CHK-009`](../blocks/spi_m/verification.md#V-SPIM-CHK-009) |
 | [`GRPR-SPIM-019`](../blocks/spi_m/spec.md#GRPR-SPIM-019) | covered | [`V-SPIM-CHK-009`](../blocks/spi_m/verification.md#V-SPIM-CHK-009) |
 | [`GRPR-SPIM-020`](../blocks/spi_m/spec.md#GRPR-SPIM-020) | covered | [`V-SPIM-CHK-006`](../blocks/spi_m/verification.md#V-SPIM-CHK-006) |
@@ -237,7 +243,7 @@ which names the test or check and its status.
 | [`GRPR-UART-027`](../blocks/uart/spec.md#GRPR-UART-027) | covered | [`V-UART-DIR-002`](../blocks/uart/verification.md#V-UART-DIR-002), [`V-UART-STM-001`](../blocks/uart/verification.md#V-UART-STM-001) |
 | [`GRPR-UART-028`](../blocks/uart/spec.md#GRPR-UART-028) | covered | [`V-UART-CHK-016`](../blocks/uart/verification.md#V-UART-CHK-016), [`V-UART-DIR-028`](../blocks/uart/verification.md#V-UART-DIR-028), [`V-UART-DIR-029`](../blocks/uart/verification.md#V-UART-DIR-029) |
 | [`GRPR-UART-029`](../blocks/uart/spec.md#GRPR-UART-029) | covered | [`V-UART-CHK-005`](../blocks/uart/verification.md#V-UART-CHK-005), [`V-UART-DIR-014`](../blocks/uart/verification.md#V-UART-DIR-014) |
-| [`GRPR-UART-030`](../blocks/uart/spec.md#GRPR-UART-030) | covered | [`V-UART-CHK-019`](../blocks/uart/verification.md#V-UART-CHK-019), [`V-UART-CHK-020`](../blocks/uart/verification.md#V-UART-CHK-020), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
+| [`GRPR-UART-030`](../blocks/uart/spec.md#GRPR-UART-030) | covered | [`V-UART-CHK-019`](../blocks/uart/verification.md#V-UART-CHK-019), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
 | [`GRPR-UART-031`](../blocks/uart/spec.md#GRPR-UART-031) | covered | [`V-UART-COV-005`](../blocks/uart/verification.md#V-UART-COV-005), [`V-UART-DIR-042`](../blocks/uart/verification.md#V-UART-DIR-042) |
 
 ## debug_unit (archive)

@@ -14,6 +14,11 @@
 #define QSPI_STATUS_ADDR  (AHB_QSPI_BASE + 0x08)
 #define QSPI_ADDR_ADDR    (AHB_QSPI_BASE + 0x0C)
 #define QSPI_DATA_ADDR    (AHB_QSPI_BASE + 0x10)
+#define QSPI_MEMCFG_ADDR  (AHB_QSPI_BASE + 0x14)
+
+// MEMCFG: the memory window's target (bit 0, 0=PSRAM 1=NOR) and the wait
+// cycles of a QPI window read (bits 15:8). Resets to PSRAM, 6 wait cycles.
+#define QSPI_MEMCFG(target_nor, dummy) (((target_nor) ? 1u : 0u) | ((uint32_t)(dummy) << 8))
 
 // CTRL register.
 typedef union {
@@ -32,7 +37,6 @@ typedef union {
 } qspi_ctrl_t;
 
 // CMD register.
-//
 // DIR applies only to the DATA phase:
 //   0 = transmit data
 //   1 = receive data
@@ -73,11 +77,16 @@ void qspi_config(uint8_t clkdiv, bool quad_mode, bool mode3);
 qspi_status_t qspi_status(void);
 
 // Execute one arbitrary QSPI command.
-//
-// data points to the byte to transmit when read=false.
-// For a read, the received byte is written back through data.
-//
+// data points to the 32-bit word to transmit when read=false.
+// For a read, the received 32-bit word is written back through data.
 // Returns false if the transaction does not complete before timeout_cycles.
+// Put an APS6404L on CE#0 into QPI mode and leave the controller in QPI,
+// mode 0, CLKDIV 0. Exits QPI first (0xF5 sent in QPI): a reset that does not
+// power the PSRAM down leaves it in QPI, where the single-bit 0x35 would arrive
+// as a 4-bit command. A device already in SPI mode sees two SCK of the 0xF5
+// and ignores it. False if either command is refused or times out.
+bool qspi_psram_enter_qpi(void);
+
 bool qspi_command(
     uint8_t opcode,
     bool read,
@@ -86,7 +95,7 @@ bool qspi_command(
     bool data_en,
     uint8_t dummy,
     bool target_nor,
-    uint8_t *data,
+    uint32_t *data,
     uint32_t timeout_cycles
 );
 

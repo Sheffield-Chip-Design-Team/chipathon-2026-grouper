@@ -276,6 +276,30 @@ module cpu_ss_fv (
       LOCAL_OKAY: assert (!c_hresp);
     end
 
+    // cpu_ss's own data-phase decode agrees with the harness's. True in
+    // every reachable state; stated so that induction (cpu_ss_ind.sby) does
+    // not start from a state where they disagree.
+    if (rst_n_cpu && r_valid) begin
+      INV_DPH_EXT: assert (dut.dph_ext == (r_kind == K_EXT));
+      INV_DPH_ROM: assert (dut.dph_rom == (r_kind == K_ROM));
+      INV_DPH_RAM: assert (dut.dph_ram == (r_kind == K_RAM));
+      INV_DPH_BS:  assert (dut.dph_bs  == (r_kind == K_BS));
+      INV_DPH_WR:  assert (dut.dph_write == r_write);
+    end
+
+    // HADDR, HWDATA, HWRITE and HSIZE pass straight through cpu_ss, so the
+    // two protocol checkers' one-cycle histories of them agree, and a data
+    // phase on the peripheral bus is one on the CPU bus too.
+    if (u_pc_per.hist && u_pc_cpu.hist) begin
+      INV_PC_ADDR:  assert (u_pc_per.p_addr  == u_pc_cpu.p_addr);
+      INV_PC_WDATA: assert (u_pc_per.p_wdata == u_pc_cpu.p_wdata);
+      INV_PC_WRITE: assert (u_pc_per.p_write == u_pc_cpu.p_write);
+      INV_PC_SIZE:  assert (u_pc_per.p_size  == u_pc_cpu.p_size);
+    end
+    if (u_pc_per.dphase) begin
+      INV_PC_DPHASE: assert (u_pc_cpu.dphase && u_pc_cpu.dphase_write == u_pc_per.dphase_write);
+    end
+
     // A peripheral data phase is in flight only while the CPU is waiting on
     // it: nothing on the peripheral bus is abandoned or answered to no one.
     if (p_valid)

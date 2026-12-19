@@ -124,7 +124,7 @@ The `uart` core runs both directions from one baud tick at 8× the bit rate. The
 | ID | Requirement | Verified by |
 | --- | --- | --- |
 | []{#GRPR-UART-023}`GRPR-UART-023` | `rx_irq` shall pulse for one `HCLK` on each successfully received byte and `rx_error_irq` for one `HCLK` on each RX framing error (including a break) and on each RX overrun. Both shall be level-0 otherwise. There is no interrupt enable, mask or status-clear register, and no TX-side interrupt — firmware must poll `STATUS.TX_EMPTY`/`TX_FULL`. | [`V-UART-CHK-015`](verification.md#V-UART-CHK-015), [`V-UART-DIR-021`](verification.md#V-UART-DIR-021) |
-| []{#GRPR-UART-030}`GRPR-UART-030` | The block shall also provide level outputs for a CPU that does not latch pulses: `rx_pending` high while the RX FIFO holds data, and `error_pending` high from an RX framing error or overrun until `STATUS` is read. In this SoC these drive Hazard3 `irq[0]` and `irq[1]`; the pulse outputs are unconnected. | [`V-UART-CHK-019`](verification.md#V-UART-CHK-019), [`V-UART-CHK-020`](verification.md#V-UART-CHK-020), [`V-UART-DIR-042`](verification.md#V-UART-DIR-042) |
+| []{#GRPR-UART-030}`GRPR-UART-030` | The block shall also provide level outputs for a CPU that does not latch pulses: `rx_pending` high while the RX FIFO holds data, and `error_pending` high from an RX framing error or overrun until `STATUS` is read. In this SoC these drive Hazard3 `irq[0]` and `irq[1]`; the pulse outputs are unconnected. | [`V-UART-CHK-019`](verification.md#V-UART-CHK-019), [`V-UART-DIR-042`](verification.md#V-UART-DIR-042) |
 
 
 ## Block Diagram
