@@ -15,6 +15,10 @@ build time (`build_bootloader.sh --baud`).
 
 Any other byte is ignored.
 
+There are no checks and no timeouts. `R` and `W` take any address and any 32-bit count, so a host that stops part
+way through, or a byte lost on the line, leaves the bootloader waiting for bytes that never come. `B` starts whatever
+RAM holds. The ways out are `rst_n` or JTAG (`halt`, then set `pc`), which works while the bootloader waits.
+
 The host writes the program into RAM through its `0x4000_0000` alias with `W` (the image is linked for address 0), optionally reads it back with `R`, then sends `B`.
 The bank-switch store swaps ROM and RAM in the decode and resets the CPU once the bus is idle, so the CPU starts again
 at address 0, now in the RAM image. See [cpu_ss](../blocks/cpu_ss/index.md) for the hardware side and

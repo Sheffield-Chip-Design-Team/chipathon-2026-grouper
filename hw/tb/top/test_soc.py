@@ -145,6 +145,10 @@ GPIO_ECHO_COUNT = 64
 # so a chatty test is dominated by UART time, not by the CPU.
 SIM_TIMEOUT_MS = 200
 
+# GRPR-SPIS-114: clocks from SS rising at the pad to MISO released: the 2-flop
+# synchroniser, plus the edge a change may just miss. In simulation it is 2.
+MISO_RELEASE_CLKS = 3
+
 # How long to wait for a freshly bank-switched image to report itself. Much
 # shorter than SIM_TIMEOUT_MS: by this point the UART is running at the fast
 # simulation baud and the image only has to reach its first print, so anything
@@ -1865,9 +1869,27 @@ async def loop_spi(dut, pads):
     """Wire the chip's SPI master pads to its own SPI slave pads, and ATTN to a
     GPIO interrupt pad: 4-6 -> 0-2, 3 -> 7, 15 -> 16. Undriven lines read 1."""
     wires = ((4, 0), (5, 1), (6, 2), (3, 7), (15, 16))
+    ss_was, since_ss, worst = 1, None, None
     while True:
         await RisingEdge(dut.clk)
         out, oe = int(dut.gpio_out.value), int(dut.gpio_oe.value)
+        # GRPR-SPIS-114: from SS rising on the chip's pad 0 input to pad 3
+        # (MISO) no longer driven, through the real synchroniser and pad mux.
+        ss = int(dut.gpio_in.value) & 1
+        if since_ss is not None:
+            since_ss += 1
+            if not (oe >> 3) & 1:
+                assert since_ss <= MISO_RELEASE_CLKS, (
+                    f"MISO released {since_ss} clocks after SS rose (limit {MISO_RELEASE_CLKS})")
+                if worst is None or since_ss > worst:
+                    worst = since_ss
+                    dut._log.info("SPI slave released MISO %d clocks after SS rose", worst)
+                since_ss = None
+            elif since_ss > MISO_RELEASE_CLKS:
+                raise AssertionError(f"MISO still driven {since_ss} clocks after SS rose")
+        if ss and not ss_was and (oe >> 3) & 1:
+            since_ss = 0
+        ss_was = ss
         for src, dst in wires:
             level = (out >> src) & 1 if (oe >> src) & 1 else 1
             pads.set_pads(level << dst, 1 << dst)

@@ -8,13 +8,15 @@
 #           unbounded (PDR) proof of the protocol, bus and streaming rules.
 # generic - the same for any legal AHB-Lite manager (bursts, BUSY, SEQ).
 # tcem    - adds QSPI_TCEM: every PSRAM transfer keeps CE# low for at most
-#           80 HCLK (8 us at 10 MHz), with no assumption on the configuration.
+#           68 HCLK, with no assumption on the configuration. The cover task
+#           reaches 68 (COVER_PSRAM_MAX), so 68 is the exact worst case, and
+#           68 HCLK fits tCEM (8 us) for HCLK >= 8.5 MHz.
 # live    - CLKDIV 0, <= 8 dummy cycles: no transfer waits more than
 #           LIVE_MAX_WAIT cycles (RECS_MAX_WAIT in ahb_lite_pc).
 # cover   - reachability: a streamed word, a QPI read, a window error,
 #           INIT_DONE set and cleared, a blocked NOR command, a window NOR
 #           read, a single-bit NOR read, a mode-3 write, a long single-bit
-#           NOR transfer and a long PSRAM transfer.
+#           NOR transfer, a long PSRAM transfer and the longest one (68 HCLK).
 # data    - window data integrity against a device-side decoder of the serial
 #           bus: opcode, address, every data byte and its lane, completeness.
 # datacover - reachability of the data checks (word, half-word, byte, stream,

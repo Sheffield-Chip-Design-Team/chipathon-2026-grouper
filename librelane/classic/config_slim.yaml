@@ -107,7 +107,7 @@ VERILOG_DEFINES:
 # $readmemh, which has no synthesisable equivalent - standard cells have no
 # initial-value mechanism, so this is what actually produces a mask ROM.
 - ROM_INIT_CONST
-# Slim variant: no SPI slave / QSPI / ext window; gpio CS,SL,PU,PD tied to constants in chip_core.
+# Slim variant: no QSPI / ext window (the register SPI slave is in); gpio CS,SL,PU,PD tied to constants in chip_core.
 - GROUPER_LITE
 
 #---------------------------------------------------------------------------

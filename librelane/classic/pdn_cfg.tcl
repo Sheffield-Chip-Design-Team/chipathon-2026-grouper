@@ -147,6 +147,56 @@ if { $::env(PDN_MULTILAYER) == 1 } {
         -starts_with POWER \
         {*}$arg_list
 
+    # Supply-entry straps (issue #57). PDN_ENTRY_STRAPS = {net centre_y width ...}:
+    # one horizontal strap per entry on PDN_HORIZONTAL_LAYER over the west supply
+    # fingers, so current leaves the ring at the finger and spreads straight
+    # into the core grid. PDN_EXTRA_VSTRAPS = {net centre_x width ...}: one
+    # full-height strap each on PDN_VERTICAL_LAYER, for the columns that carry
+    # the entry current north. Both stop at the core ring (no new edge pins),
+    # and each strap's edges are snapped to the phase of the regular straps on
+    # that layer (constraint 1 in config_ace_hz.yaml: 0.90 um on Metal5,
+    # 0.56 um on Metal4, the GF180 track pitches), so the requested centre
+    # moves by at most half a track.
+    set um [[ord::get_db_tech] getDbUnitsPerMicron]
+    set core [[ord::get_db_block] getCoreArea]
+    proc ::pdn_snap_offset {centre w edge0 track} {
+        # offset (from the core edge) of a strap of width w whose low edge is
+        # edge0 + n * track, nearest to the requested centre
+        set n [expr {round(($centre - $w / 2.0 - $edge0) / $track)}]
+        return [expr {$edge0 + $n * $track + $w / 2.0}]
+    }
+    set extra_args [list -extend_to_core_ring]
+    if { [info exists ::env(PDN_ENTRY_STRAPS)] } {
+        set core_lly [expr {[$core yMin] / double($um)}]
+        set e0 [expr {$::env(PDN_HOFFSET) - $::env(PDN_HWIDTH) / 2.0}]
+        foreach {net cy w} $::env(PDN_ENTRY_STRAPS) {
+            add_pdn_stripe \
+                -grid stdcell_grid \
+                -layer $::env(PDN_HORIZONTAL_LAYER) \
+                -width $w \
+                -pitch 1000 \
+                -offset [::pdn_snap_offset [expr {$cy - $core_lly}] $w $e0 0.90] \
+                -number_of_straps 1 \
+                -nets $net \
+                {*}$extra_args
+        }
+    }
+    if { [info exists ::env(PDN_EXTRA_VSTRAPS)] } {
+        set core_llx [expr {[$core xMin] / double($um)}]
+        set e0 [expr {$::env(PDN_VOFFSET) - $::env(PDN_VWIDTH) / 2.0}]
+        foreach {net cx w} $::env(PDN_EXTRA_VSTRAPS) {
+            add_pdn_stripe \
+                -grid stdcell_grid \
+                -layer $::env(PDN_VERTICAL_LAYER) \
+                -width $w \
+                -pitch 2000 \
+                -offset [::pdn_snap_offset [expr {$cx - $core_llx}] $w $e0 0.56] \
+                -number_of_straps 1 \
+                -nets $net \
+                {*}$extra_args
+        }
+    }
+
     # Intermediate vertical stripes, coincident in x with the Metal4 straps
     # (same pitch, offset and spacing). Metal2 is vertical-preferred in
     # gf180mcu, so these are in-direction. Trimmed at the SRAMs, which is
