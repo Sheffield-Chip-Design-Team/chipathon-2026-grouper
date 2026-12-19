@@ -227,6 +227,8 @@ Mutants (2026-12-17), one RTL change each:
 - Writes to STATUS or RXDATA, a write to a full TX FIFO and a read of an empty RX FIFO get a two-cycle ERROR;
   every other access is zero-wait OKAY.
 - CTRL holds what was written, per byte lane, from the reset values; an OKAY read of CTRL returns it.
+- Not checked: the FIFOs themselves. The error rules take "TX full" and "RX empty" from the DUT's own flags, and
+  TX/RX data are not compared; the block-level cocotb suites cover those.
 - Covers: a TX-full error, a CTRL read, a byte received over `uart_rx` and read back (depth 110: one frame at
   the smallest divider is about 80 cycles).
 
@@ -235,8 +237,10 @@ from any lane, a one-cycle ERROR.
 
 ## Clock-domain crossing: `cdc/apb_bridge_cdc.sby`
 
-The only crossing between `jtag_tck` and `clk_soc` is Hazard3's `hazard3_apb_async_bridge` (the DMI bus
-from the DTM to the debug module). `hw/pd/checks/cdc.py` checks the netlist structurally (every capture flop
+Two things cross between `jtag_tck` and `clk_soc`: the DMI bus from the DTM to the debug module, through
+Hazard3's `hazard3_apb_async_bridge`, and `dmihardreset_req`, a `jtag_tck` flop that resets the `clk` side of the
+bridge and the debug module through `hazard3_reset_sync` (`hw/rtl/cpu_ss.sv`). This proves the bridge; the
+hard-reset path is not covered (see Limits). `hw/pd/checks/cdc.py` checks the netlist structurally (every capture flop
 is gated by the synchronised handshake); this proves the protocol.
 
 - Two clocks with no relation (`multiclock on`): either may rise on any solver step.
@@ -258,7 +262,9 @@ ack falls at step 17. Reloading the launch register mid-transfer is not caught, 
 holds its fields, so the reload writes the same value.
 
 Limits: both domains start in their reset state and are not reset again (the multiclock model cannot apply an
-async reset between clock edges; in the SoC both resets come from `HRESETn`). The harness reads the design
+async reset between clock edges). That excludes `dmihardreset`: a debugger can reset the `clk` side alone while
+the `jtag_tck` side holds a request, and what the bridge does then (a repeated or lost transfer) is unproven. It
+is a recovery command that OpenOCD issues only after a DMI hang. The harness reads the design
 with yosys-slang so its hierarchical references (`dut.*`) resolve; with `read -formal` they become undriven
 wires and the checks are vacuous.
 

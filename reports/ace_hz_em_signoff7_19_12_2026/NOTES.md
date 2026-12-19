@@ -19,7 +19,7 @@ change from `ace_hz_irqspis_signoff` is all physical:
    - The SRAM macros themselves are untouched. Before the ECO, most macro/net pairs had 1-5 Via3 arrays;
      after it, VDD has 104-108 per macro column and VSS 74-91.
 
-Chain: `scripts/sram7.sh` (ECO on the signoff4 input, antenna check, RCX STA, LibreLane sign-off, PDN bridges,
+Chain: `scripts/chain/sram7.sh` (ECO on the signoff4 input, antenna check, RCX STA, LibreLane sign-off, PDN bridges,
 KLayout full deck). Renders: [`reports/renders/signoff7/`](../renders/signoff7/).
 
 ## Sign-off

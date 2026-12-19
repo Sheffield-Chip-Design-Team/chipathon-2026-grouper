@@ -35,9 +35,11 @@ That is not started: it replaces the layout.
 ## Clock-domain crossing
 
 `hw/formal/cdc/apb_bridge_cdc.sby`: an unbounded proof (abc pdr, ~2 min) of `hazard3_apb_async_bridge`, the
-only `jtag_tck`/`clk` crossing, with unrelated clocks and synchronisers that may resolve late. All covers reached
+DMI data crossing between `jtag_tck` and `clk`, with unrelated clocks and synchronisers that may resolve late. All covers reached
 (two back-to-back transfers, an error response); two handshake mutants caught. The structural check
 (`hw/pd/checks/cdc.py`) on signoff7: 41 jtag→clk and 34 clk→jtag arcs, all handshake-qualified.
+Not proven: `dmihardreset_req` (a `jtag_tck` flop) resets the `clk` side of the bridge alone, and the proof
+assumes neither side is reset after the start. Only a debugger's recovery command exercises it.
 OpenCDC and Tachyon CVC are not installed (see below).
 
 ## Coverage and formal
@@ -70,8 +72,10 @@ Unlike the Icarus runs, CVC keeps the SDF's wire (INTERCONNECT) delays and the S
 | min_ff SDF | PASS, 1026.846 µs | 0 | 34 |
 | negative control: max_ss, 20 ns clock | FAIL (no greeting), as required | 502 | 34 |
 
-The 34 entries not applied: 32 SRAM `SETUP` checks (the SRAM model applies its own setup checks instead)
-and 2 `mux2_2` S→Z arcs. Three things needed working around, all in build copies:
+The 34 entries not applied: 32 SRAM `SETUP` checks and 2 `mux2_2` S→Z arcs. The SRAM model's own setup/hold
+checks apply instead; their limits are min:typ:max specparams, and CVC takes typ unless told otherwise, so the
+slow-corner run uses `+maxdelays` (e.g. address setup 2.21 ns, not 1.28) and the fast-corner run `+mindelays`.
+The first runs used typ; the corrected runs give the same result. Three things needed working around, all in build copies:
 - CVC stops reading an SDF at the first bus-bit pin on an escaped instance name (`...u_sram_macro.A[9]`, line
   9427 of 488k); a first run that "passed" had annotated only that far. `prep_sdf_netlist.py` renames `.`, `[`, `]`
   inside escaped names in the netlist and SDF.

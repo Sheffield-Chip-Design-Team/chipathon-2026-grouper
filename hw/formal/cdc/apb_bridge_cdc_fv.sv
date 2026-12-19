@@ -1,4 +1,5 @@
-// Formal CDC proof of hazard3_apb_async_bridge, the only clk/jtag_tck crossing
+// Formal CDC proof of hazard3_apb_async_bridge, the DMI data crossing between clk and jtag_tck
+// (the other crossing, dmihardreset_req into the clk-side reset, is not covered)
 // in the SoC (jtag_tck -> clk_soc through the DTM's DMI bus).
 //
 // Two clocks with no relation: each may rise on any solver step, at any rate.

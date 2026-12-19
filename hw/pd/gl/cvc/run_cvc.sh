@@ -33,6 +33,9 @@ for run in "${@:-zd max_ss_125C_3v00 min_ff_n40C_3v60 neg}"; do
       docker run --rm --platform linux/amd64 -v "$G:$G" -w "$O" --entrypoint ./tb_zd pqc-cvc:7.00c > zd_run.log 2>&1 ;;
     *)
       c=$r; extra=(); [ "$r" = neg ] && { c=max_ss_125C_3v00; extra=(+define+CLK_NS_OVERRIDE=20 +define+STOP_NS=200000); }
+      # The SRAM model's own setup/hold limits are min:typ:max specparams (CVC rejects
+      # the SDF's SRAM TIMINGCHECKs), and CVC picks typ by default: select the corner.
+      case $c in max_*) extra+=(+maxdelays) ;; min_*) extra+=(+mindelays) ;; *) extra+=(+typdelays) ;; esac
       python3 -I "$G/hw/pd/gl/cvc/prep_sdf_netlist.py" "$G/final/nl/grouper_soc_chip_core.nl.v" \
           "$G/final/sdf/$c/grouper_soc_chip_core__$c.sdf" netlist_cvc.v "$c.sdf" >/dev/null || exit 1
       CVC +interp "+define+SDF_FILE=\"$O/$c.sdf\"" ${extra[@]+"${extra[@]}"} "${SRC[@]}" sram_cvc.v netlist_cvc.v \
