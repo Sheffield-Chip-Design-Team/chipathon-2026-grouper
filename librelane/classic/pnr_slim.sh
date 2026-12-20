@@ -37,6 +37,13 @@ cd librelane/classic
 PKG=$(python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))') || exit 1
 mkdir -p $WORK/pylib && cp -a $PKG $WORK/pylib/ || exit 1
 python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl || exit 1
+# DPL_DIAMOND=1: give LibreLane's detailed_placement the diamond-search fallback, as the
+# ECO chain does (rh1, 19 Dec 2026: the port-diode re-placement left 9 overlaps at 86.5 %).
+if [ -n "${DPL_DIAMOND:-}" ]; then
+    D=$WORK/pylib/librelane/scripts/openroad/common/dpl.tcl
+    sed -i.bak 's/-max_displacement \[subst { \$::env(PL_MAX_DISPLACEMENT_X) \$::env(PL_MAX_DISPLACEMENT_Y) }\]$/& -use_diamond_legalizer/' $D
+    grep -q use_diamond_legalizer $D || { echo "DPL_DIAMOND patch failed"; exit 1; }
+fi
 export PYTHONPATH=$WORK/pylib:${PYTHONPATH:-}
 LL=${LL:-librelane}; A="--pdk $PDK --pdk-root $PDK_ROOT --manual-pdk --scl $STD_CELL_LIBRARY"
 $LL $CFG $A --to Yosys.Synthesis --run-tag ${TAG}_syn --overwrite || { echo "synth failed"; exit 1; }
