@@ -20,7 +20,7 @@ W=${2:-$R/build/lec}; mkdir -p "$W"; W=$(cd "$W" && pwd)
 YOSYS=${YOSYS:-yosys}
 SLANG_PLUGIN=${SLANG_PLUGIN:-$HOME/Documents/EDAs/tools/yosys-slang/build/slang.so}
 YOSYS_ABC=${YOSYS_ABC:-$(command -v yosys-abc || true)}
-PDK_ROOT=${PDK_ROOT:-$R/gf180mcu}
+REPO=$R; . "$R/hw/pd/pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965
 LIB=${LIB:-$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib}
 SYN_DIR=${SYN_DIR:-$R/librelane/classic/runs/eqsyn_syn/06-yosys-synthesis}
 MANUAL_PAIRS=${MANUAL_PAIRS:-$D/manual_pairs_ace_hz.txt}

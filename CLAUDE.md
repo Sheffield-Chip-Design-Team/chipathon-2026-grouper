@@ -152,7 +152,8 @@ grep -E '_eirq|_estack' sw/build/firmware.map     # stack = _estack - _eirq
 `nix-shell` in the repo root gives a shell with the `leo/gf180mcu` branch of LibreLane (OpenROAD is compiled locally on first use and cached).
 
 ```bash
-make clone-pdk       # fetches wafer-space/gf180mcu into ./gf180mcu (not present by default)
+make clone-pdk       # installs open_pdks gf180mcuD 354ca965 (the wafer.space template's PDK_COMMIT) into ./gf180mcu with Ciel;
+                     # the sign-off scripts find and check it through hw/pd/pdk.sh (also ~/.ciel, EDAs pdks, /foss/pdks)
 make classic         # chip_core macro, CONFIG=config_slim.yaml (default) | config_ace_hz.yaml (tapeout) | config.yaml
 make classic-synth / classic-openroad / classic-klayout
 make lint / tb-top / sim-soc FW_TEST=... / test-block BLOCK=... / test-blocks   # fusesoc

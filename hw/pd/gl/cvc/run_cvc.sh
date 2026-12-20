@@ -22,9 +22,14 @@
 set -u
 G=$(cd "$(dirname "$0")/../../../.." && pwd)
 O=$G/build/cvc; mkdir -p "$O"; cd "$O" || exit 1
-# GF180 PDK: ./gf180mcu next to the main checkout unless PDK_ROOT/PDK say otherwise.
-export PDK_ROOT=${CVC_PDK_ROOT:-$(cd "$G/../../.." && pwd)/gf180mcu} PDK=gf180mcuD
-[ -s gf180mcu_cells.v ] || "$G/hw/pd/gl/prep_cells.sh" "$O" || exit 1
+# GF180 PDK: open_pdks gf180mcuD 354ca965 through hw/pd/pdk.sh (CVC_PDK_ROOT or PDK_ROOT to pick one).
+[ -n "${CVC_PDK_ROOT:-}" ] && export PDK_ROOT=$CVC_PDK_ROOT
+REPO=$G; . "$G/hw/pd/pdk.sh" || exit 1
+# Rebuild the cell models when the PDK they came from changes.
+PDK_SRC=$(head -1 "$PDK_ROOT/$PDK/SOURCES")
+if [ ! -s gf180mcu_cells.v ] || [ "$(cat gf180mcu_cells.pdk 2>/dev/null)" != "$PDK_SRC" ]; then
+    rm -f gf180mcu_cells.v; "$G/hw/pd/gl/prep_cells.sh" "$O" || exit 1; echo "$PDK_SRC" > gf180mcu_cells.pdk
+fi
 # Two changes to a copy of the SRAM model (the committed model is untouched):
 #  - it uses its specparam Tdly outside the specify block, which CVC (strict
 #    Verilog-2001) refuses. Tdly is 100 in every corner;

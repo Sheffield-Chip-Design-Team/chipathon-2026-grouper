@@ -15,9 +15,12 @@ from scipy.optimize import brentq
 
 ap = argparse.ArgumentParser()
 ap.add_argument("out")
-ap.add_argument("--libdir", default="/Users/el1mre/Documents/Grouper/gf180mcu/gf180mcuD/libs.ref/"
-                "gf180mcu_fd_sc_mcu7t5v0/lib")
+ap.add_argument("--libdir", default=None,
+                help="default: gf180mcu_fd_sc_mcu7t5v0/lib of the sign-off PDK (pdkroot.py)")
 a = ap.parse_args()
+if a.libdir is None:
+    from pdkroot import pdk_root
+    a.libdir = f"{pdk_root()}/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib"
 VS = ("1v98", "3v60", "5v50")
 V = np.array([1.98, 3.60, 5.50])
 

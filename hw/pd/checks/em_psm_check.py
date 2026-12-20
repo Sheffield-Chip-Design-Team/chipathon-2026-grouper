@@ -58,7 +58,8 @@ for i, a in enumerate(sys.argv):
     if a == "--pad-mode": PAD_MODES = sys.argv[i + 1].split(",")
 if not PADS: PAD_MODES = [None]
 DBU = 2000.0
-PDK = os.environ.get("PDK_ROOT", os.path.join(os.path.dirname(__file__), "../../../../../../gf180mcu"))
+from pdkroot import pdk_root  # open_pdks gf180mcuD 354ca965 (hw/pd/checks/pdkroot.py)
+PDK = pdk_root()
 TLEF = f"{PDK}/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef"
 J = {}
 for m in re.finditer(r"^LAYER (\w+)\s*$(.*?)^END \1", open(TLEF).read(), re.S | re.M):
