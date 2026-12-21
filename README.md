@@ -19,17 +19,20 @@
 
 ## Layout
 
-The final GDS (`final/gds/`), 1620 × 1620 µm, with the eight 1 KiB SRAM macros in two rows of four:
+The re-hardened layout `ace_hz_rh4c` (RTL unchanged; scripts and checks in
+[`reports/ace_hz_rh4c_21_12_2026/`](reports/ace_hz_rh4c_21_12_2026/scripts/README.md)), 1620 × 1620 µm, with the
+eight 1 KiB SRAM macros in two rows of four. `final/` still holds `ace_hz_em_signoff7` until rh4c is exported;
+both share the same power network and macro placement.
 
-<p align="center"><img src="reports/renders/signoff7/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
+<p align="center"><img src="reports/renders/rh4c/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
 
 Metal1 grey, Metal2 orange, Metal3 red, Metal4 purple, Metal5 cyan, vias white.
 
 | Cells and Metal1 | Metal2 | Metal3 |
 |---|---|---|
-| <img src="reports/renders/signoff7/layer_COMP_M1.png" width="260" alt="Cells (COMP) and Metal1"> | <img src="reports/renders/signoff7/layer_M2.png" width="260" alt="Metal2"> | <img src="reports/renders/signoff7/layer_M3.png" width="260" alt="Metal3"> |
+| <img src="reports/renders/rh4c/layer_COMP_M1.png" width="260" alt="Cells (COMP) and Metal1"> | <img src="reports/renders/rh4c/layer_M2.png" width="260" alt="Metal2"> | <img src="reports/renders/rh4c/layer_M3.png" width="260" alt="Metal3"> |
 | **Metal4** | **Metal5** | |
-| <img src="reports/renders/signoff7/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/signoff7/layer_M5.png" width="260" alt="Metal5"> | |
+| <img src="reports/renders/rh4c/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/rh4c/layer_M5.png" width="260" alt="Metal5"> | |
 
 ### Power network
 
@@ -37,14 +40,14 @@ VDD red, VSS blue. Metal4 straps run vertically and Metal5 straps horizontally. 
 twelve template fingers on the west edge, then spreads through the bridged stack along the bottom. The six
 green bands are the Metal4 edge straps that tie the SRAM macros' supply tabs into the grid.
 
-<p align="center"><img src="reports/renders/signoff7/power_overview.png" width="900" alt="Power network overview"></p>
+<p align="center"><img src="reports/renders/rh4c/power_overview.png" width="900" alt="Power network overview"></p>
 
 Close-ups, from left to right:
 
 - **West entry:** the fingers at x = 0, the under-ring stack and the bridges.
 - **One SRAM edge strap:** the new Via3 arrays (green) dropping onto the macro's Metal3 supply tabs.
 
-<p align="center"><img src="reports/renders/signoff7/power_zoom.png" width="900" alt="Power network close-ups"></p>
+<p align="center"><img src="reports/renders/rh4c/power_zoom.png" width="900" alt="Power network close-ups"></p>
 
 # Grouper SoC — Simulation Quick Start
 
