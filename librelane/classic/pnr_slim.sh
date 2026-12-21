@@ -37,6 +37,15 @@ cd librelane/classic
 PKG=$(python3 -c 'import librelane, os; print(os.path.dirname(librelane.__file__))') || exit 1
 mkdir -p $WORK/pylib && cp -a $PKG $WORK/pylib/ || exit 1
 python3 scripts/patch_cts_icg.py $WORK/pylib/librelane/scripts/openroad/cts.tcl || exit 1
+# CTS_MACRO_BUF=<master>: swap the clock buffer that drives a macro (SRAM) clock pin to this master
+# straight after CTS (rh2: the tree is built from clkbuf_2/4/8, too weak for two or three SRAMs).
+# The config sets it with a directive line, "# pnr_slim: CTS_MACRO_BUF=<master>" (a comment to
+# LibreLane, which rejects keys it does not know); the environment variable overrides it.
+CTS_MACRO_BUF=${CTS_MACRO_BUF:-$(sed -n 's/^# pnr_slim: CTS_MACRO_BUF=\([A-Za-z0-9_]*\).*/\1/p' $CFG | head -1)}
+[ -n "$CTS_MACRO_BUF" ] && echo "CTS_MACRO_BUF: $CTS_MACRO_BUF"
+if [ -n "${CTS_MACRO_BUF:-}" ]; then
+    python3 scripts/patch_cts_macro_buf.py $WORK/pylib/librelane/scripts/openroad/cts.tcl "$CTS_MACRO_BUF" || exit 1
+fi
 # DPL_DIAMOND=1: give the detailed_placement inside Odb.DiodesOnPorts the diamond-search
 # legaliser, as the ECO chain does (rh1, 19 Dec 2026: the port-diode re-placement left 9
 # overlaps at 86.5 %). Only that step: dpl.tcl is shared by every legalisation, and diamond
@@ -54,6 +63,11 @@ grep -c "\.TE(" $SD/grouper_soc_chip_core.nl.v
 $LL $CFG $A --with-initial-state $SD/state_out.json --from ${FROM_STEP:-Checker.NetlistAssignStatements} \
     ${TO_STEP:+--to $TO_STEP} --run-tag $TAG --overwrite
 rc=$?
+# The clock-tree patch must have run: without it the tree has a size-8 buffer on the SRAM clock pins.
+if [ -n "$CTS_MACRO_BUF" ] && ls runs/$TAG/*-openroad-cts/openroad-cts.log >/dev/null 2>&1 \
+   && ! grep -q "CTS: macro_buf check passed: .* all $CTS_MACRO_BUF;" runs/$TAG/*-openroad-cts/openroad-cts.log; then
+    echo "CTS_MACRO_BUF FAIL: the CTS log has no passing macro_buf check for $CTS_MACRO_BUF"; exit 1
+fi
 # ACE slot: the west-edge PDN bridges are in the odb (pdn_cfg_ace_hz.tcl ->
 # eco/ace_pdn_west.tcl), so final/gds already has them and LVS sees them.
 echo "===== exit $rc ====="
