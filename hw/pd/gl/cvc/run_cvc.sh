@@ -9,8 +9,9 @@
 #      SRAM's per-bit CLK->Q arcs are kept; Icarus drops both.
 # neg  negative control: max_ss SDF with a 20 ns clock. Must report timing
 #      violations and fail, or the checks are not live.
-# badsdf  negative control: the max_ss SDF cut off halfway. Must be rejected, or
-#      a truncated annotation could pass unnoticed.
+# badsdf  negative control: the max_ss SDF cut off halfway. check_sdf_complete.py
+#      must reject it (CVC itself reads a cut-off file without an error), or a
+#      truncated annotation could pass unnoticed.
 #
 # A run passes only if the simulator exits 0, prints PASS and no FAIL, reports
 # no timing violation and no error, and its SDF diagnostics match
@@ -61,6 +62,8 @@ for run in "${@:-zd max_ss_125C_3v00 min_ff_n40C_3v60 neg badsdf}"; do
           "$G/final/sdf/$c/grouper_soc_chip_core__$c.sdf" netlist_cvc.v "$c.sdf" >/dev/null || exit 1
       sdf=$c.sdf
       if [ "$r" = badsdf ]; then sdf=badsdf.sdf; head -n $(( $(wc -l < "$c.sdf") / 2 )) "$c.sdf" > "$sdf"; fi
+      # CVC reads a cut-off SDF without complaint, so the file is checked for completeness first.
+      python3 -I "$G/hw/pd/gl/cvc/check_sdf_complete.py" netlist_cvc.v "$sdf" > "${r}_sdfcheck.log" 2>&1; sdfok=$?
       CVC +interp "+define+SDF_FILE=\"$O/$sdf\"" ${extra[@]+"${extra[@]}"} "${SRC[@]}" sram_cvc.v netlist_cvc.v \
           "$G/hw/pd/gl/cvc/tb_boot_cvc.v" > "${r}_run.log" 2>&1 ;;
   esac
@@ -75,6 +78,7 @@ for run in "${@:-zd max_ss_125C_3v00 min_ff_n40C_3v60 neg badsdf}"; do
   [ "${errs:-1}" -eq 0 ] || why+=("simulator errors ${errs:-unreported}")
   [ "$viol" -eq 0 ] || why+=("timing violations $viol")
   if [ "$r" != zd ]; then
+    [ "${sdfok:-1}" -eq 0 ] || why+=("$(head -1 "${r}_sdfcheck.log" | cut -c1-110)")
     nsdf=$(grep -oE '[0-9]+ SDF errors during' "$log" | grep -oE '^[0-9]+' | head -1)
     nwant=$(grep -v '^#' "$G/hw/pd/gl/cvc/sdf_allowlist.txt" | awk -F'\t' '{n+=$1} END {print n+0}')
     [ "${nsdf:-0}" -eq "$nwant" ] || why+=("annotation summary ${nsdf:-absent} SDF errors, expected $nwant")
@@ -84,7 +88,8 @@ for run in "${@:-zd max_ss_125C_3v00 min_ff_n40C_3v60 neg badsdf}"; do
   fi
   echo "$r: $(grep -E '^(PASS|FAIL)' "$log" | head -1) | timing violations $viol | ${why[*]:-clean}"
   case $r in
-    neg|badsdf) [ ${#why[@]} -gt 0 ] || { echo "$r: negative control was accepted"; rc=1; } ;;
+    neg) [ "$viol" -gt 0 ] || { echo "$r: negative control was accepted (no timing violation at 20 ns)"; rc=1; } ;;
+    badsdf) [ "${sdfok:-0}" -ne 0 ] || { echo "$r: negative control was accepted (the cut-off SDF passed the completeness check)"; rc=1; } ;;
     *) [ ${#why[@]} -eq 0 ] || rc=1 ;;
   esac
  done
