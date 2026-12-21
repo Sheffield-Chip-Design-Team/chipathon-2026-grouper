@@ -6,10 +6,11 @@ How to bring up a GrouperSoC die on the bench. Each step depends only on the one
 table at the end says which part of the chip is suspect. Everything here has been run against the RTL model
 (`fusesoc run --target=bringup sharc:soc_ip:grouper_soc_directed`, [below](#rehearse-it-in-simulation)).
 
-Check first which layout was fabricated. This page describes `ace_hz_em_signoff7` (`final/` on `work/qspi-tapeout`
-and `dev` from 19 December 2026): seven interrupts, the register SPI slave, the QSPI memory window. Its GDS is
-`final/gds/grouper_soc_chip_core.gds`, SHA-256 `1861aff2cf1d923e…` (the full hash is in
-`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`). The organisers' integration of A12 may instead carry the
+Check first which layout was fabricated. This page describes `ace_hz_rh4c` (`final/` on `work/qspi-tapeout`
+from 21 December 2026): seven interrupts, the register SPI slave, the QSPI memory window. Its GDS is
+`final/gds/grouper_soc_chip_core.gds`, SHA-256 `069117687c490474…` (the full hash is in
+`reports/ace_hz_rh4c_21_12_2026/NOTES.md`). `ace_hz_em_signoff7` (`final/` on `dev` and `main`, SHA-256
+`1861aff2cf1d923e…`) has the same RTL, ROM, pins and power network; firmware and the board are the same for both. The organisers' integration of A12 may instead carry the
 earlier `ace_hz_hzfix_signoff` or `ace_hz_int_signoff`; [Known issues](../system/known-issues.md) lists what
 firmware has to do differently on those.
 
@@ -67,13 +68,13 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 | 4 MHz | 7692 |  |
 | 1 MHz | 1923 | Last resort: hold and setup are both comfortable |
 
-- **Setup.** At 10 MHz the slow corner (125 °C, 3.0 V) has +6.40 ns of slack with sign-off's ±5% derate, and
-  +1.44 ns even at a 10% derate. At typical silicon (25 °C, 3.3 V) there is +23.9 ns. So 10 MHz should work with
+- **Setup.** At 10 MHz the slow corner (125 °C, 3.0 V) has +6.82 ns of slack with sign-off's ±5% derate, and
+  +1.75 ns even at a 10% derate. At typical silicon (25 °C, 3.3 V) there is +25.0 ns. So 10 MHz should work with
   margin (the slow-corner limit is about 10.7 MHz; typical silicon reaches about 13 MHz). Setup failures go away when the clock is slowed
-  (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`).
+  (`reports/ace_hz_rh4c_21_12_2026/NOTES.md`).
 - **Hold.** Hold does not depend on the clock: slowing down does not fix a hold failure. It is clean at every corner
-  (+0.28 ns at the fast corner), including under the modelled supply droop, and fails only at a 10% derate (two
-  endpoints, by 1 ps). If a chip misbehaves the same way at every frequency, suspect hold (or a fault) rather than
+  (+0.33 ns at the fast corner), still +0.09 ns at a 10% derate, and stays positive under up to twice the
+  modelled supply droop. If a chip misbehaves the same way at every frequency, suspect hold (or a fault) rather than
   setup.
 - **PSRAM.** The QSPI controller holds the PSRAM's CE# low for up to 68 clocks. The APS6404L allows 8 µs (tCEM), so
   that is met at 8.5 MHz and above. Below 8.5 MHz a PSRAM test can pass and still be out of spec. Treat QSPI PSRAM results

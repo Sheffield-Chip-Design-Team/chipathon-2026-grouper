@@ -2,27 +2,24 @@
 
 
 > [!IMPORTANT]
-> **`final/` holds the signed-off layout for submission** (`ace_hz_em_signoff7`):
+> **`final/` holds the signed-off layout for submission** (`ace_hz_rh4c`):
 > the Hazard3 RV32EMC SoC with JTAG debug, 8 KiB SRAM, UART, SPI master, QSPI
 > (PSRAM), the register SPI slave, seven interrupt lines and 20 GPIO, in the
 > 1620 × 1620 µm ACE slot at **10 MHz**.
-> - **Timing:** setup and hold are met in all corners (+6.40 ns at max_ss, +0.28 ns hold at min_ff).
+> - **Timing:** setup and hold are met in all corners (+6.82 ns at max_ss, +0.33 ns hold at min_ff).
 > - **Physical checks:** DRC (Magic, and the KLayout main deck), LVS and antenna are clean. LEC against the RTL
->   passes. Metal4/Metal5 die density is below the 30 % rule and needs the organisers' fill (#58).
+>   passes. Metal4/Metal5/MetalTop density is below the rule and needs the organisers' fill (#58).
 > - **Power:** power enters only through the template's twelve supply fingers. EM is below 1.0× in every load
->   case, and static IR drop is under 0.2 %. Max slew and max cap against LibreLane's default limits are still
->   to be waived (#49).
+>   case, and static IR drop is under 0.2 %. 88 max-slew and 231 max-cap entries remain over the design limits
+>   (3 ns, 0.2 pF), all within the library's own limits (#49).
 >
 > `final/gds/` is the PDN-bridged GDS. Provenance and checks:
-> [`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`](reports/ace_hz_em_signoff7_19_12_2026/NOTES.md).
+> [`reports/ace_hz_rh4c_21_12_2026/NOTES.md`](reports/ace_hz_rh4c_21_12_2026/NOTES.md).
 > How the chip works: [`docs/`](docs/index.md).
 
 ## Layout
 
-The re-hardened layout `ace_hz_rh4c` (RTL unchanged; scripts and checks in
-[`reports/ace_hz_rh4c_21_12_2026/`](reports/ace_hz_rh4c_21_12_2026/scripts/README.md)), 1620 × 1620 µm, with the
-eight 1 KiB SRAM macros in two rows of four. `final/` still holds `ace_hz_em_signoff7` until rh4c is exported;
-both share the same power network and macro placement.
+The final GDS (`final/gds/`, `ace_hz_rh4c`), 1620 × 1620 µm, with the eight 1 KiB SRAM macros in two rows of four:
 
 <p align="center"><img src="reports/renders/rh4c/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
 
