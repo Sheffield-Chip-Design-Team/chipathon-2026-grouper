@@ -1,0 +1,9 @@
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0603_ {1360 730} gf180mcu_fd_sc_mcu7t5v0__buf_4
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_cpu_ss.u_cpu.core.decode_u._0522_ {850 690} gf180mcu_fd_sc_mcu7t5v0__buf_4
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[11\] {212.24 1360.24} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[13\] {211.68 1372.0} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[22\] {168.56 1419.04} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[12\] {259.84 1375.92} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_io_ss.u_gpio_ctrl._0000_ {423.36 1485.68} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[3\] {55.44 1297.52} gf180mcu_fd_sc_mcu7t5v0__dlyb_1
+buffer u_grouper_soc_top.u_grouper_soc_dig_ss.u_periph_ss.u_qspi.core_address\[9\] {271.6 1356.32} gf180mcu_fd_sc_mcu7t5v0__dlyb_1

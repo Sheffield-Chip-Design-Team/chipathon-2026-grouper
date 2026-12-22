@@ -4,7 +4,10 @@ TOP = chip_top
 
 PDK_ROOT ?= $(MAKEFILE_DIR)/gf180mcu
 PDK ?= gf180mcuD
-PDK_TAG ?= 1.8.0
+# open_pdks gf180mcuD, installed with Ciel: the commit the wafer.space project template pins
+# (its Makefile's PDK_COMMIT). wafer.space's own gf180mcu repo (tag 1.8.0) is retired upstream.
+# Keep in step with hw/pd/pdk.sh, which the sign-off scripts use to find and check the PDK.
+PDK_COMMIT ?= 354ca965b3ea7bc881dc849e27f00d1e1d7a2376
 
 AVAILABLE_SLOTS = 1x1 0p5x1 1x0p5 0p5x0p5
 DEFAULT_SLOT = 1x1
@@ -35,9 +38,10 @@ help: ## Show this help message
 all: chip ## Build the project (runs the chip flow)
 .PHONY: all
 
-clone-pdk: ## Clone the GF180MCU PDK repository
-	rm -rf $(MAKEFILE_DIR)/gf180mcu
-	git clone https://github.com/wafer-space/gf180mcu.git $(MAKEFILE_DIR)/gf180mcu --depth 1 --branch ${PDK_TAG}
+$(PDK_ROOT)/ciel/gf180mcu/versions/$(PDK_COMMIT)/$(PDK):
+	ciel enable $(PDK_COMMIT) --pdk-root $(PDK_ROOT) --pdk $(PDK) --include-libraries all
+
+clone-pdk: $(PDK_ROOT)/ciel/gf180mcu/versions/$(PDK_COMMIT)/$(PDK) ## Install the gf180mcu PDK with Ciel (needs ciel on PATH)
 .PHONY: clone-pdk
 
 chip: ## Padring (chip_top) flow (SLOT=1x1|0p5x1|1x0p5|0p5x0p5)
@@ -218,14 +222,22 @@ FORMAL_TASKS      = gpio/ahb_gpio_ctrl.sby:soc \
                     qspi/ahb_qspi.sby:datacover \
                     spi_m/ahb_spi_m.sby:soc \
                     spi_m/ahb_spi_m.sby:generic \
-                    spi_m/ahb_spi_m.sby:cover
+                    spi_m/ahb_spi_m.sby:cover \
+                    cdc/apb_bridge_cdc.sby:prove \
+                    cdc/apb_bridge_cdc.sby:cover \
+                    cdc/apb_bridge_cdc.sby:hr_cover \
+                    uart/ahb_uart.sby:soc \
+                    uart/ahb_uart.sby:generic \
+                    uart/ahb_uart.sby:cover
 FORMAL_KNOWN_FAIL =
 
 # Bounded versions of what is still open unbounded, at fixed depths (hours):
-# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`.
+# cpu_ss full at depth 40, and QSPI live/data as BMC. `make formal-deep`. Also the
+# unbounded CDC hard-reset proof, which takes about 30 min.
 FORMAL_DEEP_TASKS = cpu/cpu_ss.sby:deep \
                     qspi/ahb_qspi.sby:live_bmc \
-                    qspi/ahb_qspi.sby:data_bmc
+                    qspi/ahb_qspi.sby:data_bmc \
+                    cdc/apb_bridge_cdc.sby:hr_prove
 
 # The subset CI runs on every push (sim-ci.yml's formal job): every task that
 # finishes in about 5 minutes on one core. Left out: qspi tcem (~40 min),

@@ -7,6 +7,7 @@ filesets:
   rtl:
     files:
       - ../../rtl/ram_ss.sv: {file_type: systemVerilogSource}
+      - vendor_cov.vlt: {file_type: vlt}
     depend:
       - ocd:mem_ip:gf180_mcu_sram1024x8:1.0.0
 

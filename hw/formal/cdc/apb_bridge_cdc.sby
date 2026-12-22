@@ -1,0 +1,57 @@
+# Formal CDC proof of the JTAG/core crossing, hazard3_apb_async_bridge, with
+# metastable synchronisers and two unrelated clocks. See apb_bridge_cdc_fv.sv.
+#
+#   sby -f hw/formal/cdc/apb_bridge_cdc.sby          # every task
+#
+# prove/bmc/cover: both sides start in reset and are not reset again.
+# hr_prove/hr_cover: the clk side is also reset at any time (dmihardreset), with
+#   jtag_tck no faster than clk, >= 15 jtag_tck cycles between DMI accesses and a
+#   debug module that never stalls (see apb_bridge_cdc_fv.sv).
+# hr_race: the same without the SoC assumptions; expected to FAIL (CDC_NO_OVERLAP),
+#   documenting the race. Not in FORMAL_TASKS.
+[tasks]
+prove base
+bmc base
+cover base
+hr_prove hr hrok
+hr_cover hr hrok
+hr_race hr hrrace
+
+[options]
+prove: mode prove
+cover: mode cover
+cover: depth 60
+hr_prove: mode prove
+hr_cover: mode cover
+hr_cover: depth 60
+hr_race: mode bmc
+hr_race: depth 45
+bmc: mode bmc
+bmc: depth 12
+multiclock on
+
+[engines]
+prove: abc pdr
+bmc: smtbmc
+cover: smtbmc
+hr_prove: abc pdr
+hr_cover: smtbmc
+hr_race: smtbmc
+
+[script]
+# read_slang resolves the harness's hierarchical references (dut.*);
+# plain read -formal leaves them as undriven wires.
+read_verilog -formal fv_gdelay.v
+base: read_slang -DFORMAL hazard3_sync_1bit_meta.v hazard3_apb_async_bridge.v apb_bridge_cdc_fv.sv --top apb_bridge_cdc_fv --extern-modules
+hrok: read_slang -DFORMAL -DHARDRESET hazard3_sync_1bit_meta.v hazard3_apb_async_bridge.v apb_bridge_cdc_fv.sv --top apb_bridge_cdc_fv --extern-modules
+hrrace: read_slang -DFORMAL -DHARDRESET -DHR_ANY_RATIO hazard3_sync_1bit_meta.v hazard3_apb_async_bridge.v apb_bridge_cdc_fv.sv --top apb_bridge_cdc_fv --extern-modules
+prep -top apb_bridge_cdc_fv
+# hr_*: the clk-side reset is a free input; async2sync applies an async reset on
+# the step it asserts (clk2fflogic alone waits for a clock edge).
+hr: async2sync
+
+[files]
+fv_gdelay.v
+hazard3_sync_1bit_meta.v
+../../../ip/hazard3/hdl/debug/cdc/hazard3_apb_async_bridge.v
+apb_bridge_cdc_fv.sv
