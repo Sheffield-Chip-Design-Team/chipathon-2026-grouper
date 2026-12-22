@@ -1,6 +1,7 @@
 # ace_hz_rh4c: re-harden for slew and capacitance, RTL unchanged (21 Dec 2026)
 
-`final/` on `work/qspi-tapeout` now holds `ace_hz_rh4c`. It replaces `ace_hz_em_signoff7`
+`final/` holds `ace_hz_rh4c`, on `work/qspi-tapeout` from 21 December and on `dev` and `main` from 22 December
+(PRs #80 and #81). It replaces `ace_hz_em_signoff7`
 ([`NOTES.md`](../ace_hz_em_signoff7_19_12_2026/NOTES.md)).
 
 - **What stayed the same:** the RTL (`hw/rtl`, `sw/boot`), the boot ROM image, the power network and the SRAM
@@ -130,4 +131,5 @@ repository copy, and the results below are from those runs.
     signoff7's.
   - In the LEF, `gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long, as in the template. signoff7's LEF showed
     1.46 µm for them.
-- **Branches:** `dev` and `main` still hold signoff7 until this branch is merged.
+- **Organisers' pull:** the last A12 they integrated that we have seen (v8-9) is `ace_hz_qspi4_signoff`. They still have to
+  pull rh4c from `main` (internal deadline 27 December).

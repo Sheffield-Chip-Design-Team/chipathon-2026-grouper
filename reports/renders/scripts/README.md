@@ -10,5 +10,5 @@
 - `power_diff.py` (matplotlib): `python3 power_diff.py <new.def> <old.def> <png>` compares the VDD/VSS wires, vias
   and supply pins of two DEFs.
 
-`reports/renders/rh4c_vs_main/` is rh4c (`final/`) against `main`'s `final/` (signoff7, GDS `1861aff2…`): layers
+`reports/renders/rh4c_vs_main/` is rh4c (`final/`) against the layout it replaced on `main` (signoff7, GDS `1861aff2…`): layers
 `22/0,34/0`, `36/0`, `42/0`, `46/0`, `81/0` (grow 2) and `35,38,40,41,82/0` (grow 1.5).
