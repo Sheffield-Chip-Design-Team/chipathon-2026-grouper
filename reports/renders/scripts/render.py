@@ -12,10 +12,21 @@ lv.set_config("background-color","#101014"); lv.set_config("grid-visible","false
 lv.load_layout(gds,True); lv.max_hier()
 ly=lv.active_cellview().layout()
 lv.clear_layers()
+# grow=<um> per side: widen the drawn shapes, for vias smaller than a pixel (the areas printed are the real ones)
+grow=float(globals().get("grow","0")); GROWN={}
+if grow:
+    top=ly.top_cell(); regs=[]
+    for (l,d),_,name in LAYERS:
+        li=ly.find_layer(l,d)
+        if li is None: continue
+        r=pya.Region(top.begin_shapes_rec(li)).merged()
+        print(name,"shapes",r.count(),"area um2",round(r.area()*ly.dbu**2)); regs.append(((l,d),r.sized(round(grow/ly.dbu)).merged()))
+    for (l,d),r in regs:
+        GROWN[(l,d)]=(l,d+1000); top.shapes(ly.layer(l,d+1000)).insert(r)
 for (l,d),col,name in LAYERS:
     li=ly.find_layer(l,d)
     if li is None: continue
-    lp=pya.LayerPropertiesNode(); lp.source=f"{l}/{d}@1"; lp.name=name
+    lp=pya.LayerPropertiesNode(); lp.source="%d/%d@1"%GROWN.get((l,d),(l,d)); lp.name=name
     lp.fill_color=col; lp.frame_color=col; lp.dither_pattern=0 if name!="COMP" else 1
     lp.transparent=False; lp.visible=True; lp.width=0
     lv.insert_layer(lv.end_layers(),lp)
