@@ -42,6 +42,7 @@ run's `final/` (`FINAL` overrides) and writes to `build/rh4c_checks/` (`CHECK_OU
 | `cvc.sh` | `hw/pd/gl/cvc/run_cvc.sh`: zero delay, both timed corners, two negative controls | docker image `pqc-cvc:7.00c` |
 | `ir_em.sh` | static IR per corner, EM for 14 SRAM cases (`hw/pd/checks/em_*`) | the sign-off run folder itself |
 | `dynir/run.sh` | supply droop (`dyn_ir.py`) and the hold bound under it (`dyn_ir_fit.py`, `dyn_ir_hold.py`) | the EM solves of `ir_em.sh` |
+| `organisers_audit.sh` | the organisers' `validate-info` and `chipathon-audit --strict` on a git ref, a renamed-port control, and their generated pin template against ours | checkouts of their two repos (versions in the script), cmake, a Python with PyYAML and requests |
 
 `sdf_allowlist_rh4c.txt` is the list of SDF annotation diagnostics accepted for this netlist: the
 two IOPATH messages, at each corner, of its one `xnor2_1` (`u_qspi._2156_`). The list in
