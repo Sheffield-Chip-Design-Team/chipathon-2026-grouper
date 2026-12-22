@@ -126,7 +126,9 @@ repository copy, and the results below are from those runs.
 
 - **Slew and cap:** 88 and 231 entries over the project limits, as above. All are within the library limits.
 - **Fill density** (7 items) and the SRAM Nwell tap fix (LU.4c, #59) need the organisers' fab-deck rerun.
-- **Organisers' audit:** `chipathon-audit --strict` and `validate-info` have not been run on rh4c.
+- **Organisers' audit (done, 22 December):** `validate-info` and `chipathon-audit --strict` pass on `main` with 0 errors,
+  and their tool generates our pin template exactly (`scripts/checks/organisers_audit.sh`, tool at `2f41a0a`; result in
+  [`organisers_check_22_12/`](organisers_check_22_12/audit.csv)). Their full-chip DRC and LVS have not run on rh4c.
   - The DEF's 238 signal pins match `A12_ACE.def` exactly, and the supply pins are the same twelve fingers as
     signoff7's.
   - In the LEF, `gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long, as in the template. signoff7's LEF showed
