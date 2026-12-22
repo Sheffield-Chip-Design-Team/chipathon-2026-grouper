@@ -14,7 +14,8 @@ D = sys.argv[1]
 BOX = (0.0, 0.0, 20.0, 1620.0)
 for i, a in enumerate(sys.argv):
     if a == "--box": BOX = tuple(float(v) for v in sys.argv[i + 1].split(","))
-PDK = os.environ.get("PDK_ROOT", os.path.join(os.path.dirname(__file__), "../../../../../../gf180mcu"))
+from pdkroot import pdk_root  # open_pdks gf180mcuD 354ca965 (hw/pd/checks/pdkroot.py)
+PDK = pdk_root()
 TLEF = open(f"{PDK}/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef").read()
 SPC = {}
 for m in re.finditer(r"^LAYER (Metal\d)\s*$(.*?)^END \1", TLEF, re.S | re.M):

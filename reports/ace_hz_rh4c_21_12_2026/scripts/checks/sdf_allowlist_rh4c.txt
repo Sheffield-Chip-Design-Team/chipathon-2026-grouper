@@ -1,0 +1,8 @@
+# SDF diagnostics run_cvc.sh accepts, one per line: count<TAB>message, with the
+# SDF path and line number stripped. Any other diagnostic, or a different count,
+# fails the run. Reviewed 21 Dec 2026 on ace_hz_rh4c (same in every corner): the
+# one xnor2_1 instance, u_qspi._2156_ (two distinct inputs), has two IOPATH
+# entries per input; the cell model has no specify path of that form, so CVC
+# uses the first one. (ace_hz_em_signoff7 had two mux2_2 S->Z messages instead.)
+2	ERROR** [1369] no module gf180mcu_fd_sc_mcu7t5v0__xnor2_1 specify path (first component used) matches (IOPATH A1 ZN
+2	ERROR** [1369] no module gf180mcu_fd_sc_mcu7t5v0__xnor2_1 specify path (first component used) matches (IOPATH A2 ZN

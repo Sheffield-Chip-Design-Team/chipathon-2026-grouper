@@ -28,7 +28,8 @@ G=$(cd "$(dirname "$0")/../../.." && pwd); H=$G/hw/pd/checks
 RUN=${RUN:-$G/librelane/classic/runs/ace_hz_qspi4}
 source ~/Documents/EDAs/env.sh >/dev/null 2>&1
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)
-export REPO=$G PDK_ROOT=${PDK_ROOT:-$G/../../../gf180mcu} CORNER=${CORNER:-ff_125C_3v60} RC=${RC:-min} V=${V:-3.6} OUT \
+REPO=$G; . "$G/hw/pd/pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965
+export REPO=$G PDK_ROOT CORNER=${CORNER:-ff_125C_3v60} RC=${RC:-min} V=${V:-3.6} OUT \
   CASE=${2:-ram} REBUILD=${3:-1} \
   ODB=${ODB:-$RUN/36-openroad-resizertimingpostgrt/grouper_soc_chip_core.odb} \
   SDCF=${SDCF:-$RUN/36-openroad-resizertimingpostgrt/grouper_soc_chip_core.sdc} \

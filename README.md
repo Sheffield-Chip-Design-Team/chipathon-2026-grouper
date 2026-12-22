@@ -2,33 +2,34 @@
 
 
 > [!IMPORTANT]
-> **`final/` holds the signed-off layout for submission** (`ace_hz_em_signoff7`):
+> **`final/` holds the signed-off layout for submission** (`ace_hz_rh4c`):
 > the Hazard3 RV32EMC SoC with JTAG debug, 8 KiB SRAM, UART, SPI master, QSPI
 > (PSRAM), the register SPI slave, seven interrupt lines and 20 GPIO, in the
 > 1620 × 1620 µm ACE slot at **10 MHz**.
-> - **Timing:** setup and hold are met in all corners (+6.40 ns at max_ss, +0.28 ns hold at min_ff).
-> - **Physical checks:** DRC, LVS, antenna and the KLayout full deck are clean. LEC against the RTL passes.
+> - **Timing:** setup and hold are met in all corners (+6.82 ns at max_ss, +0.33 ns hold at min_ff).
+> - **Physical checks:** DRC (Magic, and the KLayout main deck), LVS and antenna are clean. LEC against the RTL
+>   passes. Metal4/Metal5/MetalTop density is below the rule and needs the organisers' fill (#58).
 > - **Power:** power enters only through the template's twelve supply fingers. EM is below 1.0× in every load
->   case, and static IR drop is under 0.2 %. Max slew and max cap against LibreLane's default limits are still
->   to be waived (#49).
+>   case, and static IR drop is under 0.2 %. 88 max-slew and 231 max-cap entries remain over the design limits
+>   (3 ns, 0.2 pF), all within the library's own limits (#49).
 >
 > `final/gds/` is the PDN-bridged GDS. Provenance and checks:
-> [`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`](reports/ace_hz_em_signoff7_19_12_2026/NOTES.md).
+> [`reports/ace_hz_rh4c_21_12_2026/NOTES.md`](reports/ace_hz_rh4c_21_12_2026/NOTES.md).
 > How the chip works: [`docs/`](docs/index.md).
 
 ## Layout
 
-The final GDS (`final/gds/`), 1620 × 1620 µm, with the eight 1 KiB SRAM macros in two rows of four:
+The final GDS (`final/gds/`, `ace_hz_rh4c`), 1620 × 1620 µm, with the eight 1 KiB SRAM macros in two rows of four:
 
-<p align="center"><img src="reports/renders/signoff7/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
+<p align="center"><img src="reports/renders/rh4c/all_layers.png" width="640" alt="Full layout, all metal layers"></p>
 
 Metal1 grey, Metal2 orange, Metal3 red, Metal4 purple, Metal5 cyan, vias white.
 
 | Cells and Metal1 | Metal2 | Metal3 |
 |---|---|---|
-| <img src="reports/renders/signoff7/layer_COMP_M1.png" width="260" alt="Cells (COMP) and Metal1"> | <img src="reports/renders/signoff7/layer_M2.png" width="260" alt="Metal2"> | <img src="reports/renders/signoff7/layer_M3.png" width="260" alt="Metal3"> |
+| <img src="reports/renders/rh4c/layer_COMP_M1.png" width="260" alt="Cells (COMP) and Metal1"> | <img src="reports/renders/rh4c/layer_M2.png" width="260" alt="Metal2"> | <img src="reports/renders/rh4c/layer_M3.png" width="260" alt="Metal3"> |
 | **Metal4** | **Metal5** | |
-| <img src="reports/renders/signoff7/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/signoff7/layer_M5.png" width="260" alt="Metal5"> | |
+| <img src="reports/renders/rh4c/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/rh4c/layer_M5.png" width="260" alt="Metal5"> | |
 
 ### Power network
 
@@ -36,14 +37,43 @@ VDD red, VSS blue. Metal4 straps run vertically and Metal5 straps horizontally. 
 twelve template fingers on the west edge, then spreads through the bridged stack along the bottom. The six
 green bands are the Metal4 edge straps that tie the SRAM macros' supply tabs into the grid.
 
-<p align="center"><img src="reports/renders/signoff7/power_overview.png" width="900" alt="Power network overview"></p>
+<p align="center"><img src="reports/renders/rh4c/power_overview.png" width="900" alt="Power network overview"></p>
 
 Close-ups, from left to right:
 
 - **West entry:** the fingers at x = 0, the under-ring stack and the bridges.
 - **One SRAM edge strap:** the new Via3 arrays (green) dropping onto the macro's Metal3 supply tabs.
 
-<p align="center"><img src="reports/renders/signoff7/power_zoom.png" width="900" alt="Power network close-ups"></p>
+<p align="center"><img src="reports/renders/rh4c/power_zoom.png" width="900" alt="Power network close-ups"></p>
+
+### Changes from `main` (signoff7)
+
+Each layer of `final/` (`ace_hz_rh4c`) compared with `main`'s `final/` (`ace_hz_em_signoff7`) by a geometric XOR:
+grey is unchanged, **green** is only in rh4c, **magenta** is only in signoff7. The SRAM macros and the power network are
+untouched; the changes are the re-placed standard cells, the new clock tree and the rerouted signals. In the Metal5 and
+via images the coloured shapes are widened (2 µm and 1.5 µm) so that single wires stay visible; the areas are not.
+
+| Layer | Unchanged | Added in rh4c | Removed from signoff7 |
+|---|---|---|---|
+| Cells (COMP) and Metal1 | 89 % | 164k µm² | 166k µm² |
+| Metal2 | 86 % | 137k µm² | 137k µm² |
+| Metal3 | 88 % | 120k µm² | 130k µm² |
+| Metal4 | 74 % | 101k µm² | 103k µm² |
+| Metal5 | 88 % | 69k µm² | 58k µm² |
+| Vias 1-5 | 75 % | 13k µm² | 13k µm² |
+
+"Unchanged" is the share of signoff7's area on that layer still in rh4c; most of it is the SRAM macros and the
+power grid, which did not move.
+
+| Cells and Metal1 | Metal2 | Metal3 |
+|---|---|---|
+| <img src="reports/renders/rh4c_vs_main/layer_COMP_M1.png" width="260" alt="Cells and Metal1 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M2.png" width="260" alt="Metal2 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M3.png" width="260" alt="Metal3 differences"> |
+| **Metal4** | **Metal5** | **Vias** |
+| <img src="reports/renders/rh4c_vs_main/layer_M4.png" width="260" alt="Metal4 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M5.png" width="260" alt="Metal5 differences"> | <img src="reports/renders/rh4c_vs_main/vias.png" width="260" alt="Via differences"> |
+
+The power network, from the two DEFs: all 817 VDD/VSS wires, 11,648 vias and the 12 supply fingers are the same.
+
+<p align="center"><img src="reports/renders/rh4c_vs_main/power.png" width="640" alt="Power network differences: none"></p>
 
 # Grouper SoC — Simulation Quick Start
 

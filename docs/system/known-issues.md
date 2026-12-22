@@ -2,16 +2,35 @@
 title: "Known issues"
 ---
 
-Status on 19 December 2026. Issue numbers refer to the GitHub tracker.
+Status on 22 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
-On `work/qspi-tapeout`, `final/` is run `ace_hz_irqspis_signoff` (`reports/ace_hz_irqspis_18_12_2026/NOTES.md`):
-the seven interrupts, the register SPI slave, QSPI and the SPI master fixes. The SPI slave RTL and the west power
-entry have changed since (#57), so it is being re-hardened as `ace_hz_em`, and every sign-off result for `final/`
-describes the older netlist until that run is exported. The organisers' latest integration of A12 (v8-8,
-17 December) uses the earlier `ace_hz_hzfix_signoff` layout from `main`
-(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)). The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
+On `work/qspi-tapeout`, `final/` is `ace_hz_rh4c` (`reports/ace_hz_rh4c_21_12_2026/NOTES.md`): `ace_hz_em_signoff7`'s
+RTL and power network, re-hardened to cut the max-slew and max-cap violations. On `dev` and `main`, `final/` is still
+`ace_hz_em_signoff7` (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`): the seven interrupts, the register SPI slave,
+QSPI and the SPI master fixes, re-hardened with the twelve-finger supply and SRAM edge straps for EM (#57). Both use
+the RTL of `ace_hz_irqspis_signoff` plus the later SPI slave fixes (`hw/rtl` as of `0fd0f71`). The organisers' last
+integration of A12 that we have seen (v8-9, 18 December) holds the earlier `ace_hz_qspi4_signoff` layout (`55aa083`),
+which `main` carried that evening; v8-8 (17 December) held `ace_hz_hzfix_signoff`
+(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)).
+`ace_hz_qspi4_signoff` has only the two UART interrupts and no SPI slave. Confirm which GDS was fabricated before
+trusting these pages.
+
+Open physical items on `ace_hz_rh4c`, none of which changes how firmware works:
+
+- Metal4, Metal5 and MetalTop density are below the rule (M4.4, M5.4, MT.3, and DCF.1a ×4 in the full deck); the
+  organisers' die-level fill has to cover it (#58).
+- The SRAM macros' Nwell tap fix (LU.4c, #59) has not been rechecked by the fab deck. The v8-9 fab run still reports 14
+  `LU.4c_LV` edges in A12, but its layout has the SRAM macro from before the fix. `ace_hz_em_signoff7` and `ace_hz_rh4c`
+  have the fixed macro ([report](../../reports/fab_drc_lu4c_17_12_2026/NOTES.md)).
+- 88 max-slew and 231 max-capacitance entries remain against the design rules (3 ns, 0.2 pF) and are waived (#49);
+  signoff7 had 751 and 423. Every pin is inside its library limit: the worst slew is 3.95 ns of the library's
+  15.6 ns, and the largest load, 0.746 pF on a `clkbuf_20` driving SRAM clock pins, is 0.19 of its limit.
+- Hold under supply droop is bounded to 2× the modelled droop (worst +0.221 ns); at 3× the cell supply leaves the
+  characterised range.
+
+The RTL is the reference: where a page and `hw/rtl/` disagree, the page is
 wrong.
 
 ## The earlier candidate, `ace_hz_int_signoff`
@@ -60,7 +79,51 @@ current versions are `sw_reset_inflight` and `test_word_push_meets_full_fifo`.
 
 ## Open
 
-None in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m_bugs.md` has the details):
+No open issue needs an RTL change: each is handled in firmware, in the debug procedure or by how the chip is
+clocked and used, and the planned re-harden keeps the RTL. Two are hardware limits that software can only avoid:
+the SPI master cannot meet the PSRAM's tCEM (use the QSPI for the PSRAM), and its shift width is fixed at 8 bits
+(see "Verification owed").
+
+### UART: a TX flush can send `0x00`
+
+Found by the UART formal proof (`hw/formal/uart/`, cover `C_TX_FLUSH_ZERO`, 19 December); the RTL is taped out.
+The transmitter takes a byte from the TX FIFO when it leaves idle (`fifo_read`) and loads it into the shift
+register one bit time later, at the end of the start bit. `small_sync_fifo` clears its read register on a flush.
+So a `CTRL` write with `flush_tx_fifo` set in that bit time sends a `0x00` frame instead of the byte it had
+fetched. A flush at any other time only drops the queued bytes, as intended.
+
+`init_uart()` flushes both FIFOs. The boot ROM runs its own copy at reset, which is safe. A program the ROM
+starts calls the driver's copy while the ROM's last reply may still be leaving: if the host sends `\n`
+or `R` and then `B` before that reply has finished, the program can start with one stray `0x00` on `uart_tx`.
+Hosts should wait for each reply before sending the next command (`sw/scripts/load_fw.py` does). `init_uart()`
+(`sw/src/drivers/uart/uart.c`) now waits until STATUS shows `tx_empty` set and `tx_active` clear before it flushes
+(`tx_empty` alone is not enough: the FIFO is already empty while the fetched byte waits for its shift load), so
+programs built from 19 December are safe whatever the host does. The ROM has its own `init_uart()` and is unchanged.
+
+The RTL is not being changed for this (the re-harden keeps it), so firmware owns the workaround:
+
+- flush or reinitialise the UART only through the driver's `init_uart()`, never by writing `CTRL` with
+  `flush_tx_fifo` directly;
+- if an interrupt handler can queue TX data, disable interrupts around `init_uart()`, so no byte is queued
+  between its wait and its flush;
+- firmware cannot abort a frame in flight cleanly. `init_uart()` waits for the whole TX FIFO to drain, so it
+  sends every queued byte rather than dropping it; nothing in the firmware needs to drop pending output.
+
+### JTAG: `dmihardreset` can repeat the interrupted DMI access
+
+Shown by the CDC proof's `hr_*` tasks (`hw/formal/cdc/`, cover `C_HR_DUP`, 19 December). Writing
+`dtmcs.dmihardreset` resets only the DTM's `clk` side of the DMI bridge (`rst_n_dmi` in `hw/rtl/cpu_ss.sv`);
+the debug module keeps its state. If an access was in flight, the `clk` side can run it a second time after the
+reset, and the `jtag_tck` side can finish it with a stale response. The debug spec allows this (the access is
+abandoned), and the proof shows the bridge is clean again once idle. A repeat does matter where a DMI write
+has a side effect: with `sbautoincrement` a repeated `sbdata0` write also writes the next word and a repeated
+read skips one; a repeated `command` write, or a `data0`/`progbuf` write with autoexec, runs the command twice.
+After a `dmihardreset`, a debugger should re-read `sbcs`/`sbaddress0` and `abstractcs` before going on. A busy response is normally cleared with `dmireset`, which only clears the sticky
+error and does not touch the bridge.
+
+### Fixed in the SPI master
+
+None other in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m_bugs.md` has the details):
 
 - SPIM-ISSUE-034/035/036: MOSI hold at `CLKDIV` 0, the mode-3 last edge at deselect, and CPHA=1 bits one edge
   early (found by `test_rp2040_wire_timing`, [`V-SPIM-CHK-003`](../blocks/spi_m/verification.md#V-SPIM-CHK-003)).
@@ -74,9 +137,9 @@ None in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m/spi_m
 Firmware on the current driver (`sw/src/drivers/spi_m/`: mode 0, `CLKDIV` 1, command-first descriptors, the
 TX FIFO primed before START and exactly `len` bytes pushed, `TXN_COMPLETE` awaited before the next `CMD`)
 avoids all of them on silicon. It clears `IRQ_STATUS` at the start of every call, which is also why the SoC
-test never saw 039's spurious `UNDERRUN`. On `work/qspi-tapeout`, `final/` holds the re-hardened
-`ace_hz_qspi4_signoff` layout, which includes all of these fixes (`reports/ace_hz_qspi4_17_12_2026/NOTES.md`);
-`final/` on `main` (the hzfix layout) predates them.
+test never saw 039's spurious `UNDERRUN`. `final/` (`ace_hz_rh4c`, and `ace_hz_em_signoff7` on `main`) includes all of these fixes; the
+earlier `ace_hz_hzfix_signoff` layout, used in the organisers' v8-8 integration, predates them. v8-9 uses
+`ace_hz_qspi4_signoff`, which has the SPI master fixes.
 
 ### PSRAM tCEM depends on the clock
 
@@ -90,7 +153,14 @@ write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5
 transfers at the default 2.5 MHz are 64 SCK, 25.6 µs. Use it with the PSRAM for bring-up only, with short transfers, and
 keep data that matters in the PSRAM behind the QSPI.
 
-No open sign-off or submission issues. The organisers' tools (`chipathon2026-integration`,
+### Organisers' audit not rerun on `ace_hz_rh4c` or `ace_hz_em_signoff7`
+
+The organisers' audit has not been rerun on `ace_hz_rh4c` or `ace_hz_em_signoff7` (on `main`); the run described below was on
+`ace_hz_hzfix_signoff`. rh4c's DEF pins match the template's 238 signal pins exactly (checked 21 December; in the LEF,
+`gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long as in the template, where signoff7's LEF showed 1.46 µm).
+signoff7's 240 pins match `A12_ACE.def` shape for shape, the six VDD and six VSS fingers
+included (checked 19 December), but the audit's other checks (GDS labels, boundary) need their tools. Rerun
+`chipathon-audit --strict` and `validate-info` on `main` before the integration freeze. Earlier: the organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
@@ -101,8 +171,18 @@ used the earlier 181-pin template.
 
 ## Verification owed
 
-- **GLS.** The zero-delay boot tests on `final/nl` pass with flops powered up random (4/4, job 10451). The 0 and 1
-  power-up runs and a firmware-level GLS were not done on this netlist; no SDF-annotated GLS has been run.
+- **GLS on `ace_hz_rh4c`** (21 December, `final/nl`; the earlier netlists' runs are in their reports):
+  - Icarus, zero delay: boot 12/12 with flops powered up 0, 1 and random; JTAG 3/3; 19 of 21 firmware images
+    pass, each checked to be the right image. `bus_fault` and `gpio_sync` look up RTL hierarchy and cannot run on
+    a netlist; they are covered in RTL simulation only.
+  - Icarus with SDF at max_ss and min_ff (flops random): 4/4 each.
+  - Firmware images were run with flops starting at 0 only; random start-up is covered by the boot and JTAG runs.
+  - CVC with SDF (`hw/pd/gl/cvc/run_cvc.sh`): the ROM boot greeting passes at max_ss and min_ff with no timing
+    violation and only the allowlisted SDF diagnostics (one `xnor2_1`); the 20 ns-clock control fails and a
+    cut-off SDF is rejected by a completeness check. It covers the ROM greeting only.
+  - The vendor SRAM model (`hw/pd/gl/gf180mcu_ocd_ip_sram_1024x8m8wm1_gl_model.v`) has no setup check on
+    `A[9]`, so Icarus SDF runs do not check it. CVC adds the two checks to its copy, and STA checks it from the
+    Liberty.
 - **[`GRPR-SPIM-011`](../blocks/spi_m/spec.md#GRPR-SPIM-011).** The spec asked for a configurable shift width; the RTL fixes it at 8 bits. Retired pending
   confirmation from the block owner.
 - **[`GRPR-QSPI-023`](../blocks/qspi/spec.md#GRPR-QSPI-023).** A reduced start-up SCK was asked for; `CLKDIV` resets to 5 MHz. Retired pending confirmation.
