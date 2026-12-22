@@ -7,13 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 GrouperSoC is an entry for the 2026 Chipathon — an open-source chip design event where teams design blocks that are integrated onto a shared GF180MCU die and fabricated by wafer.space.
 
 **The design is Hazard3, not picorv32.** On `work/irq-spis`, `final/` holds `ace_hz_irqspis_signoff` (all peripheral
-interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `work/qspi-tapeout`, `final/` holds `ace_hz_rh4c`
-(signoff7's RTL and power network, re-hardened for slew and cap; `reports/ace_hz_rh4c_21_12_2026/NOTES.md`; the
+interrupts, the register SPI slave; `reports/ace_hz_irqspis_18_12_2026/NOTES.md`). On `main`, `dev` and `work/qspi-tapeout`, `final/` holds `ace_hz_rh4c`
+(since 22 December 2026, PR #81; signoff7's RTL and power network, re-hardened for slew and cap; `reports/ace_hz_rh4c_21_12_2026/NOTES.md`; the
 chain and check runners are in its `scripts/`). Before it, `ace_hz_em_signoff7` (the irq-spis RTL re-hardened for EM,
 the twelve-finger supply, SRAM edge straps; `reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`).
-`final/` on `main` and `dev` holds the signed-off `ace_hz_hzfix_signoff`
-layout (RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
-The earlier candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
+Older still is `ace_hz_hzfix_signoff`, `main`'s layout from 15 December
+(RTL identical to `hz/ace-8k`; ACE slot, 10 MHz, bridged GDS; `reports/ace_hz_hzfix_15_12_2026/NOTES.md`).
+The first candidate, kingmohd's `ace_hz_int_signoff` (`reports/ace_hz_int_15_12_2026/`), was built from
 `work/tapeout-int` RTL; `docs/system/known-issues.md` lists how it differs. The Hazard3 section below describes the current SoC. **Most of the rest of
 this file (the 4 KiB RAM work, the picorv32 `cpu_ss` notes, the address map and the area plan)
 describes the earlier picorv32 build and is kept for history.** For how the chip works, read `docs/` (a Quarto site,

@@ -46,9 +46,9 @@ Close-ups, from left to right:
 
 <p align="center"><img src="reports/renders/rh4c/power_zoom.png" width="900" alt="Power network close-ups"></p>
 
-### Changes from `main` (signoff7)
+### Changes from the previous layout (signoff7)
 
-Each layer of `final/` (`ace_hz_rh4c`) compared with `main`'s `final/` (`ace_hz_em_signoff7`) by a geometric XOR:
+Each layer of `final/` (`ace_hz_rh4c`) compared with the one it replaced on `main` (`ace_hz_em_signoff7`) by a geometric XOR:
 grey is unchanged, **green** is only in rh4c, **magenta** is only in signoff7. The SRAM macros and the power network are
 untouched; the changes are the re-placed standard cells, the new clock tree and the rerouted signals. In the Metal5 and
 via images the coloured shapes are widened (2 µm and 1.5 µm) so that single wires stay visible; the areas are not.
