@@ -6,9 +6,9 @@ Status on 22 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
-On `work/qspi-tapeout`, `final/` is `ace_hz_rh4c` (`reports/ace_hz_rh4c_21_12_2026/NOTES.md`): `ace_hz_em_signoff7`'s
-RTL and power network, re-hardened to cut the max-slew and max-cap violations. On `dev` and `main`, `final/` is still
-`ace_hz_em_signoff7` (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`): the seven interrupts, the register SPI slave,
+`final/` on `main` and `dev` is `ace_hz_rh4c` (`reports/ace_hz_rh4c_21_12_2026/NOTES.md`), merged on 22 December:
+`ace_hz_em_signoff7`'s RTL and power network, re-hardened to cut the max-slew and max-cap violations. From 19 to
+22 December `main` held `ace_hz_em_signoff7` (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`): the seven interrupts, the register SPI slave,
 QSPI and the SPI master fixes, re-hardened with the twelve-finger supply and SRAM edge straps for EM (#57). Both use
 the RTL of `ace_hz_irqspis_signoff` plus the later SPI slave fixes (`hw/rtl` as of `0fd0f71`). The organisers' last
 integration of A12 that we have seen (v8-9, 18 December) holds the earlier `ace_hz_qspi4_signoff` layout (`55aa083`),
@@ -137,7 +137,7 @@ None other in the RTL. Fixed on 2026-12-17, all in the SPI master (`hw/rtl/spi_m
 Firmware on the current driver (`sw/src/drivers/spi_m/`: mode 0, `CLKDIV` 1, command-first descriptors, the
 TX FIFO primed before START and exactly `len` bytes pushed, `TXN_COMPLETE` awaited before the next `CMD`)
 avoids all of them on silicon. It clears `IRQ_STATUS` at the start of every call, which is also why the SoC
-test never saw 039's spurious `UNDERRUN`. `final/` (`ace_hz_rh4c`, and `ace_hz_em_signoff7` on `main`) includes all of these fixes; the
+test never saw 039's spurious `UNDERRUN`. `final/` (`ace_hz_rh4c`) and `ace_hz_em_signoff7` include all of these fixes; the
 earlier `ace_hz_hzfix_signoff` layout, used in the organisers' v8-8 integration, predates them. v8-9 uses
 `ace_hz_qspi4_signoff`, which has the SPI master fixes.
 
@@ -155,13 +155,13 @@ keep data that matters in the PSRAM behind the QSPI.
 
 ### Organisers' audit not rerun on `ace_hz_rh4c` or `ace_hz_em_signoff7`
 
-The organisers' audit has not been rerun on `ace_hz_rh4c` or `ace_hz_em_signoff7` (on `main`); the run described below was on
+The organisers' audit has not been rerun on `ace_hz_rh4c` (on `main`) or `ace_hz_em_signoff7`; the run described below was on
 `ace_hz_hzfix_signoff`. rh4c's DEF pins match the template's 238 signal pins exactly (checked 21 December; in the LEF,
 `gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long as in the template, where signoff7's LEF showed 1.46 µm).
 signoff7's 240 pins match `A12_ACE.def` shape for shape, the six VDD and six VSS fingers
 included (checked 19 December), but the audit's other checks (GDS labels, boundary) need their tools. Rerun
 `chipathon-audit --strict` and `validate-info` on `main` before the integration freeze. Earlier: the organisers' tools (`chipathon2026-integration`,
-`agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data in job 10463:
+`agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data of that date in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
 (`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`). Their changes since (to 18 December) only alter how pin
