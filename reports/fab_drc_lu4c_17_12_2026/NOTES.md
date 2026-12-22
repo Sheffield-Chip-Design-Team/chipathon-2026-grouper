@@ -106,3 +106,27 @@ linked from #213; 5.7 MB xz -> `SSCS_2026_08` GDS, 73.6 MB) and XORed cell `A12_
   The organisers have not yet re-pulled A12 since `main` moved to hzfix on 15 Dec.
 - The SRAM macro and `ypredec1_3v1024x8m81` in v8-6 are identical to those in hzfix and qspi4, so
   the 14 LU.4c_LV edges carry over to whichever layout is integrated next.
+
+## v8-9 fab run (22 Dec 2026)
+
+Sources: marker file `SSCS_2026_08.v8-9.gf.lyrdb.gz` (sscs-ose/sscs-chipathon-2026#213, comment 7889819561, run dated
+18 Dec 23:47 UTC) and the die `SSCS_2026_08.v8-9.gds.xz` from the organisers' Drive folder (file id
+1oHYI_YeDDwdy7DH0Fl4TJBDhlgpEj1qV, 6.5 MB). Nothing has been posted.
+
+- 293 errors on the die. `LU.4c_LV` (14) is the only rule with markers in A12.
+- **Location** (`scripts/die_markers.py`): all 14 edges are at die x 709.4-719.2, y 1456.3-1466.9 um. A12's core is at
+  (350, 965)-(1970, 2585). The only design cells there are A12's SRAM cells, in the bottom-row macro nearest the west
+  edge, and all 14 edges lie on PMOS diffusion in an N-well. In `ypredec1` coordinates they are the edges v8-6 flagged.
+- **Layout** (`scripts/cell_xor.py`): `A12_grouper_soc_chip_core` is identical to `ace_hz_qspi4_signoff` (`55aa083`). It
+  differs from lite (`6a59a52`), int (`22a1d34`), hzfix (`4431a18`), irqspis (`f3f887f`) and signoff7 (`61c4701`).
+  v8-8's Metal2 and Metal5 match hzfix.
+- **SRAM macro:** identical to the submodule before the fix (`d41c744`). The fixed macro (`d112027`) differs only in
+  NWELL, 62.6 um2 at macro x 122.0-145.1, y 37.0-41.3, which is inside the flagged well.
+- **Timing (UTC):** `main` got qspi4 on 18 Dec 17:45; the fix was committed at 21:42 (`5776bc1`); the organisers ran at
+  23:47; `main` got signoff7, with the fix, on 19 Dec 17:31.
+
+So v8-9 does not test the fix. The macros in signoff7 and `ace_hz_rh4c` are identical to the fixed one, and the next
+fab run on either will be the first check of it.
+
+Not explained: v8-6 reported the markers in the shared cell (all eight macros), v8-9 flat on one macro only, although
+all eight are the same cell.
