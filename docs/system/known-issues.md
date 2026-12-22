@@ -153,19 +153,23 @@ write with data, a command, a 24-bit address and one byte, is 40 SCK (8 µs at 5
 transfers at the default 2.5 MHz are 64 SCK, 25.6 µs. Use it with the PSRAM for bring-up only, with short transfers, and
 keep data that matters in the PSRAM behind the QSPI.
 
-### Organisers' audit not rerun on `ace_hz_rh4c` or `ace_hz_em_signoff7`
+### Organisers' audit passes on `ace_hz_rh4c`
 
-The organisers' audit has not been rerun on `ace_hz_rh4c` (on `main`) or `ace_hz_em_signoff7`; the run described below was on
-`ace_hz_hzfix_signoff`. rh4c's DEF pins match the template's 238 signal pins exactly (checked 21 December; in the LEF,
-`gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long as in the template, where signoff7's LEF showed 1.46 µm).
-signoff7's 240 pins match `A12_ACE.def` shape for shape, the six VDD and six VSS fingers
-included (checked 19 December), but the audit's other checks (GDS labels, boundary) need their tools. Rerun
-`chipathon-audit --strict` and `validate-info` on `main` before the integration freeze. Earlier: the organisers' tools (`chipathon2026-integration`,
+Run on `main` (`5a6fb9a`) on 22 December with the organisers' tools (`chipathon2026-integration` at `2f41a0a`,
+`extra_be_checks` branch `wafer.space-run1` at `2714ef5`): `validate-info` reports 30 pins OK, and
+`chipathon-audit --strict` reports no errors. It also checks the netlist's ports against the project DEF and that no
+geometry lies outside the 1620 × 1620 µm boundary. A copy with one port renamed fails, as it should. Their tool still
+generates a DEF identical, pin for pin, to the PnR template. Rerun it after any change to `final/` or `info.yaml` with
+`reports/ace_hz_rh4c_21_12_2026/scripts/checks/organisers_audit.sh`; the result is in
+`reports/ace_hz_rh4c_21_12_2026/organisers_check_22_12/`.
+
+The audit is not a full-chip DRC or LVS, and it does not contain the fab's own rules. `ace_hz_em_signoff7` was not audited.
+
+Earlier: the organisers' tools (`chipathon2026-integration`,
 `agent/project-padframe-makefile` at `5f41f66`, 2026-12-15) were run on `main`'s data of that date in job 10463:
 `project-def-A12/ACE` selects ACE and writes a DEF identical, pin for pin, to the PnR template (now committed as `hw/pd/integration/A12/project_defs/ACE/A12_ACE.def`);
 `chipathon-audit --strict` and `validate-info` report no errors
-(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`). Their changes since (to 18 December) only alter how pin
-names are matched to layout labels, and every A12 label already matches its pin name. Their v8-8 integration places
+(`reports/ace_hz_hzfix_15_12_2026/organisers_check_10463/`). Their v8-8 integration places
 A12 on this template: the padring meets all 250 of its pin boxes, the twelve VDD/VSS fingers included. v8-6 had
 used the earlier 181-pin template.
 
