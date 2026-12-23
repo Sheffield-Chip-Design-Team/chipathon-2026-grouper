@@ -282,3 +282,6 @@ Gate-level simulation of the netlist in `final/` runs through `hw/pd/gl/` (Icaru
   multilib. Only the top-level targets need it; lint and the peripheral
   block-level tests do not.
 
+---
+
+Part of **[SHaRC](https://sheffield-chip-design-team.github.io/SHaRC/)**, the University of Sheffield's student-led chip design group.
