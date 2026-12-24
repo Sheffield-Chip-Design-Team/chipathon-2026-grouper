@@ -2,7 +2,7 @@
 title: "Known issues"
 ---
 
-Status on 22 December 2026. Issue numbers refer to the GitHub tracker.
+Status on 24 December 2026. Issue numbers refer to the GitHub tracker.
 
 ## Which chip these pages describe
 
@@ -11,8 +11,10 @@ Status on 22 December 2026. Issue numbers refer to the GitHub tracker.
 22 December `main` held `ace_hz_em_signoff7` (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`): the seven interrupts, the register SPI slave,
 QSPI and the SPI master fixes, re-hardened with the twelve-finger supply and SRAM edge straps for EM (#57). Both use
 the RTL of `ace_hz_irqspis_signoff` plus the later SPI slave fixes (`hw/rtl` as of `0fd0f71`). The organisers' last
-integration of A12 that we have seen (v8-9, 18 December) holds the earlier `ace_hz_qspi4_signoff` layout (`55aa083`),
-which `main` carried that evening; v8-8 (17 December) held `ace_hz_hzfix_signoff`
+integration of A12 that we have seen (v8-10, file dated 22 December) holds `ace_hz_em_signoff7`, and the fab's DRC found no
+errors on that die. We asked them on 24 December to replace it with `ace_hz_rh4c`, or to keep signoff7 if rh4c shows fab
+errors or there is no time for another run. v8-9 (18 December) held the earlier `ace_hz_qspi4_signoff` layout
+(`55aa083`), which `main` carried that evening; v8-8 (17 December) held `ace_hz_hzfix_signoff`
 (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`; [Physical status](../blocks/chip_core/index.md#physical-status)).
 `ace_hz_qspi4_signoff` has only the two UART interrupts and no SPI slave. Confirm which GDS was fabricated before
 trusting these pages.
@@ -20,10 +22,11 @@ trusting these pages.
 Open physical items on `ace_hz_rh4c`, none of which changes how firmware works:
 
 - Metal4, Metal5 and MetalTop density are below the rule (M4.4, M5.4, MT.3, and DCF.1a ×4 in the full deck); the
-  organisers' die-level fill has to cover it (#58).
-- The SRAM macros' Nwell tap fix (LU.4c, #59) has not been rechecked by the fab deck. The v8-9 fab run still reports 14
-  `LU.4c_LV` edges in A12, but its layout has the SRAM macro from before the fix. `ace_hz_em_signoff7` and `ace_hz_rh4c`
-  have the fixed macro ([report](../../reports/fab_drc_lu4c_17_12_2026/NOTES.md)).
+  organisers' die-level fill has to cover it (#58). It did for signoff7: v8-10 has no fab DRC errors.
+- The fab's DRC has not run on `ace_hz_rh4c` itself. The SRAM macros' Nwell tap fix (LU.4c, #59) is confirmed: v8-9, with
+  the macro from before the fix, had 14 `LU.4c_LV` edges in A12, and v8-10, with signoff7's fixed macro, has none. rh4c has
+  the same macros in the same eight positions
+  ([report](../../reports/fab_drc_lu4c_17_12_2026/NOTES.md#v8-10-fab-run-24-dec-2026)).
 - 88 max-slew and 231 max-capacitance entries remain against the design rules (3 ns, 0.2 pF) and are waived (#49);
   signoff7 had 751 and 423. Every pin is inside its library limit: the worst slew is 3.95 ns of the library's
   15.6 ns, and the largest load, 0.746 pF on a `clkbuf_20` driving SRAM clock pins, is 0.19 of its limit.
