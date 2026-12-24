@@ -1,4 +1,4 @@
-# Fab DRC on A12: LU.4c_LV in the SRAM macro (17 Dec 2026) — parked
+# Fab DRC on A12: LU.4c_LV in the SRAM macro (17 Dec 2026) — fixed, confirmed by the fab on 24 Dec
 
 Source: organisers' fab DRC on layout data v8-6, sscs-ose/sscs-chipathon-2026#213
 (comment 7781326815, marker file `SSCS_2026_08.gf.lyrdb.gz`). Nothing has been posted.
@@ -130,3 +130,17 @@ fab run on either will be the first check of it.
 
 Not explained: v8-6 reported the markers in the shared cell (all eight macros), v8-9 flat on one macro only, although
 all eight are the same cell.
+
+## v8-10 fab run (24 Dec 2026)
+
+Sources: sscs-ose/sscs-chipathon-2026#213, comment 8021045279 ("No fab drc errors on version 8-10"), and the die
+`SSCS_2026_08.v8-10.gds.xz` it links (Drive file id 1ljy2WUyugdkymTbZxvcSBZOA4US8cUHx, 7.0 MB, dated 22 Dec 11:07 UTC,
+SHA-256 `03011e825cf7dd76…`).
+
+- **Result:** no errors on the die, so the 14 `LU.4c_LV` edges are gone.
+- **Layout:** `A12_grouper_soc_chip_core` matches `ace_hz_em_signoff7` (`61c4701`) on every drawn layer and in all text. The
+  only difference is 250 Metal2 pin shapes on 36/10, which are absent. It differs from `ace_hz_rh4c` on 23 layers.
+- **Additions:** no metal resistors in A12, and no chip-level drawing over it other than the generated fill.
+- **SRAM macro:** identical to the fixed macro in signoff7 and rh4c. rh4c places all eight in the same positions.
+
+The fix is confirmed. The fab DRC has not run on `ace_hz_rh4c`; the request to use it is comment 8033710552.

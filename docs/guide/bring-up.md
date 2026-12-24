@@ -10,8 +10,9 @@ Check first which layout was fabricated. This page describes `ace_hz_rh4c` (`fin
 `dev` from 22 December 2026): seven interrupts, the register SPI slave, the QSPI memory window. Its GDS is
 `final/gds/grouper_soc_chip_core.gds`, SHA-256 `069117687c490474…` (the full hash is in
 `reports/ace_hz_rh4c_21_12_2026/NOTES.md`). `ace_hz_em_signoff7` (`final/` on `main` from 19 to 22 December,
-SHA-256 `1861aff2cf1d923e…`) has the same RTL, ROM, pins and power network; firmware and the board are the same for both. The organisers' integration of A12 may instead carry the
-earlier `ace_hz_qspi4_signoff` (in their v8-9 die: two interrupts, no SPI slave), `ace_hz_hzfix_signoff` or
+SHA-256 `1861aff2cf1d923e…`) has the same RTL, ROM, pins and power network; firmware and the board are the same for both. The organisers' v8-10 die, which has
+no fab DRC errors, carries `ace_hz_em_signoff7`; we have asked them to replace it with rh4c. Older integrations carry
+`ace_hz_qspi4_signoff` (v8-9: two interrupts, no SPI slave), `ace_hz_hzfix_signoff` or
 `ace_hz_int_signoff`; [Known issues](../system/known-issues.md) lists what
 firmware has to do differently on those.
 

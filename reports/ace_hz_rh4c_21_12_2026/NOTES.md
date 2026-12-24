@@ -125,7 +125,8 @@ repository copy, and the results below are from those runs.
 ## Open items
 
 - **Slew and cap:** 88 and 231 entries over the project limits, as above. All are within the library limits.
-- **Fill density** (7 items) and the SRAM Nwell tap fix (LU.4c, #59) need the organisers' fab-deck rerun.
+- **Fab DRC:** not run on rh4c. The fab found no errors on v8-10, which holds signoff7 (24 December): its fill density
+  (#58) and the SRAM Nwell tap fix (LU.4c, #59) are both clean there.
 - **Organisers' audit (done, 22 December):** `validate-info` and `chipathon-audit --strict` pass on `main` with 0 errors,
   and their tool generates our pin template exactly (`scripts/checks/organisers_audit.sh`, tool at `2f41a0a`; result in
   [`organisers_check_22_12/`](organisers_check_22_12/audit.csv)). Their full-chip DRC and LVS have not run on rh4c.
@@ -133,5 +134,8 @@ repository copy, and the results below are from those runs.
     signoff7's.
   - In the LEF, `gpio_10_PDRV0` and `gpio_13_PD` are now 1.0 µm long, as in the template. signoff7's LEF showed
     1.46 µm for them.
-- **Organisers' pull:** the last A12 they integrated that we have seen (v8-9) is `ace_hz_qspi4_signoff`. They still have to
-  pull rh4c from `main` (internal deadline 27 December).
+- **Organisers' pull:** the last A12 they integrated that we have seen (v8-10) is `ace_hz_em_signoff7`. On 24 December we
+  asked them to pull rh4c (release 1.3.0) and rerun the fab DRC, with signoff7 as the fallback (internal deadline
+  27 December).
+- **Fit in the die (24 December):** against v8-10, all 250 chip-level Metal2 shapes that meet A12's edge also meet rh4c,
+  and there is no Metal2-Metal5 spacing below the rule across the edge, fill excluded.

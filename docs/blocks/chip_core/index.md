@@ -54,7 +54,8 @@ How the mux works is in [GPIO](../gpio/index.md).
 - max slew / max cap at max_ss: 88 / 231 against the project limits of 3 ns and 0.2 pF, none over the library's own
   limits (#49);
 - power enters only through the template's twelve supply fingers, with EM below its limits;
-- the SRAM macros have the N-well fix for the fab's LU.4c rule (#59), which no fab run has checked yet;
+- the SRAM macros have the N-well fix for the fab's LU.4c rule (#59), confirmed by the fab's DRC on
+  `ace_hz_em_signoff7` (v8-10); the fab's DRC has not run on `ace_hz_rh4c` itself;
 - its boot ROM is the image in `sw/boot/` (`boot.vmem` md5 `5c4d4f24…`).
 
 It replaced `ace_hz_em_signoff7` (`main` from 19 to 22 December; `reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`), which
