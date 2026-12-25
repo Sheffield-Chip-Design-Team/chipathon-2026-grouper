@@ -49,6 +49,7 @@ from hw.tb.models.aps6404l import (
     OP_RESET_EN as APS_OP_RESET_EN,
     OP_WRITE as APS_OP_WRITE,
 )
+from hw.tb.models.qspi_pmod import QspiPmod
 from hw.tb.models.spi_psram_pads import QSPI_SPI_PINS, PsramPadSlave
 from hw.tb.tb_utils import bootloader
 from hw.tb.tb_utils.jtag import ALLRUNNING, Jtag
@@ -1587,6 +1588,38 @@ async def drive_qspi_bench(dut, pads, uart):
     psram.stop()
 
 
+async def drive_power_modes(dut, uart):
+    """sw/tests/test_power_modes.c: every load starts on its letter and stops on the next."""
+    await uart.wait_for("power:")
+    for mode in "iamrwi":
+        await uart_rx_send_str(dut, mode)
+        await uart.wait_for(f"mode {mode}")
+        await Timer(300, unit="us")
+    await uart_rx_send_str(dut, "x")
+    await expect_test_result(uart, "power_modes")
+
+
+async def drive_qspi_pmod(dut, pads, uart):
+    """sw/tests/test_qspi_pmod.c: the Tiny Tapeout QSPI PMOD's flash and PSRAM on
+    one bus. The firmware checks what it reads; this checks what the devices
+    hold, and that nothing fought over the bus."""
+    pmod = QspiPmod(dut, pads).start()
+    await expect_test_result(uart, "qspi_pmod")
+    pmod.stop()
+    sector, words = 0x3FF000, [0xC0DE1200 + i * 0x01010101 for i in range(4)]
+    assert not pmod.errors, pmod.errors
+    assert not pmod.flash.errors, pmod.flash.errors
+    assert [pmod.flash.word(sector + 4 * i) for i in range(5)] == words + [0xFFFFFFFF]
+    assert pmod.flash.erased == {sector >> 12}, "erased more than the test sector"
+    mem = pmod.ram_a.memory
+    assert [int.from_bytes(bytes(mem[0x100 + 4 * i + b] for b in range(4)), "little")
+            for i in range(4)] == words
+    pmod.ram_a.check_termination()
+    assert not pmod.ram_b.transactions
+    log.info("QSPI PMOD: %d flash commands, %d PSRAM transactions, no contention",
+             len(pmod.flash.commands), len(pmod.ram_a.transactions))
+
+
 async def drive_qspi_dbg(dut, pads, uart):
     """sw/tests/test_qspi_dbg.c: the debugger reads and writes the QSPI window
     through Hazard3's System Bus Access, while the CPU runs and while halted."""
@@ -1938,6 +1971,10 @@ async def score_firmware(dut, pads, uart, timeout_ms=SIM_TIMEOUT_MS):
         await drive_qspi_mem(dut, pads, uart)
     elif FW_TEST == "qspi_xip":
         await drive_qspi_xip(dut, pads, uart)
+    elif FW_TEST == "power_modes":
+        await drive_power_modes(dut, uart)
+    elif FW_TEST == "qspi_pmod":
+        await drive_qspi_pmod(dut, pads, uart)
     elif FW_TEST == "qspi_dbg":
         await drive_qspi_dbg(dut, pads, uart)
     elif FW_TEST == "qspi_bench":

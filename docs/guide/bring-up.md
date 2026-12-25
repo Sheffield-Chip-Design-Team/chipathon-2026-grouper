@@ -6,6 +6,9 @@ How to bring up a GrouperSoC die on the bench. Each step depends only on the one
 table at the end says which part of the chip is suspect. Everything here has been run against the RTL model
 (`fusesoc run --target=bringup sharc:soc_ip:grouper_soc_directed`, [below](#rehearse-it-in-simulation)).
 
+The [bring-up test plan](bring-up-plan.md) turns these steps into numbered tests with pass criteria, board
+fixtures and a record sheet. [Lauterbach TRACE32](lauterbach.md) covers the JTAG steps on a PowerDebug.
+
 Check first which layout was fabricated. This page describes `ace_hz_rh4c` (`final/` on `main` and
 `dev` from 22 December 2026): seven interrupts, the register SPI slave, the QSPI memory window. Its GDS is
 `final/gds/grouper_soc_chip_core.gds`, SHA-256 `069117687c490474…` (the full hash is in
@@ -23,7 +26,7 @@ firmware has to do differently on those.
 | Clock source, 10 MHz or slower | `clk` (Schmitt input) | See [clock and baud](#clock-and-baud). |
 | Reset push button, active low | `rst_n` (Schmitt input) | Asynchronous. The release is sequenced on chip. |
 | 3.3 V USB-UART that takes any baud rate (FTDI, CP2102N) | `uart_tx` (out), `uart_rx` (in) | 8N1. The baud follows the clock. |
-| JTAG adapter, for example an FT2232H | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
+| JTAG adapter: an FT2232H with OpenOCD, or the [Lauterbach](lauterbach.md) PowerDebug and CombiProbe 2 | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
 | Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
 | Later: jumpers for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
@@ -166,7 +169,8 @@ IDCODE involves only the TAP, so it works even with a dead CPU.
 
 There is no SRST pin. OpenOCD's `reset` uses the debug module's ndmreset, which resets the CPU but keeps the bank
 switch and the peripherals. So after a bank switch, `reset` restarts the image in RAM, not the bootloader; pulse
-`rst_n` to get back to the bootloader.
+`rst_n` to get back to the bootloader. The debugger can also clear the bank switch itself: `mww 0x7ffffffc 0`
+swaps the ROM back in and resets the CPU, and the bootloader greets again (peripherals keep their state).
 
 **GDB.** With OpenOCD running (leave out the `shutdown`), attach from another terminal:
 
@@ -174,7 +178,7 @@ switch and the peripherals. So after a bank switch, `reset` restarts the image i
 riscv-none-elf-gdb sw/bringup/build/first_light.elf -ex "target extended-remote :3333"
 ```
 
-`load`, breakpoints (software, in RAM; five hardware triggers are also available), `stepi`, and register and
+`load`, breakpoints (software, in RAM; two hardware triggers are also available), `stepi`, and register and
 memory reads all work. OpenOCD leaves the hart halted when GDB detaches, which looks like a dead chip. `grouper.cfg`
 asks it to resume on detach, but that is untested; to be sure, run `monitor resume` before `detach`, as
 `test_bringup.gdb` does against the RTL.
@@ -203,8 +207,17 @@ A wrong `gpio_0` frequency means the clock reaching the core is not the clock yo
 
 ### 7. Firmware tests
 
-Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <the baud in use>`, then load it with
-`load_fw.py`. Run them in this order, each needing only what the earlier ones proved:
+Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud 19231`, then load it with
+`load_fw.py`. Always build with 19231, whatever the clock: the firmware works its UART divider out for a 10 MHz
+clock (`SYS_CLK_HZ`), and 19231 gives 520 clocks per bit, the same as the ROM. The baud on the wire is then
+f<sub>clk</sub>/520 for the bootloader and the test alike. Building with the slower baud of a slower clock gives a
+third rate (at 8 MHz, `--baud 15385` comes out at 12346).
+
+`sw/bringup/run_bench.py` does the build, load, host input and verdict for each test and logs the transcripts; the
+[test plan](bring-up-plan.md#stage-7-firmware-tests) lists its suites and the board fixture each needs. `gpio_regs`
+expects pads 8–15 to read 0 with their outputs off, so it needs pull-downs there and no PSRAM pull-ups.
+
+Run them in this order, each needing only what the earlier ones proved:
 
 1. `hello_world`
 2. `uart_echo`, `uart_irq` (interrupts)
@@ -243,6 +256,9 @@ Build each test with `FW_TEST=<name> sw/scripts/build_fw.sh --link ram --baud <t
 - `openocd` runs real OpenOCD with `sw/bringup/openocd/grouper.cfg` against the model, through
   `hw/tb/tb_utils/remote_bitbang.py` (`sim.cfg`). It runs examine, halt, a register read, a memory read and write over
   the system bus, and resume. It is skipped if `openocd` is not on PATH.
+- `jtag_load` starts `first_light` with JTAG alone, as `sw/bringup/trace32/load_ram.cmm` does: it halts the hart in
+  the ROM, writes the bank switch register through the system bus, loads the image the same way and resumes. Then it
+  writes 0 to the bank switch and checks that the bootloader greets again, with no `rst_n` pulse.
 
 ```bash
 FUSESOC_REPO_ROOT=$PWD PYTHONPATH=$PWD CROSS=riscv-none-elf- \

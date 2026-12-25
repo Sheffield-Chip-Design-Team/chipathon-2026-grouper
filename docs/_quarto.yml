@@ -31,6 +31,8 @@ website:
           - guide/getting-started.md
           - guide/flow.md
           - guide/bring-up.md
+          - guide/bring-up-plan.md
+          - guide/lauterbach.md
       - section: "System"
         contents:
           - system/index.md

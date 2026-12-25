@@ -1,0 +1,48 @@
+; First contact with a new die over JTAG. Run it line by line (Step in the
+; PRACTICE debugger: "PSTEP first_contact.cmm"), not as a batch.
+; NOT YET RUN: see the note in grouper.cmm.
+;
+; Before this: rst_n high, clk running, uart_tx idle high (docs/guide/bring-up-plan.md, stage 3).
+
+; 1. The chain. Expect one TAP, IR length 5, IDCODE 0x00000067. All ones or
+;    all zeros: check TDO, VREF-DEBUG (3.3 V on pin 1) and that rst_n is high.
+RESet
+SYStem.RESet
+SYStem.CPU RV32
+SYStem.JtagClock 100.kHz
+SYStem.Option.TRST OFF
+SYStem.DETECT SHOWChain
+
+; 2. The debug module, without touching the hart. Prepare initialises the
+;    debug connection only; memory through SB: works, the CPU is not involved.
+SYStem.Mode Prepare
+Data.dump SB:0x00000000 /Long
+;    ROM, first words: 40001197 80018193 40002117 fe810113 (sw/boot/boot.hex)
+
+; 3. RAM through the system bus, both banks. The bootloader's stack is at
+;    0x40001ff0-0x40001fff: leave it alone.
+Data.Set SB:0x40000000 %Long 0xa5a5a5a5
+Data.Set SB:0x40001000 %Long 0x5a5a5a5a
+PRINT "RAM bank 0: 0x" %Hex Data.Long(SB:0x40000000) "  bank 1: 0x" %Hex Data.Long(SB:0x40001000)
+
+; 4. The hart. Attach, stop it, look at it, let it go.
+SYStem.Mode Down
+DO ~~~~/grouper.cmm ATTACH 100.kHz
+Break
+Register.view
+;    pc is in the ROM (0x0-0x3ff) while the bootloader waits; x2 (sp) is 0x40001ff0.
+;    x16-x31 do not exist on this core (RV32E). If the Register window shows
+;    errors for them, that is expected; if TRACE32 refuses to work because of
+;    them, report it to Lauterbach with the SYStem.state window.
+PRINT "mvendorid 0x" %Hex Data.Long(CSR:0xF11) "  misa 0x" %Hex Data.Long(CSR:0x301)
+;    CSRs go through the program buffer: Hazard3 answers an abstract CSR
+;    command with cmderr 2 (not supported), which the debugger should handle.
+Step
+Step
+Go
+
+; 5. Raise TCK. 1 MHz is the working value at a 10 MHz clock.
+SYStem.JtagClock 1.MHz
+PRINT "ROM word 0 at 1 MHz TCK: 0x" %Hex Data.Long(SB:0x00000000)
+
+ENDDO

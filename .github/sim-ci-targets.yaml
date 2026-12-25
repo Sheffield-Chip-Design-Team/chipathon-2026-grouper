@@ -562,6 +562,30 @@ targets:
     coverage_scope: full
     fw_test: "qspi_xip"
 
+  # The Tiny Tapeout QSPI PMOD (W25Q128 flash and APS6404L PSRAM on one bus), as wired on the bench.
+  - name: sw_qspi_pmod
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "qspi_pmod"
+
+  # The loads for bench supply-current readings: each starts on its letter and stops on the next.
+  - name: sw_power_modes
+    group: directed_tb
+    core: sharc:soc_ip:grouper_soc_directed
+    fusesoc_target: default
+    kind: cocotb
+    fusesoc_args: "--no-export"
+    success_pattern: ""
+    fail_ok: false
+    coverage_scope: full
+    fw_test: "power_modes"
+
   # JTAG System Bus Access to the QSPI window, with the CPU running and halted, and a refused access reported as sberror.
   - name: sw_qspi_dbg
     group: directed_tb
