@@ -34,6 +34,7 @@ import argparse
 import csv
 import datetime
 import os
+import re
 import subprocess
 import sys
 import time
@@ -78,6 +79,10 @@ SUITES = {
     "pmod": ["qspi_pmod"],                             # erases one sector of the PMOD's flash
     "loop": ["spi_s_loop", "irq_sources"],
 }
+# Tests whose TEST_RESULT line carries a name other than the file's.
+REPORTS_AS = {"fibonnaci": "fibonacci", "hello_world": "hi Mohammad"}
+# Tests with no G_CHECK: they pass with (0/0).
+NO_CHECKS = {"hello_world", "uart_echo", "power_modes"}
 # Not run here: gpio_echo (needs a pattern generator on pads 0-7), gpio_sync
 # (the testbench times pad edges against the clock) and qspi_dbg (a scripted
 # JTAG session runs alongside the firmware).
@@ -100,23 +105,45 @@ class Bench:
             setattr(self.link, self.reset_mode, False)
             time.sleep(0.05)                              # the greeting is ~2 ms after release
 
-    def wait_for(self, text, timeout):
-        """Read until `text` has appeared since the last match. Returns the line holding it."""
+    def _read_until(self, done, what, timeout):
+        """Read until done() is true. Serial reads end anywhere, not at line ends."""
         deadline = time.monotonic() + timeout
-        while text not in self.seen:
+        while not done():
             if time.monotonic() > deadline:
-                raise TimeoutError(f"no {text!r} within {timeout:.0f} s")
+                raise TimeoutError(f"no {what} within {timeout:.0f} s; last received {self.seen[-60:]!r}")
             chunk = self.link.read(64)
             if chunk:
                 piece = chunk.decode("ascii", errors="replace")
                 self.seen += piece
                 self.log.write(piece)
                 self.log.flush()
-        at = self.seen.index(text)
-        end = self.seen.find("\n", at)
-        line = self.seen[at:end if end >= 0 else len(self.seen)]
-        self.seen = self.seen[at + len(text):]
-        return line
+
+    def wait_for(self, text, timeout):
+        """Read until `text` arrives, and drop everything up to its end."""
+        self._read_until(lambda: text in self.seen, repr(text), timeout)
+        self.seen = self.seen[self.seen.index(text) + len(text):]
+
+    def wait_line(self, text, timeout):
+        """Read until the line holding `text` is complete. Returns it from `text` on."""
+        self._read_until(lambda: "\n" in self.seen[self.seen.find(text):] if text in self.seen else False,
+                         f"complete {text!r} line", timeout)
+        line, self.seen = self.seen[self.seen.index(text):].split("\n", 1)
+        return line.strip()
+
+
+def judge(name, line):
+    """The verdict of a complete TEST_RESULT line, and why if it is not a pass."""
+    match = re.fullmatch(r"TEST_RESULT: (PASS|FAIL) \((\d+)/(\d+)\) \[(.*)\]", line)
+    if not match:
+        return "FAIL", "garbled result line; "
+    word, passed, total, reported = match[1], int(match[2]), int(match[3]), match[4]
+    if reported != REPORTS_AS.get(name, name):
+        return "FAIL", f"result is from {reported!r}, not {name}; "
+    if word == "FAIL" or passed != total:
+        return "FAIL", ""
+    if total == 0 and name not in NO_CHECKS:
+        return "FAIL", "no checks ran; "
+    return "PASS", ""
 
 
 def rom_crc():
@@ -162,7 +189,7 @@ def run_one(bench, name, image, timeout):
     bench.link.write(bootloader.frame_boot())
     bench.link.flush()
 
-    detail = ""
+    detail, crc_bad = "", False
     try:
         for wait, action in HOST.get(name, []):
             if wait:
@@ -173,18 +200,17 @@ def run_one(bench, name, image, timeout):
                 bench.link.write(action.encode())
                 bench.link.flush()
         if name == "rom_oob":
-            got = int(bench.wait_for("rom_crc:", timeout).split("rom_crc:")[1].split()[0], 16)
-            if got != rom_crc():
-                detail = f"ROM CRC {got:08x}, expected {rom_crc():08x}; "
+            line = bench.wait_line("rom_crc:", timeout)
+            if line != f"rom_crc: {rom_crc():08x}":
+                crc_bad = True
+                detail = f"ROM CRC line {line!r}, expected {rom_crc():08x}; "
         if name == "qspi_bench":
-            detail = bench.wait_for("bench ram:", timeout) + "; " + bench.wait_for("bench psram:", timeout) + "; "
-        line = bench.wait_for("TEST_RESULT:", timeout)
+            detail = bench.wait_line("bench ram:", timeout) + "; " + bench.wait_line("bench psram:", timeout) + "; "
+        line = bench.wait_line("TEST_RESULT:", timeout)
     except TimeoutError as exc:
         return "TIMEOUT", detail + str(exc)
-    time.sleep(0.2)                                    # let the rest of the line arrive
-    bench.link.read(256)
-    passed = "PASS" in line and "ROM CRC" not in detail
-    return ("PASS" if passed else "FAIL"), detail + line.strip()
+    verdict, why = judge(name, line)
+    return ("FAIL" if crc_bad else verdict), detail + why + line
 
 
 def main(argv=None):
@@ -223,23 +249,32 @@ def main(argv=None):
     print(f"die {args.die}: clk {args.clk_hz / 1e6:g} MHz, {baud} baud on {args.port}; logs in {out}")
 
     rows = []
-    for name in names:
-        started = time.monotonic()
-        with open(out / f"{name}.log", "w") as log:
-            try:
-                image = Path(args.images) / f"{name}.bin" if args.images else build(name, out)
-                verdict, detail = run_one(Bench(link, args.clk_hz, args.reset, log), name, image,
-                                          args.timeout)
-            except (RuntimeError, OSError, bootloader.BootloaderError) as exc:
-                verdict, detail = "ERROR", str(exc).strip().splitlines()[-1]
-        rows.append([args.die, name, verdict, detail, f"{args.clk_hz:.0f}", baud,
-                     f"{time.monotonic() - started:.1f}", args.note])
-        print(f"  {name:18s} {verdict:9s} {detail}")
-
-    with open(out / "summary.csv", "w", newline="") as handle:
-        writer = csv.writer(handle)
+    # Each row is written as its test ends, so a stopped run keeps what it has.
+    with open(out / "summary.csv", "w", newline="") as summary:
+        writer = csv.writer(summary)
         writer.writerow(["die", "test", "verdict", "detail", "clk_hz", "baud", "seconds", "note"])
-        writer.writerows(rows)
+        summary.flush()
+        for name in names:
+            started = time.monotonic()
+            stopped = False
+            with open(out / f"{name}.log", "w") as log:
+                try:
+                    image = Path(args.images) / f"{name}.bin" if args.images else build(name, out)
+                    verdict, detail = run_one(Bench(link, args.clk_hz, args.reset, log), name, image,
+                                              args.timeout)
+                except (KeyboardInterrupt, EOFError):
+                    verdict, detail, stopped = "INTERRUPTED", "stopped by the operator", True
+                except Exception as exc:                 # one bad test must not lose the rest
+                    verdict, detail = "ERROR", (str(exc).strip().splitlines() or [type(exc).__name__])[-1]
+            rows.append([args.die, name, verdict, detail, f"{args.clk_hz:.0f}", baud,
+                         f"{time.monotonic() - started:.1f}", args.note])
+            writer.writerow(rows[-1])
+            summary.flush()
+            print(f"  {name:18s} {verdict:11s} {detail}", flush=True)
+            if stopped:
+                print(f"stopped; not run: {', '.join(names[len(rows):]) or 'none'}")
+                return 130
+
     bad = [r[1] for r in rows if r[2] != "PASS"]
     print(f"{len(rows) - len(bad)}/{len(rows)} passed" + (f"; not passed: {', '.join(bad)}" if bad else ""))
     return 1 if bad else 0

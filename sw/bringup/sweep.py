@@ -10,7 +10,7 @@ Without instruments the script asks you to set each voltage and clock. With
 
 The SCPI commands differ between makes: check --psu-set, --psu-read and --gen-set
 against the instrument's manual, and try them with no die fitted. Voltages over
-3.6 V are refused. Set the generator's output levels and the supply's current
+3.6 V are refused, and below 3.0 V it wants --io-follows-vdd. Set the generator's output levels and the supply's current
 limit by hand first; the script changes only the voltage and the frequency.
 
 Results: <log-dir>/<die>_sweep_<time>/sweep.csv, one row per test per point, with
@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 import run_bench  # noqa: E402
 
 V_MAX = 3.6            # top of the signed-off range
+V_MIN = 3.0            # below this, 3.3 V signals feed the chip through its pads
 
 
 class Scpi:
@@ -76,10 +77,15 @@ def main(argv=None):
     parser.add_argument("--psu-read", default="MEAS:CURR?", help="query returning amps")
     parser.add_argument("--gen", help="generator's SCPI socket, HOST:PORT")
     parser.add_argument("--gen-set", default="FREQ {hz:.0f}")
+    parser.add_argument("--io-follows-vdd", action="store_true",
+                        help="the clock, UART and reset levels follow VDD: required below 3.0 V")
     parser.add_argument("--settle", type=float, default=1.0, help="seconds after each change")
     args = parser.parse_args(argv)
     if max(args.volts) > V_MAX:
         parser.error(f"{max(args.volts)} V is over {V_MAX} V")
+    if min(args.volts) < V_MIN and not args.io_follows_vdd:
+        parser.error(f"below {V_MIN} V every signal driven into the chip has to follow VDD (see 'Below 3.0 V' in "
+                     "docs/guide/bring-up-plan.md); pass --io-follows-vdd when the board is set up that way")
 
     names = args.tests.split(",") if args.tests else run_bench.SUITES[args.suite]
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -93,7 +99,11 @@ def main(argv=None):
     psu = Scpi(args.psu) if args.psu else None
     gen = Scpi(args.gen) if args.gen else None
 
-    grid, rows = {}, []
+    grid, code = {}, 0
+    table = open(out / "sweep.csv", "w", newline="")
+    writer = csv.writer(table)
+    writer.writerow(["die", "volts", "mhz", "test", "verdict", "detail", "amps_after", "note"])
+    table.flush()
     for volts in args.volts:
         for mhz in args.mhz:
             if psu:
@@ -106,29 +116,49 @@ def main(argv=None):
             time.sleep(args.settle)
 
             point = out / f"{volts:g}V_{mhz:g}MHz"
-            subprocess.run([sys.executable, str(HERE / "run_bench.py"), "--port", args.port,
-                            "--clk-hz", str(mhz * 1e6), "--tests", ",".join(names), "--reset", args.reset,
-                            "--die", args.die, "--note", args.note, "--images", str(images),
-                            "--timeout", str(args.timeout), "--log-dir", str(point)], check=False)
-            summary = list(point.glob("*/summary.csv"))
-            with open(summary[0]) if summary else open("/dev/null") as handle:
-                results = list(csv.DictReader(handle))
+            try:
+                code = subprocess.run(
+                    [sys.executable, str(HERE / "run_bench.py"), "--port", args.port,
+                     "--clk-hz", str(mhz * 1e6), "--tests", ",".join(names), "--reset", args.reset,
+                     "--die", args.die, "--note", args.note, "--images", str(images),
+                     "--timeout", str(args.timeout), "--log-dir", str(point)], check=False).returncode
+            except KeyboardInterrupt:
+                code = 130
+            results = []
+            for path in point.glob("*/summary.csv"):
+                with open(path) as handle:
+                    results += list(csv.DictReader(handle))
+            # A test with no result gets a row of its own: the point that stopped the run matters most.
+            ran = {r["test"] for r in results}
+            results += [{"test": n, "verdict": "INCOMPLETE", "detail": f"no result; run_bench exit {code}"}
+                        for n in names if n not in ran]
             # The last test has ended, so this is the current of the idle loop after it.
-            amps = psu.ask(args.psu_read) if psu else ""
+            try:
+                amps = psu.ask(args.psu_read) if psu else ""
+            except OSError as exc:
+                amps = f"read failed: {exc}"
             for r in results:
-                rows.append([args.die, volts, mhz, r["test"], r["verdict"], r["detail"], amps, args.note])
-            bad = [r["test"] for r in results if r["verdict"] != "PASS"]
-            grid[volts, mhz] = "pass" if results and not bad else f"F {bad[0]}" if bad else "no run"
-            with open(out / "sweep.csv", "w", newline="") as handle:     # kept if a later point stops the script
-                writer = csv.writer(handle)
-                writer.writerow(["die", "volts", "mhz", "test", "verdict", "detail", "amps_after", "note"])
-                writer.writerows(rows)
+                writer.writerow([args.die, volts, mhz, r["test"], r["verdict"], r["detail"], amps, args.note])
+            table.flush()
+            bad = [r for r in results if r["verdict"] != "PASS"]
+            grid[volts, mhz] = "pass"
+            if bad:
+                mark = "F" if bad[0]["verdict"] == "FAIL" else bad[0]["verdict"]
+                grid[volts, mhz] = f"{mark} {bad[0]['test']}"
+            if code == 130:
+                break
+        if code == 130:
+            print("stopped by the operator")
+            break
+    table.close()
 
     width = max(8, *(len(v) for v in grid.values())) + 2
     print("\n" + "V \\ MHz".ljust(9) + "".join(f"{m:g}".ljust(width) for m in args.mhz))
     for volts in sorted(args.volts, reverse=True):
-        print(f"{volts:g}".ljust(9) + "".join(grid[volts, m].ljust(width) for m in args.mhz))
+        print(f"{volts:g}".ljust(9) + "".join(grid.get((volts, m), "not run").ljust(width) for m in args.mhz))
     print(f"\n{out / 'sweep.csv'}")
+    if code == 130:
+        return 130
     return 0 if all(v == "pass" for v in grid.values()) else 1
 
 

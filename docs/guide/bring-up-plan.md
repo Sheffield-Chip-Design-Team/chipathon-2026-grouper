@@ -73,9 +73,9 @@ Whatever carries the die, the board around it needs:
 | Function | Detail |
 | --- | --- |
 | Supply | 3.3 V from a bench supply through a header, not a fixed regulator: stage 8 sweeps 3.0–3.6 V. A jumper or 1 Ω sense resistor in the `VDD` line for current. 100 nF and 10 µF close to the supply pads. |
-| Clock | A socketed 10 MHz 3.3 V oscillator and an SMA or header for a generator, selected by jumper. 33 Ω series at the source. `clk` has no pull: never leave it open. |
+| Clock | A socketed 10 MHz 3.3 V oscillator and an SMA or header for a generator, selected by jumper. 33 Ω series at the source. `clk` has no pull: never leave it open. The jumper's third position ties it to `VSS` (BU-822). |
 | Reset | Push button with a 10 kΩ pull-up and RC or a supervisor (BU-003), plus a jumper to the debug header's RESET- pin. `rst_n` has no pull either. |
-| UART | 3-pin header (TX, RX, GND). 1 kΩ in series with `uart_rx` (see back-powering below). |
+| UART | 3-pin header (TX, RX, GND). 1 kΩ in series with `uart_rx` (see back-powering below). A jumper in each line, and one to tie `uart_rx` to `VSS` (BU-822). The adapter's I/O supply pin, if it has one, to `VDD`. |
 | JTAG | A 10-pin 1.27 mm MIPI10 header (the CombiProbe 2 plugs straight in) and the four signals on 0.1″ pins for an FT2232H. |
 | GPIO | All 20 pads on 0.1″ headers with a ground pin beside each. |
 | Fixtures | Jumper-selected: pull-downs on pads 8–15 (A); loop jumpers with pull-ups (B); two 12-pin PMOD sockets for a [QSPI PMOD](#memory-on-a-tiny-tapeout-qspi-pmod), one wired to pads 8–14 (D) and one to pads 4–7 (C). |
@@ -88,8 +88,8 @@ check the supply range in the datasheet of the exact part ordered.
 **Back-powering.** With `VDD` off, anything that drives a pad high (an idle USB-UART TX line, a clock generator, a
 debug probe) feeds the chip through the pad's protection diode. That corrupts the current readings in stage 1 and
 can hold the chip half-powered. Power the board first and connect signals after; keep series resistors on
-`uart_rx` and the generator input. In the supply sweep the adapter's 3.3 V signals are up to 0.3 V above a 3.0 V
-`VDD`: the series resistor covers that too.
+`uart_rx` and the generator input. In the 3.0–3.6 V sweep the adapter's 3.3 V signals are up to 0.3 V above
+`VDD`, too little to turn the diodes on. Going lower needs [more care](#stage-8-characterisation).
 
 **Handling.** Bare dies and chip-on-board parts have exposed bond wires and no protection beyond the pad ring: use
 an earthed mat and wrist strap, and keep the current limit set whenever the board is powered.
@@ -307,8 +307,20 @@ Stages 1–7 say whether a die works. This stage measures how well, and how that
 every good die, and 8b to 8e on two or three.
 
 **Limits.** Keep `VDD` at 3.6 V or below. Sign-off covers 3.0–3.6 V and −40 to 125 °C at 10 MHz; anything outside that
-is a measurement, not a requirement. When `VDD` is below 3.3 V, the UART adapter, generator and probe must follow it
-(set their I/O voltage, or keep the series resistors), or they feed the chip through its pads.
+is a measurement, not a requirement.
+
+**Below 3.0 V.** A 3.3 V clock, UART line or probe feeds a lower `VDD` through the pads' protection diodes. The chip
+then runs from its signals rather than the supply, the reading is a false pass, and the current stresses the pads. A
+series resistor limits that current but does not stop it. So for BU-804 and BU-821:
+
+- The generator's high level, the UART adapter's I/O voltage and the `rst_n` pull-up all follow `VDD`: change
+  the generator's level at every step, and power the adapter's I/O pin from the board's `VDD`. Take off the debug
+  probe and any PMOD.
+- Lower the signal levels before lowering `VDD`, and raise `VDD` before raising them.
+- Record `VDD` measured at the chip, not the supply's display. If it reads higher than the supply is set to, something
+  is still feeding the chip: stop and find it.
+- `sweep.py` refuses points below 3.0 V without `--io-follows-vdd`. It does not set the signal levels, so
+  below 3.0 V run it one voltage at a time.
 
 ### 8a: speed and voltage
 
@@ -318,7 +330,8 @@ Fixture A, suite `core`. `sweep.py` runs the grid, prints the shmoo and names th
 sw/bringup/sweep.py --port /dev/ttyUSB0 --die D01 --reset rts --volts 3.0,3.15,3.3,3.45,3.6 --mhz 8,10,11,12,13,14,15,16
 ```
 
-It asks for each setting, or sets them itself over SCPI with `--psu` and `--gen`. With `--reset rts`, wire the
+Results are saved after every test; a point that stops early is
+marked `INCOMPLETE`, not left out. It asks for each setting, or sets them itself over SCPI with `--psu` and `--gen`. With `--reset rts`, wire the
 adapter's RTS to `rst_n` through a diode or open-drain buffer, so that it shares the net with the button.
 
 | ID | Test | Expect | Record |
@@ -353,8 +366,23 @@ layout's electromigration report.
 | ID | Test | Expect | Record |
 | --- | --- | --- | --- |
 | BU-821 | Lowest read and write voltage: `mem_check.py` at 1 MHz from 3.0 V down in 0.1 V steps | No requirement. A full pass takes several minutes at 1 MHz (1923 baud) | voltage, and the bank and lane that fails first |
-| BU-822 | Data retention: `mem_check.py --retention`. It writes a pattern and waits. Hold `rst_n` low, lower the supply to the test voltage for 10 s, restore it, release `rst_n`, press Enter. Start at 2.5 V, down in 0.2 V steps | No requirement. The bootloader does not write the words that are checked | lowest voltage that keeps the data |
+| BU-822 | Data retention: `mem_check.py --retention`, which prompts for [each step](#retention-procedure). Start at 2.5 V, down in 0.2 V steps, then the 0 V control | No requirement. At 0 V the data must be **lost** | lowest `VDD`, measured at the chip, that keeps the data |
 | BU-823 | BU-402 hot and cold | Passes | temperature |
+
+#### Retention procedure
+
+1. At 3.3 V the script writes a pattern and reads it back. The bootloader does not use the words that are checked.
+2. Jumper `rst_n` to `VSS` and leave it there.
+3. Stop the clock, disconnect it and tie `clk` to `VSS`.
+4. Disconnect both UART lines at the board and tie `uart_rx` to `VSS`. Take off the debug probe and any PMOD. Nothing
+   may now drive the chip above `VSS`.
+5. Lower `VDD` to the test voltage, measure it at the chip, and wait 10 s.
+6. Set `VDD` back to 3.3 V, and only then reconnect the clock and the UART. Take the jumper off `rst_n` last.
+7. The script reads the pattern back and records the voltage you measured.
+
+**The 0 V control.** Finish with one run that switches the supply off and shorts `VDD` to `VSS` through 100 Ω for 60 s
+at step 5. The script must report the data lost. If it is kept, the chip was still being fed and the earlier passes
+do not count.
 
 A failure that is always the same bank and lane is one macro; failures across all eight are the supply or the logic.
 
