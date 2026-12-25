@@ -42,6 +42,10 @@ static bool flash_ready(void) {
     return !(st & 1u);
 }
 
+static bool program(uint32_t word, uint32_t value) {
+    return flash(0x06, false, 0, 0) && flash(0x02, true, SECTOR + 4 * word, &value) && flash_ready();
+}
+
 static void use_flash(uint32_t ctrl) {
     qspi_config(0, false, false);
     if (ctrl) g_wr32(QSPI_CTRL_ADDR, ctrl);
@@ -75,20 +79,26 @@ int main(void) {
     G_CHECK(flash_read(0x9F, false, 0, &id));
     id &= 0xFFFFFF;
     printf("flash id %x\n", id);
-    G_CHECK(id == 0x1840EF || id == 0x1870EF);  // W25Q128JV -IQ, -IM
+    ok = id == 0x1840EF || id == 0x1870EF;      // W25Q128JV -IQ, -IM
+    G_CHECK(ok);
+    if (!ok) return g_test_end();               // not the part: do not erase it
 
     // Write enable is refused until CTRL.FLASH_WRITE_EN is set.
     qspi_command(0x06, false, false, 0, false, 0, true, 0, 1000);
     G_CHECK(qspi_status().s.write_blocked);
 
+    // Zero the first, a middle and the last word, so that an erase the flash
+    // ignored cannot look like success on a sector that was already blank.
     use_flash(FLASH_WE);
+    ok = program(0, 0) && program(511, 0) && program(1023, 0);
+    G_CHECK(ok && (MEM32[SECTOR / 4] | MEM32[SECTOR / 4 + 511] | MEM32[SECTOR / 4 + 1023]) == 0);
     ok = flash(0x06, false, 0, 0) && flash(0x20, true, SECTOR, 0) && flash_ready();
-    G_CHECK(ok);
-    G_CHECK(MEM32[SECTOR / 4] == 0xFFFFFFFFu && MEM32[SECTOR / 4 + 1023] == 0xFFFFFFFFu);
+    w = 0xFFFFFFFFu;
+    for (uint32_t i = 0; i < 1024; i++) w &= MEM32[SECTOR / 4 + i];
+    G_CHECK(ok && w == 0xFFFFFFFFu);
 
     for (uint32_t i = 0; ok && i < 4; i++) {
-        w = 0xC0DE1200u + i * 0x01010101u;
-        ok = flash(0x06, false, 0, 0) && flash(0x02, true, SECTOR + 4 * i, &w) && flash_ready();
+        ok = program(i, 0xC0DE1200u + i * 0x01010101u);
     }
     G_CHECK(ok);
     use_flash(0);                               // write protection back on

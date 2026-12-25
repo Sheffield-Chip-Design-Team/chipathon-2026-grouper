@@ -6,8 +6,8 @@ image over the UART (every block read back), boot it, play the host's side of
 the test, and wait for the firmware's TEST_RESULT line. The transcript of every
 test and a summary CSV go to --log-dir.
 
-    sw/bringup/run_bench.py --port /dev/ttyUSB0 --suite core --die D01
-    sw/bringup/run_bench.py --port /dev/ttyUSB0 --clk-hz 8000000 --tests fibonnaci,uart_irq
+    sw/bringup/run_bench.py --port /dev/ttyUSB0 --suite core --fixture A --die D01
+    sw/bringup/run_bench.py --port /dev/ttyUSB0 --clk-hz 8000000 --tests fibonnaci,uart_irq --fixture A
     sw/bringup/run_bench.py --list
 
 Baud. The ROM and the test firmware both use 520 clocks per bit, so the host
@@ -27,7 +27,9 @@ Suites name the board fixture they need (docs/guide/bring-up-plan.md):
     core    nothing on the GPIO pads, pull-downs on pads 8-15
     spim    APS6404L on pads 4-7
     qspi    APS6404L on pads 8-14, pull-ups on 9 and 10
-    loop    jumpers 4-0, 5-1, 6-2, 3-7, 15-16, pull-ups on those nets
+    loop    1 kOhm links 4-0, 5-1, 6-2, 3-7, 15-16, pull-ups on those nets
+    pmod    the QSPI PMOD on pads 8-14; erases one flash sector
+Name the fitted fixture with --fixture; a test that does not belong on it is refused.
 """
 
 import argparse
@@ -61,7 +63,7 @@ def _frame_error(bench):
 
 
 def _raise_gpio17(bench):
-    bench.operator("pull gpio_17 high (jumper to VDD), then press Enter")
+    bench.operator("pull gpio_17 high through 1 kOhm to VDD, then press Enter")
 
 
 HOST = {
@@ -83,6 +85,9 @@ SUITES = {
 REPORTS_AS = {"fibonnaci": "fibonacci", "hello_world": "hi Mohammad"}
 # Tests with no G_CHECK: they pass with (0/0).
 NO_CHECKS = {"hello_world", "uart_echo", "power_modes"}
+# The board fixture each suite is safe on. gpio_regs drives pads 8-15, so with
+# the PMOD fitted it would select both memories and fight them on the data lines.
+FIXTURE = {"core": "A", "loop": "B", "spim": "C", "qspi": "D", "pmod": "D"}
 # Not run here: gpio_echo (needs a pattern generator on pads 0-7), gpio_sync
 # (the testbench times pad edges against the clock) and qspi_dbg (a scripted
 # JTAG session runs alongside the firmware).
@@ -213,6 +218,19 @@ def run_one(bench, name, image, timeout):
     return ("FAIL" if crc_bad else verdict), detail + why + line
 
 
+def fixture_problem(names, fixture):
+    """Why these tests must not run on this fixture, or None."""
+    if not fixture:
+        return "say which fixture is on the board with --fixture (docs/guide/bring-up-plan.md, Board fixtures)"
+    for name in names:
+        needs = {FIXTURE[suite] for suite, tests in SUITES.items() if name in tests}
+        if not needs:
+            return f"{name}: not a bench test"
+        if fixture not in needs:
+            return f"{name} needs fixture {'/'.join(sorted(needs))}, not {fixture}: power off before changing it"
+    return None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -222,6 +240,8 @@ def main(argv=None):
     parser.add_argument("--baud", type=int, help="host baud; default clk-hz / 520")
     parser.add_argument("--suite", choices=sorted(SUITES), help="run the tests one fixture supports")
     parser.add_argument("--tests", help="comma-separated test names (instead of --suite)")
+    parser.add_argument("--fixture", choices=sorted(set(FIXTURE.values())),
+                        help="the fixture that is on the board now: look before you type it")
     parser.add_argument("--reset", choices=("manual", "rts", "dtr", "none"), default="manual")
     parser.add_argument("--die", default="unnamed", help="die or board label for the log")
     parser.add_argument("--note", default="", help="free text for the log: supply, temperature")
@@ -238,6 +258,9 @@ def main(argv=None):
     names = args.tests.split(",") if args.tests else SUITES.get(args.suite)
     if not names or not args.port:
         parser.error("give --port and one of --suite or --tests")
+    problem = fixture_problem(names, args.fixture)
+    if problem:
+        parser.error(problem)
     if args.reset == "none" and len(names) > 1:
         parser.error("--reset none can run one test: the next one needs the bootloader back")
 

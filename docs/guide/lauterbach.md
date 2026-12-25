@@ -61,15 +61,17 @@ MIPI20T (and MIPI10) pins, from Lauterbach's pinout for the MIPI20T-HS whisker:
 | 4 | TCK | `jtag_tck` |
 | 6 | TDO | `jtag_tdo` |
 | 8 | TDI | `jtag_tdi` |
-| 10 | RESET- | optional: `rst_n` (see below) |
+| 10 | RESET- | optional: the board's reset supervisor (see below) |
 | 3, 5, 9 and the other odd pins | GND | `VSS` |
 | 7 | key (GND) | — |
 
 - The pads already have the pulls Lauterbach asks for: `jtag_tck` down, `jtag_tms` and `jtag_tdi` up. Add nothing.
 - `jtag_tdo` is a 4 mA output. Keep the cable short and put the header close to the package.
 - There is no TRST pin on the chip or on this connector.
-- **RESET- is worth wiring**, through a jumper, to the `rst_n` net. It is open-drain, so it can share the net with
-  the push button and its pull-up. With it, `DO grouper.cmm SRST` puts the chip back in the bootloader from the
+- **Plug the probe in and take it out with the board's power off**, and start TRACE32 before switching the board on.
+  The four signals go through the board's [input buffers](bring-up-plan.md#test-board), so that the probe cannot feed an
+  unpowered chip.
+- **RESET- is worth wiring**, to the reset supervisor's manual-reset input beside the push button. With it, `DO grouper.cmm SRST` puts the chip back in the bootloader from the
   debugger, which every test that checks reset values needs. `rst_n` also resets the TAP, so the debugger
   reconnects after the pulse. Without the wire, press the button and attach again.
 

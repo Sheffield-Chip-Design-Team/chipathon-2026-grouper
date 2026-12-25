@@ -29,7 +29,7 @@ firmware has to do differently on those.
 | JTAG adapter: an FT2232H with OpenOCD, or the [Lauterbach](lauterbach.md) PowerDebug and CombiProbe 2 | `jtag_tck`, `jtag_tms`, `jtag_tdi` (in), `jtag_tdo` (out) | No TRST and no SRST pins. |
 | Frequency counter or scope, an LED on `gpio_19` | `gpio_0`, `gpio_19` | For `first_light`. |
 | Later: APS6404L PSRAM on `gpio_4`–`gpio_7` (SPI master) | `gpio_4`–`gpio_7` | SPI master test. |
-| Later: jumpers for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
+| Later: 1 kΩ links for the SPI slave and GPIO interrupt tests, with the PSRAM off pads 4–7 | `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, `gpio_17` | `spi_s_loop`, `irq_sources`: the chip's SPI master drives its own slave. The PSRAM would share `SS` and `MISO`. |
 | Later: an external SPI host (another board) | SS `gpio_0`, SCK `gpio_1`, MOSI `gpio_2`, MISO `gpio_3`, ATTN `gpio_15` | Mode 0, `SCK` ≤ f<sub>clk</sub>/10; timing in [the SPI slave page](../blocks/spi_s/index.md). |
 | Later: QSPI devices: APS6404L PSRAM on `CE_N[0]`, optional N25Q032A NOR on `CE_N[1]` | SCK `gpio_8`, `CE_N[0]` `gpio_9`, `CE_N[1]` `gpio_10`, SIO0–3 `gpio_11`–`gpio_14` | QSPI tests. Pull-ups on `gpio_9` and `gpio_10` (see below). |
 | Bench supply with a current readout | `VDD`, `VSS` | 3.3 V core. See [the board](#the-board) for decoupling. |
@@ -93,11 +93,12 @@ The ROM bootloader's UART divider is fixed at synthesis. One bit is 520 clocks, 
 
 ### 1. Power, then the current in reset
 
-Hold `rst_n` low and apply power. In reset the reset controller stops the SoC clock, so the current is leakage plus
+Read [Protecting the chip](bring-up-plan.md#protecting-the-chip) first: the limits, the power-on order and when to switch
+off. Connect nothing that drives a pad before `VDD` is up. Hold `rst_n` low and apply power. In reset the reset controller stops the SoC clock, so the current is leakage plus
 the pads and the ungated clock root: tens of µA in the core. Then release reset. At 10 MHz, the model with default
 switching activity gives about 25 mW (7.7 mA at 3.3 V) at typical silicon and 30 mW at the fast corner, pads
 excluded; with every register toggling it is about 27 mA. More than about 30 mA, or a current that does not
-change when reset is released, means stop and look for a short.
+change when reset is released, means switch off and look for a short.
 
 ### 2. Clock and reset
 
@@ -200,8 +201,8 @@ The program is 120 bytes. It uses no stack and no data, only the UART and the GP
   - `gpio_19` blinks an LED at about 0.3 Hz.
 - It echoes every byte it receives.
 
-Because it drives every pad, run it with nothing driving a GPIO pad: no SPI host on pads 0–3 and 15, no jumpers between
-pads, and devices on pads 4–14 only if they tolerate their inputs toggling.
+It drives every pad, so run it with **nothing connected** to the GPIO pads: no SPI host, no links between pads, no
+memories. The outputs stay on until `rst_n`: pulse it, then power off, before connecting anything.
 
 A wrong `gpio_0` frequency means the clock reaching the core is not the clock you think it is.
 
@@ -221,21 +222,22 @@ Run them in this order, each needing only what the earlier ones proved:
 
 1. `hello_world`
 2. `uart_echo`, `uart_irq` (interrupts)
-3. `gpio_regs`; `gpio_echo` (loop `gpio_n` to `gpio_m` on the board)
+3. `gpio_regs`, with pads 8–15 free: it drives them
 4. `stdlib_*`, `fibonnaci` (the M extension)
 5. `spi_m` (PSRAM on pads 4–7; over tCEM at any clock, see [Clock and baud](#clock-and-baud))
 6. `qspi` (PSRAM on `CE_N[0]`, pads 8–14; at 8.5 MHz or above for an in-spec result). On a build with the QSPI memory window (`work/qspi-tapeout`), then
    `qspi_mem`, `qspi_xip` and `qspi_dbg`, and booting from the PSRAM with `load_fw.py --psram`
-7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave jumpers fitted.
+7. `spi_s_loop`, then `irq_sources` (every interrupt source), with the PSRAM removed and the SPI slave links fitted,
+   1 kΩ each, with the power off.
    When `irq_sources` prints `irq_sources: send`, send `A`, then a byte with a frame error (a break, or `U` at a slower
-   baud), then pull `gpio_17` high, in that order and at your own pace (the test waits for `gpio_17` with no timeout):
+   baud), then pull `gpio_17` high through 1 kΩ, in that order and at your own pace (the test waits for `gpio_17` with no timeout):
    it needs a UART byte, a UART error and a GPIO edge from outside.
 
 ## When a step fails
 
 | Symptom | Suspect | Next check |
 | --- | --- | --- |
-| Current large and the same in and out of reset | Short or a pad-ring fault | Thermal camera, pad by pad |
+| Current large and the same in and out of reset | Short or a pad-ring fault | Switch off. Check the board and fixture with the die out before powering any die again |
 | `uart_tx` not high after reset | Pad ring or UART pad wiring | Probe the pad. Try JTAG (step 5): it needs only the TAP. |
 | `uart_tx` high, no `hi` | Clock, reset sequence, CPU or ROM | JTAG `halt`; `reg pc`. Try a slower clock. |
 | Garbled characters | Baud ≠ f<sub>clk</sub>/520 | Measure `clk`; set the host baud from the table |

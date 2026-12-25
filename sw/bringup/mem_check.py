@@ -71,43 +71,16 @@ def report(name, want, got):
     return len(bad)
 
 
-# A 3.3 V signal into an unpowered or low-VDD chip feeds its supply through the
-# pad diodes: the SRAMs would never see the test voltage. So isolate first and
-# reconnect last. BU-822 in docs/guide/bring-up-plan.md.
-RETENTION_STEPS = (
-    "Jumper rst_n to VSS and leave it there",
-    "Stop the clock, disconnect it and tie clk to VSS",
-    "Disconnect uart_tx and uart_rx at the board, tie uart_rx to VSS; take off the debug probe and any PMOD",
-    "Lower VDD to the test voltage, read it at the chip, wait 10 s, then set VDD back to 3.3 V",
-    "With VDD at 3.3 V: reconnect the clock and the UART, then take the jumper off rst_n",
-)
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--port", required=True)
     parser.add_argument("--clk-hz", type=float, default=10e6)
     parser.add_argument("--baud", type=int, help="default clk-hz / 520")
     parser.add_argument("--hold", type=float, default=0, help="seconds to hold the last pattern")
-    parser.add_argument("--retention", action="store_true",
-                        help="only the retention test: write, then wait while you lower and restore the supply in reset")
     args = parser.parse_args(argv)
     link = load_fw.open_port(args.port, args.baud or round(args.clk_hz / 520), 5.0)
     load_fw.wait_for_greeting(link, 5.0)
     failures = 0
-
-    if args.retention:
-        want = [(i * 0x9E3779B1 ^ 0x5AA5C33C) & 0xFFFFFFFF for i in range(RAM_WORDS)]
-        write(link, bootloader.RAM_BASE, want)
-        failures += report("before", want, read(link, bootloader.RAM_BASE, RAM_WORDS))
-        for step in RETENTION_STEPS:
-            input(f"  {step}, then press Enter ")
-        volts = input("  Lowest VDD measured at the chip, in volts: ").strip()
-        link.reset_input_buffer()
-        load_fw.wait_for_greeting(link, 5.0)
-        failures += report("after", want, read(link, bootloader.RAM_BASE, RAM_WORDS))
-        print(f"{'PASS: kept' if not failures else 'FAIL: lost'} at VDD = {volts or 'not recorded'} V")
-        return 1 if failures else 0
 
     with open(REPO / "sw" / "boot" / "boot.hex") as handle:
         image = [int(line, 16) for line in handle if line.strip()]
