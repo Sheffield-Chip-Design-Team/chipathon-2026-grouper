@@ -10,7 +10,7 @@
 # RUN  a LibreLane run dir (must hold final/nl/*.nl.v, or pass NETLIST=)
 # SRC  repo snapshot to test (read-only NFS; copied to /foss/runs)
 set -uo pipefail
-export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
+. "$(dirname "$0")/../pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965 (falls back to /foss/pdks if that is it)
 SRC=${SRC:-/foss/designs/grouper-sim/grouper}
 WORK=/foss/runs/gls-${JOB_ID:-manual}; rm -rf "$WORK"; mkdir -p "$WORK"
 cp -a "$SRC/." "$WORK/grouper/" || exit 1

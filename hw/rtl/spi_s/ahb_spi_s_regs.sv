@@ -11,6 +11,9 @@
 //   0x4-0x7  W  INBOX     bytes 0-3, host to CPU
 //   0x8-0xB  R  OUTBOX    bytes 0-3, CPU to host
 // Every other read returns 0 and every other write is ignored.
+// A host read of OUTBOX consumes the reply (clears REPLY_READY, sets HOST_READ)
+// only if the STATUS byte sent during its command had REPLY_READY set and the
+// CPU has not written OUTBOX byte 0 since.
 //
 // CPU side:
 //   0x00 CTRL    R/W  ENABLE[0]
@@ -19,12 +22,13 @@
 //   0x08 IRQ_EN  R/W  one enable per W1C bit, same positions
 //   0x0C INBOX   RO
 //   0x10 OUTBOX  WO   a write covering byte 0 sets REPLY_READY; reads 0
+//   0x14-end of the window: ERROR
 //
 // The pads arrive already synchronised to HCLK (grouper_soc_top), so the wire
 // is sampled, not clocked: there is no second clock domain.
 
 module ahb_spi_s_regs #(
-  parameter int ADDR_WIDTH = 5,
+  parameter int ADDR_WIDTH = 12,    // the whole decode window, so nothing aliases
   parameter int DATA_WIDTH = 32
 ) (
   input  logic                   HCLK,
@@ -87,8 +91,10 @@ module ahb_spi_s_regs #(
   logic       read_r;
   logic [2:0] addr_r;
   logic [3:0] lanes_r;
+  logic       reserved_r;  // the access is past OUTBOX
   logic       err_req;
   logic       err_second;
+  logic       reg_wr;      // a write that lands (not an ERROR)
 
   assign access = HREADYIN && HSEL && HTRANS[1];
 
@@ -98,12 +104,14 @@ module ahb_spi_s_regs #(
       read_r  <= 1'b0;
       addr_r  <= '0;
       lanes_r <= '0;
+      reserved_r <= 1'b0;
     end else begin
       write_r <= access && HWRITE;
       read_r  <= access && !HWRITE;
       if (access) begin
         addr_r  <= HADDR[4:2];
         lanes_r <= generate_byte_select_32(HSIZE, HADDR[1:0]);
+        reserved_r <= (HADDR[4:2] > ADDR_OUTBOX) || (HADDR[ADDR_WIDTH-1:5] != '0);
       end
     end
   end
@@ -111,12 +119,13 @@ module ahb_spi_s_regs #(
   // Two-cycle ERROR for a write to INBOX and any access past OUTBOX. From
   // flops only: HWDATA must not reach HREADYOUT (hw/formal/hready_cone.sh).
   assign err_req = (write_r && (addr_r == ADDR_INBOX)) ||
-                   ((write_r || read_r) && (addr_r > ADDR_OUTBOX));
+                   ((write_r || read_r) && reserved_r);
 
   always_ff @(posedge HCLK, negedge HRESETn)
     if (~HRESETn) err_second <= 1'b0;
     else          err_second <= err_req;
 
+  assign reg_wr    = write_r && !reserved_r;
   assign HREADYOUT = !err_req;
   assign HRESP     = err_req || err_second;
 
@@ -130,6 +139,7 @@ module ahb_spi_s_regs #(
         ADDR_INBOX:  HRDATA      = inbox;
         default: ;
       endcase
+    if (reserved_r) HRDATA = '0;
   end
 
   //--- SPI wire --------------------------------------------------------------
@@ -147,6 +157,9 @@ module ahb_spi_s_regs #(
   logic [3:0] host_addr;
   logic       wrote_inbox; // this transaction has written a whole INBOX byte
   logic       read_outbox; // ... or read a whole OUTBOX byte
+  logic       reply_claim; // REPLY_READY as sent in this command's STATUS, and
+                           // OUTBOX byte 0 not written since
+  logic       outbox_wr;
   logic       in_inbox;
   logic       in_outbox;
   logic [7:0] tx_byte;
@@ -176,6 +189,7 @@ module ahb_spi_s_regs #(
       host_addr   <= '0;
       wrote_inbox <= 1'b0;
       read_outbox <= 1'b0;
+      reply_claim <= 1'b0;
     end else begin
       sck_r <= spi_s_sck_i;
 
@@ -185,7 +199,14 @@ module ahb_spi_s_regs #(
         have_cmd    <= 1'b0;
         wrote_inbox <= 1'b0;
         read_outbox <= 1'b0;
-      end else if (sck_rise) begin
+        reply_claim <= 1'b0;
+      end else begin
+        // STATUS bit 0 (REPLY_READY) goes out on this edge: the host's view
+        if (sck_fall && !have_cmd && (bit_cnt == 3'd7)) reply_claim <= reply_ready;
+        // A new reply after that is not the one the host was told about
+        if (outbox_wr) reply_claim <= 1'b0;
+      end
+      if (busy && sck_rise) begin
         shift   <= rx_byte[6:0];
         bit_cnt <= bit_cnt + 3'd1;
         if (bit_cnt == 3'd7) begin
@@ -203,12 +224,15 @@ module ahb_spi_s_regs #(
     end
   end
 
-  // Storage only: no reset. Neither box means anything before its flag is set.
+  assign outbox_wr = reg_wr && lanes_r[0] && (addr_r == ADDR_OUTBOX);
+
+  // Storage only: no reset. Neither box means anything before its flag is set,
+  // and a message is the whole word (GRPR-SPIS-113).
   always_ff @(posedge HCLK) begin
     if (byte_done && host_write && in_inbox)
       inbox[host_addr[1:0]] <= rx_byte;
     for (int b = 0; b < 4; b++)
-      if (write_r && (addr_r == ADDR_OUTBOX) && lanes_r[b])
+      if (reg_wr && (addr_r == ADDR_OUTBOX) && lanes_r[b])
         outbox[b] <= HWDATA[8*b +: 8];
   end
 
@@ -236,7 +260,7 @@ module ahb_spi_s_regs #(
   always_comb begin
     event_set                 = '0;
     event_set[EV_HOST_WROTE]  = armed && spi_s_ss_i && wrote_inbox;
-    event_set[EV_HOST_READ]   = armed && spi_s_ss_i && read_outbox;
+    event_set[EV_HOST_READ]   = armed && spi_s_ss_i && read_outbox && reply_claim;
     event_set[EV_DOORBELL]    = byte_done && host_write && (host_addr == 4'h1) && rx_byte[0];
     event_set[EV_OVERWRITTEN] = byte_done && host_write && in_inbox && event_r[EV_HOST_WROTE];
   end
@@ -248,7 +272,7 @@ module ahb_spi_s_regs #(
       event_r     <= '0;
       reply_ready <= 1'b0;
     end else begin
-      if (write_r && lanes_r[0]) begin
+      if (reg_wr && lanes_r[0]) begin
         case (addr_r)
           ADDR_CTRL:   ctrl_enable <= HWDATA[0];
           ADDR_STATUS: event_r     <= event_r & ~HWDATA[3:0];
@@ -258,7 +282,7 @@ module ahb_spi_s_regs #(
       end
 
       if (event_set[EV_HOST_READ]) reply_ready <= 1'b0;
-      if (write_r && lanes_r[0] && (addr_r == ADDR_OUTBOX)) reply_ready <= 1'b1;
+      if (outbox_wr) reply_ready <= 1'b1;
 
       // An event in the same cycle as its clear wins
       for (int e = 0; e < 4; e++)

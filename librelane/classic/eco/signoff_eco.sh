@@ -25,7 +25,7 @@
 set -uo pipefail
 : "${ECO_SIGN_ODB:?}" "${ECO_SIGN_BASE:?}" "${ECO_SIGN_CFG:?}" "${ECO_SIGN_TAG:?}" "${SRC:?}"
 : "${ECO_SIGN_DRC:?route DRC report of the last ECO detailed_route}"
-export PDK_ROOT=${PDK_ROOT:-/foss/pdks} PDK=gf180mcuD STD_CELL_LIBRARY=gf180mcu_fd_sc_mcu7t5v0
+. "$(dirname "$0")/../../../hw/pd/pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965 (falls back to /foss/pdks if that is it)
 LL=${LL:-librelane}
 FROM=${ECO_SIGN_FROM:-OpenROAD.CheckAntennas-1}
 WORK=/foss/runs/signoff-${JOB_ID:-manual}

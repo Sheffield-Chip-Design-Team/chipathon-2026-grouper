@@ -25,7 +25,9 @@ int main(void) {
   puts("irq: send");
 
   uint32_t start = g_cycles();
-  while (count < EXPECTED && (g_cycles() - start) < 200000u) {}
+  // One second at 10 MHz. The four bytes take 2 ms, but a bench host answers
+  // through a USB adapter that can hold the prompt back for 16 ms or more.
+  while (count < EXPECTED && (g_cycles() - start) < 10000000u) {}
 
   set_irq_mask(0xfffffff8);
   G_CHECK_EQ(count, EXPECTED);

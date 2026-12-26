@@ -5,7 +5,7 @@ set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "${1:-$D/../../..}" && pwd)
 W=${2:-$R/build/sta_derate}; mkdir -p "$W"; cd "$W"
-export REPO=$R PDK_ROOT=${PDK_ROOT:-$R/gf180mcu}
+export REPO=$R; . "$R/hw/pd/pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965
 for x in "ss_125C_3v00 max" "ff_n40C_3v60 min" "tt_025C_3v30 nom"; do
   set -- $x
   for d in 0 0.03 0.05 0.07 0.10; do

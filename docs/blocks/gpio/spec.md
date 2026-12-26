@@ -51,4 +51,4 @@ every register resetting to 0. See [how it works](index.md) for the register map
 
 | ID | Requirement | Status | Verified by |
 | --- | --- | --- | --- |
-| []{#GRPR-GPIO-016}`GRPR-GPIO-016` | Hardware gate on pad 3's output enable for the SPI slave's MISO. | Retired (Hazard3): no SPI slave; pad 3 is GPIO only. | Retired |
+| []{#GRPR-GPIO-016}`GRPR-GPIO-016` | Hardware gate on pad 3's output enable for the SPI slave's MISO. | Retired (Hazard3): no debug lock exists. The register SPI slave drives pad 3 only while selected ([`GRPR-SPIS-105`](../spi_s/spec.md#GRPR-SPIS-105)), with `ALTSEL` set. | Retired |

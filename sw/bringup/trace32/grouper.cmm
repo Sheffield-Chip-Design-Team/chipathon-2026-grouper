@@ -1,0 +1,96 @@
+; GrouperSoC on a Lauterbach PowerDebug + CombiProbe 2 (MIPI20T-HS), TRACE32 for RISC-V.
+;
+;   DO grouper.cmm            attach without disturbing the chip (default)
+;   DO grouper.cmm UP         reset the hart only and stop it at address 0
+;   DO grouper.cmm SRST       pulse rst_n through the probe's RESET- pin, attach and
+;                             stop the hart in the bootloader; needs RESET- wired
+;                             to rst_n on the board
+;   DO grouper.cmm ATTACH 400.kHz     second argument: TCK (default 1.MHz)
+;
+; NOT YET RUN ON HARDWARE. TRACE32's own instruction set simulator (R.2026.09)
+; accepts every command here except JTAG.PIN, which it does not have; it does
+; not model the chip, JTAG or resets. Try it on the FPGA first (fpga/TRACE32.md),
+; one line at a time; docs/guide/lauterbach.md lists what to look at.
+;
+; The chip: one Hazard3 hart (RV32EMC), a RISC-V debug module (0.13.2) behind
+; a JTAG DTM, alone on the chain. IR length 5, IDCODE 0x00000067. Program
+; buffer and system bus access; abstract commands reach x0-x15 only; two
+; hardware triggers. No TRST pin, no trace port.
+
+LOCAL &mode &tck
+ENTRY &mode &tck
+IF "&mode"==""
+  &mode="ATTACH"
+IF "&tck"==""
+  &tck="1.MHz"
+
+RESet
+SYStem.RESet
+; Generic entry. R.2026.09 also has RP-HAZARD3 (one core; in the simulator it sets
+; the same SYStem options as RV32) and RP2350x/RP2354x-HAZARD3 (two cores of the
+; Raspberry Pi chips: not this one). None is documented for a 16-register core. If
+; RV32 has trouble, try RP-HAZARD3 on the FPGA before asking Lauterbach.
+SYStem.CPU RV32
+SYStem.CONFIG.DEBUGPORTTYPE JTAG
+
+; TCK at or below f_clk/10: 1 MHz for a 10 MHz clock. TRACE32's default of
+; 10 MHz is too fast for the DMI crossing, and sign-off timed jtag_tck as a
+; 100 ns clock, so never go above 10 MHz.
+SYStem.JtagClock &tck
+
+; There is no TRST pin. The TAP is reset with the SoC by rst_n.
+SYStem.Option.TRST OFF
+
+; Memory without stopping the hart, through the debug module's system bus
+; access. Use the E: prefix (Data.dump ED:0x80004000) or the SB: class.
+; Do not leave a window open on a register with read side effects: UART
+; RXDATA (0x8000300c) pops the receive FIFO and a STATUS read clears the
+; error flags.
+SYStem.MemAccess SB
+
+; The same while the hart is stopped, for D: and P: as well. The default, AUTO, may
+; pick the program buffer, and a write to the bank switch that way leaves the debug
+; module busy (docs/system/known-issues.md).
+SYStem.MemAccessStop SB
+
+IF "&mode"=="SRST"
+(
+  ; Not SYStem.Up with ResetMode SRST: that sends its halt request while the
+  ; line is low, and rst_n resets the TAP and the debug module too, so the
+  ; request is lost (fpga/sim/test_trace32_jtag.py, srst_up). Pulse the pin by
+  ; hand with the debugger down, then connect to the freshly reset chip. The
+  ; bootloader runs until the Break.
+  SYStem.Option.ResetMode HartRST
+  SYStem.Option.ResetDetection None
+  SYStem.Mode Down
+  JTAG.PIN ENable
+  JTAG.PIN NRESET 0
+  WAIT 50.ms
+  JTAG.PIN NRESET 1
+  WAIT 50.ms
+  JTAG.PIN DISable
+  SYStem.Mode Attach
+  Break
+  WAIT !STATE.RUN() 2.s
+  IF (Data.Long(SB:0x7ffffffc)&0x1)!=0x0
+    PRINT %ERROR "RAM is still at 0: rst_n did not pulse. Is RESET- wired?"
+)
+ELSE IF "&mode"=="UP"
+(
+  ; hartreset resets the CPU only: the bank switch and every peripheral
+  ; keep their state, so the hart stops at address 0 of whichever memory is
+  ; mapped there (ROM before a bank switch, the RAM image after it).
+  SYStem.Option.ResetMode HartRST
+  SYStem.Option.ResetDetection None
+  SYStem.Up
+)
+ELSE
+(
+  ; RESET- is not wired by default, so the default SRST method would reset
+  ; nothing. Keep HartRST selected for a later SYStem.Up.
+  SYStem.Option.ResetMode HartRST
+  SYStem.Option.ResetDetection None
+  SYStem.Mode Attach
+)
+
+ENDDO

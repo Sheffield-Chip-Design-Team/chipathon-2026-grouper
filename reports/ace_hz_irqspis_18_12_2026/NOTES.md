@@ -9,38 +9,42 @@ Run on the cluster: LibreLane 3.1.0.dev3, OpenROAD 26Q4-407 (qspi4 used 3.1.0rc1
 
 | | max_ss | nom_tt | min_ff |
 |---|---|---|---|
-| setup worst slack (ns) | **+0.57** | +26.64 | +27.99 |
+| setup worst slack (ns) | **+0.89** | +26.64 | +27.99 |
 | hold worst slack (ns) | +1.62 | +0.68 | **+0.28** |
 
 | check | ace_hz_irqspis_signoff | ace_hz_qspi4_signoff |
 |---|---|---|
 | setup / hold violations | 0 / 0 | 0 / 0 |
-| max_ss setup slack (ns) | **+0.57** | +7.38 |
+| max_ss setup slack (ns) | **+0.89** | +7.38 |
 | route DRC | 0 | 1 (pre-patch report) |
 | Magic DRC, KLayout DRC, LVS, antenna, XOR, power grid | 0 | 0 |
 | KLayout full deck, bridged GDS | M4.4, M5.4, MT.3: 1 each (density, #58) | same items |
-| max slew / max cap violations | **1149 / 303** | 163 / 246 |
+| max slew / max cap violations | **875 / 303** | 163 / 246 |
 | disconnected pins | 2 (known) | 2 |
 | utilisation (core / standard cells) | 0.873 / 0.749 | 0.861 |
-| instances | 68 643 | 65 863 |
+| instances | 68 508 | 65 863 |
 
-**Two things are weaker than qspi4:** the max_ss setup margin is thin, and the slew count is seven
+**Two things are weaker than qspi4:** the max_ss setup margin is thin, and the slew count is five
 times higher. Both need accepting (slew/cap under the #49 waiver) before this replaces qspi4.
 
-Bridged GDS sha256 `b6f1bfbb065a67e5…`. Mask ROM unchanged (`check_mask_rom.sh`).
+Bridged GDS sha256 `0565ab00d446da24…`. Mask ROM unchanged (`check_mask_rom.sh`).
 
-LEC: `final/nl` equals the base run's synthesis netlist, 3314 flops and macros paired; the one unpaired
+LEC (job 10801): `final/nl` equals the base run's synthesis netlist, 3314 flops and macros paired; the one unpaired
 flop (`fetch_addr[0]`) is proved constant 0.
 
 Checks on the exported files (`scripts/check.sh`): netgen LVS of the bridged GDS against `final/pnl`, "Circuits match
-uniquely" (33 741 devices, 33 708 nets); OpenSTA on `final/nl` + `final/spef`, setup/hold worst slack
-+0.573/+1.618 (max_ss), +24.232/+0.681 (nom_tt), +26.589/+0.277 (min_ff). The nom and min setup
+uniquely" (33 742 devices, 33 708 nets; job 10800); OpenSTA on `final/nl` + `final/spef`, setup/hold worst slack
++0.886/+1.619 (max_ss), +24.234/+0.683 (nom_tt), +26.590/+0.278 (min_ff). The nom and min setup
 figures are lower than the flow's +26.64 and +27.99, not yet explained; all are met and max_ss agrees.
 
 ## Gate-level simulation
 
-In progress at the time of this commit, on `final/nl`, zero delay, random flop init: boot, JTAG and all 23
-`sw/tests` images. On the base netlist (before the ECO), boot 4/4, JTAG 3/3, `irq_sources` and `spi_s_loop` passed.
+Zero delay, random flop init, on the netlist of job 10776: boot 4/4, JTAG 3/3 and 21 of the 23 `sw/tests`
+images pass (jobs 10784-10788, 10790-10798). `final/nl` differs from that netlist by one antenna diode
+(`ANTENNA_ECO3_R1_1`) and one filler cell, so these were not rerun.
+
+Not covered at gate level: `bus_fault` and `gpio_sync`. Their tests look up RTL signals that the netlist
+does not have (10765, 10767).
 
 ## Base layout `ace_l7_p10`
 
@@ -61,7 +65,9 @@ Not enough on their own: GRT margin 0-20 %, GRT adjustment 0.1/0.2, density 82/9
 | rip + timing ECO, margin 4.0, negotiation legaliser, antenna ECO | 10732 | -0.55 | 0 |
 | in-place upsizing of 7 cells on the worst paths | 10750 | -0.05 | 0 |
 | the same, neighbours may slide 10 um, PDN stripes blocked: 6 cells | 10753 | +0.58 | 0 |
-| sign-off, bridges, full deck | 10754 | +0.57 | 0 |
+| sign-off, bridges, full deck (first export, `d3d5242`) | 10754 | +0.57 | 0 |
+| further in-place upsizing, sign-off | 10776 | +0.89 | 0, but 1 antenna violation |
+| antenna ECO (one diode), sign-off, bridges, full deck: **in `final/`** | 10799 | +0.89 | 0 |
 
 Extracted values are the only ones to trust. Estimates before rerouting were off by up to 12 ns.
 

@@ -30,21 +30,41 @@ setting on every bidirectional pad.
 
 | Pads | `GPIO_ALTSEL` = 1 | Direction |
 | --- | --- | --- |
-| 0–3 | none (GPIO only) | — |
+| 0, 1, 2 | SPI slave `SS`, `SCK`, `MOSI` | in |
+| 3 | SPI slave `MISO` | out (`OE` from the SPI slave) |
 | 4, 5, 6 | SPI master `SS`, `SCK`, `MOSI` | out |
 | 7 | SPI master `MISO` | in |
 | 8, 9, 10 | QSPI `SCK`, `CE_N[0]`, `CE_N[1]` | out |
 | 11–14 | QSPI `SIO[0..3]` | in/out (`OE` from QSPI) |
-| 15–19 | none (GPIO only) | — |
+| 15 | SPI slave `ATTN` | out |
+| 16–19 | none (GPIO, with edge interrupts) | — |
 
 How the mux works is in [GPIO](../gpio/index.md).
 
 ## Physical status
 
-### Current layout: `ace_hz_hzfix_signoff`
+### Current layout: `ace_hz_rh4c`
 
-`final/` on `main` and `dev` is run `ace_hz_hzfix_signoff`: the RTL these pages describe, through the same ECO chain and the
-same checks as the taped-out macro (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`):
+`final/` on `main` and `dev` is run `ace_hz_rh4c` from 22 December 2026: the RTL these pages describe
+(`reports/ace_hz_rh4c_21_12_2026/NOTES.md`):
+- setup and hold are met in all three corners: max_ss setup +6.82 ns, hold +1.76 ns; min_ff hold +0.33 ns;
+- route DRC, Magic DRC, KLayout DRC, XOR, LVS and antenna are clean in the LibreLane sign-off, and the netlist is
+  equivalent to the RTL (LEC);
+- the full KLayout deck finds only fill-density rules (DCF.1a ×4, M4.4, M5.4, MT.3), which the organisers' fill covers (#58);
+- max slew / max cap at max_ss: 88 / 231 against the project limits of 3 ns and 0.2 pF, none over the library's own
+  limits (#49);
+- power enters only through the template's twelve supply fingers, with EM below its limits;
+- the SRAM macros have the N-well fix for the fab's LU.4c rule (#59), confirmed by the fab's DRC on
+  `ace_hz_em_signoff7` (v8-10); the fab's DRC has not run on `ace_hz_rh4c` itself;
+- its boot ROM is the image in `sw/boot/` (`boot.vmem` md5 `5c4d4f24…`).
+
+It replaced `ace_hz_em_signoff7` (`main` from 19 to 22 December; `reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`), which
+has the same RTL, pins and power network. [Known issues](../../system/known-issues.md) lists what is still open.
+
+### Earlier layout: `ace_hz_hzfix_signoff`
+
+`main`'s layout from 15 December 2026, before the SPI master fixes, the SPI slave and the peripheral interrupts
+(`reports/ace_hz_hzfix_15_12_2026/NOTES.md`):
 - setup and hold are met in all three corners: max_ss setup +0.155 ns, hold +1.30 ns; min_ff hold +0.189 ns;
 - route DRC, Magic DRC, KLayout DRC, LVS and antenna are clean in the LibreLane sign-off;
 - the full KLayout deck on the bridged GDS finds only M4.4, M5.4 and MT.3, and LVS extracted from the bridged GDS
@@ -53,7 +73,7 @@ same checks as the taped-out macro (`reports/ace_hz_hzfix_15_12_2026/NOTES.md`):
 - zero-delay gate-level boot tests pass with flops powered up random;
 - its boot ROM is the image in `sw/boot/` (`boot.vmem` md5 `5c4d4f24…`, built with GCC 16.1.0).
 
-### Earlier candidate: `ace_hz_int_signoff`
+### First candidate: `ace_hz_int_signoff`
 
 Until 15 December 2026, `final/` on `main` held kingmohd's macro: run `ace_hz_int_signoff`, built from the RTL of `work/tapeout-int`, in the
 1620 × 1620 µm ACE slot at 10 MHz. `final/gds/grouper_soc_chip_core.gds` is the flow streamout plus the west-edge PDN

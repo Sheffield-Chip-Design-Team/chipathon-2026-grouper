@@ -1,3 +1,6 @@
+# SUPERSEDED (18 Dec 2026): config_ace_hz.yaml builds the bridges in the odb
+# (pdn_cfg_ace_hz.tcl -> eco/ace_pdn_west.tcl). Do not run this on that GDS.
+# Kept for the earlier signed-off layouts that used it.
 """Bridge the ACE template's west-edge VDD/VSS fingers into the core ring.
 
 The chipathon ACE project DEF (hw/pd/integration/A12/project_defs/ACE/A12_ACE.def)

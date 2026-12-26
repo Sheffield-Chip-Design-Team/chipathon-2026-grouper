@@ -167,7 +167,7 @@ async def test_demo(dut):
     await uart.expect("[u]art-irq", timeout_ms=100)
 
     await uart.send(b"m")
-    await uart.expect("level", timeout_ms=100)
+    await uart.expect("  level", timeout_ms=100)         # a reading, not the "Microphone level" title
     mic = await uart.expect("\n", timeout_ms=5)
     ones = int(mic.split("ones ")[1].split("/")[0])
     assert 94 <= ones <= 97, mic                         # 75 % of 128 per 16 bytes
@@ -176,7 +176,7 @@ async def test_demo(dut):
     await uart.expect("[u]art-irq", timeout_ms=100)
 
     await uart.send(b"u")
-    await uart.expect("ESC to stop", timeout_ms=20)
+    await uart.expect("ESC to stop\n", timeout_ms=20)
     await uart.send(b"x")
     echo = await uart.expect("\n", timeout_ms=20)
     assert "'x' 0x78" in echo, echo

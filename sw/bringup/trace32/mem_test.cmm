@@ -1,0 +1,28 @@
+; RAM test over JTAG, independent of the UART and of the CPU's own bus
+; accesses: the debug module's system bus access does the reads and writes.
+;
+;   DO grouper.cmm
+;   DO mem_test.cmm
+;
+; Run it at the ROM bootloader prompt (after rst_n). The top 16 bytes of RAM
+; are the bootloader's stack and are left out.
+; NOT YET RUN ON HARDWARE: see the note in grouper.cmm.
+
+IF (Data.Long(SB:0x7ffffffc)&0x1)!=0x0
+(
+  PRINT %ERROR "ROM is not at 0: pulse rst_n first"
+  ENDDO
+)
+IF STATE.RUN()
+  Break
+WAIT !STATE.RUN() 2.s
+
+; /Prime fills the range with a pattern whose length is a prime, then checks it,
+; so it finds address faults too (General Commands Reference D).
+; Data.Test reports the first failing address. Bank 0 is 0x40000000-0x40000fff,
+; bank 1 is 0x40001000-0x40001fff; byte n of a word is that bank's lane n macro.
+Data.Test SB:0x40000000--0x40000fff /Prime
+Data.Test SB:0x40001000--0x40001fef /Prime
+PRINT "RAM test done: no error message above means both banks passed"
+Go
+ENDDO

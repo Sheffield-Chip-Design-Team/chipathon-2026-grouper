@@ -25,6 +25,12 @@ extern const uint32_t irq_mask;
 #endif
 
 uint32_t set_irq_mask(uint32_t new_mask);
+// Mask or unmask some sources and leave the rest. Use these, not
+// set_irq_mask(irq_mask | x), outside a handler: a default handler masks its
+// own source, and a read of irq_mask taken before that would undo it.
+// All three return the previous mask.
+uint32_t irq_mask_bits(uint32_t mask);
+uint32_t irq_unmask_bits(uint32_t mask);
 void uart_rx_handler(uint8_t c);
 
 // One per source, all weak. These are levels, so a handler must clear its event

@@ -52,6 +52,8 @@ Set SW13 before pressing CPU_RESET.
 - **CPU_RESET** (the red button) resets the SoC.
 - **SW12 up** connects the SPI master (pads 4–7) to the SPI slave (pads 0–3) inside the FPGA, for the `spi_s_loop` test.
   The accelerometer and microphone are off while it is up. The slave's attention output (pad 15) shows on LD15.
+- **SW11 up**, with SW13 up and SW12 down, brings the SPI slave out on header JA for an external host
+  ([TRACE32.md](TRACE32.md#the-bench-tools)). Take the QSPI Pmod out first.
 - **SW15** auto-boots a preloaded RAM image (see below).
 - **SW14** sets the microphone's L/R select. Try the other position if the level
   meter stays flat.
@@ -145,6 +147,11 @@ or WSL and copy the `.bin` across. Ready-made images are in `fpga/demo/`:
 | `fpga.py raycast --port P` | pyserial, QSPI Pmod | Runs the [SHaRC cube raycaster](#the-sharc-cube-raycaster). |
 | `fpga.py build` | full Vivado | Builds the bitstream into `fpga/build/out/`. |
 | `fpga.py bake IMG.bin` | full Vivado | Writes a program into a copy of the bitstream (`fpga/build/images/IMG.bit`), so it is in RAM straight after programming. |
+
+## Lauterbach TRACE32 and the bench tools
+
+`fpga.py build --trace32` makes a second bitstream that stands in for the die: 10 MHz, the chip's boot ROM, and the
+SoC's own JTAG pins on header JB for a CombiProbe. See [TRACE32.md](TRACE32.md).
 
 ## Building the bitstream (full Vivado)
 

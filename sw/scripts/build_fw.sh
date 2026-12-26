@@ -236,10 +236,16 @@ INCS="$INCS -I$SRC_DIR/drivers/uart -I$SRC_DIR/drivers/spi_m -I$SRC_DIR/drivers/
 # -ffunction-sections/-fdata-sections plus --gc-sections below let the linker
 # drop library functions the image never calls. That is what keeps a general
 # purpose library affordable against the memory the SoC actually has.
+#
+# Address 0 is real memory here: the ROM, or the RAM after the bank switch.
+# Without -fno-delete-null-pointer-checks GCC turns a read of it into an ebreak.
 CFLAGS="$MARCH -Os -g -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns"
+CFLAGS="$CFLAGS -fno-delete-null-pointer-checks"
 CFLAGS="$CFLAGS -ffunction-sections -fdata-sections -Wall -Wextra $DEBUG_FLAGS"
 CFLAGS="$CFLAGS -DUART_BAUD_RATE=$BAUD $INCS"
-LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
+# Some compilers (the one shipped with Vivado) add a build-id note, which the
+# linker puts at address 0: the CPU would run the note instead of the code.
+LDFLAGS="$MARCH -nostdlib -Wl,--gc-sections -Wl,--build-id=none -Wl,-T,$LD_SCRIPT -Wl,-Map,$BUILD_DIR/firmware.map"
 
 # irq_vec_rv32e.S and the headers are pulled in by textual #include,
 # so they are not compiled as separate translation units. $TOP_SRC supplies

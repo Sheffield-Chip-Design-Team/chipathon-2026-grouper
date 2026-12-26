@@ -83,8 +83,12 @@ def solve(net, itot, stripes):
 
 before = "--before" in sys.argv
 print("as built (no stripes)" if before else "with Metal5 stripes " + str(STRIPES))
-for itot, what in [(7.5, "tt, default activity"), (8.0, "ff 3.6 V, default activity"),
-                   (17.9, "ff 3.6 V, every net 0.5/cycle"), (30.0, "PDNSim's 108 mW case")]:
+# Chip current in mA: arguments "I:label" after any flags, else the 16 Dec 2026 figures
+cases = [(float(x.split(":", 1)[0]), x.split(":", 1)[1] if ":" in x else "")
+         for x in sys.argv[1:] if not x.startswith("--")] or \
+        [(7.5, "tt, default activity"), (8.0, "ff 3.6 V, default activity"),
+         (17.9, "ff 3.6 V, every net 0.5/cycle"), (30.0, "PDNSim's 108 mW case")]
+for itot, what in cases:
     row = []
     for net in ("VDD", "VSS"):
         m4, at, m5, cut = solve(net, itot, [] if before else STRIPES[net])

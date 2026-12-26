@@ -40,6 +40,17 @@ static const int clk_div = (double)SYS_CLK_HZ/(UART_BAUD_RATE*8) - 0.5;
 
 // Initialise the UART to a known state, and set the baud rate divisor. 
 void init_uart(void) {
+    // Let any byte still going out finish first. The transmitter takes a byte
+    // from the TX FIFO at the start bit but loads it one bit time later; a
+    // flush in between sends 0x00 instead (docs/system/known-issues.md). The
+    // FIFO is already empty then, so wait for tx_active too. A disabled
+    // transmitter never drains its queue, so only wait while it runs.
+    uart_ctrl_t c = { .raw = UART_REGS[UART_CTRL_ADDR] };
+    if (c.s.ctrl_enable && c.s.ctrl_tx_en) {
+        uart_status_t s;
+        do { s = uart_status(); } while (!s.s.status_tx_empty || s.s.status_tx_active);
+    }
+
     uart_ctrl_t x      = {0};
     x.s.ctrl_enable    = 1;
     x.s.ctrl_tx_en     = 1;

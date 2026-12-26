@@ -29,6 +29,12 @@
 // and the mic is not selected, so display and mic traffic (which also drive
 // SS low) never reach it - the job a chip-select decoder does on a real board.
 //
+// FPGA_JTAG_PMOD (core target trace32) turns this into a stand-in for the die on
+// the bench: 10 MHz, the ROM image that is in the layout, and the SoC's own
+// jtag_* pins on header JB for a debug probe such as a CombiProbe, instead of
+// debug through the FPGA's TAP. The display and microphone are off, so that pads
+// 8-15 are free and read 0 (fixture A of docs/guide/bring-up-plan.md).
+//
 // SW15 up: once the boot ROM has printed "hi", send it 'B' so a RAM image
 // preloaded into the bitstream (fpga/sw/preload.py) starts by itself.
 // SW14 drives the microphone's L/R select (which clock edge it drives data on).
@@ -69,10 +75,30 @@ module grouper_nexys4ddr_top (
   output wire        JA_SCK,         // JA4
   output wire        JA_CS_RAM_A,    // JA9
   output wire        JA_CS_RAM_B     // JA10, never selected
+
+`ifdef FPGA_JTAG_PMOD
+  ,
+  // Pmod JB: the chip's JTAG pads and reset (constr/nexys4ddr_trace32_pins.xdc).
+  // The pulls are the ones the chip's pads have; JB_RST_N is for an open-drain driver.
+  input  wire        JB_TMS,         // JB1,  pull-up
+  input  wire        JB_TDI,         // JB2,  pull-up
+  output wire        JB_TDO,         // JB3
+  input  wire        JB_RST_N,       // JB4,  pull-up
+  input  wire        JB_TCK          // JB10, pull-down
+`endif
 );
 
   localparam int NUM_GPIO     = 20;
-  localparam int CLKS_PER_BIT = 344;   // 40 MHz / 116279 baud: (clk_div 42 + 1) * 8
+`ifdef FPGA_JTAG_PMOD
+  localparam int  CLKS_PER_BIT = 520;    // 10 MHz / 19231 baud, as on the chip
+  localparam real CLK_DIVIDE   = 100.0;  // 10 MHz
+  wire jtag_tck = JB_TCK, jtag_tms = JB_TMS, jtag_tdi = JB_TDI, jtag_tdo, probe_rst_n = JB_RST_N;
+  assign JB_TDO = jtag_tdo;
+`else
+  localparam int  CLKS_PER_BIT = 344;    // 40 MHz / 116279 baud: (clk_div 42 + 1) * 8
+  localparam real CLK_DIVIDE   = 25.0;   // 40 MHz
+  wire jtag_tck = 1'b0, jtag_tms = 1'b1, jtag_tdi = 1'b1, jtag_tdo, probe_rst_n = 1'b1;
+`endif
 
   // ---------------------------------------------------------------- clock
   wire clk_mmcm, clk_fb, clk_fb_buf, locked, clk;
@@ -80,7 +106,7 @@ module grouper_nexys4ddr_top (
   MMCME2_BASE #(
     .CLKIN1_PERIOD    (10.0),
     .CLKFBOUT_MULT_F  (10.0),    // VCO 1000 MHz
-    .CLKOUT0_DIVIDE_F (25.0),    // 40 MHz
+    .CLKOUT0_DIVIDE_F (CLK_DIVIDE),
     .DIVCLK_DIVIDE    (1)
   ) u_mmcm (
     .CLKIN1   (CLK100MHZ),
@@ -100,7 +126,7 @@ module grouper_nexys4ddr_top (
   // Asynchronous assert, synchronous release. grouper_soc_top's own
   // reset_controller then sequences the SoC.
   (* ASYNC_REG = "TRUE" *) logic [1:0] rst_sync;
-  wire rst_req_n = CPU_RESETN & locked;
+  wire rst_req_n = CPU_RESETN & locked & probe_rst_n;
   always_ff @(posedge clk or negedge rst_req_n)
     if (!rst_req_n) rst_sync <= 2'b00;
     else            rst_sync <= {rst_sync[0], 1'b1};
@@ -115,10 +141,10 @@ module grouper_nexys4ddr_top (
   ) u_soc (
     .clk         (clk),
     .async_rst_n (rst_n),
-    .jtag_tck    (1'b0),
-    .jtag_tms    (1'b1),
-    .jtag_tdi    (1'b1),
-    .jtag_tdo    (),
+    .jtag_tck    (jtag_tck),
+    .jtag_tms    (jtag_tms),
+    .jtag_tdi    (jtag_tdi),
+    .jtag_tdo    (jtag_tdo),
     .uart_tx     (soc_uart_tx),
     .uart_rx     (soc_uart_rx),
     .gpio_in     (gpio_in),
@@ -140,40 +166,55 @@ module grouper_nexys4ddr_top (
 
   wire pmod = ~SW[13];             // static: set it before releasing reset
 
-  // SW12 up wires the SPI master (pads 4-7) to the SPI slave (pads 0-3), for
-  // sw/tests/test_spi_s_loop.c. The sensors on the master's pads are then off.
+  // SW12 up wires the SPI master (pads 4-7) to the SPI slave (pads 0-3) and the
+  // slave's ATTN (pad 15) to pad 16, for sw/tests/test_spi_s_loop.c and
+  // test_irq_sources.c. Undriven lines read 1, as with the bench's pull-ups.
+  // The sensors on the master's pads are then off.
   wire spi_loop = SW[12];          // static
 
-  assign disp_cs_n = pmod | pad[8];
-  assign mic_sel   = ~pmod & ~spi_loop & pad[15];
+  // SW11 up, with SW13 up and SW12 down, brings the SPI slave out on JA for an
+  // external host (sw/bringup/spi_host.py): JA2 SS, JA3 SCK, JA7 MOSI, JA8 MISO,
+  // JA4 ATTN. No QSPI Pmod in JA then.
+  wire spi_ext = SW[11] & ~pmod & ~spi_loop;   // static
+
+`ifdef FPGA_JTAG_PMOD
+  localparam bit BOARD_PARTS = 1'b0;    // display and microphone
+`else
+  localparam bit BOARD_PARTS = 1'b1;
+`endif
+  assign disp_cs_n = pmod | ~BOARD_PARTS | pad[8];
+  assign mic_sel   = ~pmod & BOARD_PARTS & ~spi_loop & pad[15];
   assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel & ~spi_loop;
 
-  assign board_in[2:0]   = spi_loop ? {pad[6], pad[5], pad[4]} : SW[2:0];   // MOSI, SCK, SS
-  assign board_in[3]     = SW[3];
-  assign board_in[6:4]   = 3'b000;
+  assign board_in[2:0]   = spi_loop ? {pad[6], pad[5], pad[4]}               // MOSI, SCK, SS
+                         : spi_ext  ? JA_SIO[2:0] : SW[2:0];
+  assign board_in[3]     = spi_loop | SW[3];
+  assign board_in[6:4]   = {3{spi_loop}};
   assign board_in[7]     = spi_loop ? pad[3] : mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
-  assign board_in[8]     = 1'b1;              // display CS pulled up
+  assign board_in[8]     = BOARD_PARTS;       // display CS pulled up
   assign board_in[10:9]  = 2'b0;
   assign board_in[14:11] = pmod ? JA_SIO : 4'b0;
-  assign board_in[15]    = 1'b0;
-  assign board_in[16]    = BTNU;
+  assign board_in[15]    = spi_loop;
+  assign board_in[16]    = spi_loop ? pad[15] : BTNU;
   assign board_in[17]    = BTNL;
   assign board_in[18]    = BTNR;
   assign board_in[19]    = BTND;
 
   assign LED = pad[15:0];
-  assign {LED16_R, LED16_G, LED16_B} = pmod ? 3'b0 : pad[11:9];
-  assign {LED17_R, LED17_G, LED17_B} = pmod ? 3'b0 : pad[14:12];
+  assign {LED16_B, LED16_G, LED16_R} = pmod ? 3'b0 : pad[11:9];
+  assign {LED17_B, LED17_G, LED17_R} = pmod ? 3'b0 : pad[14:12];
 
   // QSPI Pmod. A chip select is high unless the SoC drives its pad low, so the
   // memories stay deselected from configuration until firmware sets up the pads.
-  assign JA_SCK      = pmod & gpio_oe[8] & gpio_out[8];
+  assign JA_SCK      = spi_ext ? gpio_oe[15] & gpio_out[15] : pmod & gpio_oe[8] & gpio_out[8];
   assign JA_CS_RAM_A = ~(pmod & gpio_oe[9]  & ~gpio_out[9]);
   assign JA_CS_ROM   = ~(pmod & gpio_oe[10] & ~gpio_out[10]);
   assign JA_CS_RAM_B = 1'b1;
-  for (genvar i = 0; i < 4; i++) begin : gen_sio
+  for (genvar i = 0; i < 3; i++) begin : gen_sio
     assign JA_SIO[i] = (pmod && gpio_oe[11 + i]) ? gpio_out[11 + i] : 1'bz;
   end
+  assign JA_SIO[3] = (pmod && gpio_oe[14])   ? gpio_out[14]
+                   : (spi_ext && gpio_oe[3]) ? gpio_out[3] : 1'bz;
 
   // Accelerometer
   assign ACL_CSN  = ~acl_sel;

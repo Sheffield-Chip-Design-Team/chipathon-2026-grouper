@@ -14,6 +14,9 @@ gdb           boots first_light, then a scripted GDB session through
               resume and detach, then check over JTAG that the hart runs with
               no breakpoint left in RAM, and that it still echoes the UART. Skipped if
               openocd or riscv-none-elf-gdb (GDB) is not on PATH.
+jtag_load     starts first_light with JTAG alone: the bank switch written
+              through the system bus, the image loaded the same way, then the
+              bank switch cleared to get the bootloader back.
 """
 import os
 import shutil
@@ -101,6 +104,64 @@ async def first_light(dut):
     await uart_tx(dut, b"Gr!")
     assert await expect(out, 3, "echo") == b"Gr!"
     dut._log.info("first_light: UART echo")
+
+
+@cocotb.test()
+async def jtag_load(dut):
+    """Load and start a program with JTAG alone, as sw/bringup/trace32/load_ram.cmm does.
+
+    From the ROM bootloader, with nothing sent on the UART: halt the hart, put
+    "j ." at RAM word 0, write the bank switch register through the system bus,
+    halt the hart again (now spinning at 0 in RAM), write first_light there and
+    resume. Then write 0 to the bank switch: the ROM comes back at 0 and the
+    bootloader greets again, with no rst_n pulse.
+    """
+    program = Path(os.environ.get("FIRST_LIGHT_BIN", "first_light.bin")).read_bytes()
+    program += b"\0" * (-len(program) % 4)
+    words = [int.from_bytes(program[i:i + 4], "little") for i in range(0, len(program), 4)]
+    for sig in (dut.jtag_tck, dut.jtag_tms, dut.jtag_tdi, dut.gpio_in):
+        sig.value = 0
+    dut.uart_rx.value = 1
+    dut.async_rst_n.value = 0
+    cocotb.start_soon(Clock(dut.clk, CLK_NS, unit="ns").start())
+    await ClockCycles(dut.clk, 5)
+    jtag = Jtag(dut)
+    for _ in range(4):
+        await jtag.clock(1)
+    out = []
+    cocotb.start_soon(uart_listen(dut, out))
+    dut.async_rst_n.value = 1
+    assert await expect(out, 3, "banner") == b"hi\n"
+
+    bank_switch = 0x7FFF_FFFC
+    await jtag.open_dm()
+    await jtag.halt()
+    assert await jtag.sba_read(bank_switch) & 1 == 0, "bank switch set out of reset"
+    assert await jtag.sba_read(0) == 0x40001197, "ROM word 0"
+    await jtag.sba_write(RAM, 0x0000006F)                 # j .
+    await jtag.sba_write(bank_switch, 1)
+    await ClockCycles(dut.clk, 32)                        # the CPU reset
+    assert await jtag.sba_read(bank_switch) & 1 == 1, "bank switch did not take the system-bus write"
+    assert await jtag.sba_read(0) == 0x0000006F, "RAM is not at 0 after the switch"
+    await jtag.halt()
+    dpc = await jtag.read_csr(0x7B1)
+    assert dpc == 0, f"hart at {dpc:#x} after the bank switch, expected the spin at 0"
+    dut._log.info("jtag_load: banks switched over the system bus, hart spinning at 0 in RAM")
+
+    for i, word in enumerate(words):
+        await jtag.sba_write(4 * i, word)
+    for i, word in enumerate(words):
+        got = await jtag.sba_read(4 * i)
+        assert got == word, f"word {i}: wrote {word:#x}, read {got:#x}"
+    assert not out, f"UART output before the program ran: {bytes(out)!r}"
+    await jtag.resume()
+    assert await expect(out, 4, "first_light banner") == b"UP\r\n"
+    dut._log.info("jtag_load: first_light loaded and started over JTAG")
+
+    await jtag.sba_write(bank_switch, 0)
+    assert await expect(out, 3, "bootloader greeting after switching back") == b"hi\n"
+    assert await jtag.sba_read(0) == 0x40001197, "ROM is not back at 0"
+    dut._log.info("jtag_load: bank switch cleared over JTAG, bootloader is back")
 
 
 def guide_snippet(heading="### 4. ROM and RAM through the bootloader"):

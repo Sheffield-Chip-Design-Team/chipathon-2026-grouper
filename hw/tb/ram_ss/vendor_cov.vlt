@@ -1,0 +1,5 @@
+`verilator_config
+// The SRAM macro's behavioural model is vendor code (ip/gf180mcu_ocd_ip_sram).
+// Its only uncovered points are the X-on-address error branch, which a
+// 2-state simulation cannot reach; keep it out of ram_ss's coverage figure.
+coverage_off -file "*gf180mcu_ocd_sram_1024x8m8wm1_rtl_model.v"

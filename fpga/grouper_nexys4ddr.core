@@ -20,11 +20,24 @@ parameters:
     paramtype: vlogdefine
     description: RISC-V debug through the FPGA's own TAP (hw/rtl/cpu_ss.sv).
     default: true
+  FPGA_JTAG_PMOD:
+    datatype: bool
+    paramtype: vlogdefine
+    description: The SoC's jtag_* pins on header JB, 10 MHz (rtl/grouper_nexys4ddr_top.sv).
+    default: true
   ROM_INIT_CONST:
     datatype: bool
     paramtype: vlogdefine
-    description: Build the boot ROM from fpga/boot/boot.vmem (the 40 MHz bootloader).
+    description: Build the boot ROM from boot.vmem - fileset rom_40m or rom_chip.
     default: true
+
+scripts:
+  build_smoke:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-..}/sw/hazard3/build.sh"']
+  build_first_light:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-..}/sw/bringup/build.sh ."']
+  build_fw_ram:
+    cmd: [bash, -c, '"exec $${FUSESOC_REPO_ROOT:-..}/sw/scripts/build_fw.sh --link ram --baud 19231"']
 
 filesets:
   soc:
@@ -89,10 +102,18 @@ filesets:
       - ../hw/rtl/grouper_soc_top.sv:                        {file_type: systemVerilogSource}
       - ../hw/pd/wrappers/gf180mcu_ocd_sram_1024x8m8wm1_wrapper.sv: {file_type: systemVerilogSource}
 
-  board:
+  # One of these two: rom_ss.sv includes boot.vmem and boot.meta.vh.
+  rom_40m:                              # the bootloader rebuilt for 40 MHz
     files:
       - boot/boot.vmem:                 {file_type: systemVerilogSource, is_include_file: true}
       - boot/boot.meta.vh:              {file_type: systemVerilogSource, is_include_file: true}
+  rom_chip:                             # the image in the layout (sw/scripts/check_mask_rom.sh)
+    files:
+      - ../sw/boot/boot.vmem:           {file_type: systemVerilogSource, is_include_file: true}
+      - ../sw/boot/boot.meta.vh:        {file_type: systemVerilogSource, is_include_file: true}
+
+  board:
+    files:
       - rtl/sram1024x8_ramb18.v:        {file_type: verilogSource}
       - rtl/spi_7seg.sv:                {file_type: systemVerilogSource}
       - rtl/uart_autoboot.sv:           {file_type: systemVerilogSource}
@@ -104,6 +125,18 @@ filesets:
       - constr/nexys4ddr_timing.xdc:    {file_type: xdc}
       - scripts/write_mmi.tcl:          {file_type: user}
       - scripts/vivado_hooks.tcl:       {file_type: tclSource}
+
+  vivado_trace32:
+    files:
+      - constr/nexys4ddr_pins.xdc:            {file_type: xdc}
+      - constr/nexys4ddr_trace32_pins.xdc:    {file_type: xdc}
+      - constr/nexys4ddr_trace32_timing.xdc:  {file_type: xdc}
+      - scripts/write_mmi.tcl:                {file_type: user}
+      - scripts/vivado_hooks.tcl:             {file_type: tclSource}
+
+  tb_trace32:
+    files:
+      - sim/trace32_tb.sv:              {file_type: systemVerilogSource}
 
   sim:
     files:
@@ -118,7 +151,7 @@ targets:
   default: &nexys4ddr
     description: Vivado project and bitstream for the Nexys 4 DDR / A7-100T.
     default_tool: vivado
-    filesets: [soc, board, vivado]
+    filesets: [soc, rom_40m, board, vivado]
     parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
     toplevel: grouper_nexys4ddr_top
     tools:
@@ -129,11 +162,60 @@ targets:
   nexys4ddr:
     <<: *nexys4ddr
 
+  # A stand-in for the die: 10 MHz, the layout's ROM, the SoC's own JTAG on header
+  # JB. For trying the TRACE32 scripts and the bench tools (fpga/TRACE32.md).
+  trace32:
+    description: Vivado project and bitstream with the chip's JTAG pins on Pmod JB, at 10 MHz.
+    default_tool: vivado
+    filesets: [soc, rom_chip, board, vivado_trace32]
+    parameters: [FPGA, FPGA_JTAG_PMOD, ROM_INIT_CONST]
+    toplevel: grouper_nexys4ddr_top
+    tools:
+      vivado:
+        part: xc7a100tcsg324-1
+        pgm: vivado
+
+  trace32_lint:
+    description: Verilator lint of the trace32 build.
+    default_tool: verilator
+    filesets: [soc, rom_chip, board, sim]
+    parameters: [FPGA, FPGA_JTAG_PMOD, ROM_INIT_CONST]
+    toplevel: grouper_nexys4ddr_top
+    tools:
+      verilator:
+        mode: lint-only
+        verilator_options: [--sv, -Wno-fatal, -Wno-TIMESCALEMOD, -Wno-MULTITOP]
+
+  # The chip's own bench tests (hw/tb/top/test_bringup.py), unchanged, through
+  # the board top and header JB. Set HZ_BIT_NS=52000: the ROM runs at 19231 baud.
+  trace32_sim: &trace32_sim
+    description: hw/tb/top/test_bringup.py and fpga/sim/test_trace32_jtag.py on the trace32 build.
+    filesets: [soc, rom_chip, board, sim, tb_trace32]
+    parameters: [FPGA, FPGA_JTAG_PMOD, ROM_INIT_CONST]
+    toplevel: trace32_tb
+    hooks:
+      pre_build: [build_smoke, build_first_light]
+    flow: sim
+    flow_options:
+      tool: verilator
+      cocotb_module: hw.tb.top.test_bringup,fpga.sim.test_trace32_jtag
+      verilator_options: [-Wno-TIMESCALEMOD, -Wno-fatal, --sv, --public-flat-rw, --timing]
+
+  trace32_fw:
+    <<: *trace32_sim
+    description: fpga/sim/test_trace32_fw.py - one sw/tests firmware (FW_TEST) on fixture A or B.
+    hooks:
+      pre_build: [build_fw_ram]
+    flow_options:
+      tool: verilator
+      cocotb_module: fpga.sim.test_trace32_fw
+      verilator_options: [-Wno-TIMESCALEMOD, -Wno-fatal, --sv, --public-flat-rw, --timing]
+
   # Cluster checks with behavioural stand-ins for the Xilinx primitives.
   lint:
     description: Verilator lint of the board top with fpga/sim/xilinx_stubs.v.
     default_tool: verilator
-    filesets: [soc, board, sim]
+    filesets: [soc, rom_40m, board, sim]
     parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
     toplevel: grouper_nexys4ddr_top
     tools:
@@ -143,7 +225,7 @@ targets:
 
   sim:
     description: cocotb test of the board top (fpga/sim/test_nexys4ddr.py). Needs the repo root on PYTHONPATH.
-    filesets: [soc, board, sim, tb]
+    filesets: [soc, rom_40m, board, sim, tb]
     parameters: [FPGA, FPGA_BSCAN_DTM, ROM_INIT_CONST]
     toplevel: nexys4ddr_tb
     flow: sim

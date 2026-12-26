@@ -20,7 +20,7 @@ W=${2:-$R/build/lec}; mkdir -p "$W"; W=$(cd "$W" && pwd)
 YOSYS=${YOSYS:-yosys}
 SLANG_PLUGIN=${SLANG_PLUGIN:-$HOME/Documents/EDAs/tools/yosys-slang/build/slang.so}
 YOSYS_ABC=${YOSYS_ABC:-$(command -v yosys-abc || true)}
-PDK_ROOT=${PDK_ROOT:-$R/gf180mcu}
+REPO=$R; . "$R/hw/pd/pdk.sh" || exit 1   # open_pdks gf180mcuD 354ca965
 LIB=${LIB:-$PDK_ROOT/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib}
 SYN_DIR=${SYN_DIR:-$R/librelane/classic/runs/eqsyn_syn/06-yosys-synthesis}
 MANUAL_PAIRS=${MANUAL_PAIRS:-$D/manual_pairs_ace_hz.txt}
@@ -93,15 +93,22 @@ cat pairs.txt "$MANUAL_PAIRS" > pairs_all.txt
 # a leftover reference flop with reset 0 may be one synthesis proved constant:
 # tie it to 0 only after proving D=0 whenever Q=0
 EXTRA_PAIRS=pairs_all.txt SIG_MODE=1 cut_rtl > /dev/null
-CONST0=
-while IFS=$'\t' read -r tag inst; do
+# Joint induction: a flop is tied off once D=0 is proved with its own Q and every flop already
+# proved constant held at 0 (all reset to 0), repeated until no new flop is proved.
+CONST0=; ASSUME=
+for pass in 1 2 3 4; do
+ new=0
+ while IFS=$'\t' read -r tag inst; do
   case $tag in xr*) ;; *) continue;; esac
+  case ",$CONST0," in *",$inst,"*) continue;; esac
   grep -qE "dffrnq_[0-9]+ $inst \(" ref_rtl.v || continue
-  if "$YOSYS" -p "read_liberty -ignore_miss_func $LIB; read_verilog -sv ref_cut.v; hierarchy -top $TOP; flatten; opt_clean; techmap; opt -fast; sat -set ${tag}_Q 0 -prove ${tag}_D 0 -verify" 2>&1 | grep -q 'no model found: SUCCESS!'; then
+  if "$YOSYS" -p "read_liberty -ignore_miss_func $LIB; read_verilog -sv ref_cut.v; hierarchy -top $TOP; flatten; opt_clean; techmap; opt -fast; sat $ASSUME -set ${tag}_Q 0 -prove ${tag}_D 0 -verify" 2>&1 | grep -q 'no model found: SUCCESS!'; then
     echo "  $inst: resets to 0 and D=0 whenever Q=0 -> constant 0 (proved), tied off"
-    CONST0=$CONST0,$inst
+    CONST0=$CONST0,$inst; ASSUME="$ASSUME -set ${tag}_Q 0"; new=1
   fi
-done < unpaired.txt
+ done < unpaired.txt
+ [ $new = 1 ] || break
+done
 
 CONST0=$CONST0 EXTRA_PAIRS=pairs_all.txt cut_rtl | grep -vE 'by register' | tee pairing.txt
 both ref_cut ref impl_cut impl

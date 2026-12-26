@@ -1,0 +1,59 @@
+; Load a RAM-linked image over JTAG and stop at its first instruction.
+;
+;   DO grouper.cmm
+;   DO load_ram.cmm <path>/firmware.elf
+;   Go
+;
+; The image is one that sw/scripts/build_fw.sh --link ram built (or
+; run_bench.py's copy, build/bench/<die>_<time>/<test>.elf): linked at 0.
+; NOT YET RUN ON HARDWARE: see the note in grouper.cmm.
+;
+; From the ROM bootloader (after rst_n) this switches the banks itself, the
+; way the bootloader's 'B' command does, so the UART is not needed:
+;   1. stop the hart in the ROM;
+;   2. put "j ." at RAM word 0 (RAM is at 0x40000000 until the switch);
+;   3. write 1 to the bank switch register through the system bus. cpu_ss swaps
+;      ROM and RAM and resets the CPU, which then spins at 0 in RAM;
+;   4. connect again, because the CPU was reset behind the debugger's back,
+;      stop it and load the ELF at its linked addresses.
+; The same sequence runs on the RTL, driven DMI access by DMI access rather
+; than by TRACE32, in hw/tb/top/test_bringup.py (jtag_load).
+; If RAM is already at 0 (a program is running), steps 2 and 3 are skipped and
+; the peripherals keep whatever the last program left: start from rst_n for a
+; test that checks reset values (gpio_regs). To get the bootloader back without
+; rst_n:  Data.Set SB:0x7ffffffc %Long 0x0
+
+LOCAL &elf
+ENTRY &elf
+IF "&elf"==""
+(
+  PRINT %ERROR "usage: DO load_ram.cmm <file.elf>"
+  ENDDO
+)
+
+IF STATE.RUN()
+  Break
+WAIT !STATE.RUN() 2.s
+
+; The bank switch register reads back: bit 0 is 0 while the ROM is at 0.
+IF (Data.Long(SB:0x7ffffffc)&0x1)==0x0
+(
+  PRINT "ROM at 0: switching the banks"
+  Data.Set SB:0x40000000 %Long 0x0000006f
+  Data.Set SB:0x7ffffffc %Long 0x1
+  WAIT 100.ms
+  SYStem.Mode Down
+  SYStem.Mode Attach
+  Break
+  WAIT !STATE.RUN() 2.s
+)
+ELSE
+(
+  PRINT "RAM already at 0: loading over the running image, peripherals not reset"
+)
+
+Data.LOAD.Elf "&elf" /Verify
+Register.Set PC 0x0
+PRINT "loaded &elf; pc = 0x" %Hex Register(PC) ". Go to run it."
+
+ENDDO

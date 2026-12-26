@@ -10,12 +10,12 @@
 /* verilator lint_off UNUSEDPARAM */
 /* verilator lint_off MULTIDRIVEN */
 
-// 100 MHz in, CLKOUT0 = 40 MHz whatever the parameters say (the build's rate):
-// 25 ns is five half-periods of CLKIN1, two high and three low. LOCKED after 32 edges.
+// 100 MHz in. CLKOUT0's period is a whole number of CLKIN1 half-periods: 5 at
+// 40 MHz (two high, three low), 20 at 10 MHz. LOCKED after 32 edges.
 module MMCME2_BASE #(
   parameter real    CLKIN1_PERIOD    = 10.0,
   parameter real    CLKFBOUT_MULT_F  = 10.0,
-  parameter real    CLKOUT0_DIVIDE_F = 20.0,
+  parameter real    CLKOUT0_DIVIDE_F = 25.0,
   parameter integer DIVCLK_DIVIDE    = 1
 ) (
   input  wire CLKIN1, CLKFBIN, RST, PWRDWN,
@@ -26,10 +26,11 @@ module MMCME2_BASE #(
 );
   reg [5:0] n = 6'd0;
   initial CLKOUT0 = 1'b0;
-  reg [2:0] phase = 3'd0;
+  localparam integer HALVES = $rtoi(2.0 * CLKOUT0_DIVIDE_F * DIVCLK_DIVIDE / CLKFBOUT_MULT_F);
+  integer phase = 0;
   always @(CLKIN1) begin
-    phase   = phase == 3'd4 ? 3'd0 : phase + 3'd1;
-    CLKOUT0 = phase < 3'd2;
+    phase   = phase == HALVES - 1 ? 0 : phase + 1;
+    CLKOUT0 = phase < HALVES / 2;
   end
   always @(posedge CLKIN1) if (!n[5]) n <= n + 6'd1;
   assign LOCKED   = n[5];

@@ -94,19 +94,21 @@ jobs:
           - {suite: gpio_regs, fw: gpio_regs, flop_init: random}
           - {suite: gpio_echo, fw: gpio_echo, flop_init: random}
           - {suite: spi_m, fw: spi_m, flop_init: random}
-          # The QSPI controller and window (this netlist's main change), the
-          # UART interrupt, the ROM bounds and the bank switch under a store.
-          # Each image loads over the ROM's 19200-baud UART, hours of wall
-          # clock apiece, so one image per job. Every sw/tests image passes at
-          # gate level on this netlist with the JTAG loader from work/lec-check
-          # (reports/ace_hz_qspi3_17_12_2026/); that loader cuts a load to
-          # minutes and would let this matrix cover all of them.
+          # The QSPI controller and window, the UART interrupt, the ROM bounds
+          # and the bank switch under a store. The image goes in over JTAG
+          # (test_chip_core_gl_fw.py, GL_FW_LOAD=jtag by default), one image
+          # per job.
           - {suite: qspi, fw: qspi, flop_init: random}
           - {suite: qspi_mem, fw: qspi_mem, flop_init: random}
           - {suite: qspi_xip, fw: qspi_xip, flop_init: random}
           - {suite: uart_irq, fw: uart_irq, flop_init: random}
           - {suite: rom_oob, fw: rom_oob, flop_init: random}
           - {suite: reset_inflight, fw: reset_inflight, flop_init: random}
+          # The seven interrupt sources and the SPI slave, which the netlist
+          # since ace_hz_irqspis adds. bus_fault and gpio_sync are not here:
+          # they look up RTL signals the netlist does not have.
+          - {suite: irq_sources, fw: irq_sources, flop_init: random}
+          - {suite: spi_s_loop, fw: spi_s_loop, flop_init: random}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     container:
