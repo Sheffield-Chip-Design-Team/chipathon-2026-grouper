@@ -24,3 +24,8 @@ set_false_path -to   [get_ports {LED[*] LED16_* LED17_* CA CB CC CD CE CF CG DP 
 set_max_delay -datapath_only -from $soc_clk -to [get_ports {JA_SCK JA_SIO[*] JA_CS_ROM JA_CS_RAM_A}] 30.000
 set_max_delay -datapath_only -from [get_ports {JA_SIO[*]}] -to $soc_clk 30.000
 set_false_path -to [get_ports JA_CS_RAM_B]
+
+# SPI master on JC: SCK is SoC clock / 4, so half a period is 200 ns.
+set_max_delay -datapath_only -from $soc_clk -to [get_ports {JC_SCK JC_SIO[0] JC_CS_RAM_A}] 30.000
+set_max_delay -datapath_only -from [get_ports {JC_SIO[1]}] -to $soc_clk 30.000
+set_false_path -to [get_ports {JC_CS_ROM JC_CS_RAM_B}]

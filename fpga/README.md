@@ -53,7 +53,9 @@ Set SW13 before pressing CPU_RESET.
 - **SW12 up** connects the SPI master (pads 4–7) to the SPI slave (pads 0–3) inside the FPGA, for the `spi_s_loop` test.
   The accelerometer and microphone are off while it is up. The slave's attention output (pad 15) shows on LD15.
 - **SW11 up**, with SW13 up and SW12 down, brings the SPI slave out on header JA for an external host
-  ([TRACE32.md](TRACE32.md#the-bench-tools)). Take the QSPI Pmod out first.
+  ([TRACE32.md](TRACE32.md#spi-slave-with-a-raspberry-pi)). Take the QSPI Pmod out first.
+- **SW10 up**, with SW12 down, in the `trace32` build only: the SPI master (pads 4–7) leaves the accelerometer and reaches
+  the QSPI Pmod's PSRAM in header **JC** ([TRACE32.md](TRACE32.md#the-qspi-pmod)).
 - **SW15** auto-boots a preloaded RAM image (see below).
 - **SW14** sets the microphone's L/R select. Try the other position if the level
   meter stays flat.

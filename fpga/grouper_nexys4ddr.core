@@ -203,7 +203,7 @@ targets:
 
   trace32_fw:
     <<: *trace32_sim
-    description: fpga/sim/test_trace32_fw.py - one sw/tests firmware (FW_TEST) on fixture A or B.
+    description: fpga/sim/test_trace32_fw.py - one sw/tests firmware (FW_TEST) on fixture A, B or C.
     hooks:
       pre_build: [build_fw_ram]
     flow_options:

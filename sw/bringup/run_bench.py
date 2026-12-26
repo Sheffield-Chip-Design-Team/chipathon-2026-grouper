@@ -30,6 +30,15 @@ Suites name the board fixture they need (docs/guide/bring-up-plan.md):
     loop    1 kOhm links 4-0, 5-1, 6-2, 3-7, 15-16, pull-ups on those nets
     pmod    the QSPI PMOD on pads 8-14; erases one flash sector
 Name the fitted fixture with --fixture; a test that does not belong on it is refused.
+
+Soak. --hours 8 repeats the tests until the time is up and carries on past a
+failure. It needs --reset rts or dtr. Every result is a row in summary.csv; the
+transcript is kept for the first pass and for anything that did not pass.
+
+By hand. --hand NAME loads one program and leaves it running, with a console:
+type a line to send it, an empty line to leave. The chip keeps running after.
+    power_modes   steady loads for current readings (BU-812): i a m r w, x ends
+    spi_s_host    the SPI slave for an external host (BU-837)
 """
 
 import argparse
@@ -39,6 +48,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import zlib
 from pathlib import Path
@@ -63,7 +73,7 @@ def _frame_error(bench):
 
 
 def _raise_gpio17(bench):
-    bench.operator("pull gpio_17 high through 1 kOhm to VDD, then press Enter")
+    bench.operator("press and hold the gpio_17 button (BTNL on the Nexys), then press Enter")
 
 
 HOST = {
@@ -88,9 +98,11 @@ NO_CHECKS = {"hello_world", "uart_echo", "power_modes"}
 # The board fixture each suite is safe on. gpio_regs drives pads 8-15, so with
 # the PMOD fitted it would select both memories and fight them on the data lines.
 FIXTURE = {"core": "A", "loop": "B", "spim": "C", "qspi": "D", "pmod": "D"}
+# Loaded with --hand: a person or another host does the test.
+HAND = {"power_modes": "A", "spi_s_host": "A"}
 # Not run here: gpio_echo (needs a pattern generator on pads 0-7), gpio_sync
-# (the testbench times pad edges against the clock) and qspi_dbg (a scripted
-# JTAG session runs alongside the firmware).
+# (the testbench times pad edges against the clock) and qspi_dbg (it gives a
+# scripted JTAG session 200 ms; BU-710 does the same check by hand).
 
 
 class Bench:
@@ -176,8 +188,16 @@ def build(name, out_dir):
     return image
 
 
-def run_one(bench, name, image, timeout):
-    """Load and run one image. Returns (verdict, detail)."""
+def find_image(args, name, out):
+    """The image to load: prebuilt, already built in this run, or built now."""
+    if args.images:
+        return Path(args.images) / f"{name}.bin"
+    image = out / f"{name}.bin"
+    return image if image.exists() else build(name, out)
+
+
+def start(bench, image):
+    """Reset, load and boot one image. Returns why it failed, or None."""
     words = bootloader.image_words(str(image))
     bootloader.check_image(words, bootloader.RAM_BASE)
     bench.seen = ""
@@ -187,13 +207,43 @@ def run_one(bench, name, image, timeout):
         load_fw.wait_for_greeting(bench.link, 5.0)
         load_fw.load(bench.link, words, bootloader.RAM_BASE, verify=True, quiet=True, dump=False)
     except SystemExit as exc:                          # load_fw reports through SystemExit
-        return "LOAD_FAIL", f"greeting or read-back failed ({exc}); see the console output"
+        return f"greeting or read-back failed ({exc}); see the console output"
     finally:
         bench.link.timeout = 0.2
     bench.link.reset_input_buffer()
     bench.link.write(bootloader.frame_boot())
     bench.link.flush()
+    return None
 
+
+def console(bench):
+    """Show what the chip prints and send what the operator types."""
+    done = threading.Event()
+
+    def show():
+        while not done.is_set():
+            text = bench.link.read(64).decode("ascii", errors="replace")
+            bench.log.write(text)
+            print(text, end="", flush=True)
+
+    reader = threading.Thread(target=show, daemon=True)
+    reader.start()
+    try:
+        while line := input().strip():
+            bench.link.write(line.encode())
+            bench.link.flush()
+    except (KeyboardInterrupt, EOFError):
+        pass
+    finally:
+        done.set()
+        reader.join(2)
+
+
+def run_one(bench, name, image, timeout):
+    """Load and run one image. Returns (verdict, detail)."""
+    problem = start(bench, image)
+    if problem:
+        return "LOAD_FAIL", problem
     detail, crc_bad = "", False
     try:
         for wait, action in HOST.get(name, []):
@@ -224,6 +274,8 @@ def fixture_problem(names, fixture):
         return "say which fixture is on the board with --fixture (docs/guide/bring-up-plan.md, Board fixtures)"
     for name in names:
         needs = {FIXTURE[suite] for suite, tests in SUITES.items() if name in tests}
+        if name in HAND:
+            return f"{name} has no verdict of its own: load it with --hand {name}"
         if not needs:
             return f"{name}: not a bench test"
         if fixture not in needs:
@@ -248,19 +300,32 @@ def main(argv=None):
     parser.add_argument("--log-dir", default=str(REPO / "build" / "bench"))
     parser.add_argument("--images", help="directory of prebuilt <test>.bin files; skips the build")
     parser.add_argument("--timeout", type=float, default=30.0, help="seconds per wait (default 30)")
+    parser.add_argument("--hours", type=float, default=0, help="repeat the tests for this long (BU-854)")
+    parser.add_argument("--hand", choices=sorted(HAND), help="load one program, leave it running, open a console")
     parser.add_argument("--list", action="store_true", help="show the suites and exit")
     args = parser.parse_args(argv)
 
     if args.list:
         for suite, names in SUITES.items():
             print(f"{suite:5s} {' '.join(names)}")
+        print(f"hand  {' '.join(HAND)}")
         return 0
-    names = args.tests.split(",") if args.tests else SUITES.get(args.suite)
+    if args.hand and (args.suite or args.tests or args.hours):
+        parser.error("--hand runs alone, without --suite, --tests or --hours")
+    if args.hand and args.fixture != HAND[args.hand]:
+        parser.error(f"{args.hand} needs --fixture {HAND[args.hand]}: power off before changing it")
+    names = [args.hand] if args.hand else args.tests.split(",") if args.tests else SUITES.get(args.suite)
     if not names or not args.port:
-        parser.error("give --port and one of --suite or --tests")
-    problem = fixture_problem(names, args.fixture)
+        parser.error("give --port and one of --suite, --tests or --hand")
+    problem = None if args.hand else fixture_problem(names, args.fixture)
     if problem:
         parser.error(problem)
+    if not 0 <= args.hours <= 72:
+        parser.error("--hours must be between 0 and 72")
+    if args.hours and args.reset not in ("rts", "dtr"):
+        parser.error("--hours needs --reset rts or dtr: nobody presses a button all night")
+    if args.hours and "irq_sources" in names:
+        parser.error("irq_sources needs a person at the button: leave it out of --hours")
     if args.reset == "none" and len(names) > 1:
         parser.error("--reset none can run one test: the next one needs the bootloader back")
 
@@ -271,35 +336,54 @@ def main(argv=None):
     link = load_fw.open_port(args.port, baud, 0.2)
     print(f"die {args.die}: clk {args.clk_hz / 1e6:g} MHz, {baud} baud on {args.port}; logs in {out}")
 
-    rows = []
+    if args.hand:
+        with open(out / f"{args.hand}.log", "w") as log:
+            bench = Bench(link, args.clk_hz, args.reset, log)
+            problem = start(bench, find_image(args, args.hand, out))
+            if problem:
+                print(problem)
+                return 1
+            print(f"{args.hand} is running. Type a line to send it; an empty line leaves it running and exits.")
+            console(bench)
+        return 0
+
+    rows, passes, until = [], 0, time.monotonic() + args.hours * 3600
     # Each row is written as its test ends, so a stopped run keeps what it has.
     with open(out / "summary.csv", "w", newline="") as summary:
         writer = csv.writer(summary)
-        writer.writerow(["die", "test", "verdict", "detail", "clk_hz", "baud", "seconds", "note"])
+        writer.writerow(["die", "test", "verdict", "detail", "clk_hz", "baud", "seconds", "note", "pass", "ended"])
         summary.flush()
-        for name in names:
-            started = time.monotonic()
-            stopped = False
-            with open(out / f"{name}.log", "w") as log:
-                try:
-                    image = Path(args.images) / f"{name}.bin" if args.images else build(name, out)
-                    verdict, detail = run_one(Bench(link, args.clk_hz, args.reset, log), name, image,
-                                              args.timeout)
-                except (KeyboardInterrupt, EOFError):
-                    verdict, detail, stopped = "INTERRUPTED", "stopped by the operator", True
-                except Exception as exc:                 # one bad test must not lose the rest
-                    verdict, detail = "ERROR", (str(exc).strip().splitlines() or [type(exc).__name__])[-1]
-            rows.append([args.die, name, verdict, detail, f"{args.clk_hz:.0f}", baud,
-                         f"{time.monotonic() - started:.1f}", args.note])
-            writer.writerow(rows[-1])
-            summary.flush()
-            print(f"  {name:18s} {verdict:11s} {detail}", flush=True)
-            if stopped:
-                print(f"stopped; not run: {', '.join(names[len(rows):]) or 'none'}")
-                return 130
+        while not passes or time.monotonic() < until:
+            passes += 1
+            for name in names:
+                started, stopped = time.monotonic(), False
+                path = out / (f"{name}.log" if passes == 1 else f"{name}_pass{passes}.log")
+                with open(path, "w") as log:
+                    try:
+                        verdict, detail = run_one(Bench(link, args.clk_hz, args.reset, log), name,
+                                                  find_image(args, name, out), args.timeout)
+                    except (KeyboardInterrupt, EOFError):
+                        verdict, detail, stopped = "INTERRUPTED", "stopped by the operator", True
+                    except Exception as exc:             # one bad test must not lose the rest
+                        verdict, detail = "ERROR", (str(exc).strip().splitlines() or [type(exc).__name__])[-1]
+                if passes > 1 and verdict == "PASS":
+                    path.unlink()                        # this run's own transcript; the row stays
+                rows.append([args.die, name, verdict, detail, f"{args.clk_hz:.0f}", baud,
+                             f"{time.monotonic() - started:.1f}", args.note, passes,
+                             datetime.datetime.now().isoformat(timespec="seconds")])
+                writer.writerow(rows[-1])
+                summary.flush()
+                if passes == 1 or verdict != "PASS":
+                    print(f"  {name:18s} {verdict:11s} {detail}", flush=True)
+                if stopped:
+                    left = names[names.index(name) + 1:]
+                    print(f"stopped in pass {passes}; not run: {', '.join(left) or 'none'}")
+                    return 130
+            if args.hours:
+                print(f"pass {passes}: {sum(r[2] != 'PASS' for r in rows)} not passed so far", flush=True)
 
     bad = [r[1] for r in rows if r[2] != "PASS"]
-    print(f"{len(rows) - len(bad)}/{len(rows)} passed" + (f"; not passed: {', '.join(bad)}" if bad else ""))
+    print(f"{len(rows) - len(bad)}/{len(rows)} passed" + (f"; not passed: {', '.join(dict.fromkeys(bad))}" if bad else ""))
     return 1 if bad else 0
 
 

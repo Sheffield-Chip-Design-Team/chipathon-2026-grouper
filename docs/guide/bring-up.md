@@ -55,8 +55,8 @@ These follow from the layout and the pad tie-offs in `hw/pd/grouper_soc_chip_cor
   and every GPIO. Drive an LED through a transistor, or at 2 mA or less. Keep traces to the PSRAM short: the
   QSPI clock and data pads were timed with up to 20 pF on each.
 - **Decoupling.** The core's supply enters the macro through six VDD and six VSS fingers on its west edge. The
-  power analysis assumes an ideal supply at those fingers (no package inductance): place 100 nF plus 1 µF at
-  the package's core-supply pins. With every register toggling, the dynamic model peaks at about 0.6 A for
+  power analysis assumes an ideal supply at those fingers (no package inductance): place 100 nF plus 10 µF at
+  the package's core-supply pins, on the chip's side of any sense resistor or meter. With every register toggling, the dynamic model peaks at about 0.6 A for
   under 10 ns each clock edge (`reports/ace_hz_em_signoff7_19_12_2026/NOTES.md`, dynamic IR).
 - **GPIO slew.** `GPIO_SL` (offset `0x28`) selects the slow edge per pad. Leave it at 0 (fast) for the QSPI and
   SPI master pads; the QSPI timing assumed the slow edge only as a worst case.

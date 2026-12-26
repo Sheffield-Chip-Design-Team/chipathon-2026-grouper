@@ -72,15 +72,18 @@ MIPI20T (and MIPI10) pins, from Lauterbach's pinout for the MIPI20T-HS whisker:
 | 3, 5, 9 and the other odd pins | GND | `VSS` |
 | 7 | key (GND) | — |
 
-- The pads already have the pulls Lauterbach asks for: `jtag_tck` down, `jtag_tms` and `jtag_tdi` up. Add nothing.
+- The pads already have the pulls Lauterbach asks for: `jtag_tck` down, `jtag_tms` and `jtag_tdi` up. They are
+  behind the test board's input buffers, though, so the board needs the same pulls (100 kΩ) at the buffers' inputs: with no
+  probe plugged in, a floating TCK would clock the debug module.
 - `jtag_tdo` is a 4 mA output. Keep the cable short and put the header close to the package.
 - There is no TRST pin on the chip or on this connector.
 - **Plug the probe in and take it out with the board's power off**, and start TRACE32 before switching the board on.
+  Leave it at `SYStem.Down` until `rst_n` is released.
   The four signals go through the board's [input buffers](bring-up-plan.md#test-board), so that the probe cannot feed an
   unpowered chip.
 - **RESET- is worth wiring**, to the reset supervisor's manual-reset input beside the push button. With it, `DO grouper.cmm SRST` puts the chip back in the bootloader from the
   debugger, which every test that checks reset values needs. `rst_n` also resets the TAP, so `SYStem.Up`
-  with `ResetMode SRST` cannot stop this chip: its halt request is lost. The script pulses the pin and connects again. Without the wire, press the button and attach again.
+  with `ResetMode SRST` cannot stop this chip: its halt request is lost. The script pulses the pin, waits a second for the reset supervisor and connects again. Without the wire, press the button and attach again.
 
 ## Scripts
 

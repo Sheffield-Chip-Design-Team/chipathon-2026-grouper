@@ -84,7 +84,15 @@ module grouper_nexys4ddr_top (
   input  wire        JB_TDI,         // JB2,  pull-up
   output wire        JB_TDO,         // JB3
   input  wire        JB_RST_N,       // JB4,  pull-up
-  input  wire        JB_TCK          // JB10, pull-down
+  input  wire        JB_TCK,         // JB10, pull-down
+
+  // Pmod JC: a second place for the QSPI Pmod, on the SPI master (SW10 up).
+  // Same connector order as JA. SD2 and SD3 are never driven, only pulled up.
+  output wire        JC_CS_ROM,      // JC1,  never selected
+  inout  wire [3:0]  JC_SIO,         // JC2 MOSI, JC3 MISO, JC7, JC8
+  output wire        JC_SCK,         // JC4
+  output wire        JC_CS_RAM_A,    // JC9,  pad 4
+  output wire        JC_CS_RAM_B     // JC10, never selected
 `endif
 );
 
@@ -177,6 +185,21 @@ module grouper_nexys4ddr_top (
   // JA4 ATTN. No QSPI Pmod in JA then.
   wire spi_ext = SW[11] & ~pmod & ~spi_loop;   // static
 
+  // SW10 up, with SW12 down, moves the SPI master (pads 4-7) from the accelerometer
+  // to the QSPI Pmod's PSRAM A in header JC: fixture C, for test_spi_m.c.
+`ifdef FPGA_JTAG_PMOD
+  wire spi_mem  = SW[10] & ~spi_loop;   // static
+  wire spi_miso = JC_SIO[1];
+  assign JC_CS_ROM   = 1'b1;
+  assign JC_CS_RAM_A = ~(spi_mem & gpio_oe[4] & ~gpio_out[4]);   // high until firmware drives pad 4 low
+  assign JC_CS_RAM_B = 1'b1;
+  assign JC_SCK      = spi_mem & gpio_oe[5] & gpio_out[5];
+  assign JC_SIO      = {3'bzzz, (spi_mem && gpio_oe[6]) ? gpio_out[6] : 1'bz};
+`else
+  wire spi_mem  = 1'b0;
+  wire spi_miso = 1'b0;
+`endif
+
 `ifdef FPGA_JTAG_PMOD
   localparam bit BOARD_PARTS = 1'b0;    // display and microphone
 `else
@@ -184,13 +207,13 @@ module grouper_nexys4ddr_top (
 `endif
   assign disp_cs_n = pmod | ~BOARD_PARTS | pad[8];
   assign mic_sel   = ~pmod & BOARD_PARTS & ~spi_loop & pad[15];
-  assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel & ~spi_loop;
+  assign acl_sel   = ~pad[4] & disp_cs_n & ~mic_sel & ~spi_loop & ~spi_mem;
 
   assign board_in[2:0]   = spi_loop ? {pad[6], pad[5], pad[4]}               // MOSI, SCK, SS
                          : spi_ext  ? JA_SIO[2:0] : SW[2:0];
   assign board_in[3]     = spi_loop | SW[3];
   assign board_in[6:4]   = {3{spi_loop}};
-  assign board_in[7]     = spi_loop ? pad[3] : mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
+  assign board_in[7]     = spi_loop ? pad[3] : spi_mem ? spi_miso : mic_sel ? M_DATA : (acl_sel ? ACL_MISO : 1'b0);
   assign board_in[8]     = BOARD_PARTS;       // display CS pulled up
   assign board_in[10:9]  = 2'b0;
   assign board_in[14:11] = pmod ? JA_SIO : 4'b0;

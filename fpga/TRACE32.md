@@ -1,4 +1,4 @@
-# Trying TRACE32 and the bench tools on the Nexys 4 DDR
+# Trying TRACE32 and the bench tools on the Nexys A7-100T (Nexys 4 DDR)
 
 The `trace32` build stands in for the die: 10 MHz, the boot ROM image that is in the layout, and the SoC's own
 `jtag_*` pins and reset on Pmod header **JB**. The other build (`nexys4ddr`) reaches the debug module through the
@@ -50,7 +50,7 @@ Run the first pass one line at a time (`PSTEP`), with `AREA.view` open, and writ
 | T2 | `PSTEP first_contact.cmm` | One TAP, IR 5, IDCODE `0x00000067`; ROM `40001197 80018193 40002117 fe810113`; both RAM words read back; pc below `0x400`, sp `0x40001ff0`; misa `0x40801014`, mvendorid 0 |
 | T3 | Register window in T2 | What x16-x31 show. The core has x0-x15 only |
 | T4 | `DO grouper.cmm UP` | Stopped at 0, UART silent until `Go`, then `hi` |
-| T5 | `DO grouper.cmm SRST` | Stopped in the bootloader, no error. On a scope, JB4 goes low for 50 ms, then back to 3.3 V |
+| T5 | `DO grouper.cmm SRST` | Stopped in the bootloader, no error. On a scope, JB4 goes low for 50 ms, then back to 3.3 V. The script then waits 1 s, for the die's reset supervisor; this board has none |
 | T6 | `DO mem_test.cmm` | Both banks pass; `hi` still comes after CPU_RESET |
 | T7 | `DO load_ram.cmm <first_light.elf>`, `Go` | pc 0, then `UP` on the UART |
 | T8 | In T7: `Break.Set loop`, `Go`, `Step`, `Break.Delete`, `Go` | Stops at `loop`; LD0-LD15 then toggle and the UART echoes |
@@ -64,12 +64,31 @@ the `.cmm` line, and fix the script here before it goes near a die.
 ## The bench tools
 
 `run_bench.py`, `mem_check.py` and `load_fw.py` run as they will on the die (10 MHz, 19231 baud). Fixture A is SW13 up
-and SW0-SW3 down; for fixture B put SW12 up as well. `irq_sources` asks for pad 17: press BTNL. Do not run
-`sweep.py`: it drives a supply and a clock this board does not take.
+and SW0-SW3 down; for fixture B put SW12 up as well. `irq_sources` asks for pad 17: press BTNL.
+For fixtures C and D see [the QSPI PMOD](#the-qspi-pmod). Do not run
+`sweep.py`: it is for a supply and a clock generator, which this board does not take.
 
 `soak.py` needs OpenOCD, so an FT2232H on JB in place of the CombiProbe.
 
-**SPI slave with a Raspberry Pi** (BU-837): SW13 and SW11 up, SW12 down, nothing else in JA. Load `spi_s_host`, wait for
+### The QSPI PMOD
+
+The [PMOD](https://github.com/mole99/qspi-pmod) plugs straight into either header, pin 1 to pin 1. **Board off to move it.**
+
+| Fixture | Header | Switches | Suites |
+| --- | --- | --- | --- |
+| C: SPI master, pads 4–7 | **JC** | SW10 up, SW13 up, SW11, SW12 and SW15 down | `spim` |
+| D: QSPI, pads 8–14 | **JA** | SW13, SW12 and SW15 down | `qspi`, `pmod` |
+
+- On JC only PSRAM A is ever selected; the flash and PSRAM B stay off.
+- Switching the board off between D and C matters: the QSPI tests leave the PSRAM in a mode the SPI master cannot use.
+- `spim` is the SPI master's first real memory. If it fails, put a scope on JC4 (SCK), JC9 (select) and JC3 (MISO), and
+  note whether the first bytes or all of them are wrong.
+- Read the flash ID (BU-711) ten times with a reset before each, and note whether the first read is ever wrong.
+
+### SPI slave with a Raspberry Pi
+
+BU-837: SW13 and SW11 up, SW12 down, nothing else in JA. Load it with
+`run_bench.py --port … --fixture A --hand spi_s_host`, wait for
 `SPI SLAVE READY`, then run `sw/bringup/spi_host.py` on the Pi. Both sides are 3.3 V. Wire with both off, through
 330 Ω in each signal, and switch the Pi on last and off first.
 
@@ -97,7 +116,8 @@ FW_TEST=spi_s_loop fusesoc run --no-export --target=trace32_fw sharc:fpga:groupe
 ```
 
 The filter leaves out `guide_rw`, a 32 KB UART transfer that takes hours at 19231 baud. `trace32_sim` runs the chip's own `test_bringup.py` through JB, and `sim/test_trace32_jtag.py`, which replays what
-TRACE32's manual says it sends. That found one fault: `SYStem.Up` with `ResetMode SRST` cannot stop this chip, because
+TRACE32's manual says it sends. `trace32_fw` runs one
+firmware test on fixture A, B or C (`FW_TEST=spi_m` for the PMOD in JC). The JTAG tests found one fault: `SYStem.Up` with `ResetMode SRST` cannot stop this chip, because
 `rst_n` also resets the debug module, so `grouper.cmm SRST` pulses the pin and connects again.
 
 ## What it does not show

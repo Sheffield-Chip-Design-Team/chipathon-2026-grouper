@@ -4,13 +4,14 @@
 The firmware is built once; every point then runs run_bench.py with those images.
 
     sw/bringup/sweep.py --port /dev/ttyUSB0 --die D01 --fixture A --reset rts \\
-        --volts 3.0,3.15,3.3,3.45 --mhz 8,9,10,11,12,13,14
+        --volts 3.0,3.15,3.3,3.45 --mhz 8,9,10,11,12,13,14,15,16
 
 This script never sets the supply. You set each voltage by hand, with the
 supply's current limit and over-voltage trip already on, and type what a meter
 reads at the chip; a reading more than 50 mV from the point is refused. Voltages
 outside 3.0-3.45 V are refused: the design was signed off for 3.0-3.6 V, and
-the gap at the top is for the supply's own error and overshoot.
+the gap at the top is for the supply's own error and overshoot. Clocks outside
+1-16 MHz are refused.
 
 --psu HOST:PORT (a raw SCPI socket) reads the supply's voltage and current
 before and after every point and stops the sweep if either is out of bounds.
@@ -37,6 +38,7 @@ sys.path.insert(0, str(HERE))
 import run_bench  # noqa: E402
 
 V_MIN, V_MAX = 3.0, 3.45
+F_MIN, F_MAX = 1.0, 16.0        # MHz: what BU-007 checked at the socket
 V_TOL = 0.05           # measured against requested
 F_TOL = 0.002
 F_SAFE = 10e6          # where the generator is left
@@ -148,14 +150,17 @@ def main(argv=None):
     parser.add_argument("--psu", help="supply's SCPI socket, HOST:PORT: read only, never set")
     parser.add_argument("--psu-volts", default="MEAS:VOLT?", help="query returning volts")
     parser.add_argument("--psu-amps", default="MEAS:CURR?", help="query returning amps")
-    parser.add_argument("--max-ma", type=float, default=40.0, help="stop above this supply current (default 40)")
+    parser.add_argument("--max-ma", type=float, default=40.0, help="stop above this supply current (default 40): the chip's limit plus "
+                             "the board's own current from BU-011")
     parser.add_argument("--gen", help="generator's SCPI socket, HOST:PORT: frequency only")
     parser.add_argument("--gen-set", default="FREQ {hz:.0f}")
     parser.add_argument("--gen-read", default="FREQ?")
     parser.add_argument("--settle", type=float, default=1.0, help="seconds after each change")
     args = parser.parse_args(argv)
-    if min(args.volts) < V_MIN or max(args.volts) > V_MAX:
+    if not all(V_MIN <= v <= V_MAX for v in args.volts):
         parser.error(f"voltages must be within {V_MIN}-{V_MAX} V")
+    if not all(F_MIN <= f <= F_MAX for f in args.mhz):       # refuses NaN too
+        parser.error(f"clocks must be within {F_MIN:g}-{F_MAX:g} MHz")
     for name, text in (("--psu-volts", args.psu_volts), ("--psu-amps", args.psu_amps)):
         if not text.strip().endswith("?") or ";" in text:
             parser.error(f"{name} must be a single query: this script does not set the supply")

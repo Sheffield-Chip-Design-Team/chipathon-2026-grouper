@@ -19,30 +19,37 @@ Few dies will arrive and none can be replaced. These rules come before every tes
 | Quantity | Never exceed | Set by |
 | --- | --- | --- |
 | `VDD`, measured at the chip | 3.0 to 3.45 V | Supply set by hand; over-voltage trip at 3.6 V. Sign-off covers 3.0–3.6 V; the gap is for supply error and overshoot. |
-| Supply current | 20 mA at first power, 50 mA after BU-103, 100 mA with a PMOD fitted | Supply current limit |
+| Chip current, across the sense resistor | 20 mA in reset, 50 mA running | You, reading it. The supply cannot see it: the oscillator, buffers and PMOD are on the same supply |
+| Supply current | The board's own current from BU-011 plus the chip's limit above | Supply current limit |
 | Any pad | Between `VSS` and `VDD` | Buffers powered from `VDD` ([test board](#test-board)) |
 | Load on an output pad | 3.5 mA (1 kΩ or more) | The pads are fixed at the 4 mA drive. This is our working limit, not a library rating. |
 | Temperature | 25 to 70 °C, chamber only | Lower, if any part or the package is rated for less |
 
 **Power on**, every time, including power cycles:
 
-1. Everything that drives the chip is off or disconnected: generator output, UART adapter, debug probe, external hosts.
-   `rst_n` is held low.
+1. Cables are plugged in with the power off. Everything that drives the chip is quiet: clock source disabled, UART
+   adapter's port closed, debugger down (TRACE32 started, `SYStem.Down`), external hosts off. `rst_n` is held low.
 2. Look at the fixture on the board. Say which one it is before going on.
 3. Switch the supply on, already set to 3.3 V with its limits. Read `VDD` and the current at the chip.
-4. Clock on, then UART, then probe. Release `rst_n` last.
+4. Clock on, then open the UART port. Release `rst_n`. Attach the debugger last: `rst_n` also resets the TAP.
 
-**Power off** is the reverse: `rst_n` low, probe, UART and clock off, then the supply. Wait until `VDD` reads below 0.1 V.
+**Power off** is the reverse: debugger down, `rst_n` low, UART port closed and clock off, then the supply. Wait until
+`VDD` reads below 0.1 V before unplugging anything.
 
 **Change a fixture, jumper, PMOD or probe cable only with the power off.** `first_light` drives all 20 pads, and a
 bank switch, a halt or a hart reset does not turn them off. Fitting the loop links then joins two driven outputs.
 
-**Before connecting a load, meter or voltage to a pad:** reset with `rst_n`, then with the debugger write 0 to
+**Touching a pad.** A ×10 scope probe or a voltmeter may go on any pad at any time. A load, a wire, a current meter or a
+voltage may not: fit it with the power off, or first put the pads in the safe state. A test that needs a load while
+firmware drives the pad (BU-604, BU-605) has it fitted with the power off, before the firmware is loaded.
+
+**The safe state:** reset with `rst_n`, then with the debugger write 0 to
 `GPIO_ALTSEL` (`0x8000_400c`), `GPIO_OE` (`0x8000_4008`), `GPIO_PU` (`0x8000_401c`) and `GPIO_PD` (`0x8000_4020`) and read
 them back. Clearing `GPIO_OE` alone is not enough: with `ALTSEL` set, the SPI and QSPI clock and select pads drive
 regardless of it. Every connection from a pad to `VDD`, `VSS` or another pad goes through 1 kΩ or more.
 
-**Switch off at once** if the supply goes into current limit, the current changes without a change in the test, `VDD` at
+**Switch off at once** if the supply is in current limit for longer than it was in BU-006 (charging the board's capacitors
+takes a few milliseconds and is normal), the current changes without a change in the test, `VDD` at
 the chip differs from the setting by more than 50 mV, or the package is warm to the touch. Do not reset or retry: find
 the cause with the die out.
 
@@ -68,28 +75,38 @@ What is needed, and why. The FPGA builds exist; the test board does not.
 | Test board (PCB) for the die | **Yes** | The chip has no clock, regulator, reset or connectors of its own. Its design waits on how the dies are delivered (below). |
 | Lab equipment | **Yes** | Table below. |
 | JTAG probe | **Yes** | The Lauterbach set is enough. Keep an FT2232H module (a few pounds) as well: OpenOCD is the debugger this chip has been simulated against, TRACE32 is not. |
-| FPGA board running the same RTL | Not required, recommended | A known-good "chip" before silicon, and later the way to tell a board or host fault from a silicon fault. The team already has [two builds](#fpga-rehearsal), both run on hardware. |
+| FPGA board running the same RTL | Not required, recommended | A known-good "chip" before silicon, and later the way to tell a board or host fault from a silicon fault. We have one, a [Nexys A7-100T](#fpga-rehearsal). |
 
 ### FPGA rehearsal
 
-Two builds run this SoC on an Artix-7 100T. Both are on branches, not on `main`; each has a `fpga/README.md`.
+The bring-up board is a **Nexys A7-100T** (the same board as the Nexys 4 DDR). Check the label: the bitstreams are for
+the XC7A100T and do not load on an A7-50T. The SoC RTL is `main`'s apart from the debug `ifdef`. Everything is on the
+branch `fpga/trace32`; `fpga/README.md` covers the board.
 
-| | Nexys 4 DDR / Nexys A7-100T | Arty A7-100T |
+| | Target `trace32` | Target `nexys4ddr` |
 | --- | --- | --- |
-| Branch | `fpga/trace32` (newest: `main`'s RTL), `fpga/irq-spis` | `timn/arty-fpga-emulation` |
-| SoC RTL against `main` | The same, apart from the debug `ifdef` | The same, apart from the debug `ifdef` |
-| Clock and ROM | 40 MHz, bootloader rebuilt for about 115200 baud. Target `trace32`: 10 MHz, the ROM image that is in the layout | 10 MHz (20 MHz option), the ROM image that is in the layout |
-| QSPI | Tiny Tapeout QSPI PMOD in header JA: PSRAM A and flash | The board's own flash only; no PSRAM |
-| Recorded as run on the board | The raycaster, 18 Dec 2026, on RTL from before the present SPI slave: textures from the PMOD's PSRAM and its flash, nearly 12 frames/s, SCK 20 MHz | Boot, UART echo and interrupt, flash read, SPI slave to f<sub>clk</sub>/10, JTAG debug, 40 reset and bank-switch cycles; on `main`'s RTL |
-| Not recorded | `fpga/TEST_PLAN.md` has no results filled in; `spi_s_loop` has its wiring (SW12) but no result | SPI master is unreliable against its Raspberry Pi slave, put down to the Pi |
+| Use for | The bench scripts, the Lauterbach set, OpenOCD through an FT2232H | The demo, the raycaster, the QSPI PMOD at speed |
+| Clock and ROM | 10 MHz, the ROM image that is in the layout | 40 MHz, bootloader rebuilt for about 115200 baud |
+| JTAG | The SoC's own `jtag_*` pins and reset, on header JB | Through the FPGA's TAP, where a probe has nothing to connect to |
+| QSPI | Tiny Tapeout QSPI PMOD in header JA: PSRAM A and flash | The same |
+| SPI master | The same PMOD in header JC with SW10 up: PSRAM A | On-board accelerometer only |
+| Recorded as run on the board | Nothing: simulated, bitstream not built yet | The raycaster, 18 Dec 2026, on RTL from before the present SPI slave: textures from the PMOD's PSRAM and its flash, nearly 12 frames/s, SCK 20 MHz |
 
-- **For the bench scripts use the Nexys `trace32` build or the Arty build.** `run_bench.py` and `mem_check.py` expect
-  the layout's ROM and 520 clocks per bit. Neither script has been run on either board yet.
-- **For the QSPI PMOD use the Nexys build.** Its JA pin map is the one [below](#memory-on-a-tiny-tapeout-qspi-pmod).
-- **For the Lauterbach set use the Nexys `trace32` build.** It has the SoC's own `jtag_*` pins and reset on header JB;
-  the other builds reach the debug module through the FPGA's TAP, where a probe has nothing to connect to. Wiring and
-  steps T1 to T11 are in `fpga/TRACE32.md`. They also settle the RV32E question in
-  [the Lauterbach page](lauterbach.md). It is simulated, not yet built or run on a board.
+- `run_bench.py` and `mem_check.py` expect the layout's ROM and 520 clocks per bit, so they need `trace32`. Neither
+  has been run on the board yet.
+- Wiring and steps T1 to T11 are in `fpga/TRACE32.md`. They also settle the RV32E question in
+  [the Lauterbach page](lauterbach.md).
+- The JA pin map for the PMOD is the one [below](#memory-on-a-tiny-tapeout-qspi-pmod).
+- Every suite runs on this board: `core`; `loop` (SW12 joins the pads inside the FPGA); `qspi` and `pmod` with the PMOD
+  in JA; `spim` with it in JC. Switch settings are in `fpga/TRACE32.md`.
+- **Run `spim` here before a die.** The SPI master has not yet worked reliably with anything outside the chip: on the
+  Arty, with a Raspberry Pi emulating the PSRAM in software, it mostly passed at 100 kHz and lost bytes from 250 kHz up.
+  That was put down to the Pi, which was also reporting under-voltage, but no real memory has been tried.
+- `fpga/TEST_PLAN.md` has no results filled in.
+- There is one board, so a fault in it cannot be told from a fault in the design by swapping it. Run the demo first.
+
+The team's earlier Arty A7 build (`timn/arty-fpga-emulation`) is not part of this bring-up. Its results are quoted
+below only as figures to compare with.
 
 An FPGA says nothing about silicon timing, power, pad drive and pulls, or the SRAM macros.
 
@@ -111,14 +128,14 @@ Whatever carries the die, the board around it needs:
 
 | Function | Detail |
 | --- | --- |
-| Supply | From a bench supply through a **keyed** connector, so it cannot go in backwards: stage 8 sweeps 3.0–3.45 V. On the board: reverse-polarity protection and an over-voltage cut-off or clamp that acts at about 3.6 V, chosen by the board designer. A 1 Ω sense resistor in the chip's own `VDD` branch, after the points where the PMOD, the buffers and the bleed resistor split off, with a jumper to put a µA meter in its place for the reset current. 100 nF and 10 µF close to the supply pads, and a bleed resistor (10 kΩ) so that `VDD` falls to zero when switched off. |
-| Input buffers | **Every signal driven into the chip** (`clk`, `uart_rx`, the four JTAG lines, any external SPI host) goes through a logic buffer powered from the chip's `VDD`, of a family with 5 V-tolerant inputs and a powered-off (I<sub>off</sub>) rating, such as 74LVC1G125. Its output cannot go above `VDD`, and with `VDD` off it drives nothing. That covers generator overshoot, adapter levels and back-powering in one part. Buffer `uart_tx` and `jtag_tdo` on their way out for the same reason. Check the exact part's datasheet for both ratings. |
-| Clock | A socketed 10 MHz 3.3 V oscillator and an SMA for a generator, selected by jumper, into the buffer's input with a 100 kΩ pull-down there: `clk` has no pull of its own, and the buffer then holds it low when no source is connected. 33 Ω series at the buffer's output. |
-| Reset | An open-drain reset supervisor on `VDD` with a 10 kΩ pull-up to `VDD`: it holds `rst_n` low until `VDD` is good. Threshold about 2.8 V, below the 3.0 V end of the sweep. The push button, the adapter's RTS (through an open-drain buffer) and the debug header's RESET- all go to its manual-reset input, so that nothing else drives `rst_n`. |
+| Supply | From a bench supply through a **keyed** connector, so it cannot go in backwards: stage 8 sweeps 3.0–3.45 V. On the board: reverse-polarity protection and an over-voltage cut-off or clamp that acts at about 3.6 V, chosen by the board designer. A 1 Ω sense resistor in the chip's own `VDD` branch, after the points where the PMOD, the buffers and the bleed resistor split off. In series with it, posts for a µA meter with a **switch across them, closed except while reading the reset current**: a meter on its µA range can drop most of the supply once the chip runs. 100 nF and 10 µF **on the chip's side of both**, close to the supply pads: the model's current peaks at about 0.6 A for under 10 ns at a clock edge, which the capacitors must supply, not the resistor. A bleed resistor (10 kΩ) so that `VDD` falls to zero when switched off. |
+| Input buffers | **Every signal driven into the chip** (`clk`, `uart_rx`, the four JTAG lines, any external SPI host) goes through a logic buffer powered from the chip's `VDD`, of a family with 5 V-tolerant inputs and a powered-off (I<sub>off</sub>) rating, such as 74LVC1G125. Its output cannot go above `VDD`, and with `VDD` off it drives nothing. That covers generator overshoot, adapter levels and back-powering in one part. Buffer `uart_tx` and `jtag_tdo` on their way out for the same reason. **No buffer input may float**: with nothing plugged in it can oscillate, and on TCK that clocks random commands into the debug module. The chip's own pulls are on the far side and do not help. Pull each input at the buffer with 100 kΩ: `jtag_tck` down, `jtag_tms` and `jtag_tdi` up to `VDD`, and the inputs of the UART and clock buffers as below. The output enables of the three JTAG input buffers go to a switch, so that BU-615 can see the chip's own pulls. Check the exact part's datasheet for both ratings. |
+| Clock | A socketed 10 MHz 3.3 V oscillator **with an enable pin on a switch**, so that the clock can be started with the power on, and an SMA for a generator. A jumper, moved only with the power off, selects one into the buffer's input with a 100 kΩ pull-down there: `clk` has no pull of its own, and the buffer then holds it low when no source is connected. 33 Ω series at the buffer's output. |
+| Reset | An open-drain reset supervisor on `VDD` with a 10 kΩ pull-up to `VDD`: it holds `rst_n` low until `VDD` is good. Threshold about 2.6 V: the common 2.93 V parts can trip at the 3.0 V end of the sweep. These parts hold reset for some 0.1 to 0.6 s after the button or debugger lets go; measure it in BU-003. `grouper.cmm SRST` waits 1 s. The push button, the adapter's RTS (through an open-drain buffer) and the debug header's RESET- all go to its manual-reset input, so that nothing else drives `rst_n`. |
 | UART | 3-pin header (TX, RX, GND) to the buffers, with a 100 kΩ pull-up to `VDD` at the `uart_rx` buffer's input so that the line idles high with no adapter. **Never connect a supply pin of the adapter to the board**: on many modules it is an output. |
 | JTAG | A 10-pin 1.27 mm MIPI10 header (the CombiProbe 2 plugs straight in) and the four signals on 0.1″ pins for an FT2232H. |
 | GPIO | All 20 pads on 0.1″ headers with a ground pin beside each. No bare `VDD` pin next to them: bring `VDD` out through 1 kΩ for the pad tests. |
-| Fixtures | One plug-in card per fixture is safer than loose jumpers: only one can be fitted, and it carries its letter. A: pull-downs. B: loop links, 1 kΩ each. C and D: a 12-pin PMOD socket for a [QSPI PMOD](#memory-on-a-tiny-tapeout-qspi-pmod), wired to pads 4–7 or 8–14, with 100 Ω in each signal. |
+| Fixtures | One plug-in card per fixture is safer than loose jumpers: only one can be fitted, and it carries its letter. A: pull-downs. B: loop links, 1 kΩ each, and the `gpio_17` push button. C and D: a 12-pin PMOD socket for a [QSPI PMOD](#memory-on-a-tiny-tapeout-qspi-pmod), wired to pads 4–7 or 8–14, with 100 Ω in each signal. |
 | Test points | `clk`, `rst_n`, `uart_tx`, `VDD`, `VSS`, with ground posts for scope probes. |
 | Other designs | Ground their `VSS` pads. Bring nothing else of theirs to our circuits. |
 
@@ -164,7 +181,7 @@ before changing one.** The runner asks which is fitted (`--fixture`) and refuses
 | Fixture | GPIO pads | Used by |
 | --- | --- | --- |
 | A: bare | Nothing connected. 100 kΩ pull-downs on pads 8–15 (`gpio_regs` reads them with the outputs off and expects 0). No PSRAM, no pull-ups on 9 and 10. | stages 1–6, suite `core` |
-| B: loop | 1 kΩ links `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, each with a 47–100 kΩ pull-up on the input's side (the simulation reads an undriven line as 1). The 1 kΩ keeps two outputs that meet by mistake under 3.5 mA. `gpio_17` to VDD by hand, through 1 kΩ. | suite `loop` |
+| B: loop | 1 kΩ links `gpio_4`→`gpio_0`, `gpio_5`→`gpio_1`, `gpio_6`→`gpio_2`, `gpio_3`→`gpio_7`, `gpio_15`→`gpio_16`, each with a 47–100 kΩ pull-up on the input's side (the simulation reads an undriven line as 1). The 1 kΩ keeps two outputs that meet by mistake under 3.5 mA. `gpio_17`: 100 kΩ to VSS, and a push button to VDD through 1 kΩ. | suite `loop` |
 | C: SPI PSRAM | APS6404L on pads 4–7 (SS, SCK, MOSI, MISO): the QSPI PMOD, wired as [below](#memory-on-a-tiny-tapeout-qspi-pmod). Fixture B's links removed. | suite `spim` |
 | D: QSPI PSRAM | APS6404L on pads 8–14 (`CE_N[0]`), pull-ups on `gpio_9` and `gpio_10`, optional NOR on `CE_N[1]`: the QSPI PMOD has all of it. Fixture A's pull-downs on pads 8–14 removed. | suite `qspi`, PSRAM boot |
 | E: pad access | One pad at a time to a scope probe, or through 1 kΩ or more to VDD, VSS or a meter, after the [safe-state check](#protecting-the-chip). | stage 6 pad tests |
@@ -193,8 +210,8 @@ wire a 12-pin PMOD socket like this. PMOD pin numbers are the connector's own (s
 
 - RAM A goes to `CE_N[0]` and the flash to `CE_N[1]`, not in the PMOD's own CS0, CS1 order: the controller's PSRAM
   rules (QPI, tCEM) apply to `CE_N[0]` and its write protection to `CE_N[1]`.
-- This wiring has run on hardware: the Nexys build uses the same pad-to-PMOD map for column D, at SCK 20 MHz with
-  the FPGA's 12 mA drive. Column C has not been tried.
+- Column D has run on hardware: the Nexys build uses the same pad-to-PMOD map, at SCK 20 MHz with the FPGA's 12 mA
+  drive. Column C is in the `trace32` build (header JC) and passes in simulation; it has not run on a board.
 - An open chip select is held high by its pull-up, so that memory stays off the bus. No traces need cutting.
 - Leave the PMOD's `CK` jumper (22 pF on SCK) open.
 - Feed it from the same supply as `VDD`, never from another one: two supplies do not rise, fall or trip together, and
@@ -222,24 +239,25 @@ The PMOD's flash is not the N25Q032A the controller's block tests use, but the N
 | --- | --- | --- |
 | BU-001 | Supply at the socket's `VDD` pin, no die | 3.3 V ± 3%, ripple under 50 mV |
 | BU-002 | Clock at the socket's `clk` pin | Correct frequency, swings rail to rail, edges under 10 ns |
-| BU-003 | Reset button | `rst_n` low while pressed, high when released, no bounce below 2 V after release (add an RC or a supervisor if there is) |
+| BU-003 | Reset button and the debug header's RESET- | `rst_n` low while pressed, then one clean rise. Record how long the supervisor holds it after release: under 0.8 s, or lengthen the wait in `grouper.cmm` |
 | BU-004 | USB-UART loop: its TX to its RX at the socket | Characters return at 19231 baud |
-| BU-005 | JTAG header: VREF pin at 3.3 V, each signal reaches the socket | Continuity; no shorts between neighbours |
-| BU-006 | Supply behaviour on a scope at the socket, 330 Ω across `VDD`–`VSS`: switch on, switch off, connect and disconnect the load, overload it with 33 Ω until it goes into current limit, and recover | `VDD` never above 3.45 V or below −0.3 V. The over-voltage trip works when set just below 3.3 V; put it back to 3.6 V |
+| BU-005 | JTAG header: VREF pin at 3.3 V, each signal reaches the socket. Then with **no probe plugged in** | Continuity; no shorts between neighbours. With no probe, TCK is steady low and TMS and TDI high at the socket, also with a hand near the header |
+| BU-006 | Supply behaviour on a scope at the socket, 330 Ω across `VDD`–`VSS`: switch on, switch off, connect and disconnect the load, record how long the switch-on stays in current limit, overload it with 33 Ω until it goes into current limit, and recover | `VDD` never above 3.45 V or below −0.3 V. The over-voltage trip works when set just below 3.3 V; put it back to 3.6 V |
 | BU-007 | Generator at the socket's `clk` pin, through the buffer: every frequency of the sweep | Low and high within 0.3 V of `VSS` and `VDD`, ringing included |
 | BU-008 | Back-powering: supply **off**, everything else connected and on (UART, generator, probe) | `VDD` and every signal pin of the socket below 0.1 V |
 | BU-009 | Each fixture card, on a meter with the board unpowered | The links and resistors it should have, and no short from any pad to `VDD`, `VSS` or its neighbour |
 | BU-010 | Rehearse stages 1 to 3 with 330 Ω in place of the die, saying each step of the power sequence | Done without a step out of order |
+| BU-011 | The board's own current, no die: supply current with the clock off, at 10 MHz, and with each fixture card and the PMOD fitted | Steady, and close to the parts' datasheets. Write it on the board: the supply's limit is this plus the chip's limit, and `sweep.py --max-ma` is this plus 40 |
 
-Do not fit a die until all ten pass.
+Do not fit a die until all eleven pass.
 
 ## Stage 1: power
 
 | ID | Test | Pass | Record |
 | --- | --- | --- | --- |
 | BU-101 | Resistance `VDD`–`VSS` with the die fitted, unpowered and every cable off. Meter's positive lead on `VDD`: the other way round it turns on the protection diodes | No short (well above 100 Ω) | Ω |
-| BU-102 | Fixture A; no UART adapter, no probe. Hold `rst_n` low, clock stopped, supply already set to 3.3 V with the limit at 20 mA: switch it on. Read the current, then start the clock and read it again | Settles below 1 mA with and without the clock. The power model gives tens of µA for the core; the pads are not in the model, so the first good die sets the real figure. In current limit: off at once. | µA |
-| BU-103 | Limit to 50 mA. Release `rst_n` at 10 MHz | Current rises: about 8 mA expected at typical silicon, under 30 mA. No change at all means the clock or reset is not reaching the core. | mA |
+| BU-102 | Fixture A; no UART adapter, no probe. Hold `rst_n` low, clock disabled, meter switch closed, supply already set to 3.3 V with its limit at the BU-011 figure plus 20 mA: switch it on. If the sense resistor shows under 1 mA, open the meter switch and read the current; enable the clock and read it again. **Close the switch before going on** | Settles below 1 mA with and without the clock. The power model gives tens of µA for the core; the pads are not in the model, so the first good die sets the real figure. Still in current limit after the BU-006 time: off at once. | µA |
+| BU-103 | Meter switch closed. Supply limit to the BU-011 figure plus 50 mA. Release `rst_n` at 10 MHz and read the sense resistor | Current rises: about 8 mA expected at typical silicon (8 mV), under 30 mA. No change at all means the clock or reset is not reaching the core. | mA |
 | BU-104 | Press and release reset five times | Same two currents each time | — |
 
 ## Stage 2: clock and reset
@@ -309,8 +327,8 @@ done, pulse `rst_n` to turn the outputs off before touching the pads again.
 | BU-601 | Banner and echo | `UP`, then every byte sent comes back | — |
 | BU-602 | `gpio_0` on a frequency counter | f<sub>clk</sub>/64: 156.25 kHz at 10 MHz | Hz |
 | BU-603 | Each of `gpio_1` … `gpio_19` on the scope | f<sub>clk</sub>/2<sup>n+6</sup> on pad n. This proves each pad's output path and bond. | per pad |
-| BU-604 | Edges on one pad with a 15 pF probe, `GPIO_SL` 0 then 1 | Record rise and fall; slow slew is visibly slower | ns |
-| BU-605 | Output levels with 1 kΩ to VSS (pad high) and to VDD (pad low) | Within 0.4 V of the rail at about 3 mA | V |
+| BU-604 | Edges on one pad with a ×10 probe (about 15 pF), `GPIO_SL` 0 then 1 | Record rise and fall; slow slew is visibly slower | ns |
+| BU-605 | Output levels with 1 kΩ to VSS (read the pad's high level), then 1 kΩ to VDD (its low level). Power off to fit and to swap the resistor; load `first_light` again after each | Within 0.4 V of the rail at about 3 mA | V |
 
 The input side and the pad controls need a debugger. Reset, stay in the bootloader, do the
 [safe-state check](#protecting-the-chip), then write the GPIO registers at `0x8000_4000`:
@@ -321,9 +339,7 @@ The input side and the pad controls need a debugger. Reset, stay in the bootload
 | BU-612 | `GPIO_PU` (`0x8000_401c`) bit set, pad left open | `GPIO_IN` bit reads 1; a µA meter from the pad through 1 kΩ to VSS shows the pull-up current (tens of µA) |
 | BU-613 | `GPIO_PD` (`0x8000_4020`) bit set, pad left open | Reads 0; pull-down current from VDD through 1 kΩ and the meter |
 | BU-614 | `GPIO_IE` bit clear, pad tied high through 1 kΩ | Reads 0: the input buffer is off |
-| BU-615 | Fixed pulls: `jtag_tck` open reads low on a meter, `jtag_tms` and `jtag_tdi` high | As stated |
-
-Check the register offsets against `sw/src/drivers/gpio/` before use.
+| BU-615 | The chip's fixed JTAG pulls: debugger down, JTAG buffers' outputs switched off, 10 MΩ meter on each pad. Switch them on again before attaching | `jtag_tck` low, `jtag_tms` and `jtag_tdi` high |
 
 ## Stage 7: firmware tests
 
@@ -343,12 +359,12 @@ per bit like the ROM, so only the host baud changes with the clock.
 | BU-703 | `core` | A | `rom_oob`, `bus_fault` | ROM window CRC (compared with `boot.hex`), bus error traps |
 | BU-704 | `core` | A | `gpio_regs` | Needs the pull-downs on pads 8–15 and a start from `rst_n` |
 | BU-705 | `loop` | B | `spi_s_loop` | The SPI master drives the chip's own SPI slave; ATTN interrupt through pad 16 |
-| BU-706 | `loop` | B | `irq_sources` | All seven interrupt sources. The runner sends `A` and a break; it then asks you to pull `gpio_17` high, through 1 kΩ. |
-| BU-707 | `spim` | C | `spi_m`, `reset_inflight` | Over the PSRAM's tCEM at any clock: a functional check only |
+| BU-706 | `loop` | B | `irq_sources` | All seven interrupt sources. The runner sends `A` and a break; it then asks you to press the `gpio_17` button. |
+| BU-707 | `spim` | C | `spi_m`, `reset_inflight` | Over the PSRAM's tCEM at any clock: a functional check only. Must have passed on the Nexys first |
 | BU-708 | `qspi` | D | `qspi`, `qspi_mem`, `qspi_xip`, `qspi_bench` | In spec only at 8.5 MHz or above. `qspi_bench` reports cycle counts: record them. |
 | BU-709 | — | D | PSRAM boot: `FW_TEST=stdlib_mem build_fw.sh --link psram --baud 19231`, then `load_fw.py --psram` | `TEST_RESULT: PASS` from code running in the PSRAM |
-| BU-710 | — | D | `qspi_dbg`, by hand with a debugger | The firmware waits for the debugger to read and write the PSRAM window; the steps are in `drive_qspi_dbg` (`hw/tb/top/test_soc.py`) |
-| BU-711 | — | D, QSPI PMOD | Flash ID with a debugger, at the bootloader prompt: write `0x7f00` to `GPIO_ALTSEL` (`0x8000_400c`) and `0x7800` to both `GPIO_IE` (`0x8000_4018`) and `GPIO_SYNC_EN_N` (`0x8000_4014`: at this SCK the synchronisers would shift the data); write `0` to QSPI `CTRL` (`0x8000_5000`), then `0x009f001b` to `CMD` (`0x8000_5004`); read `DATA` (`0x8000_5010`). Do it twice: on the Arty the first transaction after the pads switch to QSPI could return wrong data | Low three bytes `0x1840ef` on the PMOD used with the Nexys (Winbond, W25Q128). The published schematic names a -JVSIM part, whose middle byte may differ. All `00` or `ff`: wiring or chip select. |
+| BU-710 | — | D | The PSRAM window from a debugger, after BU-709 with its program still loaded: halt, read 16 words at `0x8002_0000`, write and read back four words at `0x8002_4000` | The words read are the start of the image; the written ones come back. `qspi_dbg` checks the same in simulation, but it gives the debugger 200 ms, too short by hand |
+| BU-711 | — | D, QSPI PMOD | Flash ID with a debugger, at the bootloader prompt: write `0x7f00` to `GPIO_ALTSEL` (`0x8000_400c`) and `0x7800` to both `GPIO_IE` (`0x8000_4018`) and `GPIO_SYNC_EN_N` (`0x8000_4014`: at this SCK the synchronisers would shift the data); write `0` to QSPI `CTRL` (`0x8000_5000`), then `0x009f001b` to `CMD` (`0x8000_5004`); read `DATA` (`0x8000_5010`). Then send the same `CMD` again and compare | Low three bytes `0x1840ef` on the PMOD used with the Nexys (Winbond, W25Q128). The published schematic names a -JVSIM part, whose middle byte may differ. All `00` or `ff`: wiring or chip select. **Both reads must be right.** On the Arty the first transaction after the pads switched to QSPI could be wrong, and nobody found out why. That board clocks its flash through the FPGA's configuration block, which neither the chip nor the Nexys does, so that is the suspect; a wrong first read on the Nexys would mean it is ours. Do it there ten times, with a reset before each |
 | BU-712 | `pmod` | D, QSPI PMOD | `qspi_pmod` | Flash ID (it stops there if the part is not a W25Q128), write protection, erase with a check that the whole sector was cleared, program and read back, then the PSRAM on the same bus. **Erases the flash's 4 KiB sector at `0x3FF000`**; the Nexys raycaster's textures are in the first 192 KiB and are not touched. |
 
 Not run on the bench: `gpio_echo` needs a pattern generator on pads 0–7 that follows the firmware's handshake, and
@@ -372,7 +388,7 @@ sw/bringup/sweep.py --port /dev/ttyUSB0 --die D01 --fixture A --reset rts --volt
 ```
 
 It **never sets the supply**: you set each voltage by hand and type what the meter at the chip reads, and it refuses
-anything outside 3.0–3.45 V. With `--psu` it reads a SCPI supply before and after each point and stops if the voltage
+anything outside 3.0–3.45 V. It refuses clocks outside 1–16 MHz. With `--psu` it reads a SCPI supply before and after each point and stops if the voltage
 or current is out of bounds. With `--gen` it sets the generator's frequency only, checks it, and puts it back to 10 MHz
 at the end or on Ctrl-C. Results are saved after every point; a test with no result is marked `INCOMPLETE`, not left out.
 
@@ -397,7 +413,7 @@ Nothing connected but supply, clock, reset and the UART. Take the UART adapter o
 | ID | Test | Expect | Record |
 | --- | --- | --- | --- |
 | BU-811 | Current in reset at 0 Hz (clock stopped low), 1, 5 and 10 MHz | A straight line. The 0 Hz point is leakage, the slope is the ungated clock root and the pads | µA |
-| BU-812 | Current running `power_modes` at 10 MHz, 3.3 V. Load it, then send `i` (waiting), `a` (ALU), `m` (multiply and divide), `r` (RAM reads), `w` (RAM writes) and `x` to end | Model: about 8 mA with default activity. `w` should be the highest or close to it, since it switches the SRAMs | mA per mode |
+| BU-812 | Current running `power_modes` at 10 MHz, 3.3 V, across the sense resistor. Load it with `run_bench.py --port … --fixture A --hand power_modes`, then send `i` (waiting), `a` (ALU), `m` (multiply and divide), `r` (RAM reads), `w` (RAM writes) and `x` to end | Model: about 8 mA with default activity. `w` should be the highest or close to it, since it switches the SRAMs | mA per mode |
 | BU-813 | BU-812's `i` and `w` at 1, 5 and 10 MHz | A straight line; the intercept matches BU-811 | mA |
 | BU-814 | BU-812's `i` and `w` at 3.0, 3.3 and 3.45 V | Rises roughly with voltage | mA |
 | BU-815 | `qspi_bench` on fixture D, from the sense resistor in the chip's own `VDD` branch. One supply for chip and PMOD | Our `VDD` only | mA |
@@ -427,7 +443,7 @@ starting from the [safe-state check](#protecting-the-chip) for every pad.
 | BU-834 | Leakage: `GPIO_IE`, pulls and output off; 1 MΩ from the pad to VDD, then to VSS. Measure across the resistor with a 10 MΩ or higher meter and allow for its loading | Close to 0 V (1 V is 1 µA) | V |
 | BU-835 | Edges with 15 pF and 50 pF, `GPIO_SL` 0 and 1 | Compare with the pad library's figures | ns |
 | BU-836 | UART tolerance at a 10 MHz clock: `run_bench.py --tests uart_echo --baud` at 19231 ± 1, 2, 3, 4 and 5% | Passes to at least ± 2% | widest passing range |
-| BU-837 | SPI slave against an external host, through the board's buffers and with the host's outputs off until `VDD` is up. The chip runs `spi_s_host`, a Raspberry Pi runs `sw/bringup/spi_host.py` (wiring in its header): 0.1, 0.5, 1, 1.5, 2 and 2.5 MHz SCK at a 10 MHz clock | Passes to 1 MHz (f<sub>clk</sub>/10). The Arty build passed 5000 exchanges at 1 MHz and failed at 2 MHz | highest SCK |
+| BU-837 | SPI slave against an external host, through the board's buffers and with the host's outputs off until `VDD` is up. The chip runs `spi_s_host` (`run_bench.py --port … --fixture A --hand spi_s_host`), a Raspberry Pi runs `sw/bringup/spi_host.py` (wiring in its header): 0.1, 0.5, 1, 1.5, 2 and 2.5 MHz SCK at a 10 MHz clock | Passes to 1 MHz (f<sub>clk</sub>/10). The Arty build passed 5000 exchanges at 1 MHz and failed at 2 MHz | highest SCK |
 | BU-838 | QSPI PSRAM and flash (`qspi` and `pmod` suites, fixture D) at 8.5, 9.83 and 10 MHz, 3.0–3.45 V | Passes | per point |
 | BU-839 | TCK sweep (BU-509) at 1, 5 and 10 MHz clocks | Works at f<sub>clk</sub>/10 | highest TCK |
 
@@ -439,7 +455,7 @@ parts and the PMOD, and stay inside the lowest.
 | ID | Test | Expect | Record |
 | --- | --- | --- | --- |
 | BU-851 | BU-801, BU-802 and BU-811 at 25, 50 and 70 °C in a chamber. Change by 2 °C a minute or less, wait 15 minutes at each, and come back to 25 °C before opening it | 10 MHz passes at all three. Highest clock falls and leakage rises with heat | per temperature |
-| BU-854 | Soak: `core` in a loop for 8 hours at 10 MHz, 3.3 V, room temperature, with the supply's current and over-voltage trips on and someone within reach | No failure; the current does not drift | passes, failures, mA at the start and end |
+| BU-854 | Soak: `run_bench.py --port … --fixture A --suite core --reset rts --hours 8` at 10 MHz, 3.3 V, room temperature, with the supply's current and over-voltage trips on and someone within reach | No failure; the current does not drift | passes, failures, mA at the start and end |
 | BU-855 | Repeat BU-801 and BU-811 on the first die after all other tests | Within 2% of the first readings | drift |
 
 ### Left out to protect the dies
@@ -479,7 +495,7 @@ One row per die per session. Keep `summary.csv` from each runner session with it
 | Date, operator, board revision | |
 | Repository commit the firmware was built from, host adapter, debugger and its software version | |
 | Supply voltage at the chip, current limit and over-voltage trip, clock source and frequency | |
-| Stage 0 passed on this board: BU-001 to BU-010 | |
+| Stage 0 passed on this board: BU-001 to BU-011; the BU-011 current | |
 | Times switched off for a [stop condition](#protecting-the-chip), and the cause | |
 | BU-102 reset current, BU-103 running current | |
 | BU-301 greeting delay, BU-302 bit time | |

@@ -67,7 +67,9 @@ IF "&mode"=="SRST"
   JTAG.PIN NRESET 0
   WAIT 50.ms
   JTAG.PIN NRESET 1
-  WAIT 50.ms
+  ; The test board's reset supervisor holds rst_n low for up to about half a
+  ; second after this. Attaching sooner would find the TAP still in reset.
+  WAIT 1.s
   JTAG.PIN DISable
   SYStem.Mode Attach
   Break
