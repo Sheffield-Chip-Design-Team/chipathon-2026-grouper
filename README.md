@@ -1,23 +1,46 @@
-# Grouper SoC gf180mcu Chipathon 2026 ASIC
+# Grouper SoC
 
+A small RISC-V microcontroller on GF180MCU for the 2026 Chipathon, built by
+[SHaRC](https://sheffield-chip-design-team.github.io/SHaRC/), the University of Sheffield's student-led chip design group.
 
-> [!IMPORTANT]
-> **`final/` holds the signed-off layout for submission** (`ace_hz_rh4c`):
-> the Hazard3 RV32EMC SoC with JTAG debug, 8 KiB SRAM, UART, SPI master, QSPI
-> (PSRAM), the register SPI slave, seven interrupt lines and 20 GPIO, in the
-> 1620 × 1620 µm ACE slot at **10 MHz**.
-> - **Timing:** setup and hold are met in all corners (+6.82 ns at max_ss, +0.33 ns hold at min_ff).
-> - **Physical checks:** DRC (Magic, and the KLayout main deck), LVS and antenna are clean. LEC against the RTL
->   passes. Metal4/Metal5/MetalTop density is below the rule and needs the organisers' fill (#58).
-> - **Power:** power enters only through the template's twelve supply fingers. EM is below 1.0× in every load
->   case, and static IR drop is under 0.2 %. 88 max-slew and 231 max-cap entries remain over the design limits
->   (3 ns, 0.2 pF), all within the library's own limits (#49).
-> - **Organisers' audit:** `validate-info` and `chipathon-audit --strict` pass with no errors (22 December). The
->   full-chip DRC and LVS on the shared die are theirs to run.
->
-> `final/gds/` is the PDN-bridged GDS. Provenance and checks:
-> [`reports/ace_hz_rh4c_21_12_2026/NOTES.md`](reports/ace_hz_rh4c_21_12_2026/NOTES.md).
-> How the chip works: [`docs/`](docs/index.md).
+<p align="center">
+  <a href="reports/renders/chip8_v1226/chip.jpg"><img src="reports/renders/chip8_v1226/chip.jpg" width="820" alt="Chip 8 layout with its pads. Grouper SoC (A12) fills the upper left, framed in yellow, with its 30 pads along the left and top edges."></a>
+  <br>
+  <sub>Grouper SoC (A12) and its 30 pads, in yellow, on the shared chip 8 die (2.935 × 2.935 mm). A52, A53, B05 and D10 are
+  other teams' designs. Drawn from the organisers' layout of 26 December 2026, with the metal fill hidden. Click to enlarge.</sub>
+</p>
+
+| Feature | Details |
+|---|---|
+| **CPU** | Hazard3, RV32EMC, with JTAG debug and seven interrupt lines |
+| **Memory** | 8 KiB SRAM, 1 KiB boot ROM (loads programs over the UART), external PSRAM over QSPI |
+| **Peripherals** | UART, SPI master, SPI slave, QSPI, 20 GPIO |
+| **Clock and supply** | 10 MHz, 3.3 V |
+| **Size** | 1620 × 1620 µm (ACE slot) |
+
+[How it works](docs/index.md) · [Simulate](#simulation-quick-start) · [Build the layout](#running-implementation) · [Verification](docs/system/verification.md) · [Known issues](docs/system/known-issues.md)
+
+## Status
+
+`final/` holds the signed-off layout for submission, `ace_hz_rh4c`:
+
+| Check | Result |
+|---|---|
+| Timing | Setup and hold met in all corners (+6.82 ns at max_ss, +0.33 ns hold at min_ff) |
+| DRC, LVS, antenna | Clean (Magic, and the KLayout main deck) |
+| LEC against the RTL | Passes |
+| Power | EM below 1.0× in every load case; static IR drop under 0.2 % |
+| Organisers' audit | `validate-info` and `chipathon-audit --strict` pass with no errors (22 December) |
+
+Known limits:
+
+- **Metal density:** Metal4, Metal5 and MetalTop are below the rule and need the organisers' fill ([#58](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/58)).
+- **Slew and capacitance:** 88 max-slew and 231 max-cap entries are over the design limits (3 ns, 0.2 pF), all within the
+  library's own limits ([#49](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/49)).
+- **Shared die:** the full-chip DRC and LVS are the organisers' to run.
+
+`final/gds/` is the PDN-bridged GDS. Provenance and checks:
+[`reports/ace_hz_rh4c_21_12_2026/NOTES.md`](reports/ace_hz_rh4c_21_12_2026/NOTES.md).
 
 ## Layout
 
@@ -48,53 +71,24 @@ green bands are the Metal4 edge straps that tie the SRAM macros' supply tabs int
 Close-ups, from left to right:
 
 - **West entry:** the fingers at x = 0, the under-ring stack and the bridges.
-- **One SRAM edge strap:** the new Via3 arrays (green) dropping onto the macro's Metal3 supply tabs.
+- **One SRAM edge strap:** the Via3 arrays (green) dropping onto the macro's Metal3 supply tabs.
 
 <p align="center"><img src="reports/renders/rh4c/power_zoom.png" width="900" alt="Power network close-ups"></p>
 
-### Changes from the previous layout (signoff7)
+## Simulation quick start
 
-Each layer of `final/` (`ace_hz_rh4c`) compared with the one it replaced on `main` (`ace_hz_em_signoff7`) by a geometric XOR:
-grey is unchanged, **green** is only in rh4c, **magenta** is only in signoff7. The SRAM macros and the power network are
-untouched; the changes are the re-placed standard cells, the new clock tree and the rerouted signals. In the Metal5 and
-via images the coloured shapes are widened (2 µm and 1.5 µm) so that single wires stay visible; the areas are not.
-
-| Layer | Unchanged | Added in rh4c | Removed from signoff7 |
-|---|---|---|---|
-| Cells (COMP) and Metal1 | 89 % | 164k µm² | 166k µm² |
-| Metal2 | 86 % | 137k µm² | 137k µm² |
-| Metal3 | 88 % | 120k µm² | 130k µm² |
-| Metal4 | 74 % | 101k µm² | 103k µm² |
-| Metal5 | 88 % | 69k µm² | 58k µm² |
-| Vias 1-5 | 75 % | 13k µm² | 13k µm² |
-
-"Unchanged" is the share of signoff7's area on that layer still in rh4c; most of it is the SRAM macros and the
-power grid, which did not move.
-
-| Cells and Metal1 | Metal2 | Metal3 |
-|---|---|---|
-| <img src="reports/renders/rh4c_vs_main/layer_COMP_M1.png" width="260" alt="Cells and Metal1 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M2.png" width="260" alt="Metal2 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M3.png" width="260" alt="Metal3 differences"> |
-| **Metal4** | **Metal5** | **Vias** |
-| <img src="reports/renders/rh4c_vs_main/layer_M4.png" width="260" alt="Metal4 differences"> | <img src="reports/renders/rh4c_vs_main/layer_M5.png" width="260" alt="Metal5 differences"> | <img src="reports/renders/rh4c_vs_main/vias.png" width="260" alt="Via differences"> |
-
-The power network, from the two DEFs: all 817 VDD/VSS wires, 11,648 vias and the 12 supply fingers are the same.
-
-<p align="center"><img src="reports/renders/rh4c_vs_main/power.png" width="640" alt="Power network differences: none"></p>
-
-# Grouper SoC — Simulation Quick Start
-
-## 1) Create + activate a virtual environment
+### 1) Create + activate a virtual environment
 ```bash
 python3.12 -m venv .env
 source .env/bin/activate
 ```
 
-## 2) Install python simulation dependencies
+### 2) Install python simulation dependencies
 ```bash
 pip install -e .
 ```
 
-## 3) Fetch the IP submodules and add the FuseSoC library
+### 3) Fetch the IP submodules and add the FuseSoC library
 ```bash
 # Hazard3 (ip/hazard3), the SRAM macros (ip/gf180mcu_ocd_ip_sram) and the
 # earlier CPU, picorv32 (ip/picorv32)
@@ -106,13 +100,13 @@ The CPU is Hazard3. `grouper_soc.core` and the ASIC flow both read it from
 pinned by git. FuseSoC scans this repo recursively, so nothing under `ip/` needs
 a library entry of its own.
 
-## 4) Run simulations
+### 4) Run simulations
 
 Every simulation is a FuseSoC `run` against a core and one of its targets.
 `--no-export` keeps the sources in place instead of copying them into the work
 root, which makes the paths in error messages point back at the real files.
 
-### Lint (fastest sanity check, no simulation)
+#### Lint (fastest sanity check, no simulation)
 
 ```bash
 fusesoc run --no-export --target=lint sharc:soc_ip:grouper_soc
@@ -122,7 +116,7 @@ Verilator elaborates the whole SoC and stops. Seconds, and it catches an
 unconnected port or an unelaboratable block before you spend minutes on a
 build. Every peripheral has one too, e.g. `sharc:comms_ip:ahb_uart`.
 
-### Top level, SystemVerilog testbench
+#### Top level, SystemVerilog testbench
 
 ```bash
 fusesoc run --no-export --target=tb_top sharc:soc_ip:grouper_soc_tb
@@ -140,7 +134,7 @@ Other targets on this core: `tb_top_debug` and `tb_top_trace` add the
 `ahb_debug` peripheral and `-DDEBUG` firmware (and the CPU trace). They still
 link the firmware for ROM, so it does not fit and they do not currently build.
 
-### Top level, cocotb testbench
+#### Top level, cocotb testbench
 
 ```bash
 fusesoc run --no-export sharc:soc_ip:grouper_soc_directed
@@ -160,7 +154,7 @@ The main targets:
 
 `hw/tb/top/grouper_soc_directed.core` lists the rest.
 
-### Running a specific firmware test
+#### Running a specific firmware test
 
 `FW_TEST` selects which top level in `sw/tests` gets built in place of
 `sw/src/main.c`; `sw/scripts/build_fw.sh --list` shows what is available
@@ -178,7 +172,7 @@ firmware report as skipped, which is expected and is not a failure.
 `FW_DEBUG=1` builds with `-DDEBUG` without switching target, and pairs with
 `--target=debug`.
 
-### Peripheral block-level tests
+#### Peripheral block-level tests
 
 Each block has its own cocotb suite, independent of the SoC:
 
@@ -193,7 +187,7 @@ fusesoc run ahb_spi_s_directed       # SPI slave
 These are exactly what CI runs — see `.github/sim-ci-targets.yaml` for the
 full matrix.
 
-### Make shortcuts
+#### Make shortcuts
 
 ```bash
 make fusesoc-setup              # submodules + FuseSoC library, once
@@ -203,7 +197,7 @@ make sim-soc FW_TEST=gpio_regs  # SIM_TARGET=default|lite|debug|trace
 make test-block BLOCK=uart      # or: make test-blocks
 ```
 
-### Toolchain note
+#### Toolchain note
 
 Anything at the top level builds firmware through `sw/scripts/build_fw.sh`, so
 it needs a bare-metal RISC-V GCC on `PATH`. The default prefix is
@@ -213,12 +207,12 @@ is what the Hazard3 configuration in `cpu_ss.sv` (RV32EMC) requires — a toolch
 without that multilib fails with "Cannot find suitable multilib set". The
 lint and peripheral targets above need no toolchain at all.
 
-### Waveforms
+#### Waveforms
 
 Every simulation target writes a dump into its work root under
 `build/<core>/<target>/`. View with GTKWave or Surfer.
 
-## Running Implementation 
+## Running implementation
 
 This repository contains a Nix flake that provides a shell with the [`leo/gf180mcu`](https://github.com/librelane/librelane/tree/leo/gf180mcu) branch of LibreLane.
 
@@ -282,7 +276,3 @@ Gate-level simulation of the netlist in `final/` runs through `hw/pd/gl/` (Icaru
   `CROSS` to whatever prefix yours uses. It must provide an `rv32emc`/`ilp32e`
   multilib. Only the top-level targets need it; lint and the peripheral
   block-level tests do not.
-
----
-
-Part of **[SHaRC](https://sheffield-chip-design-team.github.io/SHaRC/)**, the University of Sheffield's student-led chip design group.
