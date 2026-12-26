@@ -34,7 +34,8 @@ Metal1 grey, Metal2 orange, Metal3 red, Metal4 purple, Metal5 cyan, vias white.
 | <img src="reports/renders/rh4c/layer_M4.png" width="260" alt="Metal4"> | <img src="reports/renders/rh4c/layer_M5.png" width="260" alt="Metal5"> | <img src="reports/renders/rh4c/vias.png" width="260" alt="Vias 1 to 4"> |
 
 The vias image shows Via1 to Via4 together (the layout has no Via5 or MetalTop). Each via is drawn 0.35 µm wider per
-side, because a signal via is smaller than one pixel at this scale.
+side, because a signal via is smaller than one pixel at this scale. The SHaRC logo in the
+corner of these seven images was added after rendering.
 
 ### Power network
 
