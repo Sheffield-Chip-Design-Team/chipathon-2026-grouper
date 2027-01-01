@@ -1,4 +1,9 @@
-# Grouper SoC
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/grouper-dark.svg">
+    <img src="docs/logo/grouper-light.svg" width="470" alt="Grouper SoC">
+  </picture>
+</h1>
 
 A small RISC-V microcontroller on GF180MCU for the 2026 Chipathon, built by
 [SHaRC](https://sheffield-chip-design-team.github.io/SHaRC/), the University of Sheffield's student-led chip design group.
@@ -34,9 +39,10 @@ A small RISC-V microcontroller on GF180MCU for the 2026 Chipathon, built by
 
 Known limits:
 
-- **Metal density:** Metal4, Metal5 and MetalTop are below the rule and need the organisers' fill ([#58](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/58)).
+- **Metal density:** Metal4, Metal5 and MetalTop are below the rule in this layout. The organisers add the metal
+  fill when they assemble the full chip ([#58](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/58)).
 - **Slew and capacitance:** 88 max-slew and 231 max-cap entries are over the design limits (3 ns, 0.2 pF), all within the
-  library's own limits ([#49](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/49)).
+  library's own limits. The team has waived them ([#49](https://github.com/Sheffield-Chip-Design-Team/chipathon-2026-grouper/issues/49)).
 - **Shared die:** the full-chip DRC and LVS are the organisers' to run.
 
 `final/gds/` is the PDN-bridged GDS. Provenance and checks:
@@ -128,7 +134,7 @@ sends `B` to boot it. The run is good when the console reaches `Bye!`.
 
 > [!IMPORTANT]
 > The core is **`grouper_soc_tb`**, not `grouper_soc`. `grouper_soc` is RTL
-> only — it has just `default` and `lint`, and no testbench of its own.
+> only: it has just `default` and `lint`, and no testbench of its own.
 
 Other targets on this core: `tb_top_debug` and `tb_top_trace` add the
 `ahb_debug` peripheral and `-DDEBUG` firmware (and the CPU trace). They still
@@ -184,7 +190,7 @@ fusesoc run ahb_qspi_directed        # QSPI, directed
 fusesoc run ahb_spi_s_directed       # SPI slave
 ```
 
-These are exactly what CI runs — see `.github/sim-ci-targets.yaml` for the
+These are exactly what CI runs: see `.github/sim-ci-targets.yaml` for the
 full matrix.
 
 #### Make shortcuts
@@ -203,7 +209,7 @@ Anything at the top level builds firmware through `sw/scripts/build_fw.sh`, so
 it needs a bare-metal RISC-V GCC on `PATH`. The default prefix is
 `riscv64-unknown-elf-`; override it with `CROSS` if yours differs, e.g.
 `CROSS=riscv-none-elf-`. It must support `-march=rv32emc -mabi=ilp32e`, which
-is what the Hazard3 configuration in `cpu_ss.sv` (RV32EMC) requires — a toolchain
+is what the Hazard3 configuration in `cpu_ss.sv` (RV32EMC) requires. A toolchain
 without that multilib fails with "Cannot find suitable multilib set". The
 lint and peripheral targets above need no toolchain at all.
 
@@ -214,12 +220,11 @@ Every simulation target writes a dump into its work root under
 
 ## Running implementation
 
-This repository contains a Nix flake that provides a shell with the [`leo/gf180mcu`](https://github.com/librelane/librelane/tree/leo/gf180mcu) branch of LibreLane.
+This repository contains a Nix flake that provides a shell with [LibreLane 3.0.0](https://github.com/librelane/librelane/releases/tag/3.0.0).
 
 Simply run `nix-shell` in the root of this repository.
 
-> [!NOTE]
-> Since we are working on a branch of LibreLane, OpenROAD needs to be compiled locally. This will be done automatically by Nix, and the binary will be cached locally. 
+The first run downloads the tools, or builds them if Nix is not allowed to use the FOSSi Foundation cache that the flake lists.
 
 With this shell enabled, fetch the PDK once and harden the `grouper_soc_chip_core`
 macro with the LibreLane classic flow:
